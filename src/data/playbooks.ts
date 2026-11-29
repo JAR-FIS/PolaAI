@@ -1,0 +1,4585 @@
+import type {
+  BeforeAfterConfig,
+  CardAccentTone,
+  CategoryIconName,
+  CategoryId,
+  DifficultyLevel,
+  FeaturedRecommendation,
+  GuideCaution,
+  GuideSample,
+  MockupPreviewConfig,
+  PillarDefinition,
+  PlaybookCategory,
+  PlaybookGuide,
+  PlaybookPillarId,
+  PreviewType,
+  ProfessionRole,
+  SpecificProfessionRole,
+  UtilityNavItem,
+  VideoPreviewConfig,
+  WorkflowPathway,
+  WorkflowStep,
+} from '../types/playbook';
+
+export type { PlaybookCategory, PlaybookGuide, GuideSample };
+
+export const PROFESSIONS: ProfessionRole[] = [
+  'Semua Profesi',
+  'Digital Marketing',
+  'Content Creator',
+  'Owner UMKM & Bisnis',
+  'Desain Grafis',
+  'Motion Grafis',
+  'Video Editor',
+  'Sosmed Analis',
+  'Copywriter & Strategist',
+  'UI/UX Designer',
+  'IT Software Dev',
+  'Guru',
+  'Dosen & Trainer',
+  'Akuntan',
+  'Finance',
+  'Sales & Business Dev',
+  'Admin & Operasional',
+  'Fotografer',
+  'IT Support',
+  'IT Broadcast',
+  'Mahasiswa',
+];
+
+export const PILLARS: PillarDefinition[] = [
+  {
+    id: 'visual-video-audio',
+    title: 'Visual, Video & Audio',
+    description:
+      'Alur produksi motion graphic, video iklan sinematik, jingle audio, hingga retouch dan peningkatan resolusi foto secara terstruktur.',
+  },
+  {
+    id: 'marketing-konten',
+    title: 'Marketing & Konten',
+    description:
+      'Kerangka kerja kreatif untuk poster promosi, slide carousel berkonversi tinggi, dan sistem bank konten lintas platform.',
+  },
+  {
+    id: 'presentasi-deck',
+    title: 'Presentasi & Deck',
+    description:
+      'Penyusunan pitch deck investor, deck peluncuran produk, dan materi ajar visual yang runtut serta meyakinkan.',
+  },
+  {
+    id: 'dev-uiux',
+    title: 'Dev & UI/UX Lab',
+    description:
+      'Metodologi Vibe Coding full-stack, pembuatan web statis cepat, serta audit dan peningkatan antarmuka UI/UX modern.',
+  },
+  {
+    id: 'work-finance-edu',
+    title: 'Work, Finance & Edu',
+    description:
+      'Otomatisasi spreadsheet harian, pelaporan keuangan & proyeksi kas bisnis, hingga penyusunan perangkat ajar Kurikulum Merdeka.',
+  },
+  {
+    id: 'quick-utilities',
+    title: 'Quick Utilities',
+    description:
+      'Utilitas harian ringan berbasis browser untuk Text-to-Speech dan konversi format huruf secara instan.',
+  },
+];
+
+export const UTILITIES: UtilityNavItem[] = [
+  {
+    id: 'tts',
+    pillarId: 'quick-utilities',
+    title: 'Text-to-Speech (TTS)',
+    description:
+      'Ubah teks naskah menjadi suara langsung di browser menggunakan Web Speech API tanpa API eksternal.',
+    iconName: 'Volume2',
+  },
+  {
+    id: 'case-converter',
+    pillarId: 'quick-utilities',
+    title: 'Case Converter',
+    description:
+      'Konversi format huruf secara instan beserta statistik karakter, kata, kalimat, dan baris secara real-time.',
+    iconName: 'CaseSensitive',
+  },
+];
+
+export const FEATURED_RECOMMENDATIONS: FeaturedRecommendation[] = [
+  {
+    subCategoryId: 'video-motion-graphic',
+    guideId: 'reels-promosi-produk',
+    tag: '2 Opsi Jalur',
+  },
+  {
+    subCategoryId: 'tugas-harian-excel',
+    guideId: 'master-excel-surat-masuk-keluar',
+    tag: '3 Sampel',
+  },
+  {
+    subCategoryId: 'video-cinematic',
+    guideId: 'iklan-sinematik-produk',
+    tag: 'Google Flow',
+  },
+  {
+    subCategoryId: 'vibe-coding-fullstack',
+    guideId: 'sistem-manajemen-fullstack',
+    tag: 'Dual-Role',
+  },
+  {
+    subCategoryId: 'asisten-guru',
+    guideId: 'modul-ajar-bank-soal-hots',
+    tag: 'NotebookLM',
+  },
+];
+
+interface RawGuideSpec {
+  id: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  difficulty: DifficultyLevel;
+  estimatedTime: string;
+  toolStack: string[];
+  workflowSteps: WorkflowStep[];
+  pathways?: WorkflowPathway[];
+  promptTemplate: string;
+  defaultVariables?: Record<string, string>;
+  previewType: PreviewType;
+  beforeAfter?: BeforeAfterConfig;
+  videoPreview?: VideoPreviewConfig;
+  mockupPreview?: MockupPreviewConfig;
+}
+
+interface RawSubCategorySpec {
+  id: CategoryId;
+  pillarId: PlaybookPillarId;
+  title: string;
+  shortTitle: string;
+  description: string;
+  iconName: CategoryIconName;
+  accentTone: CardAccentTone;
+  roles: SpecificProfessionRole[];
+  comingSoon?: boolean;
+  samples: RawGuideSpec[];
+}
+
+const RAW_SUBCATEGORIES: RawSubCategorySpec[] = [
+  // =========================================================================
+  // PILLAR 1: VISUAL, VIDEO & AUDIO
+  // =========================================================================
+  {
+    id: 'video-motion-graphic',
+    pillarId: 'visual-video-audio',
+    title: 'Video Motion Graphic',
+    shortTitle: 'Video Motion Graphic',
+    description:
+      'Alur produksi animasi teks, kinetik tipografi, dan video promosi produk vertikal dengan dua jalur eksekusi AI Agent.',
+    iconName: 'Clapperboard',
+    accentTone: 'lavender',
+    roles: [
+      'Digital Marketing',
+      'Content Creator',
+      'Owner UMKM & Bisnis',
+      'Motion Grafis',
+      'Video Editor',
+      'IT Broadcast',
+      'Mahasiswa',
+    ],
+    samples: [
+      {
+        id: 'reels-promosi-produk',
+        title: 'Reels Promosi Produk 9:16',
+        subtitle: 'Video iklan dinamis dengan kinetik teks & 2 opsi jalur AI Agent',
+        description:
+          'Pilih jalur kerja sesuai bahan mentahmu: gunakan referensi style video agar konsisten secara visual, atau ubah video materi panjang dari YouTube menjadi rangkaian part motion graphic via NotebookLM.',
+        difficulty: 'Pemula',
+        estimatedTime: '25 menit',
+        toolStack: [
+          'Referensi Style Video',
+          'AI Agent (Storyboard)',
+          'Claude Remotion / Gemini Task Neon',
+          'CapCut',
+        ],
+        previewType: 'video',
+        videoPreview: {
+          thumbnailUrl: '/src/assets/images/video_motion_sneaker_1795914628608.jpg',
+          thumbnailAlt: 'Keyframe promosi sepatu lari urban bergaya studio motion graphic',
+          aspectRatio: '9:16',
+          duration: '00:18',
+          fps: '60 fps',
+          resolution: '1080 × 1920',
+          storyboard: [
+            {
+              timecode: '00:00 – 00:03',
+              label: 'Hook Visual',
+              cameraNote: 'Zoom cepat ke siluet produk dengan teks kinetik besar',
+              filterStyle: 'contrast(1.08) saturate(1.1)',
+              objectPosition: '50% 42%',
+            },
+            {
+              timecode: '00:03 – 00:09',
+              label: '3 Keunggulan Utama',
+              cameraNote: 'Transisi slide diagonal dengan callout fitur ringkas',
+              filterStyle: 'brightness(1.04) contrast(1.02)',
+              objectPosition: '36% 50%',
+            },
+            {
+              timecode: '00:09 – 00:14',
+              label: 'Detail Material',
+              cameraNote: 'Slow-motion orbit 30° menyorot tekstur sol dan jahitan',
+              filterStyle: 'contrast(1.12) saturate(1.15)',
+              objectPosition: '62% 55%',
+            },
+            {
+              timecode: '00:14 – 00:18',
+              label: 'CTA & Promo',
+              cameraNote: 'Packshot simetris dengan kode voucher & ajakan klik keranjang',
+              filterStyle: 'brightness(1.0) contrast(1.05)',
+              objectPosition: '50% 50%',
+            },
+          ],
+        },
+        pathways: [
+          {
+            id: 'opsi-referensi-style',
+            label: 'Opsi 1: Dari Referensi Style Video',
+            summary:
+              'Cocok jika kamu sudah punya contoh video kompetitor atau referensi animasi yang gaya transisi & tipografinya ingin ditiru.',
+            toolStack: [
+              'Referensi Style Video',
+              'AI Agent (Storyboard)',
+              'Claude Remotion / Gemini Task Neon',
+              'CapCut',
+            ],
+            workflowSteps: [
+              {
+                stepNumber: 1,
+                title: 'Lampirkan Referensi Style Video ke AI Agent',
+                tool: 'Gemini / Claude (AI Agent)',
+                description:
+                  'Unggah klip referensi (atau tangkapan 4–6 frame kunci) ke AI Agent lalu minta analisis ritme cut, palet warna, gaya tipografi kinetik, dan pola easing animasinya.',
+                proTip:
+                  'Sebutkan secara spesifik bagian mana yang ingin diadaptasi (mis. tempo transisi & layout teks) dan bagian mana yang wajib diganti sesuai identitas brand.',
+              },
+              {
+                stepNumber: 2,
+                title: 'Generate Storyboard & Spesifikasi Scene Terukur',
+                tool: 'AI Agent (Storyboard)',
+                description:
+                  'Gunakan Master Prompt untuk memecah durasi menjadi scene detik-per-detik berisi teks layar (maks 5 kata), koordinat elemen, serta arahan animasi masuk/keluar.',
+                proTip:
+                  'Kunci rasio 9:16 dan zona aman (safe area) atas/bawah agar teks tidak tertutup tombol UI Reels atau TikTok.',
+              },
+              {
+                stepNumber: 3,
+                title: 'Eksekusi Render Kode / Video di Agent AI Lain',
+                tool: 'Claude Remotion / Gemini Task model Neon',
+                description:
+                  'Tempel storyboard final ke Agent eksekutor seperti Claude Remotion (berbasis React video) atau Gemini Task model Neon untuk menghasilkan komposisi motion graphic presisi.',
+                proTip:
+                  'Minta eksekutor merender preview per 1 scene terlebih dahulu untuk memverifikasi gaya sebelum merender keseluruhan durasi.',
+              },
+              {
+                stepNumber: 4,
+                title: 'Sinkronisasi Audio, Beat & Ekspor Final',
+                tool: 'CapCut',
+                description:
+                  'Gabungkan hasil render dengan musik latar, efek whoosh halus pada setiap perpindahan teks, dan voiceover yang pas dengan beat.',
+                proTip:
+                  'Ekspor 1080p 60fps agar gerakan tipografi kinetik tetap mulus tanpa patah-patah di layar ponsel.',
+              },
+            ],
+            promptTemplate: `Bertindaklah sebagai Senior Motion Graphic Director.
+
+Saya melampirkan referensi style video untuk membuat video promosi vertikal 9:16 berdurasi [Durasi Video] bagi produk [Nama Produk] dengan target [Target Audiens].
+
+Spesifikasi Brand:
+- Gaya Visual Referensi: [Gaya Visual]
+- Warna Dominan Brand: [Warna Brand]
+- Pesan Utama / Promo: [Pesan Utama]
+
+Susun output terstruktur agar siap dieksekusi oleh Agent AI lain (Claude Remotion / Gemini Task model Neon):
+1. Dekonstruksi style referensi (tempo cut, tipografi, kurva easing, transisi).
+2. Tabel Storyboard per scene (Timecode | Teks Layar maks 5 kata | Arah Gerak & Transisi | Voiceover Bahasa Indonesia).
+3. Prompt spesifikasi teknis siap tempel untuk Agent eksekutor lengkap dengan ukuran kanvas 1080x1920 dan 60fps.`,
+            defaultVariables: {
+              'Durasi Video': '18 detik',
+              'Nama Produk': 'Sepatu Lari Urban Pace V2',
+              'Target Audiens': 'Pekerja muda usia 22–34 tahun di kota besar',
+              'Gaya Visual': 'Minimalis studio 3D modern dengan tipografi kinetik tegas',
+              'Warna Brand': 'Ungu Royal #7C3AED & Putih Bersih',
+              'Pesan Utama': 'Ringan dipakai seharian, diskon peluncuran 20%',
+            },
+          },
+          {
+            id: 'opsi-youtube-notebooklm',
+            label: 'Opsi 2: Dari Video YouTube + NotebookLM',
+            summary:
+              'Cocok untuk mengubah video materi/podcast YouTube berdurasi panjang menjadi seri motion graphic edukatif atau promosi yang tajam.',
+            toolStack: [
+              'Video YouTube',
+              'NotebookLM (Ringkasan)',
+              'AI Agent (Pecah Part & Storyboard)',
+              'Claude Remotion / Gemini Task Neon',
+            ],
+            workflowSteps: [
+              {
+                stepNumber: 1,
+                title: 'Ambil Tautan Video Materi dari YouTube & Ringkas di NotebookLM',
+                tool: 'YouTube → NotebookLM',
+                description:
+                  'Masukkan tautan video YouTube sumber ke NotebookLM, lalu ekstrak poin inti, kutipan paling kuat, data angka, serta urutan argumen utamanya tanpa melenceng dari isi asli.',
+                proTip:
+                  'Minta NotebookLM menyertakan timestamp sumber asli supaya kamu mudah memverifikasi konteks data jika dibutuhkan.',
+              },
+              {
+                stepNumber: 2,
+                title: 'Tempel ke AI Agent & Pecah Jadi Beberapa Part Jika Panjang',
+                tool: 'AI Agent (Storyboard)',
+                description:
+                  'Salin hasil ringkasan NotebookLM ke AI Agent. Jika materi melebihi 45 detik, instruksikan AI memecahnya menjadi Part 1, Part 2, dan Part 3 dengan hook dan cliffhanger di setiap part.',
+                proTip:
+                  'Jaga durasi tiap part di kisaran 20–35 detik agar tingkat tonton sampai habis (retention rate) tetap tinggi.',
+              },
+              {
+                stepNumber: 3,
+                title: 'Eksekusi Visual Motion Graphic di Agent AI Lain',
+                tool: 'Claude Remotion / Gemini Task model Neon',
+                description:
+                  'Kirim spesifikasi storyboard per part ke Claude Remotion atau Gemini Task model Neon untuk membangun animasi grafik data, highlight kata kunci, dan transisi antar poin.',
+                proTip:
+                  'Gunakan satu template komponen desain yang sama untuk seluruh part agar seri konten terlihat konsisten di feed.',
+              },
+            ],
+            promptTemplate: `Bertindaklah sebagai Content Strategist & Motion Graphic Scriptwriter.
+
+Saya menempelkan ringkasan materi dari NotebookLM yang bersumber dari video YouTube tentang topik [Topik Video YouTube] untuk audiens [Target Audiens].
+
+Ketentuan Pemecahan & Gaya:
+- Jumlah Part yang Diinginkan: [Jumlah Part]
+- Gaya Visual Motion Graphic: [Gaya Visual]
+- Warna & Font Brand: [Identitas Visual]
+
+Ringkasan Materi dari NotebookLM:
+[Tempel Ringkasan NotebookLM]
+
+Buatkan paket produksi lengkap:
+1. Pembagian materi menjadi [Jumlah Part] (masing-masing berdurasi 25–30 detik) lengkap dengan Hook pembuka dan jembatan (cliffhanger) ke part berikutnya.
+2. Storyboard detail per part (Timecode | Visual Animasi/Grafik | Teks Sorotan | Narasi Bahasa Indonesia natural).
+3. Prompt eksekusi siap tempel untuk Claude Remotion / Gemini Task model Neon per part.`,
+            defaultVariables: {
+              'Topik Video YouTube': 'Strategi Manajemen Arus Kas UMKM Tahun Pertama',
+              'Target Audiens': 'Pemilik usaha rintisan & UMKM Indonesia',
+              'Jumlah Part': '3 Part berseri (masing-masing 25 detik)',
+              'Gaya Visual': 'Clean kinetic typography dengan ikon vektor & grafik batang animasi',
+              'Identitas Visual': 'Latar putih bersih, aksen ungu #7C3AED, font Poppins Bold',
+              'Tempel Ringkasan NotebookLM':
+                '1) Pisahkan rekening pribadi & usaha; 2) Sisihkan dana cadangan minimal 3 bulan biaya tetap; 3) Pantau margin bersih mingguan.',
+            },
+          },
+        ],
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Lampirkan Referensi Style Video ke AI Agent',
+            tool: 'Gemini / Claude (AI Agent)',
+            description:
+              'Unggah klip referensi untuk menganalisis tempo cut, tipografi kinetik, dan palet warnanya.',
+            proTip:
+              'Sebutkan secara jelas elemen gaya yang diadaptasi dan elemen brand yang diganti.',
+          },
+        ],
+        promptTemplate: `Buat storyboard video vertikal 9:16 untuk [Nama Produk] bagi [Target Audiens] dengan gaya [Gaya Visual].`,
+      },
+      {
+        id: 'explainer-fitur-saas',
+        title: 'Explainer Fitur Aplikasi SaaS 16:9',
+        subtitle: 'Animasi antarmuka bersih untuk peluncuran produk digital',
+        description:
+          'Ubah daftar fitur teknis menjadi video explainer berdurasi 45 detik dengan alur narasi Masalah → Demo UI → Manfaat Terukur.',
+        difficulty: 'Menengah',
+        estimatedTime: '40 menit',
+        toolStack: ['Claude', 'Claude Remotion / Runway', 'CapCut'],
+        previewType: 'video',
+        videoPreview: {
+          thumbnailUrl: '/src/assets/images/video_motion_sneaker_1795914628608.jpg',
+          thumbnailAlt: 'Pratinjau animasi presentasi fitur produk digital modern',
+          aspectRatio: '16:9',
+          duration: '00:45',
+          fps: '30 fps',
+          resolution: '1920 × 1080',
+          storyboard: [
+            {
+              timecode: '00:00 – 00:08',
+              label: 'Opening Problem',
+              cameraNote: 'Animasi kartu tugas menumpuk lalu merapi dalam 1 klik',
+              filterStyle: 'saturate(0.85) contrast(1.06)',
+              objectPosition: '50% 45%',
+            },
+            {
+              timecode: '00:08 – 00:25',
+              label: 'Sorotan Fitur Inti',
+              cameraNote: 'Zoom-in presisi pada komponen UI dengan highlight kursor',
+              filterStyle: 'contrast(1.08) brightness(1.03)',
+              objectPosition: '42% 52%',
+            },
+            {
+              timecode: '00:25 – 00:38',
+              label: 'Dampak & Metrik',
+              cameraNote: 'Transisi angka naik halus dengan kurva easing cepat',
+              filterStyle: 'saturate(1.12) contrast(1.04)',
+              objectPosition: '58% 48%',
+            },
+            {
+              timecode: '00:38 – 00:45',
+              label: 'Outro Logo & CTA',
+              cameraNote: 'Logo reveal bersih di latar terang dengan URL situs',
+              filterStyle: 'brightness(1.05)',
+              objectPosition: '50% 50%',
+            },
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Rancang Naskah Voiceover & Struktur Adegan',
+            tool: 'Claude',
+            description:
+              'Tulis naskah berkecepatan 120–130 kata per menit agar narasi terdengar tenang, meyakinkan, dan tidak terburu-buru.',
+            proTip:
+              'Uji baca naskah memakai fitur Text-to-Speech di PolaAI untuk mengukur durasi bicara yang akurat.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Bangun Animasi UI & Transisi Geometri',
+            tool: 'Claude Remotion / Runway',
+            description:
+              'Generate bumper pembuka dan animasi layar antarmuka yang selaras dengan palet warna aplikasi.',
+            proTip:
+              'Tambahkan parameter gerakan "locked subtle push-in" agar fokus penonton tetap pada teks penjelas.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Komposit Rekaman Layar & Subtitle di Timeline',
+            tool: 'CapCut',
+            description:
+              'Gabungkan screen recording fitur dengan keyframe zoom halus, bayangan lembut, dan subtitle bersih.',
+            proTip:
+              'Gunakan kurva Graph Ease Out pada setiap zoom UI supaya gerakan kamera terasa seperti video peluncuran profesional.',
+          },
+        ],
+        promptTemplate: `Saya membutuhkan konsep video explainer motion graphic 16:9 untuk peluncuran [Nama Aplikasi].
+
+Detail Produk:
+- Masalah Utama Pengguna: [Masalah Pengguna]
+- 3 Fitur Unggulan: [Daftar Fitur]
+- Gaya Narasi: [Gaya Bahasa]
+- Durasi Target: [Durasi]
+
+Susun keluaran lengkap dalam Bahasa Indonesia:
+1. Naskah Voiceover siap baca (tandai jeda dengan [jeda 0.5d]).
+2. Rincian visual per adegan: aset UI apa yang harus direkam, titik fokus zoom, dan teks overlay singkat.
+3. Prompt latar motion graphic untuk AI Video Generator (Bahasa Inggris).`,
+        defaultVariables: {
+          'Nama Aplikasi': 'KasirKilat Cloud',
+          'Masalah Pengguna': 'Rekap penjualan harian antar cabang masih manual dan rawan selisih',
+          'Daftar Fitur': 'Sinkronisasi stok real-time, laporan laba otomatis, notifikasi stok menipis',
+          'Gaya Bahasa': 'Profesional hangat dan langsung pada solusi',
+          Durasi: '45 detik',
+        },
+      },
+    ],
+  },
+  {
+    id: 'video-cinematic',
+    pillarId: 'visual-video-audio',
+    title: 'Video Cinematic',
+    shortTitle: 'Video Cinematic',
+    description:
+      'Produksi iklan komersial sinematik dan film pendek realistis menggunakan kamera virtual Google Flow & Veo.',
+    iconName: 'Film',
+    accentTone: 'lilac',
+    roles: [
+      'Digital Marketing',
+      'Content Creator',
+      'Owner UMKM & Bisnis',
+      'Video Editor',
+      'Motion Grafis',
+      'IT Broadcast',
+    ],
+    samples: [
+      {
+        id: 'iklan-sinematik-produk',
+        title: 'Iklan Sinematik Produk Realistis',
+        subtitle: 'TVC komersial bergaya anamorphic dengan Google Flow',
+        description:
+          'Alur profesional merancang bahasa kamera sinema di Gemini, mengeksekusi generasi klip konsisten di Google Flow, dan menyempurnakan color grading serta sound design di CapCut.',
+        difficulty: 'Menengah',
+        estimatedTime: '35 menit',
+        toolStack: ['Gemini', 'Google Flow', 'CapCut'],
+        previewType: 'video',
+        videoPreview: {
+          thumbnailUrl: '/src/assets/images/video_cinematic_perfume_1795914624904.jpg',
+          thumbnailAlt: 'Adegan sinematik botol parfum amber di atas batu basah dengan cahaya keemasan',
+          aspectRatio: '16:9',
+          duration: '00:24',
+          fps: '24 fps',
+          resolution: '3840 × 2160',
+          storyboard: [
+            {
+              timecode: '00:00 – 00:06',
+              label: 'Establishing Mist',
+              cameraNote: 'Slow dolly-in lensa 50mm anamorphic menembus kabut pagi',
+              filterStyle: 'contrast(1.06) saturate(1.04)',
+              objectPosition: '50% 45%',
+            },
+            {
+              timecode: '00:06 – 00:12',
+              label: 'Macro Water Ripple',
+              cameraNote: 'Extreme close-up tetesan air jatuh membentuk riak konsentris',
+              filterStyle: 'contrast(1.14) saturate(1.12)',
+              objectPosition: '50% 68%',
+            },
+            {
+              timecode: '00:12 – 00:18',
+              label: 'Golden Rim Reveal',
+              cameraNote: 'Orbit lambat 45° saat sinar matahari keemasan menyapu botol',
+              filterStyle: 'sepia(0.1) contrast(1.1) brightness(1.04)',
+              objectPosition: '52% 40%',
+            },
+            {
+              timecode: '00:18 – 00:24',
+              label: 'Hero Packshot',
+              cameraNote: 'Static locked frame simetris, fade-in tipografi serif tipis',
+              filterStyle: 'contrast(1.08)',
+              objectPosition: '50% 50%',
+            },
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Susun Shot List & Prompt Kamera Sinematografi',
+            tool: 'Gemini',
+            description:
+              'Terjemahkan brief produk menjadi 4 shot berurutan lengkap dengan jenis lensa (35mm/85mm), pergerakan kamera (dolly, crane, orbit), dan pencahayaan.',
+            proTip:
+              'Selalu deskripsikan fisika elemen alam (kabut, riak air, partikel debu) agar hasil generasi terlihat fotorealistis.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Generate Klip & Pertahankan Konsistensi Visual',
+            tool: 'Google Flow',
+            description:
+              'Masukkan prompt tiap shot ke Google Flow menggunakan fitur Scene Builder & Ingredients to Video agar bentuk produk tetap identik di setiap sudut kamera.',
+            proTip:
+              'Gunakan frame terakhir Shot 1 sebagai start-frame Shot 2 untuk transisi kamera yang mulus tanpa potong patah.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Color Grading Film & Layering Sound Design',
+            tool: 'CapCut',
+            description:
+              'Susun 4 klip pada timeline 24fps, terapkan LUT film warm-teal tipis (intensitas 35%), lalu lapis efek suara foley (air, angin, sub-bass riser).',
+            proTip:
+              'Suara foley menyumbang 50% rasa sinematik—tambahkan efek ruangan halus (room tone) agar transisi audio tidak terasa kosong.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Director of Photography (DoP) iklan komersial kelas internasional.
+
+Saya akan membuat iklan sinematik realistis menggunakan Google Flow untuk produk [Nama Produk] dengan nuansa [Mood & Pencahayaan] di latar [Lokasi Adegan].
+
+Buatkan:
+1. Konsep cerita visual 4 shot berdurasi total 24 detik (masing-masing 6 detik).
+2. Untuk setiap shot, tulis prompt siap salin untuk Google Flow (Bahasa Inggris sinematik) yang mencakup:
+   - Subject & Material Texture
+   - Camera Movement & Focal Length (mis. 50mm anamorphic, slow dolly-in)
+   - Lighting & Atmosphere ([Mood & Pencahayaan])
+   - Color Palette & 24fps cinematic motion.
+3. Panduan sound design (foley & ambien) untuk tahap akhir di CapCut untuk audiens [Target Pasar].`,
+        defaultVariables: {
+          'Nama Produk': 'Parfum Ekstrak Kayu Gaharu "Aurum"',
+          'Mood & Pencahayaan': 'Golden hour dramatis, rim light hangat, kabut tipis',
+          'Lokasi Adegan': 'Batu basalt basah di tepi aliran air hutan tropis',
+          'Target Pasar': 'Pencinta wewangian niche premium Indonesia',
+        },
+      },
+      {
+        id: 'film-pendek-brand-story',
+        title: 'Film Pendek Brand Storytelling',
+        subtitle: 'Narasi emosional 3 babak dengan konsistensi karakter',
+        description:
+          'Bangun narasi merek yang menyentuh emosi audiens menggunakan konsistensi karakter & lingkungan di Google Flow.',
+        difficulty: 'Lanjutan',
+        estimatedTime: '50 menit',
+        toolStack: ['Gemini', 'Google Flow', 'CapCut'],
+        previewType: 'video',
+        videoPreview: {
+          thumbnailUrl: '/src/assets/images/video_cinematic_perfume_1795914624904.jpg',
+          thumbnailAlt: 'Frame sinematik brand storytelling dengan pencahayaan alami hangat',
+          aspectRatio: '16:9',
+          duration: '00:40',
+          fps: '24 fps',
+          resolution: '1920 × 1080',
+          storyboard: [
+            {
+              timecode: '00:00 – 00:10',
+              label: 'Babak 1: Rutinitas',
+              cameraNote: 'Wide tracking shot pagi berkabut dengan warna sejuk',
+              filterStyle: 'saturate(0.75) contrast(1.05)',
+              objectPosition: '40% 45%',
+            },
+            {
+              timecode: '00:10 – 00:22',
+              label: 'Babak 2: Titik Balik',
+              cameraNote: 'Medium close-up ekspresi tangan dan detail kriya lokal',
+              filterStyle: 'contrast(1.1) brightness(1.02)',
+              objectPosition: '50% 50%',
+            },
+            {
+              timecode: '00:22 – 00:34',
+              label: 'Babak 3: Kehangatan',
+              cameraNote: 'Handheld lembut cahaya sore hangat bersama komunitas',
+              filterStyle: 'sepia(0.14) saturate(1.15)',
+              objectPosition: '58% 46%',
+            },
+            {
+              timecode: '00:34 – 00:40',
+              label: 'Tagline & Penutup',
+              cameraNote: 'Slow pull-back meninggalkan ruang kosong untuk tagline',
+              filterStyle: 'contrast(1.05)',
+              objectPosition: '50% 50%',
+            },
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Bangun Character Bible & 3-Act Treatment',
+            tool: 'Gemini',
+            description:
+              'Tetapkan deskripsi visual karakter utama secara detail (usia, pakaian, warna kulit, pencahayaan wajah) supaya konsisten di semua shot.',
+            proTip:
+              'Simpan satu paragraf "Character Anchor" yang ditempel ulang identik di awal setiap prompt shot.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Produksi Adegan Berurutan dengan Scene Builder',
+            tool: 'Google Flow',
+            description:
+              'Render adegan per 6–8 detik sambil mengunci referensi karakter dan latar tempat menggunakan fitur Asset/Ingredients.',
+            proTip:
+              'Hindari perubahan kostum atau waktu hari secara mendadak dalam satu rangkaian adegan.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Editing Ritme, Narasi & Letterbox 2.39:1',
+            tool: 'CapCut',
+            description:
+              'Potong adegan mengikuti napas narasi, tambahkan cinema bars 2.39:1 tipis, dan padukan musik instrumen piano/string lembut.',
+            proTip:
+              'Biarkan 2 detik hening dengan suara alam sebelum kalimat tagline muncul untuk efek emosional maksimal.',
+          },
+        ],
+        promptTemplate: `Rancang treatment film pendek brand storytelling berdurasi 40 detik untuk brand [Nama Brand].
+
+Konteks Cerita:
+- Nilai Utama Brand: [Nilai Brand]
+- Tokoh Utama: [Profil Tokoh]
+- Latar Budaya / Tempat: [Latar Tempat]
+- Tagline Penutup: [Tagline]
+
+Hasilkan:
+1. "Character & Environment Anchor" (Bahasa Inggris) agar tampilan konsisten di Google Flow.
+2. Struktur 3 Babak (6 shot) lengkap dengan prompt kamera Google Flow (Bahasa Inggris) dan narasi puitis Bahasa Indonesia.
+3. Rekomendasi palet warna LUT dan ritme musik untuk penyuntingan akhir di CapCut.`,
+        defaultVariables: {
+          'Nama Brand': 'Kopi Lereng Nusantara',
+          'Nilai Brand': 'Kemitraan adil bersama petani kopi lokal generasi kedua',
+          'Profil Tokoh': 'Perajin sangrai kopi muda usia 29 tahun mengenakan celemek kanvas cokelat',
+          'Latar Tempat': 'Kebun kopi berkabut Kintamani hingga kedai kopi kayu hangat',
+          Tagline: 'Setiap Tegukan Menyimpan Perjalanan Panjang',
+        },
+      },
+    ],
+  },
+  {
+    id: 'jingle-musik',
+    pillarId: 'visual-video-audio',
+    title: 'Jingle & Musik',
+    shortTitle: 'Jingle & Musik',
+    description:
+      'Ciptakan jingle iklan yang langsung menempel di telinga dan musik latar orisinal bebas hak cipta dengan Google Flow Music.',
+    iconName: 'Music2',
+    accentTone: 'rose',
+    roles: [
+      'Digital Marketing',
+      'Content Creator',
+      'Owner UMKM & Bisnis',
+      'Copywriter & Strategist',
+      'Video Editor',
+      'IT Broadcast',
+    ],
+    samples: [
+      {
+        id: 'jingle-brand-iklan',
+        title: 'Jingle Brand Iklan 15–30 Detik',
+        subtitle: 'Komposisi jingle ceria & tagline mudah diingat via Google Flow Music',
+        description:
+          'Rancang struktur lirik pendek berima, spesifikasi BPM dan instrumen di Gemini, lalu produksi musik utuh bebas royalti dengan Google Flow Music / Suno.',
+        difficulty: 'Pemula',
+        estimatedTime: '20 menit',
+        toolStack: ['Gemini', 'Google Flow Music', 'CapCut / Audacity'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'audio-jingle',
+          caption: 'Pratinjau struktur aransemen jingle 30 detik lengkap dengan BPM, kunci nada, dan segmen hook.',
+          resolutionLabel: 'Audio Master 48kHz',
+          highlights: [
+            'Lirik hook berima 4 baris yang langsung menyebut nama brand dua kali',
+            'Prompt genre, instrumen, dan tempo BPM siap pakai di Google Flow Music',
+            'Mastering volume -14 LUFS aman untuk Reels, TikTok, dan radio lokal',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Susun Lirik Hook Pendek & Spesifikasi Aransemen',
+            tool: 'Gemini',
+            description:
+              'Buat lirik padat 20–30 kata berima sederhana dengan penekanan pada nama brand dan manfaat utama, plus tag struktur `[Intro]`, `[Chorus]`, `[Outro Tagline]`.',
+            proTip:
+              'Pastikan suku kata per baris seimbang (mis. 6–8 suku kata) agar melodi AI terdengar natural dan tidak terburu-buru.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Generate Variasi Musik & Vokal',
+            tool: 'Google Flow Music',
+            description:
+              'Masukkan style prompt (genre, instrumen utama, BPM, mood vokal) bersama lirik terstruktur untuk menghasilkan 3–4 kandidat aransemen.',
+            proTip:
+              'Tambahkan kata kunci "clean commercial mix, bright acoustic guitar, punchy claps, catchy vocal hook" untuk kualitas iklan profesional.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Potong Stinger 5 Detik & Normalisasi Audio',
+            tool: 'CapCut / Audacity',
+            description:
+              'Ambil versi terbaik, potong juga versi audio logo 5 detik untuk penutup video, lalu ratakan loudness ke -14 LUFS.',
+            proTip:
+              'Simpan versi instrumental (tanpa vokal) sebagai musik latar saat presenter berbicara di video lain.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Commercial Music Producer & Jingle Writer Indonesia.
+
+Buatkan konsep, lirik, dan prompt produksi Google Flow Music untuk jingle iklan [Nama Brand] berdurasi [Durasi Jingle].
+
+Detail Kampanye:
+- Karakter Brand & Emosi: [Mood Musik]
+- Genre & Instrumen Utama: [Genre & Instrumen]
+- Pesan / Tagline Wajib: [Tagline Brand]
+- Target Pendengar: [Target Audiens]
+
+Susun output lengkap:
+1. 2 opsi lirik jingle Bahasa Indonesia berima ringan (maks 30 kata) lengkap dengan penanda [Intro], [Hook], [Tagline].
+2. Prompt style teknis (Bahasa Inggris) siap tempel untuk Google Flow Music mencakup Genre, BPM, Key, Instruments, Vocal Tone, dan Mixing Style.
+3. Saran potongan stinger 5 detik untuk penutup video iklan.`,
+        defaultVariables: {
+          'Nama Brand': 'Kopi Pagi Nusantara',
+          'Durasi Jingle': '20 detik',
+          'Mood Musik': 'Hangat, ceria, membangkitkan semangat pagi',
+          'Genre & Instrumen': 'Indie Pop Akustik, gitar akustik cerah, shaker ringan, piano elektrik, 114 BPM',
+          'Tagline Brand': 'Mulai harimu penuh rasa bersama Kopi Pagi',
+          'Target Audiens': 'Karyawan muda dan mahasiswa usia 19–35 tahun',
+        },
+      },
+      {
+        id: 'bgm-podcast-broadcast',
+        title: 'Musik Latar (BGM) Podcast & Siaran',
+        subtitle: 'Instrumental loop halus bebas klaim hak cipta untuk konten panjang',
+        description:
+          'Produksi musik latar instrumental yang nyaman di telinga tanpa mengganggu frekuensi vokal pembicara untuk podcast, YouTube, dan siaran live.',
+        difficulty: 'Pemula',
+        estimatedTime: '15 menit',
+        toolStack: ['Gemini', 'Google Flow Music', 'OBS / CapCut'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'audio-jingle',
+          caption: 'Pratinjau profil frekuensi BGM instrumental dengan ruang vokal bersih (voice-friendly EQ).',
+          resolutionLabel: 'Instrumental Loop',
+          highlights: [
+            'Bebas vokal & instrumen lead tajam agar tidak bertabrakan dengan suara host',
+            'Tersedia 3 segmen: Bumper Pembuka, Bed Loop Tenang, dan Bumper Penutup',
+            '100% aman dari klaim Content ID saat siaran langsung atau unggah YouTube',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Tetapkan Atmosfer & Batasan Frekuensi Vokal',
+            tool: 'Gemini',
+            description:
+              'Rumuskan prompt instrumental yang menghindari gitar distorsi atau synth melengking di area 1kHz–4kHz agar suara narator tetap dominan.',
+            proTip:
+              'Selalu sertakan instruksi "no vocals, instrumental only, subtle steady groove, warm low-mid texture".',
+          },
+          {
+            stepNumber: 2,
+            title: 'Generate Paket 3 Track di Google Flow Music',
+            tool: 'Google Flow Music',
+            description:
+              'Hasilkan 1 intro bumper (10 detik), 1 background bed tenang (2 menit), dan 1 outro penutup memakai kunci nada yang seragam.',
+            proTip:
+              'Gunakan BPM antara 85–102 untuk podcast diskusi agar terasa santai namun tetap energik.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Pasang Auto-Ducking di Mixer Siaran / Editor',
+            tool: 'OBS / CapCut',
+            description:
+              'Turunkan volume BGM ke -22 dB hingga -26 dB di bawah suara pembicara dan aktifkan compressor sidechain ringan.',
+            proTip:
+              'Uji dengarkan memakai speaker ponsel biasa dan earphone untuk memastikan musik latar tidak menenggelamkan suara.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Audio Director untuk program siaran & podcast profesional.
+
+Rancang paket musik latar (BGM) instrumental bebas hak cipta untuk program [Nama Program] bertema [Topik Program].
+
+Preferensi Audio:
+- Nuansa Emosi: [Nuansa Audio]
+- Tempo (BPM): [Tempo BPM]
+- Instrumen Pilihan: [Instrumen]
+
+Hasilkan:
+1. 3 prompt terpisah (Bahasa Inggris) untuk Google Flow Music: Intro Bumper (10 detik), Background Bed Loop (tenang di belakang vokal), dan Outro Bumper.
+2. Panduan pengaturan level dB dan EQ sederhana (potong frekuensi vokal) untuk OBS / CapCut.`,
+        defaultVariables: {
+          'Nama Program': 'Obrolan Teknologi & Bisnis Mingguan',
+          'Topik Program': 'Wawancara pendiri startup, tren AI, dan produktivitas kerja',
+          'Nuansa Audio': 'Modern, cerdas, hangat, tidak mengganggu percakapan',
+          'Tempo BPM': '94 BPM',
+          Instrumen: 'Rhodes piano hangat, bass lembut, lo-fi percussion tipis',
+        },
+      },
+    ],
+  },
+  {
+    id: 'edit-photo',
+    pillarId: 'visual-video-audio',
+    title: 'Edit Photo',
+    shortTitle: 'Edit Photo',
+    description:
+      'Retouch profesional, penggantian latar studio, dan color grading editorial tanpa kehilangan tekstur asli objek.',
+    iconName: 'SlidersHorizontal',
+    accentTone: 'lavender',
+    roles: [
+      'Digital Marketing',
+      'Content Creator',
+      'Owner UMKM & Bisnis',
+      'Desain Grafis',
+      'Fotografer',
+      'Video Editor',
+    ],
+    samples: [
+      {
+        id: 'retouch-katalog-kopi',
+        title: 'Retouch Katalog Produk Kopi Studio',
+        subtitle: 'Transformasi foto produk biasa menjadi visual katalog komersial',
+        description:
+          'Ubah pencahayaan datar dan warna pucat menjadi foto produk komersial hangat dengan refleksi kaca alami dan bayangan terarah.',
+        difficulty: 'Pemula',
+        estimatedTime: '15 menit',
+        toolStack: ['Gemini', 'Photoshop Generative Fill', 'Lightroom'],
+        previewType: 'before-after',
+        beforeAfter: {
+          imageUrl: '/src/assets/images/photo_edit_product_1795914623419.jpg',
+          imageAlt: 'Perbandingan sebelum dan sesudah retouch foto produk kopi Nusantara Cold Brew',
+          beforeLabel: 'Sebelum (Raw)',
+          afterLabel: 'Sesudah (Studio Edit)',
+          beforeFilter: 'saturate(0.38) contrast(0.84) brightness(0.92) hue-rotate(-14deg)',
+          afterFilter: 'saturate(1.12) contrast(1.08) brightness(1.03)',
+          beforeTransform: 'scale(1.03)',
+          afterTransform: 'scale(1)',
+          beforeCaption: 'Pencahayaan datar, nada warna dingin, dan kontras label kurang menonjol.',
+          afterCaption: 'Cahaya jendela hangat, tekstur batu travertine tajam, dan label produk bersih.',
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Audit Foto Mentah & Susun Arahan Retouch',
+            tool: 'Gemini',
+            description:
+              'Unggah foto mentah ke Gemini untuk mendeteksi area refleksi mengganggu, keseimbangan white balance, dan komposisi properti pendukung.',
+            proTip:
+              'Minta Gemini membuat daftar koreksi spesifik per zona (latar, botol, label, permukaan meja) agar hasil edit tetap natural.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Perbaiki Latar & Tambah Properti Meja',
+            tool: 'Photoshop Generative Fill',
+            description:
+              'Seleksi latar berantakan lalu ganti menjadi meja batu travertine hangat dengan biji kopi sangrai yang sesuai arah cahaya jendela.',
+            proTip:
+              'Jangan pernah menyentuh area teks label produk saat melakukan Generative Fill agar tipografi kemasan tetap 100% akurat.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Final Color Grading & Penajaman Tekstur',
+            tool: 'Lightroom',
+            description:
+              'Sesuaikan kurva S-tone ringan, hangatkan highlight (+8), perkuat kejernihan tekstur (+15), dan ekspor dalam sRGB untuk katalog marketplace.',
+            proTip:
+              'Simpan preset Lightroom agar seluruh varian rasa produk memiliki identitas warna katalog yang seragam.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Senior Commercial Product Retoucher.
+
+Saya ingin mengedit foto produk [Jenis Produk] agar tampil layak masuk katalog brand premium dengan nuansa [Nuansa Pencahayaan].
+
+Kondisi Foto Saat Ini:
+- Masalah Utama: [Masalah Foto]
+- Permukaan & Properti yang Diinginkan: [Latar & Properti]
+- Target Platform: [Platform Publikasi]
+
+Berikan panduan teknis lengkap:
+1. Prompt presisi (Bahasa Inggris) untuk Generative Fill / AI Photo Editor guna mengganti latar tanpa mengubah bentuk & teks kemasan asli.
+2. Pengaturan parameter Lightroom (Exposure, Contrast, Highlights, Shadows, Temp, Tint, Texture, Clarity) dalam angka rekomendasi.
+3. Checklist Quality Control sebelum ekspor agar warna akurat di layar ponsel.`,
+        defaultVariables: {
+          'Jenis Produk': 'Botol Kaca Kopi Cold Brew 250ml',
+          'Nuansa Pencahayaan': 'Natural morning window light yang hangat dan bersih',
+          'Masalah Foto': 'Warna terlihat kusam keabu-abuan dan meja asli terlalu ramai',
+          'Latar & Properti': 'Meja batu travertine, cangkir keramik matte, dan beberapa biji kopi',
+          'Platform Publikasi': 'Katalog Website & Instagram Feed 4:5',
+        },
+      },
+      {
+        id: 'color-grading-potret-editorial',
+        title: 'Color Grading & Retouch Potret Editorial',
+        subtitle: 'Pencahayaan kulit natural & nuansa hangat majalah gaya hidup',
+        description:
+          'Tingkatkan foto potret kasual di kafe menjadi foto profil personal branding yang autentik, bersih dari distraksi latar, dan berwarna harmonis.',
+        difficulty: 'Pemula',
+        estimatedTime: '15 menit',
+        toolStack: ['Gemini', 'AI Object Remover', 'Lightroom'],
+        previewType: 'before-after',
+        beforeAfter: {
+          imageUrl: '/src/assets/images/photo_edit_portrait_1795914624457.jpg',
+          imageAlt: 'Perbandingan sebelum dan sesudah color grading potret editorial di kafe',
+          beforeLabel: 'Sebelum (Flat)',
+          afterLabel: 'Sesudah (Editorial)',
+          beforeFilter: 'saturate(0.45) contrast(0.85) brightness(0.88) hue-rotate(12deg)',
+          afterFilter: 'saturate(1.1) contrast(1.07) brightness(1.03)',
+          beforeCaption: 'Warna kulit pucat kehijauan akibat lampu campuran dan kontras datar.',
+          afterCaption: 'Warna kulit natural bercahaya, aksen kayu hangat, dan fokus mata jernih.',
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Tentukan Resep Warna & Area Bersih-Bersih',
+            tool: 'Gemini',
+            description:
+              'Gunakan prompt untuk menyusun resep warna kulit natural (skin-tone safe) serta mengidentifikasi objek latar yang perlu diredam.',
+            proTip:
+              'Jaga tekstur kulit tetap alami—hindari efek smoothing berlebihan yang membuat wajah tampak seperti plastik.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Hapus Distraksi Latar & Rapikan Pencahayaan',
+            tool: 'AI Object Remover',
+            description:
+              'Bersihkan kabel, gelas plastik, atau benda mencolok di meja agar perhatian langsung tertuju pada ekspresi subjek.',
+            proTip:
+              'Terapkan sedikit vignette lembut (-10) di tepi bingkai supaya wajah subjek menjadi pusat gravitasi visual.',
+          },
+          {
+            stepNumber: 3,
+            title: 'HSL Grading & Masking Subjek',
+            tool: 'Lightroom',
+            description:
+              'Gunakan Subject Mask untuk menaikkan kecerahan wajah +0.25 EV secara halus, lalu turunkan saturasi hijau latar agar nuansa kafe tetap elegan.',
+            proTip:
+              'Pastikan channel Orange (warna kulit) memiliki Luminance +5 dan Saturation terkendali agar tidak terlihat jingga berlebih.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Editorial Portrait Retoucher untuk kebutuhan personal branding.
+
+Bantu saya menyusun alur edit untuk foto potret [Subjek Foto] yang diambil di [Lokasi Pemotretan] dengan tujuan penggunaan [Tujuan Penggunaan].
+
+Gaya Akhir yang Diinginkan: [Gaya Warna]
+
+Susun output secara terstruktur:
+1. Instruksi pembersihan latar (object removal) yang perlu diprioritaskan agar komposisi bersih.
+2. Resep Color Grading HSL (Red, Orange, Yellow, Green, Blue) yang menjaga warna kulit Indonesia tetap natural dan bercahaya.
+3. Prompt pelengkap untuk penyesuaian pencahayaan lembut menggunakan AI Photo Editor.`,
+        defaultVariables: {
+          'Subjek Foto': 'Desainer kreatif sedang bekerja dengan laptop dan tablet gambar',
+          'Lokasi Pemotretan': 'Kafe minimalis berinterior kayu dekat jendela besar',
+          'Tujuan Penggunaan': 'Foto profil LinkedIn, situs portofolio, dan media kit',
+          'Gaya Warna': 'Editorial hangat natural ala kamera film 50mm',
+        },
+      },
+    ],
+  },
+  {
+    id: 'upgrade-photo',
+    pillarId: 'visual-video-audio',
+    title: 'Upgrade Photo',
+    shortTitle: 'Upgrade Photo',
+    description:
+      'Tingkatkan resolusi foto buram menjadi tajam 4K, pulihkan detail arsitektur, dan perbaiki pencahayaan foto ponsel.',
+    iconName: 'Sparkles',
+    accentTone: 'lilac',
+    roles: [
+      'Digital Marketing',
+      'Content Creator',
+      'Owner UMKM & Bisnis',
+      'Desain Grafis',
+      'Fotografer',
+      'IT Broadcast',
+    ],
+    samples: [
+      {
+        id: 'upscale-properti-interior',
+        title: 'Upscale 4K Foto Properti & Interior',
+        subtitle: 'Ubah foto ruangan buram/low-res menjadi siap cetak brosur 4K',
+        description:
+          'Workflow restorasi detail serat kayu, kain linen, dan pencahayaan seimbang untuk foto properti, vila, dan desain interior.',
+        difficulty: 'Pemula',
+        estimatedTime: '12 menit',
+        toolStack: ['Gemini', 'Magnific / Upscayl AI', 'Lightroom'],
+        previewType: 'before-after',
+        beforeAfter: {
+          imageUrl: '/src/assets/images/photo_upgrade_arch_1795914625754.jpg',
+          imageAlt: 'Perbandingan sebelum dan sesudah upscale 4K ruang tamu vila tropis',
+          beforeLabel: 'Sebelum (Low-Res)',
+          afterLabel: 'Sesudah (4K Upscale)',
+          beforeFilter: 'blur(2.2px) contrast(0.84) saturate(0.65) brightness(0.91)',
+          afterFilter: 'contrast(1.06) saturate(1.08) brightness(1.02)',
+          beforeCaption: 'Resolusi rendah (720px), serat plafon kayu buram, dan noise di bayangan.',
+          afterCaption: 'Ketajaman 4K, tekstur kayu jati & tenun karpet jelas, cahaya halaman seimbang.',
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Identifikasi Material Kunci untuk Panduan Upscaler',
+            tool: 'Gemini',
+            description:
+              'Deskripsikan secara presisi material di dalam ruangan (plafon kayu jati, dinding plester matte, sofa linen) agar mesin AI Upscaler merekonstruksi tekstur yang tepat.',
+            proTip:
+              'Semakin spesifik nama material pada prompt upscaler, semakin kecil risiko AI menciptakan pola aneh pada dinding atau kain.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Jalankan Upscale 2x–4x dengan Creativity Terkendali',
+            tool: 'Magnific / Upscayl AI',
+            description:
+              'Atur Scale 2x atau 4x, Resemblance tinggi (+1 hingga +2), dan Creativity rendah (-2 hingga 0) supaya struktur arsitektur tidak berubah bentuk.',
+            proTip:
+              'Untuk foto properti jual-beli, hindari nilai Creativity tinggi agar bentuk furnitur dan jendela tetap jujur sesuai kondisi nyata.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Koreksi Perspektif Garis Vertikal & Detail Akhir',
+            tool: 'Lightroom',
+            description:
+              'Aktifkan fitur Transform → Vertical untuk meluruskan kusen pintu/dinding, lalu lakukan sharpening ringan (Amount 35, Masking 60).',
+            proTip:
+              'Gunakan Masking pada sharpening agar penajaman hanya bekerja pada garis tepi bangunan, bukan memunculkan noise di dinding polos.',
+          },
+        ],
+        promptTemplate: `Saya ingin melakukan AI Upscale 4K pada foto interior/properti [Jenis Ruangan] yang saat ini beresolusi rendah dan agak buram.
+
+Detail Nyata di Dalam Foto:
+- Material Utama: [Daftar Material]
+- Arah Cahaya: [Sumber Cahaya]
+- Penggunaan Akhir: [Kebutuhan Cetak / Digital]
+
+Buatkan:
+1. Prompt tekstural presisi (Bahasa Inggris) untuk Magnific AI / Creative Upscaler yang menjaga geometri bangunan tetap 100% asli.
+2. Rekomendasi angka parameter (Scale, Creativity, HDR, Resemblance).
+3. Panduan koreksi perspektif dan warna akhir agar setara foto majalah arsitektur.`,
+        defaultVariables: {
+          'Jenis Ruangan': 'Ruang tamu vila tropis menghadap taman dan kolam',
+          'Daftar Material': 'Plafon bilah kayu jati, sofa kain linen krem, karpet anyaman goni, bingkai kaca aluminium hitam',
+          'Sumber Cahaya': 'Cahaya siang alami dari pintu kaca geser sebelah kanan',
+          'Kebutuhan Cetak / Digital': 'Listing Airbnb, brosur cetak A4, dan situs properti',
+        },
+      },
+      {
+        id: 'upgrade-foto-kuliner-umkm',
+        title: 'Restorasi & Tajamkan Foto Kuliner UMKM',
+        subtitle: 'Sulap jepretan HP redup menjadi foto menu menggugah selera',
+        description:
+          'Solusi cepat bagi pemilik bisnis F&B untuk meningkatkan ketajaman tekstur makanan, kesegaran sayur, dan pencahayaan foto menu online.',
+        difficulty: 'Pemula',
+        estimatedTime: '10 menit',
+        toolStack: ['Gemini', 'Real-ESRGAN / Magnific', 'Snapseed'],
+        previewType: 'before-after',
+        beforeAfter: {
+          imageUrl: '/src/assets/images/photo_upgrade_food_1795914626683.jpg',
+          imageAlt: 'Perbandingan sebelum dan sesudah peningkatan kualitas foto Nasi Goreng Kampung dan sate',
+          beforeLabel: 'Sebelum (Jepretan HP)',
+          afterLabel: 'Sesudah (Menu 4K)',
+          beforeFilter: 'blur(1.8px) saturate(0.55) contrast(0.84) brightness(0.86)',
+          afterFilter: 'saturate(1.16) contrast(1.08) brightness(1.04)',
+          beforeCaption: 'Foto ponsel sedikit goyang, pencahayaan redup, dan warna bumbu kurang segar.',
+          afterCaption: 'Tekstur butiran nasi, kilau bumbu sate, dan kesegaran lalapan sangat tajam.',
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Susun Prompt Penguat Tekstur Hidangan',
+            tool: 'Gemini',
+            description:
+              'Buat deskripsi detail elemen masakan (kilau bumbu kacang, kerenyahan bawang goreng, kuning telur segar) sebagai panduan upscaling.',
+            proTip:
+              'Fokus pada kata kunci "natural appetizing sheen" agar makanan tampak segar baru matang tanpa terlihat berminyak berlebihan.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Upscale & Hilangkan Motion Blur',
+            tool: 'Real-ESRGAN / Magnific',
+            description:
+              'Proses foto untuk menajamkan fokus pada piring utama sambil mempertahankan blur lembut (depth of field) pada gelas di latar belakang.',
+            proTip:
+              'Periksa kembali bentuk garnis dan alat makan setelah upscale supaya tidak muncul distorsi kecil.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Sentuhan Akhir Kontras & Warna Hangat',
+            tool: 'Snapseed',
+            description:
+              'Gunakan alat Selective untuk mencerahkan area piring utama (+15 Brightness, +12 Structure) dan hangatkan White Balance sedikit (+6).',
+            proTip:
+              'Crop ke rasio 1:1 (GoFood/GrabFood) atau 4:5 (Instagram) dengan posisi hidangan sedikit mengarah ke pusat cahaya.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Food Photographer & Retoucher untuk bisnis kuliner UMKM Indonesia.
+
+Saya memiliki foto ponsel hidangan [Nama Menu] yang kurang tajam dan pencahayaannya redup. Saya ingin meningkatkannya menjadi foto menu siap pakai untuk [Aplikasi / Media].
+
+Detail Hidangan:
+- Komponen Utama: [Komponen Makanan]
+- Wadah & Alas: [Piring & Latar]
+
+Berikan:
+1. Prompt AI Upscale (Bahasa Inggris) untuk mempertajam tekstur hidangan tanpa mengubah porsi asli.
+2. Langkah cepat penyuntingan di Snapseed/Lightroom (Brightness, Ambience, Warmth, Structure).
+3. Tips komposisi crop terbaik agar tingkat klik menu meningkat.`,
+        defaultVariables: {
+          'Nama Menu': 'Nasi Goreng Kampung Spesial Sate Ayam',
+          'Aplikasi / Media': 'Katalog GoFood, GrabFood, dan Buku Menu Cetak',
+          'Komponen Makanan': 'Nasi goreng berbumbu, telur mata sapi setengah matang, 2 tusuk sate bumbu kacang, kerupuk, timun segar',
+          'Piring & Latar': 'Piring keramik stoneware gelap di atas taplak linen krem',
+        },
+      },
+    ],
+  },
+
+  // =========================================================================
+  // PILLAR 2: MARKETING & KONTEN
+  // =========================================================================
+  {
+    id: 'poster-selling',
+    pillarId: 'marketing-konten',
+    title: 'Poster Soft & Hard Selling',
+    shortTitle: 'Poster Selling',
+    description:
+      'Rancang poster promosi berkonversi tinggi (Hard Selling) maupun poster edukasi persuasif (Soft Selling) yang siap cetak & unggah.',
+    iconName: 'Megaphone',
+    accentTone: 'rose',
+    roles: [
+      'Digital Marketing',
+      'Content Creator',
+      'Owner UMKM & Bisnis',
+      'Sosmed Analis',
+      'Copywriter & Strategist',
+      'Desain Grafis',
+      'Sales & Business Dev',
+    ],
+    samples: [
+      {
+        id: 'poster-hard-selling-promo',
+        title: 'Poster Hard Selling Promo Flash Sale',
+        subtitle: 'Komposisi visual tajam dengan hierarki Headline → Harga → Urgensi',
+        description:
+          'Alur kerja cepat membuat poster iklan Meta Ads / Instagram Story yang langsung mendorong klik tanpa terlihat murahan atau terlalu padat teks.',
+        difficulty: 'Pemula',
+        estimatedTime: '20 menit',
+        toolStack: ['Gemini / Claude', 'Imagen 3 / Ideogram', 'Canva / Figma'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'poster-selling',
+          caption: 'Pratinjau hierarki poster promosi 4:5 dengan titik fokus produk, badge diskon, dan CTA tegas.',
+          resolutionLabel: 'Poster 4:5 Ads',
+          highlights: [
+            'Aturan 3 detik: 1 Headline kuat, 1 fokus produk, 1 tombol/teks CTA',
+            'Variasi angle copywriting: Diskon Terbatas, Bonus Bundling, dan Jaminan',
+            'Ruang bernapas (whitespace) memadai agar tetap elegan di layar ponsel',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Susun Copywriting AIDA & Hierarki Teks',
+            tool: 'Gemini / Claude',
+            description:
+              'Rumuskan 3 opsi Headline (maks 6 kata), 1 Sub-headline penjelas manfaat, label harga coret, dan kalimat CTA yang spesifik.',
+            proTip:
+              'Jaga teks di dalam poster maksimal 20% luas area agar tetap ramah algoritma Meta Ads dan tidak melelahkan mata.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Generate Latar & Komposisi Produk Tanpa Teks Berantakan',
+            tool: 'Imagen 3 / Ideogram',
+            description:
+              'Buat visual hero produk dengan ruang kosong terencana (negative space) di bagian atas atau kiri untuk penempatan tipografi.',
+            proTip:
+              'Sertakan instruksi "clean negative space at top 35% for headline typography" agar latar tidak bertabrakan dengan teks.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Layout Tipografi Presisi & Ekspor Multi-Ukuran',
+            tool: 'Canva / Figma',
+            description:
+              'Pasang teks dengan kontras tinggi, sejajarkan pada grid 8px, lalu buat versi 4:5 (Feed) dan 9:16 (Story/Ads) sekaligus.',
+            proTip:
+              'Uji baca poster dengan mengecilkan tampilan layar hingga 25%—jika Headline dan Harga masih langsung terbaca, hierarkinya sudah tepat.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Performance Marketing Designer & Copywriter Indonesia.
+
+Buat konsep lengkap Poster [Tipe Pendekatan] ukuran 4:5 untuk produk [Nama Produk] dengan penawaran [Detail Promo] bagi audiens [Target Pembeli].
+
+Susun output siap eksekusi:
+1. 3 variasi struktur teks poster (Headline maks 6 kata, Sub-headline, Bukti Sosial / Manfaat, dan CTA tegas).
+2. Wireframe tata letak zona visual (Atas, Tengah, Bawah) dan kombinasi warna kontras tinggi.
+3. Prompt gambar latar/produk (Bahasa Inggris) untuk Imagen 3 / Ideogram dengan ruang kosong (negative space) terukur untuk teks.`,
+        defaultVariables: {
+          'Tipe Pendekatan': 'Hard Selling (Promo Akhir Bulan)',
+          'Nama Produk': 'Paket Skincare Barrier Repair 3-in-1',
+          'Detail Promo': 'Hemat 35% + Gratis Pouch Travel khusus 100 pembeli pertama',
+          'Target Pembeli': 'Wanita aktif usia 22–35 tahun dengan kulit sensitif',
+        },
+      },
+      {
+        id: 'poster-soft-selling-edukasi',
+        title: 'Poster Soft Selling Edukatif & Storytelling',
+        subtitle: 'Bangun kepercayaan audiens lewat fakta relevan sebelum menawarkan produk',
+        description:
+          'Pendekatan halus berbasis masalah sehari-hari audiens yang membuat orang menyimpan (save) dan membagikan poster sebelum klik tautan profil.',
+        difficulty: 'Pemula',
+        estimatedTime: '20 menit',
+        toolStack: ['Claude / Gemini', 'Imagen 3', 'Canva / Figma'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'poster-selling',
+          caption: 'Pratinjau poster editorial soft-selling bergaya majalah dengan 3 poin wawasan dan jembatan produk halus.',
+          resolutionLabel: 'Editorial 4:5',
+          highlights: [
+            'Pendekatan empatik: mulai dari kebiasaan/masalah audiens, bukan langsung harga',
+            'Tinggi potensi Save & Share untuk memperluas jangkauan organik',
+            'Penyebutan produk hadir alami di bagian akhir sebagai solusi logis',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Gali Sudut Masalah (Pain Point) yang Relatable',
+            tool: 'Claude / Gemini',
+            description:
+              'Ubah keunggulan produk menjadi fakta singkat atau perbandingan "Kebiasaan Lama vs Cara Lebih Cerdas" yang langsung mengena.',
+            proTip:
+              'Gunakan bahasa percakapan yang sopan dan membumi, hindari klaim berlebihan yang terdengar seperti iklan keras.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Ciptakan Visual Editorial Hangat',
+            tool: 'Imagen 3',
+            description:
+              'Buat foto atau ilustrasi editorial bergaya bersih dengan nuansa warna lembut yang membuat audiens berhenti sejenak saat scroll.',
+            proTip:
+              'Gunakan pencahayaan alami dan palet warna netral agar poster terasa seperti konten majalah gaya hidup.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Rakit Tata Letak & Caption Pelengkap',
+            tool: 'Canva / Figma',
+            description:
+              'Susun judul pemantik rasa ingin tahu di atas, 3 poin singkat di tengah, dan ajakan lembut ("Simpan untuk nanti") di bawah.',
+            proTip:
+              'Biarkan tautan produk atau penawaran ringan hadir di paragraf terakhir caption, bukan memenuhi poster.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Brand Storyteller & Creative Designer.
+
+Buatkan konsep Poster Soft Selling bergaya edukatif untuk brand [Nama Brand] yang mengangkat masalah [Masalah Audiens] dan menghubungkannya secara halus ke solusi [Solusi Produk].
+
+Target Audiens: [Target Audiens]
+
+Hasilkan:
+1. 3 opsi judul pemantik rasa ingin tahu (tanpa terkesan memaksa jualan).
+2. Isi teks poster (maks 40 kata terstruktur dalam 3 poin mudah dipindai) + penutup halus.
+3. Prompt ilustrasi/foto editorial (Bahasa Inggris) serta draf caption Instagram yang mendorong interaksi komentar.`,
+        defaultVariables: {
+          'Nama Brand': 'Tertidur Nyenyak — Bantal Ergonomis Lokal',
+          'Masalah Audiens': 'Bangun tidur leher sering kaku meski sudah tidur 7–8 jam',
+          'Solusi Produk': 'Bantal memory foam kontur leher yang menopang tulang servikal',
+          'Target Audiens': 'Pekerja kantoran & remote worker usia 25–42 tahun',
+        },
+      },
+    ],
+  },
+  {
+    id: 'poster-carousel',
+    pillarId: 'marketing-konten',
+    title: 'Poster Carousel',
+    shortTitle: 'Poster Carousel',
+    description:
+      'Susun slide carousel Instagram & LinkedIn 5–8 halaman yang membuat pembaca menggeser sampai slide terakhir.',
+    iconName: 'GalleryHorizontalEnd',
+    accentTone: 'lavender',
+    roles: [
+      'Digital Marketing',
+      'Content Creator',
+      'Owner UMKM & Bisnis',
+      'Sosmed Analis',
+      'Copywriter & Strategist',
+      'Desain Grafis',
+      'Mahasiswa',
+    ],
+    samples: [
+      {
+        id: 'carousel-edukasi-7-slide',
+        title: 'Carousel Edukasi 7 Slide (Hook → Aksi)',
+        subtitle: 'Struktur micro-blog visual berkecepatan baca tinggi untuk IG & LinkedIn',
+        description:
+          'Ubah artikel atau ide kompleks menjadi 7 slide terstruktur dengan jembatan penasaran di tiap tepi slide agar rasio geser (swipe-through rate) melonjak.',
+        difficulty: 'Pemula',
+        estimatedTime: '25 menit',
+        toolStack: ['Gemini / Claude', 'Canva / Figma', 'AI Image Generator'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'poster-carousel',
+          caption: 'Pratinjau alur 7 slide carousel: Cover Hook → Masalah → 4 Poin Inti → Ringkasan & CTA.',
+          resolutionLabel: 'Carousel 7 Slide',
+          highlights: [
+            'Maksimal 25–35 kata per slide agar pembaca tidak lelah di layar ponsel',
+            'Kalimat jembatan (micro-hook) di sudut bawah untuk mendorong swipe',
+            'Konsistensi grid, margin, nomor halaman, dan handle akun di semua slide',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Pecah Topik ke Kerangka 7 Slide Berurutan',
+            tool: 'Gemini / Claude',
+            description:
+              'Tetapkan Slide 1 sebagai Cover Hook, Slide 2 Konteks Masalah, Slide 3–6 Empat Poin Solusi Konkret, dan Slide 7 Ringkasan + CTA Simpan/Bagikan.',
+            proTip:
+              'Tulis 1 ide tunggal per slide—jika terasa penuh, pecah menjadi 2 slide daripada mengecilkan ukuran huruf.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Siapkan Aset Visual Konsisten Antar Slide',
+            tool: 'AI Image Generator / Lucide Icons',
+            description:
+              'Gunakan satu gaya ilustrasi atau paket ikon seragam di seluruh slide agar perpindahan halaman terasa mulus seperti satu cerita utuh.',
+            proTip:
+              'Letakkan elemen garis atau panah tipis melintasi tepi kanan slide untuk memicu rasa penasaran menggeser.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Terapkan Master Template & Uji Keterbacaan',
+            tool: 'Canva / Figma',
+            description:
+              'Kunci posisi header nomor slide (`01/07`) dan footer nama akun, lalu ekspor PDF (untuk LinkedIn) atau PNG 1080×1350 (untuk Instagram).',
+            proTip:
+              'Untuk LinkedIn, ekspor sebagai dokumen PDF agar tampil sebagai carousel interaktif yang tajam.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Social Media Strategist spesialis konten Carousel berkonversi tinggi di Instagram & LinkedIn.
+
+Buat naskah lengkap Carousel [Jumlah Slide] tentang topik [Topik Carousel] untuk target audiens [Target Audiens].
+
+Tujuan Konten: [Tujuan Konten]
+Gaya Bahasa: [Gaya Bahasa]
+
+Format Output Wajib:
+1. 3 alternatif teks Cover Slide 1 (maks 8 kata, sangat memicu rasa penasaran).
+2. Rincian isi Slide 1 sampai selesai berisi: Judul Slide | Isi Poin Ringkas (maks 30 kata) | Ide Elemen Visual / Diagram | Kalimat Pemicu Geser ke slide berikutnya.
+3. Draf caption pelengkap dan 1 pertanyaan pancingan di kolom komentar.`,
+        defaultVariables: {
+          'Jumlah Slide': '7 Slide (rasio 4:5)',
+          'Topik Carousel': '5 Kesalahan Umum Saat Membuat Prompt AI untuk Pekerjaan Kantor',
+          'Target Audiens': 'Profesional muda, admin, dan kreator Indonesia',
+          'Tujuan Konten': 'Meningkatkan jumlah Save, Share, dan pengikut baru',
+          'Gaya Bahasa': 'Ringkas, praktis, langsung pakai contoh nyata',
+        },
+      },
+      {
+        id: 'carousel-studi-kasus-klien',
+        title: 'Carousel Studi Kasus & Transformasi Klien',
+        subtitle: 'Buktikan keahlian lewat cerita Sebelum → Proses → Hasil Terukur',
+        description:
+          'Format carousel paling ampuh untuk agensi, freelancer, dan konsultan B2B dalam mengubah pembaca LinkedIn/Instagram menjadi prospek serius.',
+        difficulty: 'Menengah',
+        estimatedTime: '30 menit',
+        toolStack: ['Claude', 'Figma / Canva'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'poster-carousel',
+          caption: 'Pratinjau carousel studi kasus B2B: Angka Dampak di Cover → Diagnosa → 3 Langkah Eksekusi → Hasil.',
+          resolutionLabel: 'B2B Case Study',
+          highlights: [
+            'Mulai langsung dengan hasil terukur di Slide 1 agar langsung memicu kredibilitas',
+            'Tampilkan bukti visual tangkapan grafik atau perbandingan proses',
+            'Tutup dengan CTA konsultasi yang rendah friksi ("Komentar AUDIT")',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Strukturkan Data Proyek Jadi Narasi STAR',
+            tool: 'Claude',
+            description:
+              'Rangkum kondisi awal klien, hambatan terbesar, 3 langkah perbaikan kunci yang kamu lakukan, serta hasil terukurnya.',
+            proTip:
+              'Sertakan rentang waktu yang jelas (mis. "dalam 60 hari") agar angka capaian terasa realistis dan dapat dipercaya.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Visualisasikan Grafik & Sorotan Angka',
+            tool: 'Figma / Canva',
+            description:
+              'Gunakan angka besar dengan font monospace/tabular untuk metrik utama dan kurangi paragraf panjang.',
+            proTip:
+              'Jaga kerahasiaan data sensitif klien dengan menyamarkan nama perusahaan jika belum ada izin publikasi.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Tambahkan Slide CTA Diskusi',
+            tool: 'Figma / Canva',
+            description:
+              'Akhiri slide dengan ajakan spesifik bagi pembaca yang menghadapi masalah serupa.',
+            proTip:
+              'Balas setiap komentar dalam 1 jam pertama setelah publikasi untuk mendorong distribusi organik.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai B2B Content Strategist.
+
+Ubah pengalaman proyek berikut menjadi Carousel Studi Kasus 6 Slide yang kredibel untuk [Platform Target]:
+- Bidang Klien: [Bidang Klien]
+- Masalah Awal: [Kondisi Sebelum]
+- Strategi yang Dilakukan: [Langkah Utama]
+- Hasil Terukur: [Hasil & Jangka Waktu]
+
+Berikan naskah slide-per-slide (maks 35 kata/slide), ide visual grafik/mockup per slide, dan CTA penutup untuk menjaring klien baru.`,
+        defaultVariables: {
+          'Platform Target': 'LinkedIn & Instagram Profesional',
+          'Bidang Klien': 'Brand F&B Lokal dengan 4 cabang',
+          'Kondisi Sebelum': 'Biaya iklan tinggi namun tingkat repeat order di bawah 15%',
+          'Langkah Utama': 'Perbaikan foto menu 4K, penataan ulang katalog WA, dan kampanye konten carousel mingguan',
+          'Hasil & Jangka Waktu': 'Repeat order naik menjadi 34% dalam 90 hari',
+        },
+      },
+    ],
+  },
+  {
+    id: 'bank-content',
+    pillarId: 'marketing-konten',
+    title: 'Bank Content',
+    shortTitle: 'Bank Content',
+    description:
+      'Bangun kalender editorial 30 hari, pilar konten terstruktur, dan sistem repurposing 1 ide jadi 10 format lintas platform.',
+    iconName: 'CalendarRange',
+    accentTone: 'lilac',
+    roles: [
+      'Digital Marketing',
+      'Content Creator',
+      'Owner UMKM & Bisnis',
+      'Sosmed Analis',
+      'Copywriter & Strategist',
+    ],
+    samples: [
+      {
+        id: 'kalender-konten-30-hari',
+        title: 'Kalender Editorial & Bank Ide 30 Hari',
+        subtitle: 'Sistem 4 pilar konten siap pakai dengan matriks hook, format, dan KPI',
+        description:
+          'Berhenti bingung mau posting apa besok pagi: hasilkan 30 ide konten terpetakan rapi ke pilar Edukasi, Inspirasi, Bukti Sosial, dan Konversi beserta metrik evaluasinya.',
+        difficulty: 'Pemula',
+        estimatedTime: '20 menit',
+        toolStack: ['Gemini / Claude', 'Google Sheets / Notion', 'Meta / TikTok Insights'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'bank-content',
+          caption: 'Pratinjau matriks Bank Content 30 hari terkelompok berdasarkan pilar, format, status produksi, dan KPI.',
+          resolutionLabel: 'Matriks 30 Hari',
+          highlights: [
+            'Proporsi seimbang: 40% Edukasi, 25% Hiburan/Relate, 20% Trust, 15% Jualan',
+            'Siap salin langsung ke tabel Notion atau Google Sheets',
+            'Dilengkapi kolom metrik target (Reach, Save, Share, Klik Tautan)',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Tetapkan 4 Pilar Konten & Persona Audiens',
+            tool: 'Gemini / Claude',
+            description:
+              'Definisikan 4 pilar utama agar akun tidak melulu berjualan, lalu petakan pertanyaan paling sering ditanyakan calon pelanggan.',
+            proTip:
+              'Ambil 5 pertanyaan nyata dari kolom komentar atau chat WhatsApp admin sebagai bahan ide minggu pertama.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Generate Tabel 30 Ide Lengkap dengan Hook & Format',
+            tool: 'Gemini / Claude',
+            description:
+              'Minta output dalam format tabel terstruktur: Hari | Pilar | Format (Reels/Carousel/Story) | Hook Pembuka | Pesan Inti | CTA.',
+            proTip:
+              'Tempel tabel langsung ke Google Sheets atau Notion lalu tambahkan kolom status (Ide → Naskah → Desain → Tayang).',
+          },
+          {
+            stepNumber: 3,
+            title: 'Evaluasi Mingguan & Gandakan Format Pemenang',
+            tool: 'Meta / TikTok Insights',
+            description:
+              'Setiap akhir pekan, tandai 3 konten dengan Save/Share tertinggi lalu buat sekuel atau sudut pandang baru dari topik tersebut.',
+            proTip:
+              'Fokus pada rasio Save per Reach untuk konten edukasi dan klik profil untuk konten konversi.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Head of Social Media & Content Analyst Indonesia.
+
+Buatkan Bank Content & Kalender Editorial 30 Hari untuk brand [Nama Brand & Industri] yang menyasar [Target Audiens].
+
+Parameter Strategi:
+- Platform Utama: [Platform Utama]
+- Produk / Layanan Unggulan: [Produk Unggulan]
+- Frekuensi Posting: [Frekuensi Posting]
+- Tujuan Utama Bulan Ini: [KPI Utama]
+
+Susun output dalam bentuk:
+1. Definisi 4 Pilar Konten beserta persentase porsinya.
+2. Tabel 30 baris siap salin ke Notion/Sheets dengan kolom: No | Pilar | Format Konten | Kalimat Hook Pembuka | Poin Isi Singkat | CTA | Metrik KPI.
+3. Rekomendasi jadwal evaluasi mingguan untuk Sosmed Analis.`,
+        defaultVariables: {
+          'Nama Brand & Industri': 'RuangRapi — Jasa & Produk Organisasi Rumah Minimalis',
+          'Target Audiens': 'Keluarga muda & penghuni apartemen usia 25–40 tahun',
+          'Platform Utama': 'Instagram (Reels & Carousel) dan TikTok',
+          'Produk Unggulan': 'Kotak penyimpanan modular dan jasa decluttering akhir pekan',
+          'Frekuensi Posting': '5 konten/minggu (3 Reels + 2 Carousel)',
+          'KPI Utama': 'Pertumbuhan jangkauan organik, jumlah Save, dan klik WhatsApp konsultasi',
+        },
+      },
+      {
+        id: 'repurposing-1-jadi-10',
+        title: 'Sistem Repurposing: 1 Materi Jadi 10 Konten',
+        subtitle: 'Pecah 1 artikel/video panjang menjadi paket konten multi-platform',
+        description:
+          'Maksimalkan efisiensi tim konten dengan memecah satu materi pilar (webinar, artikel blog, atau video YouTube) menjadi 10 aset lintas kanal dalam sekali kerja.',
+        difficulty: 'Menengah',
+        estimatedTime: '20 menit',
+        toolStack: ['NotebookLM', 'Gemini / Claude', 'Notion'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'bank-content',
+          caption: 'Pratinjau pohon repurposing: 1 Materi Pilar → 3 Reels, 2 Carousel, 2 Thread, 2 Post LinkedIn, 1 Newsletter.',
+          resolutionLabel: 'Content Multiplier',
+          highlights: [
+            'Hemat hingga 70% waktu riset mingguan tim konten',
+            'Gaya bahasa otomatis disesuaikan untuk tiap platform (TikTok vs LinkedIn)',
+            'Menjaga pesan kampanye tetap seragam sepanjang minggu',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Ekstrak 5 Insight Terkuat dari Materi Pilar',
+            tool: 'NotebookLM',
+            description:
+              'Masukkan transkrip webinar, PDF panduan, atau tautan video panjang ke NotebookLM untuk menyaring kutipan tajam dan studi kasus kunci.',
+            proTip:
+              'Pilih insight yang mengandung angka konkret atau mematahkan mitos umum di industrimu.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Konversi ke 10 Draf Siap Pakai Lintas Platform',
+            tool: 'Gemini / Claude',
+            description:
+              'Jalankan Master Prompt untuk memecah 5 insight tersebut menjadi 3 skrip video pendek, 2 naskah carousel, 2 utas teks singkat, 2 postingan LinkedIn, dan 1 email newsletter.',
+            proTip:
+              'Jangan salin-tempel teks identik ke semua platform—sesuaikan tempo pembuka dan gaya bahasa tiap kanal.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Jadwalkan Distribusi Bertahap Selama 2 Minggu',
+            tool: 'Notion / Scheduler',
+            description:
+              'Sebar jadwal rilis secara berselang agar audiens menyerap pesan inti dari berbagai sudut tanpa merasa bosan.',
+            proTip:
+              'Tautkan konten turunan kembali ke materi pilar utama untuk mendorong trafik jangka panjang.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Content Repurposing Specialist.
+
+Saya memiliki 1 materi utama tentang [Topik Materi Utama] untuk audiens [Target Audiens].
+
+Ringkasan Poin Inti Materi:
+[Poin Inti Materi]
+
+Pecah materi ini menjadi 10 aset konten siap pakai yang bahasanya disesuaikan tiap platform:
+- 3 Skrip Video Pendek 30 detik (TikTok/Reels) dengan hook berbeda.
+- 2 Kerangka Poster Carousel 6 slide (Instagram).
+- 2 Postingan Profesional Berbasis Insight (LinkedIn).
+- 2 Utas Singkat / Threads pemicu diskusi.
+- 1 Draf Email Newsletter ringkas dengan subjek menarik.`,
+        defaultVariables: {
+          'Topik Materi Utama': 'Panduan Praktis Memulai Otomatisasi Administrasi Toko Online dengan AI',
+          'Target Audiens': 'Pemilik toko online & tim operasional e-commerce Indonesia',
+          'Poin Inti Materi':
+            '1) Template balas chat cepat; 2) Rekap pesanan otomatis ke Excel; 3) Analisis ulasan pelanggan bulanan untuk perbaikan produk.',
+        },
+      },
+    ],
+  },
+
+  // =========================================================================
+  // PILLAR 3: PRESENTASI & DECK
+  // =========================================================================
+  {
+    id: 'presentasi-pitching',
+    pillarId: 'presentasi-deck',
+    title: 'Presentasi Pitching',
+    shortTitle: 'Presentasi Pitching',
+    description:
+      'Rancang pitch deck investor dan proposal tender klien 10–12 slide yang tajam, berbasis data, dan langsung meyakinkan.',
+    iconName: 'Presentation',
+    accentTone: 'lavender',
+    roles: [
+      'Digital Marketing',
+      'Owner UMKM & Bisnis',
+      'Sales & Business Dev',
+      'Finance',
+      'Copywriter & Strategist',
+      'IT Software Dev',
+      'Mahasiswa',
+    ],
+    samples: [
+      {
+        id: 'pitch-deck-investor-10-slide',
+        title: 'Pitch Deck Investor & Klien 10 Slide',
+        subtitle: 'Alur narasi Masalah → Solusi → Traksi → Model Bisnis → Ajakan Kerja Sama',
+        description:
+          'Susun struktur slide presentasi bisnis yang teruji tanpa dinding teks membosankan, lengkap dengan catatan pembicara (speaker notes) dan arahan visual grafik.',
+        difficulty: 'Menengah',
+        estimatedTime: '30 menit',
+        toolStack: ['Gemini / Claude', 'Gamma / Google Slides', 'Canva'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'deck-pitching',
+          caption: 'Pratinjau struktur 10 slide Pitch Deck eksekutif dengan sorotan metrik pertumbuhan dan model bisnis.',
+          resolutionLabel: 'Slide 16:9 Eksekutif',
+          highlights: [
+            '1 pesan utama (key takeaway) di judul setiap slide agar mudah dipindai',
+            'Dilengkapi Speaker Notes berdurasi tepat 5–7 menit presentasi',
+            'Siap diimpor cepat ke Gamma AI, Google Slides, atau PowerPoint',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Kunci Alur Cerita 10 Slide & Angka Kunci',
+            tool: 'Gemini / Claude',
+            description:
+              'Susun kerangka 10 slide berurutan: Cover, Masalah, Solusi, Mengapa Sekarang, Ukuran Pasar, Produk, Traksi, Model Bisnis, Tim, dan Penawaran/Ask.',
+            proTip:
+              'Tulis judul slide sebagai kalimat kesimpulan (mis. "Biaya Operasional Turun 38% dalam 6 Bulan"), bukan sekadar label umum "Hasil".',
+          },
+          {
+            stepNumber: 2,
+            title: 'Bangun Layout Slide Bersih & Visualisasi Data',
+            tool: 'Gamma / Google Slides',
+            description:
+              'Masukkan outline ke Gamma atau Google Slides dengan maksimal 30–40 kata per slide dan tampilkan data dalam grafik sederhana.',
+            proTip:
+              'Gunakan satu warna aksen dominan untuk menyorot angka terpenting di setiap slide agar mata audiens langsung tertuju ke sana.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Latihan Speaker Notes & Antisipasi Pertanyaan Q&A',
+            tool: 'Gemini / PolaAI TTS',
+            description:
+              'Siapkan 5 jawaban ringkas untuk pertanyaan kritis klien/investor (kompetitor, biaya akuisisi, risiko eksekusi) pada slide lampiran (Appendix).',
+            proTip:
+              'Uji durasi baca Speaker Notes menggunakan fitur Text-to-Speech di PolaAI agar presentasi pas di bawah 7 menit.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Pitch Deck Strategist & Business Consultant.
+
+Susun rancangan Pitch Deck 10 Slide yang sangat meyakinkan untuk [Nama Bisnis / Proyek] yang ditujukan kepada [Target Audiens Pitch].
+
+Data Kunci:
+- Masalah yang Dipecahkan: [Masalah Utama]
+- Solusi & Keunggulan Unik: [Solusi Utama]
+- Bukti Traksi / Capaian: [Data Traksi]
+- Tujuan Pitch / Penawaran: [Tujuan Pitch]
+
+Format Output Lengkap:
+1. Rincian Slide 1–10 berisi: Judul Kesimpulan (Action Title) | Maks 3 Poin Isi Ringkas | Rekomendasi Visual / Grafik | Speaker Notes Bahasa Indonesia natural (30–45 detik/slide).
+2. 5 daftar pertanyaan tersulit saat sesi Q&A beserta kerangka jawaban strategisnya.`,
+        defaultVariables: {
+          'Nama Bisnis / Proyek': 'LogiTani — Platform Rantai Pasok Sayur Segar B2B',
+          'Target Audiens Pitch': 'Investor Seed-Stage & Mitra Restoran Jaringan',
+          'Masalah Utama': 'Susut panen petani mencapai 28% dan harga bahan restoran fluktuatif tiap minggu',
+          'Solusi Utama': 'Agregasi langsung dari koperasi tani dengan prediksi permintaan harian berbasis data',
+          'Data Traksi': '42 restoran aktif, GMV Rp 1,2 Miliar/bulan, repeat order 88%',
+          'Tujuan Pitch': 'Pendanaan Rp 3 Miliar untuk perluasan cold-storage dan armada kota kedua',
+        },
+      },
+      {
+        id: 'proposal-tender-klien-b2b',
+        title: 'Deck Proposal Proyek & Tender Klien B2B',
+        subtitle: 'Presentasi ruang lingkup, timeline kerja, dan estimasi ROI klien',
+        description:
+          'Menangkan proyek agensi atau vendor dengan deck proposal yang memetakan pemahaman masalah klien, metodologi kerja, jadwal milestone, dan paket harga transparan.',
+        difficulty: 'Menengah',
+        estimatedTime: '25 menit',
+        toolStack: ['Claude', 'Google Slides / Pitch'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'deck-pitching',
+          caption: 'Pratinjau slide proposal klien B2B berisi ruang lingkup, linimasa minggu-per-minggu, dan opsi investasi.',
+          resolutionLabel: 'Proposal 16:9',
+          highlights: [
+            'Menunjukkan empati mendalam terhadap KPI klien sebelum membahas harga',
+            'Tabel linimasa pengerjaan & deliverable jelas menghindari scope creep',
+            'Opsi 2–3 paket harga berjenjang untuk memudahkan persetujuan manajemen',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Terjemahkan Brief Klien Menjadi Diagnosa & Solusi',
+            tool: 'Claude',
+            description:
+              'Rangkum tujuan bisnis klien, temuan audit singkat, pendekatan teknis, serta indikator keberhasilan (KPI) yang disepakati bersama.',
+            proTip:
+              'Buka presentasi dengan halaman "Pemahaman Kami atas Tantangan Anda" agar klien merasa benar-benar didengarkan.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Susun Linimasa Milestone & Opsi Paket Investasi',
+            tool: 'Google Slides / Pitch',
+            description:
+              'Visualisasikan Gantt chart sederhana berdurasi proyek dan sajikan 2 pilihan paket (Esensial vs Komprehensif) secara sejajar.',
+            proTip:
+              'Tampilkan estimasi pengembalian nilai (ROI atau penghematan jam kerja) tepat sebelum slide harga.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Ekspor PDF Ringan & Lampirkan Ringkasan 1 Halaman',
+            tool: 'Google Slides',
+            description:
+              'Ekspor deck menjadi PDF di bawah 5MB agar mudah diteruskan oleh PIC klien ke direktur melalui WhatsApp/Email.',
+            proTip:
+              'Cantumkan langkah berikutnya (Next Steps) yang jelas di slide terakhir beserta tanggal mulai tercepat.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Senior Account Director & Proposal Strategist.
+
+Susun kerangka Deck Proposal 8 Slide untuk mengajukan layanan [Nama Layanan] kepada calon klien [Profil Klien].
+
+Detail Proyek:
+- Tantangan Klien: [Tantangan Klien]
+- Ruang Lingkup & Deliverable: [Deliverable Utama]
+- Durasi Pengerjaan: [Durasi Proyek]
+- Kisaran Investasi: [Opsi Harga]
+
+Hasilkan struktur Slide 1–8 lengkap dengan narasi singkat, saran tabel/diagram linimasa, dan draf email pengantar pengiriman proposal.`,
+        defaultVariables: {
+          'Nama Layanan': 'Pengembangan Website Perusahaan & Sistem Katalog B2B',
+          'Profil Klien': 'Perusahaan Manufaktur Kemasan Ramah Lingkungan di Surabaya',
+          'Tantangan Klien': 'Situs lama lambat di ponsel dan tim sales kesulitan membagikan katalog spesifikasi terbaru',
+          'Deliverable Utama': 'Desain UI/UX baru, Web Responsif Cepat, Katalog Interaktif + Formulir RFQ',
+          'Durasi Proyek': '6 Minggu (4 Milestone)',
+          'Opsi Harga': 'Paket Core Rp 28 Juta vs Paket Growth Rp 42 Juta',
+        },
+      },
+    ],
+  },
+  {
+    id: 'presentasi-produk',
+    pillarId: 'presentasi-deck',
+    title: 'Presentasi Produk',
+    shortTitle: 'Presentasi Produk',
+    description:
+      'Tampilkan keunggulan produk, demo fitur, dan perbandingan nilai dalam deck presentasi peluncuran maupun sales enablement.',
+    iconName: 'PackageCheck',
+    accentTone: 'rose',
+    roles: [
+      'Digital Marketing',
+      'Content Creator',
+      'Owner UMKM & Bisnis',
+      'Sales & Business Dev',
+      'Desain Grafis',
+      'Copywriter & Strategist',
+      'IT Software Dev',
+    ],
+    samples: [
+      {
+        id: 'deck-peluncuran-produk-baru',
+        title: 'Deck Peluncuran & Demo Produk Baru',
+        subtitle: 'Presentasi fitur berbasis manfaat pengguna & skenario pemakaian nyata',
+        description:
+          'Ubah spesifikasi teknis yang kaku menjadi cerita produk yang hidup: soroti siapa yang terbantu, perbandingan Sebelum/Sesudah memakai produk, dan panduan demo langsung.',
+        difficulty: 'Pemula',
+        estimatedTime: '25 menit',
+        toolStack: ['Gemini / Claude', 'Figma / Canva', 'Gamma'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'deck-produk',
+          caption: 'Pratinjau slide peluncuran produk dengan sorotan 3 pilar manfaat, matriks perbandingan, dan alur demo.',
+          resolutionLabel: 'Product Launch Deck',
+          highlights: [
+            'Menerjemahkan fitur teknis menjadi manfaat emosional & praktis',
+            'Tabel perbandingan jujur vs cara kerja konvensional',
+            'Alur transisi mulus menuju sesi demo produk langsung',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Konversi Spesifikasi Fitur Menjadi Peta Manfaat',
+            tool: 'Gemini / Claude',
+            description:
+              'Gunakan kerangka "Fitur → Cara Kerja → Manfaat Nyata" agar audiens non-teknis langsung paham kenapa produk ini penting.',
+            proTip:
+              'Batasi sorotan utama pada 3 keunggulan pembeda terbesar—terlalu banyak fitur sekaligus justru mengaburkan pesan inti.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Rancang Slide Visual Produk & Matriks Perbandingan',
+            tool: 'Figma / Canva / Gamma',
+            description:
+              'Tampilkan foto/mockup produk berukuran besar dengan callout singkat serta slide perbandingan "Cara Lama vs Cara Baru".',
+            proTip:
+              'Sediakan slide transisi "Mari Lihat Langsung" tepat sebelum beralih ke demo langsung atau video singkat.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Siapkan Slide Penawaran Awal & FAQ Pelanggan',
+            tool: 'Canva / Google Slides',
+            description:
+              'Akhiri deck dengan harga peluncuran, bonus pendaftar awal, serta 4 jawaban FAQ paling umum (garansi, onboarding, dukungan).',
+            proTip:
+              'Sertakan QR Code bersih di slide penutup agar audiens di ruangan bisa langsung mencoba atau mendaftar dari ponsel.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Product Marketing Manager.
+
+Susun Presentasi Peluncuran Produk (9 Slide) untuk memperkenalkan [Nama Produk] kepada [Target Audiens].
+
+Informasi Produk:
+- Kategori & Fungsi Utama: [Fungsi Produk]
+- 3 Fitur Pembeda Terkuat: [Fitur Unggulan]
+- Harga / Skema Paket: [Harga Produk]
+
+Hasilkan:
+1. Rincian 9 Slide (Judul Menarik | Poin Manfaat Singkat | Arahan Visual Mockup/Foto | Naskah Presentasi).
+2. Tabel perbandingan "Cara Lama vs Menggunakan [Nama Produk]".
+3. 4 pertanyaan FAQ pelanggan beserta jawaban singkat yang meyakinkan.`,
+        defaultVariables: {
+          'Nama Produk': 'PolaKas — Aplikasi Kasir & Pembukuan Ringan',
+          'Target Audiens': 'Pemilik kedai kopi, barbershop, dan toko ritel independen',
+          'Fungsi Produk': 'Mencatat transaksi QRIS/tunai sekaligus membuat laporan laba otomatis di HP',
+          'Fitur Unggulan': 'Bisa dipakai offline, rekap HPP otomatis, dan kirim laporan harian ke WhatsApp pemilik',
+          'Harga Produk': 'Gratis untuk 1 gerai dasar, Pro Rp 99.000/bulan',
+        },
+      },
+      {
+        id: 'company-profile-sales-deck',
+        title: 'Company Profile & Katalog Layanan Modern',
+        subtitle: 'Deck perkenalan perusahaan ringkas untuk tim sales & kemitraan',
+        description:
+          'Ganti brosur PDF kuno penuh teks menjadi Company Profile visual 8 slide yang menonjolkan kapabilitas, portofolio unggulan, dan alur kerja sama.',
+        difficulty: 'Pemula',
+        estimatedTime: '20 menit',
+        toolStack: ['Gemini', 'Canva / Google Slides'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'deck-produk',
+          caption: 'Pratinjau deck Company Profile modern berisi profil singkat, kapabilitas layanan, dan portofolio.',
+          resolutionLabel: 'Company Profile',
+          highlights: [
+            'Ringkas hanya 8 slide—cukup dibaca kurang dari 3 menit oleh pengambil keputusan',
+            'Menonjolkan angka kredibilitas (tahun berdiri, proyek selesai, sektor klien)',
+            'Dilengkapi alur onboarding klien dalam 3 langkah sederhana',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Padatkan Sejarah & Nilai Perusahaan ke Narasi Tajam',
+            tool: 'Gemini',
+            description:
+              'Ringkas profil perusahaan menjadi 1 kalimat positioning kuat, 3 angka pembuktian, dan daftar layanan inti yang mudah dipahami.',
+            proTip:
+              'Hindari jargon klise seperti "terbaik dan terpercaya"—ganti dengan bukti konkret seperti jumlah proyek atau SLA layanan.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Susun Slide Portofolio & Cara Kerja Sama',
+            tool: 'Canva / Google Slides',
+            description:
+              'Tampilkan 3 contoh hasil kerja paling relevan beserta alur kerja 3 tahap (Konsultasi → Eksekusi → Serah Terima).',
+            proTip:
+              'Buat 1 slide "Layanan Utama" yang mudah disesuaikan sesuai industri calon klien yang sedang ditemui.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Tambahkan Halaman Kontak Interaktif',
+            tool: 'Canva / Google Slides',
+            description:
+              'Pasang tautan aktif (clickable link) pada alamat email, situs web, dan nomor WhatsApp bisnis sebelum ekspor PDF.',
+            proTip:
+              'Beri nama file profesional seperti `Company-Profile-NamaBrand-2026.pdf` sebelum dikirim.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Corporate Brand Strategist.
+
+Susun teks & tata letak Company Profile 8 Slide untuk perusahaan [Nama Perusahaan] yang bergerak di bidang [Bidang Usaha].
+
+Detail Perusahaan:
+- Layanan / Produk Inti: [Daftar Layanan]
+- Pencapaian & Kredibilitas: [Bukti Kredibilitas]
+- Klien Ideal: [Target Klien]
+
+Berikan rincian lengkap Slide 1–8 beserta rekomendasi foto/ikon pendukung dan kalimat pembuka email perkenalan bisnis.`,
+        defaultVariables: {
+          'Nama Perusahaan': 'Studio Aksara Visual',
+          'Bidang Usaha': 'Agensi Produksi Video Komersial & Motion Graphic',
+          'Daftar Layanan': 'Video Iklan Produk, Motion Graphic Reels, Fotografi Katalog Studio',
+          'Bukti Kredibilitas': 'Berdiri sejak 2021, 120+ proyek selesai untuk 45 brand lokal & nasional',
+          'Target Klien': 'Brand FMCG, skincare, kuliner, dan perusahaan teknologi',
+        },
+      },
+    ],
+  },
+  {
+    id: 'presentasi-bahan-ajar',
+    pillarId: 'presentasi-deck',
+    title: 'Presentasi Bahan Ajar',
+    shortTitle: 'Presentasi Bahan Ajar',
+    description:
+      'Ubah bab buku atau modul pelatihan menjadi slide mengajar visual, interaktif, dan mudah dipahami peserta didik.',
+    iconName: 'BookOpen',
+    accentTone: 'lavender',
+    roles: [
+      'Guru',
+      'Dosen & Trainer',
+      'Mahasiswa',
+      'Content Creator',
+      'IT Support',
+    ],
+    samples: [
+      {
+        id: 'slide-mengajar-interaktif-kurmer',
+        title: 'Slide Mengajar Interaktif Kurikulum Merdeka',
+        subtitle: 'Kurasi materi dari PDF buku paket via NotebookLM → slide visual kelas',
+        description:
+          'Rancang presentasi kelas 10 slide yang memadukan pertanyaan pemantik, penjelasan visual bertahap, mini-kuis diskusi, dan refleksi akhir tanpa membuat siswa mengantuk.',
+        difficulty: 'Pemula',
+        estimatedTime: '20 menit',
+        toolStack: ['NotebookLM', 'Gemini', 'Gamma / Canva Education'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'deck-ajar',
+          caption: 'Pratinjau slide bahan ajar kelas: Pemantik → Peta Konsep → Studi Kasus → Kuis Cepat & Refleksi.',
+          resolutionLabel: 'Slide Kelas 16:9',
+          highlights: [
+            '100% mengacu pada buku teks/kurikulum resmi lewat NotebookLM',
+            'Memuat 2 slide aktivitas diskusi & kuis cepat di tengah sesi',
+            'Font besar & kontras tinggi terbaca jelas dari bangku paling belakang',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Ekstrak Konsep Inti & Contoh Nyata dari Buku Paket',
+            tool: 'NotebookLM',
+            description:
+              'Unggah bab PDF buku ajar ke NotebookLM lalu minta pemetaan 4 konsep utama, istilah penting, dan 1 studi kasus kehidupan sehari-hari.',
+            proTip:
+              'Pastikan definisi kunci di slide tetap persis sama dengan buku teks agar siswa tidak bingung saat ujian.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Susun Alur 10 Slide Interaktif (Bukan Dinding Teks)',
+            tool: 'Gemini',
+            description:
+              'Format materi menjadi: Slide 1 Judul & Tujuan, Slide 2 Pertanyaan Pemantik, Slide 3–6 Penjelasan Visual + Analogi, Slide 7–8 Kuis Diskusi Kelompok, Slide 9 Ringkasan, Slide 10 Refleksi.',
+            proTip:
+              'Gunakan aturan maksimal 5 baris singkat per slide; letakkan penjelasan detail guru di bagian Speaker Notes.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Bangun Visual Slide Ramah Proyektor Kelas',
+            tool: 'Gamma / Canva Education',
+            description:
+              'Generate desain slide dengan latar bersih terang, ukuran teks minimal 24pt, dan ilustrasi diagram jelas agar tetap terbaca meski ruang kelas terang.',
+            proTip:
+              'Sediakan versi PDF ringkas (handout 2 slide per halaman) untuk dibagikan ke siswa setelah jam pelajaran.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Desainer Instruksional & Guru Kreatif Indonesia.
+
+Buat kerangka Presentasi Bahan Ajar Interaktif (10 Slide) untuk mata pelajaran [Mata Pelajaran] jenjang [Jenjang & Kelas] dengan topik [Topik Pelajaran].
+
+Detail Pembelajaran:
+- Durasi Pertemuan: [Durasi Kelas]
+- Tujuan Pembelajaran: [Tujuan Belajar]
+- Sumber Materi Ringkas: [Ringkasan Materi]
+
+Susun output siap eksekusi ke Canva Education / Gamma / Google Slides:
+1. Rincian Slide 1–10 (Judul Slide | Teks Singkat Layar maks 35 kata | Ide Diagram/Ilustrasi | Catatan Mengajar Guru).
+2. 2 pertanyaan kuis pemantik diskusi kelas beserta kunci pembahasannya.
+3. 1 aktivitas refleksi 3 menit di slide penutup.`,
+        defaultVariables: {
+          'Mata Pelajaran': 'Biologi / IPA Terpadu',
+          'Jenjang & Kelas': 'SMA Kelas X (Fase E)',
+          'Topik Pelajaran': 'Ekosistem, Rantai Makanan, dan Keseimbangan Alam',
+          'Durasi Kelas': '2 × 45 menit',
+          'Tujuan Belajar': 'Siswa mampu menjelaskan aliran energi antar tingkat trofik dan menganalisis dampak hilangnya satu spesies',
+          'Ringkasan Materi': 'Produsen, konsumen tingkat I-III, dekomposer, piramida energi, dan studi kasus ekosistem sawah Indonesia',
+        },
+      },
+      {
+        id: 'deck-pelatihan-workshop-sop',
+        title: 'Deck Pelatihan Internal & Workshop SOP',
+        subtitle: 'Materi onboarding karyawan baru atau pelatihan teknis IT langkah demi langkah',
+        description:
+          'Ubah dokumen SOP panjang menjadi presentasi pelatihan praktis lengkap dengan diagram alur, studi kesalahan umum, dan lembar simulasi praktik.',
+        difficulty: 'Pemula',
+        estimatedTime: '20 menit',
+        toolStack: ['NotebookLM', 'Gemini', 'Google Slides'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'deck-ajar',
+          caption: 'Pratinjau slide pelatihan SOP internal dengan diagram alur kerja, perbandingan Benar vs Salah, dan checklist.',
+          resolutionLabel: 'Training Deck',
+          highlights: [
+            'Mengubah dokumen teks SOP panjang menjadi alur visual 4 langkah',
+            'Menampilkan contoh kasus "Yang Harus Dilakukan vs Yang Dihindari"',
+            'Dilengkapi mini-simulasi praktik untuk menguji pemahaman peserta',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Ringkas Dokumen SOP & Kebijakan Internal',
+            tool: 'NotebookLM',
+            description:
+              'Masukkan file PDF SOP atau panduan sistem ke NotebookLM untuk menyaring alur wajib, batas waktu (SLA), dan eskalasi masalah.',
+            proTip:
+              'Kelompokkan prosedur berdasarkan peran peserta agar tidak membuang waktu membahas bagian yang bukan tugas mereka.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Susun Slide Pelatihan Berbasis Skenario Nyata',
+            tool: 'Gemini',
+            description:
+              'Buat 8–10 slide berisi tujuan sesi, diagram alur SOP, 3 kesalahan paling sering terjadi, dan 2 studi kasus latihan.',
+            proTip:
+              'Sisipkan simulasi praktik 10 menit agar peserta langsung mencoba, bukan hanya mendengarkan pasif.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Buat Ringkasan 1 Halaman (Cheat Sheet)',
+            tool: 'Google Slides',
+            description:
+              'Jadikan slide terakhir sebagai ringkasan 1 halaman yang bisa dicetak atau ditempel di grup kerja tim.',
+            proTip:
+              'Tambahkan tanggal pembaruan SOP di pojok bawah slide agar tim selalu mengacu pada versi terbaru.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Corporate Trainer & Technical Writer.
+
+Ubah materi SOP tentang [Topik Pelatihan] menjadi Presentasi Workshop 8 Slide bagi peserta [Target Peserta].
+
+Poin Penting SOP:
+[Ringkasan SOP]
+
+Hasilkan:
+1. Rincian Slide 1–8 (Judul | Poin Utama | Ide Diagram Alur / Tabel Do & Don't | Catatan Fasilitator).
+2. 2 skenario latihan kasus nyata (roleplay/troubleshooting) untuk sesi praktik peserta.
+3. Checklist ringkas 5 poin untuk slide Cheat Sheet penutup.`,
+        defaultVariables: {
+          'Topik Pelatihan': 'Prosedur Penanganan Tiket Gangguan Jaringan & Eskalasi IT Support',
+          'Target Peserta': 'Staf IT Support L1 & Admin Operasional Kantor',
+          'Ringkasan SOP':
+            'Pencatatan tiket maksimal 5 menit, triase prioritas P1-P3, troubleshooting dasar 15 menit, eskalasi ke L2 jika melewati batas waktu',
+        },
+      },
+    ],
+  },
+
+  // =========================================================================
+  // PILLAR 4: DEV & UI/UX LAB
+  // =========================================================================
+  {
+    id: 'vibe-coding-fullstack',
+    pillarId: 'dev-uiux',
+    title: 'Vibe Coding Full-Stack',
+    shortTitle: 'Vibe Coding Full-Stack',
+    description:
+      'Metodologi Dual-Role Vibe Coding: pisahkan peran Arsitek/Analis dan Eksekutor Kode agar aplikasi full-stack minim bug.',
+    iconName: 'Code2',
+    accentTone: 'lilac',
+    roles: ['IT Software Dev', 'IT Support', 'Mahasiswa'],
+    samples: [
+      {
+        id: 'sistem-manajemen-fullstack',
+        title: 'Sistem Manajemen Web App Full-Stack',
+        subtitle: 'Dual-Role Workflow: Arsitek (PRD & Kontrak API) → Eksekutor Kode',
+        description:
+          'Pola paling stabil membangun web app full-stack tanpa kode berantakan: Role 1 merancang PRD, skema database, alur data, dan UI mapping di Gemini/Claude; Role 2 mengeksekusi modular di VS Code / Antigravity / Codex.',
+        difficulty: 'Lanjutan',
+        estimatedTime: '90 menit',
+        toolStack: ['Gemini / Claude (Arsitek)', 'VS Code / Antigravity / Codex (Eksekutor)'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'fullstack-architecture',
+          caption: 'Blueprint arsitektur Dual-Role: PRD → Skema Data → Kontrak API → Komponen UI.',
+          resolutionLabel: 'Arsitektur Full-Stack',
+          highlights: [
+            'PRD & User Story terverifikasi sebelum baris kode pertama ditulis',
+            'Kontrak API & tipe TypeScript sinkron antara Frontend dan Backend',
+            'Eksekusi bertahap per modul agar mudah diuji dan minim regresi',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Role 1 (Arsitek): Kunci PRD, User Flow & UI Mapping',
+            tool: 'Gemini / Claude',
+            description:
+              'Susun dokumen ringkas berisi ruang lingkup MVP, peran pengguna (Admin/Staf), daftar halaman, serta pemetaan aksi tiap tombol di UI.',
+            proTip:
+              'Tulis eksplisit fitur yang "Tidak Masuk MVP" supaya AI eksekutor tidak menambahkan kompleksitas yang tidak diminta.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Role 1 (Arsitek): Finalisasi Skema Database & Kontrak API',
+            tool: 'Gemini / Claude',
+            description:
+              'Minta arsitek menghasilkan definisi tabel relasional/dokumen, payload request/response JSON, kode status error, serta aturan validasi input.',
+            proTip:
+              'Simpan blueprint ini sebagai file `ARCHITECTURE.md` di root proyek agar selalu menjadi sumber kebenaran tunggal.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Role 2 (Eksekutor): Implementasi Bertahap & Verifikasi',
+            tool: 'VS Code / Antigravity / Codex',
+            description:
+              'Berikan `ARCHITECTURE.md` ke coding agent lalu eksekusi berurutan: (1) Setup schema & seed, (2) Endpoint API + tes, (3) UI modular terhubung ke API.',
+            proTip:
+              'Selalu jalankan type-check (`tsc --noEmit`) dan tes skenario utama setiap selesai satu modul sebelum lanjut ke modul berikutnya.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Principal Software Architect & Product Analyst (Role 1: Arsitek).
+
+Saya ingin membangun aplikasi web full-stack: [Nama Sistem] untuk menyelesaikan masalah [Masalah Bisnis].
+
+Spesifikasi Proyek:
+- Tech Stack Target: [Tech Stack]
+- Peran Pengguna (Roles): [Peran Pengguna]
+- Fitur Inti MVP (Maks 5): [Fitur Inti]
+
+Susun dokumen blueprint ` + '`ARCHITECTURE.md`' + ` yang siap dieksekusi oleh Role 2 (Coding Agent di VS Code / Antigravity / Codex):
+1. PRD Ringkas & Batasan Non-MVP (Out of Scope).
+2. Arsitektur Folder & Pemisahan Tanggung Jawab Modul.
+3. Skema Database lengkap dengan tipe data & relasi.
+4. Data Flow & API Contract (Method, Endpoint, Request Body, Response JSON, Validasi Error).
+5. UI Mapping (Halaman → Komponen → Endpoint yang dipanggil).
+6. Urutan Checklist Eksekusi Bertahap (Fase 1 hingga Fase 4) agar minim bug.`,
+        defaultVariables: {
+          'Nama Sistem': 'Sistem Manajemen Inventaris & Pengadaan Multi-Gudang',
+          'Masalah Bisnis': 'Pencatatan barang masuk/keluar antar gudang sering terlambat dan stok minus tidak terdeteksi',
+          'Tech Stack': 'React TypeScript, Tailwind CSS, Express API, PostgreSQL + Drizzle ORM',
+          'Peran Pengguna': 'Admin Pusat, Kepala Gudang, Staf Operasional',
+          'Fitur Inti': 'Master Produk, Mutasi Stok Antar Gudang, Approval PO, Peringatan Stok Minimum, Ekspor Laporan CSV',
+        },
+      },
+      {
+        id: 'aplikasi-kanban-tracking-tim',
+        title: 'Aplikasi Kanban & Tracking Proyek Tim',
+        subtitle: 'Papan kerja interaktif dengan filter prioritas & progres sprint',
+        description:
+          'Bangun aplikasi manajemen tugas kolaboratif dengan pemisahan state murni, aturan transisi status yang teruji, dan UI responsif.',
+        difficulty: 'Menengah',
+        estimatedTime: '60 menit',
+        toolStack: ['Claude (Arsitek)', 'VS Code / Antigravity / Codex'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'saas-kanban',
+          caption: 'Pratinjau papan Kanban 3 kolom dengan progres sprint dan penugasan tim.',
+          resolutionLabel: 'Web App Workspace',
+          highlights: [
+            'Transisi status tugas tervalidasi (Backlog → Dikerjakan → Selesai)',
+            'Filter instan berdasarkan penanggung jawab, prioritas, dan tenggat',
+            'Ringkasan beban kerja tim dengan angka tabular yang presisi',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Definisikan State Machine & Struktur Data Tugas',
+            tool: 'Claude',
+            description:
+              'Rancang interface TypeScript untuk Board, Column, Task, serta pure functions untuk pemindahan kartu dan kalkulasi progres sprint.',
+            proTip:
+              'Pisahkan fungsi logika board ke file utilitas murni agar mudah dibuatkan unit test otomatis.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Bangun Antarmuka Papan & Modal Detail Tugas',
+            tool: 'VS Code / Antigravity / Codex',
+            description:
+              'Eksekusi layout papan responsif, formulir tambah/ubah tugas dengan validasi, serta shortcut keyboard untuk navigasi cepat.',
+            proTip:
+              'Pastikan seluruh aksi bisa dilakukan lewat tombol maupun keyboard (aksesibel) selain drag-and-drop.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Integrasi Persistensi & Pengujian Alur Pengguna',
+            tool: 'VS Code / Antigravity / Codex',
+            description:
+              'Sambungkan state ke backend API atau localStorage, lalu verifikasi skenario tambah → pindah kolom → muat ulang halaman.',
+            proTip:
+              'Tambahkan empty state yang jelas pada kolom kosong supaya tampilan tetap rapi.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Senior Full-Stack Engineer untuk membangun [Nama Aplikasi Kanban].
+
+Kebutuhan Fungsional:
+- Kolom Status: [Daftar Kolom]
+- Atribut Kartu Tugas: [Atribut Kartu]
+- Jenis Penyimpanan Data: [Penyimpanan Data]
+- Target Pengguna: [Tim Pengguna]
+
+Tuliskan rencana teknis & kontrak implementasi:
+1. Interface TypeScript lengkap dan pure helper functions untuk manipulasi kartu + filter.
+2. Struktur komponen React modular (Board, Column, TaskCard, TaskModal, FilterBar).
+3. Kasus uji (unit test & skenario end-to-end) yang wajib lulus sebelum rilis.`,
+        defaultVariables: {
+          'Nama Aplikasi Kanban': 'KerjaRapi Sprint Board',
+          'Daftar Kolom': 'Perencanaan, Sedang Dikerjakan, Review QA, Selesai',
+          'Atribut Kartu': 'Judul, PIC, Prioritas, Tenggat Waktu, Checklist Sub-tugas',
+          'Penyimpanan Data': 'REST API + SQLite/PostgreSQL dengan optimistic update',
+          'Tim Pengguna': 'Tim produk dan agensi digital berisi 5–20 orang',
+        },
+      },
+    ],
+  },
+  {
+    id: 'static-web-mobile',
+    pillarId: 'dev-uiux',
+    title: 'Static Web & Mobile App',
+    shortTitle: 'Static Web & Mobile',
+    description:
+      'Ciptakan situs statis super cepat, portofolio interaktif, hingga web app mobile-first langsung dari satu prompt terstruktur.',
+    iconName: 'Smartphone',
+    accentTone: 'rose',
+    roles: [
+      'IT Software Dev',
+      'UI/UX Designer',
+      'Desain Grafis',
+      'Owner UMKM & Bisnis',
+      'Digital Marketing',
+      'Mahasiswa',
+    ],
+    samples: [
+      {
+        id: 'website-portofolio-cv-interaktif',
+        title: 'Website Portofolio & CV Interaktif',
+        subtitle: 'Personal web responsif dengan studi kasus & mode cetak CV',
+        description:
+          'Bangun situs portofolio pribadi yang bersih, cepat dimuat tanpa backend, dilengkapi filter proyek dan tampilan cetak CV rapi.',
+        difficulty: 'Pemula',
+        estimatedTime: '20 menit',
+        toolStack: ['Gemini Canvas / Claude Artifacts / GPT', 'Tailwind CSS', 'Cloudflare Pages'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'portfolio-cv',
+          caption: 'Pratinjau halaman portofolio minimalis dengan daftar studi kasus & tombol kontak.',
+          resolutionLabel: 'Static Web SPA',
+          highlights: [
+            'Skor kecepatan tinggi (100% statis tanpa ketergantungan server)',
+            'Struktur studi kasus: Tantangan → Peran → Hasil Terukur',
+            'Siap ekspor ke PDF bersih lewat media print CSS',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Susun Materi Profil & Studi Kasus Terukur',
+            tool: 'Gemini Canvas / Claude Artifacts / GPT',
+            description:
+              'Konversi pengalaman kerja mentah menjadi ringkasan profil tajam dan 3 studi kasus dengan metrik dampak nyata.',
+            proTip:
+              'Gunakan rumus "Meningkatkan X sebesar Y% melalui Z" pada setiap proyek agar rekruter langsung menangkap nilai Anda.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Generate & Pratinjau Kode Interaktif Secara Langsung',
+            tool: 'Gemini Canvas / Claude Artifacts',
+            description:
+              'Jalankan Master Prompt di Canvas/Artifacts untuk melihat hasil desain secara real-time, lalu revisi jarak, tipografi, dan responsivitas mobile.',
+            proTip:
+              'Minta dukungan Light/Dark mode serta tombol "Cetak / Unduh CV" berbasis `@media print` dalam satu kali generasi.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Deploy Gratis ke Hosting Statis dengan Domain Kustom',
+            tool: 'Cloudflare Pages / Vercel',
+            description:
+              'Unggah folder build atau sambungkan repositori GitHub untuk mendapatkan HTTPS otomatis dan waktu muat di bawah 1 detik.',
+            proTip:
+              'Lengkapi tag OpenGraph (`og:title`, `og:description`) agar tautan terlihat profesional saat dibagikan di LinkedIn atau WhatsApp.',
+          },
+        ],
+        promptTemplate: `Buat website portofolio & CV interaktif 100% statis (React + Tailwind CSS) dalam Bahasa Indonesia untuk [Nama & Profesi].
+
+Profil Singkat:
+- Fokus Keahlian: [Keahlian Utama]
+- Pengalaman / Latar Belakang: [Ringkasan Pengalaman]
+- 3 Proyek Unggulan: [Daftar Proyek]
+- Gaya Desain: [Gaya Desain]
+
+Persyaratan Teknis & UX:
+1. Layout bersih berfokus pada tipografi, bebas elemen klise berlebihan, responsif di desktop dan ponsel.
+2. Fitur filter kategori proyek, modal detail studi kasus, dan tombol salin email 1-klik.
+3. Tombol "Simpan CV (PDF)" yang memicu tampilan cetak bersih melalui CSS print.
+4. Semua data profil disimpan rapi dalam satu objek konfigurasi agar mudah saya perbarui kapan saja.`,
+        defaultVariables: {
+          'Nama & Profesi': 'Raka Pratama — Product Designer & Frontend Engineer',
+          'Keahlian Utama': 'Design System, React TypeScript, Prototyping, Riset Usability',
+          'Ringkasan Pengalaman': '5 tahun merancang aplikasi fintech dan SaaS B2B di Jakarta',
+          'Daftar Proyek': 'Redesign Aplikasi Kasir UMKM, Design System Bank Digital, Dashboard Logistik Nasional',
+          'Gaya Desain': 'Editorial minimalis modern dengan aksen Ungu #7C3AED',
+        },
+      },
+      {
+        id: 'katalog-mobile-whatsapp',
+        title: 'Katalog Produk Mobile-First & Order WhatsApp',
+        subtitle: 'Web app toko ringkas dengan keranjang belanja otomatis ke WA',
+        description:
+          'Solusi cepat bagi UMKM untuk memiliki katalog web berkecepatan kilat yang langsung menyusun format pesanan rapi ke WhatsApp admin.',
+        difficulty: 'Pemula',
+        estimatedTime: '25 menit',
+        toolStack: ['Gemini Canvas / Claude Artifacts / GPT', 'Tailwind CSS', 'Netlify'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'mobile-catalog',
+          caption: 'Pratinjau katalog toko mobile-first dengan keranjang & tombol kirim pesanan WhatsApp.',
+          resolutionLabel: 'Mobile Web App',
+          highlights: [
+            'Navigasi jempol ramah layar ponsel dengan tombol tambah cepat',
+            'Perhitungan subtotal otomatis dalam format Rupiah (Rp)',
+            'Generasi tautan `wa.me` berisi rincian item, jumlah, dan alamat',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Rapikan Daftar Produk & Varian Harga',
+            tool: 'Gemini Canvas / Claude Artifacts / GPT',
+            description:
+              'Ubah daftar harga mentah menjadi array JSON terstruktur berisi kategori, harga Rupiah, deskripsi singkat, dan status stok.',
+            proTip:
+              'Sertakan label kategori singkat (maks 2 kata) agar tab filter horizontal di layar ponsel tidak terpotong.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Bangun Antarmuka Katalog & Logika Keranjang WA',
+            tool: 'Gemini Canvas / Claude Artifacts',
+            description:
+              'Buat halaman mobile-first dengan pencarian produk, drawer keranjang bawah, dan generator pesan WhatsApp ter-encode rapi (`encodeURIComponent`).',
+            proTip:
+              'Simpan isi keranjang di `localStorage` supaya pesanan pelanggan tidak hilang jika halaman tidak sengaja tertutup.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Uji di Ponsel & Publikasikan Tautan Bio',
+            tool: 'Netlify / Vercel',
+            description:
+              'Deploy situs statis, uji klik tombol pesan WhatsApp dari ponsel Android & iOS, lalu pasang tautannya di bio Instagram/TikTok.',
+            proTip:
+              'Pastikan ukuran gambar produk di bawah 200KB (format WebP/JPG terkompresi) agar katalog cepat dibuka di jaringan seluler.',
+          },
+        ],
+        promptTemplate: `Bangun aplikasi web katalog produk mobile-first (100% client-side React + Tailwind CSS) untuk bisnis [Nama Toko].
+
+Detail Bisnis:
+- Kategori Produk: [Kategori Produk]
+- Nomor WhatsApp Admin (format 628...): [Nomor WA]
+- Jam Operasional & Lokasi: [Lokasi Toko]
+- Metode Pengiriman / Ambil di Tempat: [Opsi Pengiriman]
+
+Fitur Wajib:
+1. Pencarian produk instan dan tab filter kategori.
+2. Keranjang belanja interaktif (tambah/kurang qty, catatan per pesanan, hitung total Rp dengan format tabular).
+3. Formulir singkat nama & alamat yang menyusun teks pesanan terformat rapi dan membukanya lewat tautan WhatsApp resmi.
+4. Data katalog diletakkan pada satu konstanta terpisah agar pemilik toko mudah mengganti harga.`,
+        defaultVariables: {
+          'Nama Toko': 'Dapur Roti Pagi Bandung',
+          'Kategori Produk': 'Roti Sourdough, Pastry, Paket Hampers, Kopi Susu Botol',
+          'Nomor WA': '6281234567890',
+          'Lokasi Toko': 'Bandung, buka setiap hari 07.00 – 19.00 WIB',
+          'Opsi Pengiriman': 'Kurir Instan Kota & Ambil Langsung di Gerai',
+        },
+      },
+    ],
+  },
+  {
+    id: 'uiux-design-upgrade',
+    pillarId: 'dev-uiux',
+    title: 'UI/UX Design & Upgrade',
+    shortTitle: 'UI/UX Design & Upgrade',
+    description:
+      'Audit antarmuka lama, susun sistem desain modern, dan hasilkan prototipe UI siap pakai memakai Google Stitch, v0, atau Lovable.',
+    iconName: 'LayoutDashboard',
+    accentTone: 'lavender',
+    roles: ['UI/UX Designer', 'Desain Grafis', 'IT Software Dev'],
+    samples: [
+      {
+        id: 'redesign-dashboard-saas',
+        title: 'Redesign Dashboard SaaS Modern',
+        subtitle: 'Transformasi antarmuka padat menjadi dashboard bersih berhierarki jelas',
+        description:
+          'Ubah tampilan admin lama yang penuh tabel rapat menjadi dashboard modern bergaya minimalis dengan fokus metrik utama dan keterbacaan tinggi.',
+        difficulty: 'Menengah',
+        estimatedTime: '30 menit',
+        toolStack: ['Google Stitch', 'v0 by Vercel / Lovable', 'Tailwind CSS'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'dashboard-redesign',
+          caption: 'Pratinjau redesign dashboard SaaS dengan sidebar tipis, kartu KPI bersih, dan tabel rapi.',
+          resolutionLabel: 'UI System 1440px',
+          highlights: [
+            'Hierarki visual 60-30-10 dengan kanvas netral dan aksen fokus',
+            'Angka metrik & tabel menggunakan `tabular-nums` sejajar vertikal',
+            'Dukungan penuh Light Mode dan Dark Mode dengan kontras WCAG AA',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Audit Masalah UX & Tetapkan Token Desain',
+            tool: 'Gemini / Claude',
+            description:
+              'Unggah tangkapan layar UI lama untuk mengidentifikasi masalah kontras, kepadatan informasi, dan hierarki tombol utama vs sekunder.',
+            proTip:
+              'Tetapkan aturan "1 Aksi Utama per Halaman" agar pengguna tidak bingung memilih tombol mana yang harus diklik terlebih dahulu.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Eksplorasi Layout & Komponen Inti',
+            tool: 'Google Stitch',
+            description:
+              'Masukkan prompt spesifikasi layout, palet warna, dan hierarki informasi ke Google Stitch untuk menghasilkan rancangan layar resolusi tinggi.',
+            proTip:
+              'Sertakan daftar data nyata (bukan Lorem Ipsum) dalam prompt agar proporsi kolom dan panjang label langsung teruji.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Konversi ke Kode Interaktif & Poles Micro-Interaction',
+            tool: 'v0 by Vercel / Lovable',
+            description:
+              'Bangun prototipe React + Tailwind yang bisa diklik, lengkapi state kosong (empty state), loading skeleton, dan perilaku responsif tablet/mobile.',
+            proTip:
+              'Periksa konsistensi radius sudut (`rounded-lg` untuk tombol, `rounded-xl` untuk kartu) di seluruh komponen.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Staff Product Designer yang fokus pada aplikasi produktivitas B2B.
+
+Saya ingin melakukan redesign halaman dashboard [Nama Dashboard] agar jauh lebih bersih, modern, dan mudah dipindai dalam 5 detik.
+
+Konteks Saat Ini:
+- Masalah UI Lama: [Masalah UI Lama]
+- 4 Metrik Paling Penting: [Metrik Utama]
+- Aksi Harian Pengguna: [Aksi Utama]
+- Sistem Warna & Font: [Warna & Font]
+
+Hasilkan spesifikasi UI siap pakai untuk Google Stitch / v0 by Vercel / Lovable:
+1. Arsitektur informasi (Sidebar, Top Bar, Area Konten Utama, Panel Samping jika relevan).
+2. Spesifikasi komponen lengkap (ukuran spasi, radius, kontras Light/Dark Mode, serta aturan tabular-nums).
+3. Prompt desain terstruktur (Bahasa Inggris & Indonesia) yang bisa langsung saya tempel ke Google Stitch atau v0.`,
+        defaultVariables: {
+          'Nama Dashboard': 'Dashboard Operasional & Analitik Penjualan SaaS',
+          'Masalah UI Lama': 'Terlalu banyak warna mencolok, tabel sulit dibaca, dan tidak ada hierarki aksi',
+          'Metrik Utama': 'Pendapatan Bulan Ini, Pelanggan Aktif, Tingkat Retensi, Tiket Terbuka',
+          'Aksi Utama': 'Memantau tren harian, memfilter transaksi, dan mengekspor laporan',
+          'Warna & Font': 'Sidebar #523596, Kanvas #FFFFFF, Inspektor #F6F4FF, Aksen #7C3AED, Font Poppins & JetBrains Mono',
+        },
+      },
+      {
+        id: 'audit-upgrade-checkout',
+        title: 'Audit & Upgrade Halaman Checkout E-Commerce',
+        subtitle: 'Kurangi drop-off keranjang dengan alur pembayaran 1 layar',
+        description:
+          'Evaluasi friksi formulir checkout dan rancang ulang alur ringkasan pesanan yang transparan serta ramah pengguna ponsel Indonesia.',
+        difficulty: 'Menengah',
+        estimatedTime: '25 menit',
+        toolStack: ['Google Stitch', 'v0 by Vercel / Lovable'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'checkout-upgrade',
+          caption: 'Pratinjau halaman checkout 2 kolom dengan metode pembayaran lokal (QRIS/VA) & ringkasan transparan.',
+          resolutionLabel: 'Conversion UX',
+          highlights: [
+            'Formulir alamat ringkas dengan validasi kesalahan seketika',
+            'Pilihan pembayaran lokal Indonesia (QRIS, Virtual Account, E-Wallet)',
+            'Ringkasan total biaya transparan tanpa biaya tersembunyi',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Identifikasi Titik Friksi Formulir Checkout',
+            tool: 'Google Stitch / Gemini',
+            description:
+              'Pangkas kolom formulir yang tidak perlu dan kelompokkan input menjadi 3 blok logis: Pengiriman, Metode Bayar, dan Ringkasan.',
+            proTip:
+              'Tampilkan estimasi ongkos kirim dan kode promo sebelum tahap akhir agar pembeli tidak kaget saat melihat total bayar.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Rancang Varian Layout Desktop & Mobile Sticky CTA',
+            tool: 'Google Stitch',
+            description:
+              'Buat tata letak 2 kolom di desktop (Formulir 65% + Ringkasan 35%) dan 1 kolom ringkas di mobile dengan ringkasan yang dapat diperluas.',
+            proTip:
+              'Pastikan tinggi tombol bayar mobile minimal 48px dengan label eksplisit seperti "Bayar Rp 245.000".',
+          },
+          {
+            stepNumber: 3,
+            title: 'Implementasi Prototipe Interaktif dengan Validasi Nyata',
+            tool: 'v0 by Vercel / Lovable',
+            description:
+              'Tambahkan interaksi pilih kurir, terapkan voucher diskon, dan pesan error ramah jika nomor ponsel atau alamat belum lengkap.',
+            proTip:
+              'Sertakan indikator keamanan transaksi yang tenang (ikon gembok + teks singkat), bukan banner mencolok yang mengganggu.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Conversion Rate Optimization (CRO) & UX Designer.
+
+Rancang ulang halaman checkout untuk toko online [Jenis Toko] agar meningkatkan penyelesaian pembayaran bagi pelanggan [Profil Pembeli].
+
+Detail Transaksi:
+- Metode Pembayaran Lokal: [Metode Pembayaran]
+- Opsi Pengiriman: [Opsi Kurir]
+- Keluhan Pengguna Saat Ini: [Keluhan Checkout]
+
+Berikan:
+1. Daftar 5 perbaikan UX prioritas beserta alasan psikologisnya.
+2. Struktur wireframe komponen untuk desktop (2 kolom) dan mobile.
+3. Prompt siap pakai untuk Google Stitch / v0 by Vercel / Lovable lengkap dengan state validasi formulir.`,
+        defaultVariables: {
+          'Jenis Toko': 'Brand Fashion & Aksesoris Lokal',
+          'Profil Pembeli': 'Pembeli mobile usia 20–38 tahun di Indonesia',
+          'Metode Pembayaran': 'QRIS Instan, BCA/Mandiri Virtual Account, GoPay, OVO',
+          'Opsi Kurir': 'Reguler (2–3 hari), Next Day, dan Instan Same-Day',
+          'Keluhan Checkout': 'Terlalu banyak langkah pindah halaman dan kolom voucher tersembunyi',
+        },
+      },
+    ],
+  },
+
+  // =========================================================================
+  // PILLAR 5: WORK, FINANCE & EDU
+  // =========================================================================
+  {
+    id: 'tugas-harian-excel',
+    pillarId: 'work-finance-edu',
+    title: 'Tugas Harian & Excel',
+    shortTitle: 'Tugas Harian & Excel',
+    description:
+      'Otomatisasi administrasi kantor, rumus Excel kompleks, penomoran surat otomatis, dan kalkulator bisnis siap pakai.',
+    iconName: 'Table2',
+    accentTone: 'lilac',
+    roles: [
+      'Admin & Operasional',
+      'Owner UMKM & Bisnis',
+      'Akuntan',
+      'Finance',
+      'Sales & Business Dev',
+      'IT Support',
+      'Sosmed Analis',
+      'Guru',
+      'Dosen & Trainer',
+      'Mahasiswa',
+    ],
+    samples: [
+      {
+        id: 'master-excel-surat-masuk-keluar',
+        title: 'Master Excel Surat Masuk/Keluar',
+        subtitle: 'Sistem agenda surat kantor dengan penomoran otomatis & pencarian cepat',
+        description:
+          'Buat buku agenda surat masuk dan keluar bebas salah ketik lengkap dengan rumus nomor surat otomatis, dropdown kategori, dan dasbor rekap bulanan.',
+        difficulty: 'Pemula',
+        estimatedTime: '20 menit',
+        toolStack: ['Gemini', 'Microsoft Excel / Google Sheets', 'Apps Script'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'excel-surat',
+          caption: 'Pratinjau tabel agenda surat masuk/keluar dengan penomoran otomatis dan status disposisi.',
+          resolutionLabel: 'Template Spreadsheet',
+          highlights: [
+            'Rumus nomor surat otomatis berformat `001/ADM/XI/2026`',
+            'Validasi data dropdown untuk unit tujuan dan status disposisi',
+            'Kotak pencarian surat instan memakai fungsi `FILTER` dinamis',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Rancang Struktur Sheet & Format Kode Surat',
+            tool: 'Gemini',
+            description:
+              'Susun 3 lembar kerja rapi: `Surat_Masuk`, `Surat_Keluar`, dan `Referensi_Kode` agar kode divisi dan bulan Romawi selalu konsisten.',
+            proTip:
+              'Gunakan Excel Table (`Ctrl + T`) supaya rumus otomatis menyalin ke bawah setiap kali baris surat baru ditambahkan.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Pasang Rumus Nomor Otomatis & Rekap Status',
+            tool: 'Microsoft Excel / Google Sheets',
+            description:
+              'Terapkan rumus `TEXT`, `ROMAN`, `COUNTIF`, dan `XLOOKUP` untuk men-generate nomor surat keluar otomatis serta menghitung surat yang belum didisposisi.',
+            proTip:
+              'Gunakan Conditional Formatting lembut (hijau/amber) pada kolom Status Disposisi agar surat mendesak langsung terlihat.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Tambahkan Tautan Arsip PDF & Pencarian Cepat',
+            tool: 'Google Sheets / Apps Script',
+            description:
+              'Sediakan kolom tautan Google Drive untuk pindaian PDF surat serta satu panel pencarian di bagian atas sheet.',
+            proTip:
+              'Kunci (Protect Range) kolom yang berisi rumus otomatis agar tidak sengaja terhapus oleh staf administrasi lain.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Konsultan Administrasi Perkantoran & Pakar Microsoft Excel / Google Sheets.
+
+Buatkan rancangan lengkap Master Spreadsheet "Agenda Surat Masuk & Surat Keluar" untuk [Nama Instansi / Perusahaan].
+
+Ketentuan Penomoran & Alur:
+- Format Nomor Surat Keluar: [Format Nomor Surat]
+- Daftar Kode Divisi / Unit: [Kode Divisi]
+- Status Tindak Lanjut: [Daftar Status]
+- Aplikasi Target: [Excel atau Google Sheets]
+
+Berikan output siap praktik:
+1. Susunan kolom lengkap (A sampai K) untuk sheet Surat Masuk, Surat Keluar, dan Rekap Bulanan.
+2. Rumus exact siap salin (dalam sintaks koma maupun titik koma) untuk nomor surat otomatis, konversi bulan Romawi, dan rekap jumlah per status.
+3. Rumus kotak pencarian cepat berdasarkan perihal atau pengirim surat.`,
+        defaultVariables: {
+          'Nama Instansi / Perusahaan': 'PT Sinergi Karya Mandiri',
+          'Format Nomor Surat': '001/[Kode Divisi]/SKM/[Bulan Romawi]/[Tahun]',
+          'Kode Divisi': 'ADM (Administrasi), HRD (SDM), FIN (Keuangan), OPS (Operasional)',
+          'Daftar Status': 'Menunggu Disposisi, Diproses, Selesai, Diarsipkan',
+          'Excel atau Google Sheets': 'Microsoft Excel 365 & kompatibel Google Sheets',
+        },
+      },
+      {
+        id: 'kalkulator-hpp-margin-bisnis',
+        title: 'Kalkulator HPP & Margin Bisnis',
+        subtitle: 'Hitung biaya bahan, kemasan, potongan marketplace & harga jual ideal',
+        description:
+          'Pastikan setiap produk yang dijual benar-benar untung dengan memperhitungkan biaya bahan baku, tenaga kerja, kemasan, dan komisi platform secara presisi.',
+        difficulty: 'Pemula',
+        estimatedTime: '20 menit',
+        toolStack: ['Gemini / ChatGPT', 'Microsoft Excel / Google Sheets'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'excel-hpp',
+          caption: 'Pratinjau kalkulator HPP, simulasi potongan biaya admin marketplace, dan margin bersih.',
+          resolutionLabel: 'Model HPP & Margin',
+          highlights: [
+            'Perhitungan otomatis biaya resep/BOM per satuan porsi atau unit',
+            'Simulasi harga jual Offline vs Marketplace (biaya admin + promo)',
+            'Peringatan otomatis jika margin bersih turun di bawah target 25%',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Pecah Komponen Biaya Variabel & Overhead',
+            tool: 'Gemini / ChatGPT',
+            description:
+              'Kelompokkan seluruh biaya produksi menjadi Bahan Utama, Kemasan, Biaya Operasional per Unit, dan Komisi Marketplace.',
+            proTip:
+              'Selalu masukkan faktor penyusutan bahan (waste 5–10%) pada produk makanan agar HPP tidak terlalu optimistis.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Susun Tabel Rumus Margin & Markup Anti-Rugi',
+            tool: 'Microsoft Excel / Google Sheets',
+            description:
+              'Gunakan rumus harga jual berbasis margin target (`=HPP / (1 - TargetMargin - KomisiMarketplace)`) agar laba bersih tetap terjaga meski ada biaya admin.',
+            proTip:
+              'Bedakan dengan tegas antara "Markup" dan "Margin"—banyak bisnis merugi karena salah memasukkan persentase komisi platform.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Buat Simulasi Paket Bundling & Diskon',
+            tool: 'Microsoft Excel / Google Sheets',
+            description:
+              'Tambahkan tabel What-If untuk menguji seberapa besar diskon maksimal yang masih aman diberikan saat kampanye tanggal kembar.',
+            proTip:
+              'Format semua nilai mata uang dengan Accounting/Rupiah dan gunakan `tabular-nums` agar selisih ribuan mudah dibandingkan.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Analis Bisnis UMKM & Spesialis Pemodelan Excel.
+
+Buatkan template "Kalkulator HPP, Harga Jual & Margin Bersih" untuk bisnis [Jenis Bisnis] dengan produk contoh [Contoh Produk].
+
+Parameter Bisnis:
+- Target Margin Bersih Minimum: [Target Margin]
+- Kanal Penjualan & Estimasi Biaya Admin: [Kanal & Komisi]
+- Komponen Kemasan & Operasional: [Biaya Tambahan]
+
+Susun output lengkap:
+1. Struktur 3 tabel (Database Harga Bahan, Lembar HPP per Produk, dan Simulasi Harga per Kanal Penjualan).
+2. Rumus Excel presisi untuk menghitung HPP per unit, Harga Jual Rekomendasi per kanal, Laba Bersih (Rp), dan Margin Bersih (%).
+3. Rumus indikator otomatis "AMAN" / "MARGIN TIPIS" / "RUGI" serta batas diskon maksimal.`,
+        defaultVariables: {
+          'Jenis Bisnis': 'Kuliner Minuman Kopi & Camilan Kemasan',
+          'Contoh Produk': 'Kopi Susu Gula Aren Botol 500ml',
+          'Target Margin': '35% laba bersih setelah semua biaya',
+          'Kanal & Komisi': 'Jual Langsung (0%), GoFood/GrabFood (20%), Shopee/Tokopedia (8.5%)',
+          'Biaya Tambahan': 'Botol, stiker label, segel, es/listrik, dan biaya tenaga kerja per botol',
+        },
+      },
+      {
+        id: 'pencatatan-kas-sederhana',
+        title: 'Pencatatan Kas Sederhana',
+        subtitle: 'Buku kas masuk & keluar harian otomatis dengan saldo berjalan dan rekap kategori',
+        description:
+          'Kelola arus uang harian toko, UMKM, maupun kas kecil kantor dengan tabel buku kas anti-selisih lengkap dengan rumus saldo berjalan, kategori pos biaya, dan ringkasan bulanan otomatis.',
+        difficulty: 'Pemula',
+        estimatedTime: '15 menit',
+        toolStack: ['Gemini', 'Google Sheets / Excel', 'Data Validation'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'finance-cashflow',
+          caption: 'Pratinjau buku kas sederhana harian dengan kolom Masuk, Keluar, Saldo Berjalan, dan rekap otomatis.',
+          resolutionLabel: 'Buku Kas Harian',
+          highlights: [
+            'Rumus saldo berjalan otomatis tanpa harus menyalin manual tiap baris',
+            'Dropdown kategori pemasukan & pengeluaran agar rekap bulanan konsisten',
+            'Peringatan visual saat saldo kas mendekati batas minimum operasional',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Tetapkan Daftar Pos Pemasukan, Pengeluaran & Metode Bayar',
+            tool: 'Gemini',
+            description:
+              'Buat daftar singkat kategori kas (Penjualan Tunai, QRIS, Belanja Bahan, Listrik, Operasional) agar setiap transaksi tercatat dengan label seragam.',
+            proTip:
+              'Batasi jumlah kategori maksimal 8–10 pos inti supaya staf kasir atau admin tidak bingung saat menginput harian.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Bangun Tabel Kas Harian & Rumus Saldo Berjalan',
+            tool: 'Google Sheets / Excel',
+            description:
+              'Gunakan rumus `=IF(AND(E5="",F5=""),"",G4+E5-F5)` pada kolom Saldo sehingga baris kosong tetap bersih dan saldo langsung terhitung begitu nominal dimasukkan.',
+            proTip:
+              'Pasang Data Validation (Dropdown) pada kolom Kategori dan Metode Pembayaran untuk menghindari salah ketik yang merusak rumus `SUMIF`.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Buat Kartu Ringkasan & Rekonsiliasi Tutup Hari',
+            tool: 'Google Sheets / Excel',
+            description:
+              'Tambahkan panel ringkasan di bagian atas berisi Total Kas Masuk, Total Kas Keluar, Saldo Akhir, serta kolom selisih cek fisik uang tunai.',
+            proTip:
+              'Lakukan pengecekan saldo fisik vs catatan spreadsheet tiap akhir hari (tutup kasir) agar selisih kecil segera ketemu.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Konsultan Administrasi & Spesialis Spreadsheet UMKM Indonesia.
+
+Buatkan template lengkap "Buku Pencatatan Kas Sederhana" untuk kebutuhan [Jenis Usaha / Unit] dengan saldo awal kas sebesar [Saldo Awal Kas].
+
+Ketentuan Pencatatan:
+- Kategori Pemasukan & Pengeluaran Utama: [Daftar Kategori Kas]
+- Metode Pembayaran yang Dipakai: [Metode Pembayaran]
+- Periode Rekap Laporan: [Periode Rekap]
+
+Berikan panduan dan rumus siap pakai:
+1. Struktur kolom lengkap (Tanggal, Kode Bukti, Uraian, Kategori, Metode, Kas Masuk, Kas Keluar, Saldo Berjalan).
+2. Rumus saldo berjalan otomatis yang tetap kosong jika baris belum diisi, plus rumus ` + '`SUMIF`' + ` untuk rekap per kategori dan per metode bayar.
+3. Blok cek rekonsiliasi saldo fisik vs saldo sistem beserta status otomatis "SESUAI" / "ADA SELISIH".`,
+        defaultVariables: {
+          'Jenis Usaha / Unit': 'Kedai Kopi & Roti Harian (Outlet Utama)',
+          'Saldo Awal Kas': 'Rp 5.000.000 (modal kembalian & kas operasional)',
+          'Daftar Kategori Kas': 'Penjualan Harian, Pembelian Bahan Baku, Kemasan, Listrik & Air, Gaji Harian, Lain-Lain',
+          'Metode Pembayaran': 'Tunai Laci Kasir, QRIS, Transfer Bank BCA',
+          'Periode Rekap': 'Harian (tutup kasir) dan ringkasan bulanan otomatis',
+        },
+      },
+    ],
+  },
+  {
+    id: 'keuangan-akuntansi',
+    pillarId: 'work-finance-edu',
+    title: 'Keuangan & Akuntansi',
+    shortTitle: 'Keuangan & Akuntansi',
+    description:
+      'Penyusunan laporan laba rugi standar, analisis rasio arus kas, serta ringkasan eksekutif keuangan yang mudah dipahami.',
+    iconName: 'Calculator',
+    accentTone: 'rose',
+    roles: ['Akuntan', 'Finance', 'Owner UMKM & Bisnis', 'Admin & Operasional'],
+    samples: [
+      {
+        id: 'laporan-laba-rugi-analisis-kas',
+        title: 'Laporan Laba Rugi & Dashboard Analisis Kas',
+        subtitle: 'Rekap jurnal transaksi menjadi Laba Rugi bulanan & insight arus kas',
+        description:
+          'Ubah catatan kas harian mentah menjadi Laporan Laba Rugi (P&L) terstruktur lengkap dengan pemetaan akun (COA), rasio kesehatan kas, dan narasi evaluasi bulanan.',
+        difficulty: 'Menengah',
+        estimatedTime: '30 menit',
+        toolStack: ['Gemini', 'Google Sheets / Excel', 'Looker Studio'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'finance-pnl',
+          caption: 'Pratinjau Laporan Laba Rugi bulanan beserta grafik tren pendapatan dan beban operasional.',
+          resolutionLabel: 'Laporan P&L & Kas',
+          highlights: [
+            'Struktur Chart of Accounts (COA) rapi sesuai praktik akuntansi UMKM',
+            'Perhitungan otomatis Laba Kotor, EBITDA, Laba Bersih, dan Burn Rate',
+            'Ringkasan narasi manajemen 3 poin untuk pengambilan keputusan cepat',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Standarisasi Chart of Accounts (COA) & Klasifikasi Transaksi',
+            tool: 'Gemini',
+            description:
+              'Petakan pos pemasukan dan pengeluaran ke kode akun baku (4000 Pendapatan, 5000 HPP, 6000 Beban Operasional) agar laporan konsisten tiap bulan.',
+            proTip:
+              'Pisahkan transaksi "Prive / Penarikan Pemilik" dan "Pembelian Aset" dari Beban Operasional agar laba usaha tidak terdistorsi.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Bangun Sheet Laba Rugi Dinamis dengan SUMIFS',
+            tool: 'Google Sheets / Excel',
+            description:
+              'Hubungkan sheet Jurnal Kas ke Laporan Laba Rugi bulanan menggunakan `SUMIFS` sehingga angka langsung terbarui saat transaksi baru dicatat.',
+            proTip:
+              'Tambahkan kolom "% terhadap Pendapatan" (Common-Size Analysis) untuk langsung mendeteksi pos biaya yang membengkak.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Visualisasi Tren Kas & Ringkasan Eksekutif',
+            tool: 'Looker Studio / Gemini',
+            description:
+              'Tampilkan perbandingan Pendapatan vs Beban per bulan dan minta Gemini menulis ringkasan eksekutif 1 halaman beserta rekomendasi efisiensi.',
+            proTip:
+              'Selalu bandingkan Laba Bersih dengan Saldo Kas Aktual untuk memantau piutang pelanggan yang belum tertagih.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Konsultan Keuangan & Akuntan Manajerial Indonesia.
+
+Saya ingin menyusun sistem "Laporan Laba Rugi (P&L) & Dashboard Analisis Kas" bulanan untuk perusahaan [Jenis Usaha] dengan skala omzet [Skala Omzet].
+
+Kebutuhan Laporan:
+- Sumber Data: [Sumber Transaksi]
+- Periode Evaluasi: [Periode Laporan]
+- Indikator Utama yang Dipantau: [Rasio Keuangan]
+
+Susun keluaran komprehensif:
+1. Daftar Chart of Accounts (COA) ringkas yang sesuai standar SAK EMKM.
+2. Struktur tabel Laporan Laba Rugi bulanan lengkap dengan rumus ` + '`SUMIFS`' + ` untuk menghubungkan sheet Jurnal Kas.
+3. Rumus analisis rasio (Gross Profit Margin, Net Profit Margin, Operating Expense Ratio, dan Cash Runway).
+4. Template ringkasan eksekutif 5 menit untuk rapat evaluasi bulanan bersama pemilik usaha.`,
+        defaultVariables: {
+          'Jenis Usaha': 'Agensi Kreatif & Produksi Digital',
+          'Skala Omzet': 'Rp 150 juta – Rp 500 juta per bulan',
+          'Sumber Transaksi': 'Mutasi rekening bank bisnis, kas kecil, dan catatan invoice klien',
+          'Periode Laporan': 'Bulanan & perbandingan kuartalan (QoQ)',
+          'Rasio Keuangan': 'Gross Margin, Net Margin, Rasio Gaji terhadap Omzet, dan Cash Runway (bulan)',
+        },
+      },
+      {
+        id: 'proyeksi-arus-kas-bep',
+        title: 'Proyeksi Arus Kas 12 Bulan & Break-Even',
+        subtitle: 'Simulasi skenario optimis, moderat, dan konservatif untuk rencana bisnis',
+        description:
+          'Susun model proyeksi arus kas 1 tahun ke depan dan hitung titik impas (Break-Even Point) sebelum menambah cabang, karyawan, atau alat produksi baru.',
+        difficulty: 'Menengah',
+        estimatedTime: '35 menit',
+        toolStack: ['Claude', 'Microsoft Excel', 'Executive Summary'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'finance-cashflow',
+          caption: 'Pratinjau proyeksi arus kas 12 bulan dengan garis titik impas (BEP) dan saldo minimum aman.',
+          resolutionLabel: 'Proyeksi 12 Bulan',
+          highlights: [
+            'Perhitungan BEP dalam satuan unit terjual maupun nominal Rupiah',
+            'Simulasi 3 skenario pertumbuhan dengan 1 sel pengatur asumsi',
+            'Deteksi dini bulan dengan potensi defisit kas (cash crunch)',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Tetapkan Asumsi Pertumbuhan & Biaya Tetap',
+            tool: 'Claude',
+            description:
+              'Pisahkan seluruh asumsi bisnis (harga rata-rata, volume bulanan, sewa, gaji, cicilan) pada satu panel Asumsi di bagian atas spreadsheet.',
+            proTip:
+              'Jangan pernah menulis angka keras (hardcode) di dalam rumus proyeksi—selalu referensikan ke sel panel Asumsi.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Bangun Model Arus Kas Masuk/Keluar & Rumus BEP',
+            tool: 'Microsoft Excel',
+            description:
+              'Hitung Saldo Awal, Kas Masuk Operasional, Kas Keluar Tetap & Variabel, Saldo Akhir, serta titik impas (`Biaya Tetap / Contribution Margin`).',
+            proTip:
+              'Perhitungkan jeda pembayaran piutang (mis. termin 30 hari) agar proyeksi kas mencerminkan uang tunai yang benar-benar diterima.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Uji Stres Skenario Konservatif',
+            tool: 'Claude / Excel',
+            description:
+              'Simulasikan penurunan penjualan 20% untuk memastikan dana cadangan (buffer kas) minimal mampu menutup 3 bulan biaya tetap.',
+            proTip:
+              'Tandai otomatis bulan dengan Saldo Akhir di bawah batas aman menggunakan warna peringatan yang jelas.',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Financial Planner & Modeler untuk rencana ekspansi bisnis [Nama Rencana Ekspansi].
+
+Data Awal Bisnis:
+- Modal Awal / Saldo Kas Saat Ini: [Saldo Kas Awal]
+- Biaya Tetap Bulanan (Fixed Cost): [Biaya Tetap]
+- Rata-Rata Harga Jual & Biaya Variabel per Unit: [Harga & Biaya Variabel]
+- Target Pertumbuhan Bulanan: [Asumsi Pertumbuhan]
+
+Buatkan panduan & model spreadsheet:
+1. Perhitungan rinci Break-Even Point (BEP Unit & BEP Rupiah) lengkap dengan penjelasannya.
+2. Struktur tabel Proyeksi Arus Kas 12 Bulan (Bulan 1–12) dengan rumus Excel yang saling terhubung.
+3. Tabel perbandingan 3 skenario (Konservatif, Moderat, Optimis) beserta rekomendasi cadangan kas minimum.`,
+        defaultVariables: {
+          'Nama Rencana Ekspansi': 'Pembukaan Cabang Kedua Kedai Kopi & Roastery',
+          'Saldo Kas Awal': 'Rp 180.000.000',
+          'Biaya Tetap': 'Rp 32.000.000 / bulan (sewa, 4 barista, listrik, internet)',
+          'Harga & Biaya Variabel': 'Harga rata-rata Rp 28.000, biaya variabel Rp 10.500 per transaksi',
+          'Asumsi Pertumbuhan': '8% per bulan pada 6 bulan pertama, lalu stabil di 5%',
+        },
+      },
+    ],
+  },
+  {
+    id: 'asisten-guru',
+    pillarId: 'work-finance-edu',
+    title: 'Asisten Guru',
+    shortTitle: 'Asisten Guru',
+    description:
+      'Susun Modul Ajar Kurikulum Merdeka, bank soal HOTS terkurasi sumber, dan rubrik penilaian objektif secara cepat.',
+    iconName: 'GraduationCap',
+    accentTone: 'lavender',
+    roles: ['Guru', 'Dosen & Trainer', 'Mahasiswa'],
+    samples: [
+      {
+        id: 'modul-ajar-bank-soal-hots',
+        title: 'Pembuatan Modul Ajar & Bank Soal HOTS',
+        subtitle: 'Kurasi materi PDF kurikulum di NotebookLM → penyusunan soal & rubrik di Gemini',
+        description:
+          'Alur kerja akurat berbasis sumber resmi: unggah buku teks atau capaian pembelajaran ke NotebookLM agar bebas halusinasi, lalu susun Modul Ajar dan soal HOTS (C4–C6) siap pakai di Gemini.',
+        difficulty: 'Pemula',
+        estimatedTime: '25 menit',
+        toolStack: ['NotebookLM', 'Gemini', 'Google Docs / Quizizz'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'edu-modul',
+          caption: 'Pratinjau Modul Ajar Kurikulum Merdeka lengkap dengan kisi-kisi soal HOTS (C4–C6) & kunci jawaban.',
+          resolutionLabel: 'Perangkat Ajar',
+          highlights: [
+            '100% mengacu pada PDF buku teks & CP resmi yang diunggah ke NotebookLM',
+            'Soal HOTS berbasis studi kasus kontekstual (Level Kognitif C4–C6)',
+            'Dilengkapi kunci jawaban, pembahasan, dan rubrik penilaian terstruktur',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Kurasi Buku Teks & Capaian Pembelajaran (CP)',
+            tool: 'NotebookLM',
+            description:
+              'Unggah PDF buku paket Kemendikbud, silabus, atau catatan materi ke NotebookLM, lalu minta rangkuman konsep inti beserta sitasi halaman aslinya.',
+            proTip:
+              'Menggunakan NotebookLM memastikan materi dan definisi ilmiah tetap setia pada kurikulum resmi tanpa karangan bebas.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Susun Modul Ajar, Aktivitas Kelas & Bank Soal HOTS',
+            tool: 'Gemini',
+            description:
+              'Masukkan rangkuman terkurasi ke Master Prompt di Gemini untuk menyusun skenario pembelajaran terdiferensiasi dan soal penalaran tingkat tinggi (C4–C6).',
+            proTip:
+              'Minta stimulus soal berbentuk data tabel, kasus sehari-hari, atau grafik singkat agar benar-benar melatih daya analisis siswa.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Format ke Lembar Kerja & Kuis Interaktif',
+            tool: 'Google Docs / Quizizz',
+            description:
+              'Salin Modul Ajar ke Google Docs untuk dicetak dan ekspor tabel soal pilihan ganda ke format spreadsheet unggahan Quizizz/Google Forms.',
+            proTip:
+              'Sertakan 1 pertanyaan pemantik ringan di awal kelas untuk memetakan pemahaman awal siswa (asesmen diagnostik).',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Pengembang Kurikulum & Guru Penggerak Indonesia yang ahli menyusun perangkat ajar Kurikulum Merdeka.
+
+Berdasarkan ringkasan materi terkurasi dari NotebookLM tentang topik [Topik Materi] untuk jenjang [Jenjang & Kelas] (mata pelajaran [Mata Pelajaran]), susun paket lengkap berikut:
+
+Parameter Pembelajaran:
+- Alokasi Waktu: [Alokasi Waktu]
+- Tujuan Pembelajaran (TP): [Tujuan Pembelajaran]
+- Jumlah Soal HOTS: [Jumlah Soal]
+
+Format Output:
+1. Modul Ajar Ringkas: Identitas, Pemahaman Bermakna, Pertanyaan Pemantik, serta Langkah Pembelajaran (Pendahuluan, Inti terdiferensiasi, Penutup).
+2. Kisi-Kisi & Bank Soal HOTS (Level Kognitif C4 Menganalisis, C5 Mengevaluasi, C6 Mencipta) berbasis stimulus kasus nyata Indonesia.
+3. Kunci Jawaban, Pembahasan Singkat, dan Rubrik Penskoran siap pakai.`,
+        defaultVariables: {
+          'Topik Materi': 'Perubahan Iklim & Energi Terbarukan di Lingkungan Sekitar',
+          'Jenjang & Kelas': 'SMP Kelas VIII (Fase D)',
+          'Mata Pelajaran': 'Ilmu Pengetahuan Alam (IPA)',
+          'Alokasi Waktu': '2 × 40 menit (1 Pertemuan)',
+          'Tujuan Pembelajaran': 'Peserta didik mampu menganalisis dampak konsumsi energi fosil dan merancang solusi hemat energi di sekolah',
+          'Jumlah Soal': '5 soal pilihan ganda kompleks + 2 soal uraian studi kasus',
+        },
+      },
+      {
+        id: 'rubrik-penilaian-proyek-umpan-balik',
+        title: 'Rubrik Penilaian Proyek & Umpan Balik Siswa',
+        subtitle: 'Standar penilaian objektif P5/proyek kelas dengan komentar konstruktif',
+        description:
+          'Buat matriks rubrik analitik 4 tingkat capaian yang transparan bagi siswa, sekaligus template umpan balik personal yang memotivasi.',
+        difficulty: 'Pemula',
+        estimatedTime: '15 menit',
+        toolStack: ['NotebookLM', 'Gemini', 'Google Classroom'],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'edu-rubrik',
+          caption: 'Pratinjau matriks rubrik penilaian proyek 4 skala beserta bobot kriteria dan contoh umpan balik.',
+          resolutionLabel: 'Rubrik Asesmen',
+          highlights: [
+            '4 tingkat deskriptor konkret (Perlu Bimbingan hingga Sangat Mahir)',
+            'Pembobotan kriteria transparan yang mudah dipahami siswa & orang tua',
+            'Bank kalimat umpan balik konstruktif berbasis kekuatan & langkah perbaikan',
+          ],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Kumpulkan Panduan Tugas & Kriteria Kurikulum',
+            tool: 'NotebookLM',
+            description:
+              'Masukkan panduan proyek atau modul P5 ke NotebookLM untuk mengekstrak dimensi kompetensi dan indikator keberhasilan utama.',
+            proTip:
+              'Batasi kriteria penilaian antara 4–5 aspek inti agar proses koreksi tetap cepat dan konsisten di seluruh kelas.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Bangun Matriks Rubrik 4 Skala & Template Feedback',
+            tool: 'Gemini',
+            description:
+              'Hasilkan tabel rubrik dengan kata kerja perilaku yang terukur (bukan kata subjektif seperti "bagus" atau "kurang baik").',
+            proTip:
+              'Bagikan rubrik ini kepada siswa SEBELUM proyek dimulai agar mereka memahami ekspektasi kualitas sejak hari pertama.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Impor ke Google Classroom / Lembar Nilai',
+            tool: 'Google Classroom',
+            description:
+              'Masukkan kriteria dan bobot nilai ke fitur Rubrik Google Classroom supaya perhitungan nilai akhir otomatis dan transparan.',
+            proTip:
+              'Gunakan pola umpan balik "Apresiasi Spesifik → Area Pengembangan → 1 Langkah Konkret Berikutnya".',
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Spesialis Asesmen Pendidikan Indonesia.
+
+Buatkan Rubrik Penilaian Analitik lengkap untuk tugas proyek [Nama Proyek Siswa] pada jenjang [Jenjang & Mapel].
+
+Detail Penilaian:
+- Kriteria Utama & Bobot (total 100%): [Kriteria & Bobot]
+- Bentuk Produk Akhir Siswa: [Bentuk Karya]
+
+Hasilkan dalam Bahasa Indonesia yang jelas dan objektif:
+1. Tabel Rubrik 4 Skala (Skor 1: Perlu Bimbingan, Skor 2: Mulai Berkembang, Skor 3: Cakap, Skor 4: Sangat Mahir) dengan deskriptor terukur di setiap sel.
+2. Panduan konversi skor ke nilai akhir (0–100).
+3. 3 contoh umpan balik tertulis yang hangat dan membangun untuk masing-masing tingkat capaian siswa.`,
+        defaultVariables: {
+          'Nama Proyek Siswa': 'Kampanye Poster Infografis Pengelolaan Sampah Sekolah',
+          'Jenjang & Mapel': 'SMA Kelas X — Proyek Penguatan Profil Pelajar Pancasila (P5)',
+          'Kriteria & Bobot': 'Akurasi Data (30%), Kejelasan Pesan (25%), Kreativitas Visual (25%), Presentasi & Kerja Tim (20%)',
+          'Bentuk Karya': 'Poster Infografis A3 & Presentasi Kelompok 5 Menit',
+        },
+      },
+    ],
+  },
+];
+
+// ============================================================================
+// STRUCTURED CAUTIONS ("PERLU DIPERHATIKAN") PER SUB-CATEGORY & GUIDE
+// ============================================================================
+const SUBCATEGORY_CAUTIONS: Record<CategoryId, GuideCaution[]> = {
+  'video-motion-graphic': [
+    {
+      category: 'batasan-ai',
+      title: 'Teks kinetik AI rawan meleset jika terlalu panjang',
+      detail:
+        'Batasi teks layar maksimal 4–6 kata per scene dan selalu verifikasi ejaan Bahasa Indonesia sebelum ekspor final, karena generator video/render otomatis sering memotong baris atau mengubah imbuhan.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Kebutuhan lingkungan render & aset referensi',
+      detail:
+        'Jalur Claude Remotion memerlukan Node.js lokal atau sandbox React untuk merender MP4, sedangkan jalur NotebookLM membutuhkan akun Google aktif dan tautan YouTube yang memiliki transkrip publik.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Perhatikan zona aman (safe area) UI Reels & TikTok',
+      detail:
+        'Hindari menaruh headline atau CTA di 15% bagian atas maupun 25% bagian bawah frame 9:16 agar tidak tertutup tombol suka, komentar, dan caption platform.',
+    },
+  ],
+  'video-cinematic': [
+    {
+      category: 'batasan-ai',
+      title: 'Konsistensi wajah, logo & tangan antar klip terbatas',
+      detail:
+        'Generator video AI (Veo / Google Flow) dapat sedikit mengubah detail logo produk atau proporsi tangan saat sudut kamera berubah drastis. Kunci referensi frame awal (image-to-video) untuk menjaga konsistensi.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Kuota kredit render & lisensi audio komersial',
+      detail:
+        'Pastikan kuota generasi klip Google Flow mencukupi untuk 3–4 percobaan per adegan, dan gunakan efek suara/musik bebas hak cipta saat menayangkan iklan berbayar.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Prompt kamera terlalu padat membuat gerakan tidak natural',
+      detail:
+        'Fokuskan maksimal 1–2 gerakan kamera utama per klip 5–8 detik (misal dolly-in pelan). Menggabungkan orbit, zoom, dan pan sekaligus sering memicu distorsi visual.',
+    },
+  ],
+  'jingle-musik': [
+    {
+      category: 'batasan-ai',
+      title: 'Pelafalan vokal Bahasa Indonesia perlu beberapa kali iterasi',
+      detail:
+        'AI musik terkadang menekankan suku kata Bahasa Indonesia dengan aksen asing. Tulis lirik dengan jeda koma/baris jelas dan ejaan fonetik sederhana untuk nama brand.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Cek ketentuan penggunaan komersial pada paket akun',
+      detail:
+        'Sebelum dipakai untuk iklan TV, radio, atau kampanye berbayar berskala besar, pastikan tier akun Google Flow Music yang dipakai mencakup hak penggunaan komersial.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Frekuensi instrumen bertabrakan dengan suara narator',
+      detail:
+        'Untuk BGM podcast atau voiceover, hindari instrumen melodi vokal dominan di rentang 1–4 kHz dan selalu turunkan volume latar sekitar -16 sampai -20 dB di bawah suara utama.',
+    },
+  ],
+  'edit-photo': [
+    {
+      category: 'batasan-ai',
+      title: 'Label kemasan & teks kecil pada produk bisa berubah',
+      detail:
+        'Proses inpainting atau penggantian latar dengan AI generatif berisiko mengaburkan tipografi kecil pada kemasan produk. Selalu lakukan masking ketat di area logo/produk asli.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Gunakan foto sumber beresolusi memadai dan pencahayaan rata',
+      detail:
+        'Hasil retouch studio terbaik berasal dari foto mentah yang tidak pecah ekstrem; siapkan Adobe Lightroom / Photoshop atau editor masking untuk tahap sentuhan akhir.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Arah bayangan tidak selaras dengan latar belakang baru',
+      detail:
+        'Pastikan arah sumber cahaya di prompt latar cocok dengan arah cahaya pada objek asli agar foto tidak terlihat seperti tempelan buatan.',
+    },
+  ],
+  'upgrade-photo': [
+    {
+      category: 'batasan-ai',
+      title: 'Upscaler AI bisa menciptakan tekstur fiktif (over-hallucination)',
+      detail:
+        'Jika nilai creativity/denoise disetel terlalu tinggi, detail wajah, makanan, atau tekstur kayu bisa berubah dari bentuk aslinya. Jaga creativity tetap rendah (0.2–0.35).',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Perhatikan ukuran file & profil warna sebelum cetak',
+      detail:
+        'Hasil upscale 4K untuk brosur atau menu cetak perlu dikonversi ke 300 DPI dan dicek ketajamannya pada zoom 100% sebelum dikirim ke percetakan.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Warna makanan tampak terlalu jenuh atau artifisial',
+      detail:
+        'Hindari menaikkan saturasi dan ketajaman secara berlebihan pada foto kuliner karena dapat membuat hidangan terlihat seperti plastik atau tidak segar.',
+    },
+  ],
+  'poster-selling': [
+    {
+      category: 'batasan-ai',
+      title: 'Jangan menyerahkan seluruh teks poster ke generator gambar',
+      detail:
+        'AI gambar masih sering salah mengeja nominal Rupiah, syarat promo, atau nomor WhatsApp. Generate latar/visual bersihnya saja, lalu susun teks presisi di Canva atau Figma.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Siapkan aset logo PNG transparan & panduan font brand',
+      detail:
+        'Agar poster konsisten dengan identitas bisnis, gunakan Canva Pro / Figma untuk mengunci palet warna, font resmi, dan ukuran cetak/digital (4:5, 9:16, A3).',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Terlalu banyak elemen membuat mata bingung membaca',
+      detail:
+        'Pertahankan hierarki maksimal 3 tingkat informasi (Headline → Penawaran/Harga → CTA) dan sisakan ruang kosong (whitespace) agar pesan promosi terbaca dalam 2 detik.',
+    },
+  ],
+  'poster-carousel': [
+    {
+      category: 'batasan-ai',
+      title: 'Klaim angka dan studi kasus wajib diverifikasi manusia',
+      detail:
+        'AI dapat mengarang statistik atau persentase keberhasilan yang terdengar meyakinkan. Ganti seluruh data mentah dengan angka aktual dari pengalaman atau riset tepercaya.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Gunakan master grid di Canva / Figma untuk konsistensi slide',
+      detail:
+        'Siapkan template kanvas 1080×1350 px (4:5) dengan margin dan nomor halaman konsisten agar pembaca nyaman menggeser dari slide 1 sampai akhir.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Paragraf terlalu padat di layar ponsel',
+      detail:
+        'Batasi maksimal 25–35 kata per slide dengan ukuran huruf minimum 24–28 pt supaya tetap mudah dibaca tanpa harus di-zoom di Instagram atau LinkedIn.',
+    },
+  ],
+  'bank-content': [
+    {
+      category: 'batasan-ai',
+      title: 'Ide konten AI cenderung generik bila konteks brand minim',
+      detail:
+        'Tanpa data produk, gaya bicara, dan pertanyaan nyata pelanggan, kalender 30 hari dari AI akan terasa klise. Masukkan 3–5 keluhan asli audiens ke variabel prompt.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Tentukan satu pusat manajemen konten (Notion / Google Sheets)',
+      detail:
+        'Pilih satu workspace bersama bagi tim agar status ide, naskah, desain, dan jadwal tayang tidak tercecer di berbagai obrolan.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Repurposing sekadar salin-tempel tanpa adaptasi platform',
+      detail:
+        'Setiap platform memiliki ritme berbeda: ubah bahasa thread X/LinkedIn agar tetap natural saat dijadikan skrip lisan Reels/TikTok.',
+    },
+  ],
+  'presentasi-pitching': [
+    {
+      category: 'batasan-ai',
+      title: 'Angka ukuran pasar (TAM/SAM/SOM) dari AI perlu dicek ulang',
+      detail:
+        'Investor langsung menguji validitas asumsi finansial. Pastikan seluruh angka traksi, proyeksi pendapatan, dan sumber riset pasar benar-benar dapat dipertanggungjawabkan.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Ekspor ke PDF & uji tampil di proyektor sebelum presentasi',
+      detail:
+        'Jika memakai Gamma, Pitch, atau Canva, selalu simpan cadangan PDF offline agar font dan grafik tidak bergeser saat jaringan internet ruangan lambat.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Slide berubah menjadi dokumen penuh teks kecil',
+      detail:
+        'Terapkan prinsip 1 ide utama per slide dengan grafik ringkas; pindahkan rincian tabel panjang ke bagian Lampiran (Appendix).',
+    },
+  ],
+  'presentasi-produk': [
+    {
+      category: 'batasan-ai',
+      title: 'Perbandingan kompetitor harus objektif dan berbasis fakta',
+      detail:
+        'AI sering menulis klaim keunggulan terlalu bombastis. Periksa ulang fitur yang benar-benar sudah rilis agar tim sales tidak menjanjikan fungsi yang belum tersedia.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Siapkan tangkapan layar produk asli beresolusi tinggi',
+      detail:
+        'Kombinasikan narasi dari AI dengan screenshot antarmuka atau foto produk aktual agar calon pembeli melihat bukti nyata, bukan ilustrasi generik.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Terlalu fokus spesifikasi teknis, lupa manfaat bagi pembeli',
+      detail:
+        'Terjemahkan setiap fitur teknis menjadi dampak konkret (hemat waktu, kurangi biaya, atau tingkatkan penjualan) yang langsung dipahami pengambil keputusan.',
+    },
+  ],
+  'presentasi-bahan-ajar': [
+    {
+      category: 'batasan-ai',
+      title: 'Verifikasi akurasi konsep ilmiah & istilah kurikulum',
+      detail:
+        'Meski sangat membantu menyusun alur slide, AI tetap bisa keliru dalam rumus, tanggal sejarah, atau definisi baku. Selalu rujuk buku teks resmi lewat NotebookLM.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Pastikan akses dokumen sumber PDF & perangkat proyektor kelas',
+      detail:
+        'Unggah silabus/modul asli ke NotebookLM sebelum membuat slide di Gamma atau Canva, dan cek kontras warna untuk ruangan kelas yang terang.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Slide ajar tanpa interaksi membuat peserta cepat pasif',
+      detail:
+        'Sisipkan pertanyaan pemantik, studi kasus singkat, atau kuis cepat setiap 3–4 slide agar kelas tetap aktif berdiskusi.',
+    },
+  ],
+  'vibe-coding-fullstack': [
+    {
+      category: 'batasan-ai',
+      title: 'Jangan pernah menaruh API key rahasia atau logika izin di sisi klien',
+      detail:
+        'AI terkadang menulis panggilan API atau validasi peran langsung di frontend demi kecepatan. Selalu audit endpoint backend, autentikasi, dan aturan akses database secara terpisah.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Pisahkan peran Arsitek & Eksekutor serta gunakan kontrol versi Git',
+      detail:
+        'Simpan PRD & skema database di dokumen terpisah sebelum menjalankan AI Coding Agent (Cursor / Windsurf / AI Studio), dan commit setiap fitur yang sudah lolos uji.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Meminta seluruh aplikasi sekaligus dalam satu prompt raksasa',
+      detail:
+        'Pecah pengerjaan menjadi iterasi kecil (Skema DB → API → UI → Uji Edge Case). Prompt bertahap jauh lebih stabil dan mudah dilacak saat muncul bug.',
+    },
+  ],
+  'static-web-mobile': [
+    {
+      category: 'batasan-ai',
+      title: 'Tautan gambar eksternal & nomor kontak dari AI sering berupa dummy',
+      detail:
+        'Ganti seluruh foto placeholder, alamat email, dan tautan WhatsApp (`wa.me/62...`) dengan data asli dan uji klik satu per satu sebelum dipublikasikan.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Siapkan layanan hosting statis & uji performa di perangkat ponsel',
+      detail:
+        'Website statis dapat dideploy gratis ke Vercel, Netlify, atau Cloudflare Pages; pastikan seluruh gambar sudah dikompres agar cepat terbuka di jaringan seluler.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Mengabaikan lebar layar kecil (360–390px) dan area sentuh jari',
+      detail:
+        'Selalu periksa tampilan mobile agar tidak ada teks meluber ke samping, tombol terlalu kecil, atau menu navigasi yang saling menumpuk.',
+    },
+  ],
+  'uiux-design-upgrade': [
+    {
+      category: 'batasan-ai',
+      title: 'Desain dari generator UI belum tentu memenuhi kontras aksesibilitas',
+      detail:
+        'Uji kontras warna teks terhadap latar belakang (minimal 4.5:1) dan pastikan status fokus keyboard serta pesan error form tetap dirancang dengan jelas.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Siapkan tangkapan layar UI lama & daftar keluhan pengguna nyata',
+      detail:
+        'Alat seperti Google Stitch, v0, atau Lovable menghasilkan perbaikan jauh lebih tepat sasaran jika diberi konteks masalah pengguna aktual bukan sekadar "buat lebih modern".',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Mengubah seluruh pola navigasi tanpa mempertimbangkan kebiasaan user',
+      detail:
+        'Prioritaskan perbaikan hierarki informasi, kejelasan tombol aksi utama, dan penyederhanaan langkah form sebelum mengganti struktur menu secara drastis.',
+    },
+  ],
+  'tugas-harian-excel': [
+    {
+      category: 'batasan-ai',
+      title: 'Perbedaan pemisah argumen rumus Excel (koma `,` vs titik koma `;`)',
+      detail:
+        'Excel dengan pengaturan regional Indonesia biasanya memakai titik koma (`;`), sedangkan regional US dan beberapa sheet memakai koma (`,`). Sesuaikan pemisah rumus bila muncul error `#PARSE!` atau peringatan sintaks.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Kompatibilitas fungsi modern (`XLOOKUP`, `FILTER`, `LET`)',
+      detail:
+        'Fungsi modern hanya berjalan di Excel 365, Excel 2021+, dan Google Sheets. Untuk Excel 2016/2019 lama, minta AI menyediakan alternatif `INDEX/MATCH` atau `SUMIFS`.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Rumus terhapus tidak sengaja oleh staf & lupa kunci referensi sel',
+      detail:
+        'Selalu gunakan referensi absolut (`$A$2:$A$50`) untuk tabel kode, aktifkan Protect Range pada kolom rumus, dan uji dengan 3–5 data sampel sebelum dipakai operasional penuh.',
+    },
+  ],
+  'keuangan-akuntansi': [
+    {
+      category: 'batasan-ai',
+      title: 'AI bukan pengganti akuntan berlisensi atau konsultan pajak resmi',
+      detail:
+        'Gunakan AI untuk mempercepat penyusunan struktur COA, rumus, dan ringkasan awal, namun selalu verifikasi kepatuhan pajak (PPN/PPh) dan standar SAK EMKM bersama akuntan.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Anonimkan data rahasia perusahaan sebelum diunggah ke AI publik',
+      detail:
+        'Hapus nomor rekening, NPWP, dan nama klien sensitif saat meminta bantuan analisis mutasi transaksi di chatbot AI non-enterprise.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Mencampur arus kas pribadi pemilik dengan kas usaha',
+      detail:
+        'Kesalahan paling umum pada UMKM adalah mencatat prive atau pembelian aset sebagai beban operasional, sehingga laporan laba rugi tampak merugi padahal usaha sehat.',
+    },
+  ],
+  'asisten-guru': [
+    {
+      category: 'batasan-ai',
+      title: 'Selalu kurasi kunci jawaban soal HOTS & perhitungan eksakta',
+      detail:
+        'LLM terkadang membuat opsi pengecoh ambigu atau keliru di langkah hitung akhir Matematika/IPA. Wajib uji ulang seluruh soal dan kunci jawaban sebelum dibagikan ke siswa.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Unggah PDF buku paket / CP resmi ke NotebookLM sebagai sumber tunggal',
+      detail:
+        'Akun Google diperlukan untuk NotebookLM; mengunggah materi kurikulum resmi mencegah AI memasukkan istilah atau level kompetensi yang melenceng dari fase kelas.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Soal berlabel "HOTS" ternyata masih sekadar hafalan (C1–C2)',
+      detail:
+        'Pastikan setiap soal HOTS memiliki stimulus (kasus nyata, tabel data, atau grafik) dan menuntut siswa membandingkan, mengevaluasi, atau merancang solusi—bukan menanyakan definisi.',
+    },
+  ],
+};
+
+// ============================================================================
+// HANDCRAFTED SECONDARY / TERTIARY SAMPLES PER GUIDE
+// ============================================================================
+interface ExtraSampleSpec {
+  id: string;
+  title: string;
+  subtitle: string;
+  contextNote: string;
+  difficulty?: DifficultyLevel;
+  estimatedTime?: string;
+  defaultVariables: Record<string, string>;
+  captionOverride?: string;
+  resolutionOverride?: string;
+  highlightsOverride?: string[];
+  beforeCaptionOverride?: string;
+  afterCaptionOverride?: string;
+  beforeFilterOverride?: string;
+  afterFilterOverride?: string;
+  storyboardNotePrefix?: string;
+}
+
+const GUIDE_PRIMARY_SAMPLE_META: Record<
+  string,
+  { id: string; title: string; subtitle: string; contextNote: string }
+> = {
+  'reels-promosi-produk': {
+    id: 'reels-sneaker-urban',
+    title: 'Promo Sepatu Lari Urban 9:16',
+    subtitle: 'Motion graphic studio 3D minimalis dengan tipografi kinetik tegas',
+    contextNote: 'Produk fashion/sport untuk iklan Reels & TikTok',
+  },
+  'explainer-fitur-saas': {
+    id: 'explainer-kasir-cloud',
+    title: 'Explainer Aplikasi Kasir & Inventaris',
+    subtitle: 'Demo alur pencatatan stok real-time & laporan laba otomatis',
+    contextNote: 'SaaS B2B UMKM dengan animasi antarmuka bersih',
+  },
+  'iklan-sinematik-produk': {
+    id: 'tvc-kopi-artisan',
+    title: 'TVC Sinematik Kopi Artisan',
+    subtitle: 'Pencahayaan golden hour hangat dengan makro uap espresso',
+    contextNote: 'Iklan komersial F&B bergaya lensa anamorphic',
+  },
+  'film-pendek-brand-story': {
+    id: 'story-pengrajin-tenun',
+    title: 'Kisah Pengrajin Tenun Lokal',
+    subtitle: 'Narasi emosional 3 babak dari bengkel tradisi ke panggung modern',
+    contextNote: 'Brand storytelling budaya & craft Nusantara',
+  },
+  'jingle-brand-iklan': {
+    id: 'jingle-kopi-pagi',
+    title: 'Jingle Kedai Kopi Pagi 20 Detik',
+    subtitle: 'Pop akustik ceria 124 BPM dengan hook vokal mudah diingat',
+    contextNote: 'Cocok untuk iklan radio lokal, Reels, dan audio toko',
+  },
+  'bgm-podcast-broadcast': {
+    id: 'bgm-podcast-bisnis',
+    title: 'BGM Lo-Fi Podcast Bisnis & Karier',
+    subtitle: 'Instrumental hangat 88 BPM bebas tabrakan frekuensi suara',
+    contextNote: 'Aman untuk talkshow panjang 30–60 menit',
+  },
+  'retouch-katalog-kopi': {
+    id: 'retouch-kopi-studio',
+    title: 'Katalog Kemasan Kopi Meja Batu',
+    subtitle: 'Penggantian latar meja natural & pencahayaan softbox studio',
+    contextNote: 'Foto katalog marketplace & banner website',
+  },
+  'color-grading-potret-editorial': {
+    id: 'grading-potret-founder',
+    title: 'Potret Editorial Founder Hangat',
+    subtitle: 'Perapian latar kafe & tone kulit natural bergaya majalah',
+    contextNote: 'Profil LinkedIn, press release, dan halaman Tentang Kami',
+  },
+  'upscale-properti-interior': {
+    id: 'upscale-ruang-tamu',
+    title: 'Upscale 4K Ruang Tamu Minimalis',
+    subtitle: 'Restorasi tekstur kayu & koreksi garis vertikal arsitektur',
+    contextNote: 'Siap cetak brosur properti dan listing portal',
+  },
+  'upgrade-foto-kuliner-umkm': {
+    id: 'upgrade-menu-ayam-bakar',
+    title: 'Restorasi Foto Menu Ayam Bakar',
+    subtitle: 'Perbaikan ketajaman bumbu & warna hangat untuk GoFood/GrabFood',
+    contextNote: 'Jepretan kamera ponsel di dapur minim cahaya',
+  },
+  'poster-hard-selling-promo': {
+    id: 'poster-flash-sale-skincare',
+    title: 'Poster Flash Sale Skincare 50%',
+    subtitle: 'Hierarki Headline → Harga Coret → CTA urgensi tinggi',
+    contextNote: 'Kampanye tanggal kembar & iklan Meta Ads',
+  },
+  'poster-soft-selling-edukasi': {
+    id: 'poster-edukasi-nutrisi',
+    title: 'Poster Edukasi Pola Tidur & Nutrisi',
+    subtitle: 'Pendekatan empati masalah audiens sebelum memperkenalkan produk',
+    contextNote: 'Konten bangun kepercayaan & simpan (saveable post)',
+  },
+  'carousel-edukasi-7-slide': {
+    id: 'carousel-ai-marketing',
+    title: 'Carousel 7 Slide Strategi Konten AI',
+    subtitle: 'Struktur Hook kontras → 5 langkah praktis → Slide CTA simpan',
+    contextNote: 'Edukasi cepat Instagram & LinkedIn',
+  },
+  'carousel-studi-kasus-klien': {
+    id: 'carousel-transformasi-roas',
+    title: 'Studi Kasus Kenaikan ROAS Klien',
+    subtitle: 'Narasi STAR berbasis data Sebelum → Proses → Hasil 90 hari',
+    contextNote: 'Portofolio agensi & konsultan digital',
+  },
+  'kalender-konten-30-hari': {
+    id: 'kalender-brand-fashion',
+    title: 'Kalender 30 Hari Brand Fashion Lokal',
+    subtitle: 'Matriks 4 pilar konten: Edukasi, Bukti Sosial, Behind the Scene, Promo',
+    contextNote: 'Jadwal konsisten 5 konten/minggu lintas IG & TikTok',
+  },
+  'repurposing-1-jadi-10': {
+    id: 'repurpose-webinar-bisnis',
+    title: '1 Webinar 45 Menit → 10 Aset Konten',
+    subtitle: 'Pecah materi panjang menjadi Reels, Carousel, Thread, dan Newsletter',
+    contextNote: 'Efisiensi produksi tim konten kecil',
+  },
+  'pitch-deck-investor-10-slide': {
+    id: 'pitch-startup-agritech',
+    title: 'Pitch Deck Seed Round Agritech',
+    subtitle: '10 slide investor-ready: Masalah, Traksi, Model Bisnis, Ask',
+    contextNote: 'Presentasi 7 menit di depan angel investor / VC',
+  },
+  'proposal-tender-klien-b2b': {
+    id: 'proposal-agensi-digital',
+    title: 'Proposal Retainer Digital Marketing B2B',
+    subtitle: 'Struktur tantangan klien, roadmap 3 bulan, KPI, dan 3 paket harga',
+    contextNote: 'Tender korporat & perusahaan menengah',
+  },
+  'deck-peluncuran-produk-baru': {
+    id: 'launch-smartwatch-lokal',
+    title: 'Deck Peluncuran Produk Wearable',
+    subtitle: 'Sorotan 3 fitur hero, perbandingan nilai, dan paket pre-order',
+    contextNote: 'Event peluncuran media & mitra distributor',
+  },
+  'company-profile-sales-deck': {
+    id: 'compro-software-house',
+    title: 'Company Profile Software House',
+    subtitle: 'Portofolio proyek, testimoni klien, alur kerja, dan layanan inti',
+    contextNote: 'Deck perkenalan cepat untuk prospek korporat',
+  },
+  'slide-mengajar-interaktif-kurmer': {
+    id: 'slide-ipa-ekosistem',
+    title: 'Slide IPA SMP: Ekosistem & Energi',
+    subtitle: 'Dilengkapi pertanyaan pemantik, ilustrasi konsep, dan kuis refleksi',
+    contextNote: 'Pertemuan 2×40 menit Kurikulum Merdeka',
+  },
+  'deck-pelatihan-workshop-sop': {
+    id: 'deck-sop-customer-service',
+    title: 'Workshop SOP Layanan Pelanggan',
+    subtitle: 'Alur eskalasi komplain, simulasi peran, dan daftar periksa mutu',
+    contextNote: 'Onboarding karyawan baru & tim operasional',
+  },
+  'sistem-manajemen-fullstack': {
+    id: 'app-manajemen-inventaris',
+    title: 'Web App Inventaris & Order Multi-Gudang',
+    subtitle: 'Arsitektur Dual-Role lengkap: ERD, API REST, dan RBAC admin/staf',
+    contextNote: 'Aplikasi internal operasional bisnis berkembang',
+  },
+  'aplikasi-kanban-tracking-tim': {
+    id: 'app-kanban-agensi',
+    title: 'Kanban Produksi Konten Agensi',
+    subtitle: 'Kolom Ide → Produksi → Review Klien → Tayang dengan filter PIC',
+    contextNote: 'Pelacakan deadline tim kreatif 5–15 orang',
+  },
+  'website-portofolio-cv-interaktif': {
+    id: 'web-portofolio-designer',
+    title: 'Portofolio Interaktif UI/UX Designer',
+    subtitle: 'Hero tegas, galeri studi kasus, linimasa pengalaman, dan tombol kontak',
+    contextNote: 'Siap deploy statis ke Vercel/Netlify',
+  },
+  'katalog-mobile-whatsapp': {
+    id: 'katalog-kuliner-wa',
+    title: 'Katalog Mobile Frozen Food & Order WA',
+    subtitle: 'Filter kategori menu, keranjang belanja lokal, dan format chat otomatis',
+    contextNote: 'Optimal untuk trafik link bio Instagram & TikTok',
+  },
+  'redesign-dashboard-saas': {
+    id: 'redesign-dashboard-analitik',
+    title: 'Redesign Dashboard Analitik Penjualan',
+    subtitle: 'Hierarki KPI bersih, pengurangan visual noise, dan aksi cepat',
+    contextNote: 'Upgrade tampilan aplikasi B2B lama',
+  },
+  'audit-upgrade-checkout': {
+    id: 'checkout-upgrade-umkm',
+    title: 'Upgrade Checkout Toko Fashion Mobile',
+    subtitle: 'Alur 1 halaman ringkas dengan pemilih kurir & QRIS/VA instan',
+    contextNote: 'Menekan angka batal belanja (cart abandonment)',
+  },
+  'master-excel-surat-masuk-keluar': {
+    id: 'surat-perusahaan-swasta',
+    title: 'Agenda Surat Perusahaan Swasta',
+    subtitle: 'Format nomor 001/ADM/SKM/XI/2026 lengkap status disposisi direksi',
+    contextNote: 'PT / CV dengan beberapa divisi (ADM, HRD, FIN, OPS)',
+  },
+  'kalkulator-hpp-margin-bisnis': {
+    id: 'hpp-kuliner-minuman',
+    title: 'HPP Kopi Botol & Kuliner UMKM',
+    subtitle: 'Simulasi komisi GoFood/GrabFood (20%) & Shopee/Tokopedia (8.5%)',
+    contextNote: 'Bisnis F&B dengan bahan baku & kemasan harian',
+  },
+  'pencatatan-kas-sederhana': {
+    id: 'kas-harian-toko-kedai',
+    title: 'Buku Kas Harian Toko & Kedai',
+    subtitle: 'Rekap penjualan tunai/QRIS, belanja bahan, dan cek laci tutup kasir',
+    contextNote: 'Cocok untuk outlet ritel, kedai kopi, dan warung modern',
+  },
+  'laporan-laba-rugi-analisis-kas': {
+    id: 'pnl-agensi-kreatif',
+    title: 'Laba Rugi Bulanan Agensi & Jasa',
+    subtitle: 'Pemetaan COA SAK EMKM, rasio gaji terhadap omzet, dan cash runway',
+    contextNote: 'Usaha jasa dengan invoice klien & beban operasional tim',
+  },
+  'proyeksi-arus-kas-bep': {
+    id: 'bep-cabang-kedai-kopi',
+    title: 'Proyeksi BEP Pembukaan Cabang Baru',
+    subtitle: 'Simulasi 12 bulan Konservatif vs Optimis dengan batas buffer kas',
+    contextNote: 'Evaluasi kelayakan ekspansi outlet kedua',
+  },
+  'modul-ajar-bank-soal-hots': {
+    id: 'modul-ipa-smp-energi',
+    title: 'Modul Ajar & Soal HOTS IPA Kelas VIII',
+    subtitle: 'Topik Perubahan Iklim & Energi Terbarukan lengkap kisi-kisi C4–C6',
+    contextNote: 'Kurikulum Merdeka Fase D berbasis PDF resmi NotebookLM',
+  },
+  'rubrik-penilaian-proyek-umpan-balik': {
+    id: 'rubrik-p5-poster-sma',
+    title: 'Rubrik P5 Poster Infografis SMA',
+    subtitle: 'Matriks 4 tingkat capaian dengan bobot 100% & komentar personal',
+    contextNote: 'Proyek kolaboratif siswa Fase E',
+  },
+};
+
+const GUIDE_EXTRA_SAMPLES: Record<string, ExtraSampleSpec[]> = {
+  'reels-promosi-produk': [
+    {
+      id: 'reels-skincare-serum',
+      title: 'Reels Peluncuran Serum Skincare 9:16',
+      subtitle: 'Kinetik teks lembut untuk menonjolkan 3 bahan aktif & promo bundel',
+      contextNote: 'Industri kecantikan & perawatan kulit lokal',
+      defaultVariables: {
+        'Durasi Video': '20 detik',
+        'Nama Produk': 'Luminara Niacinamide Glow Serum 30ml',
+        'Target Audiens': 'Wanita usia 20–35 tahun yang mencari kulit cerah sehat',
+        'Gaya Visual': 'Editorial bersih pastel lembut dengan transisi zoom halus',
+        'Warna Brand': 'Lavender Lembut #A78BFA & Krem Hangat',
+        'Pesan Utama': 'Bantu samarkan noda dalam 14 hari, gratis pouch edisi terbatas',
+      },
+      storyboardNotePrefix: 'Adaptasi visual skincare editorial: ',
+    },
+  ],
+  'explainer-fitur-saas': [
+    {
+      id: 'explainer-hris-absensi',
+      title: 'Explainer Aplikasi HRIS & Payroll 16:9',
+      subtitle: 'Animasi alur absensi GPS, pengajuan cuti, hingga slip gaji 1 klik',
+      contextNote: 'Demo produk HR tech untuk tim HRD & pemilik bisnis',
+      defaultVariables: {
+        'Nama Aplikasi': 'KerjaRapi HRIS',
+        'Masalah Pengguna': 'Rekap absensi manual di spreadsheet dan hitung lembur rawan salah',
+        'Daftar Fitur': 'Absensi selfie GPS, persetujuan cuti instan, hitung gaji & PPh 21 otomatis',
+        'Gaya Bahasa': 'Profesional ramah, ringkas, dan fokus manfaat operasional',
+      },
+      storyboardNotePrefix: 'Demo antarmuka HRIS: ',
+    },
+  ],
+  'iklan-sinematik-produk': [
+    {
+      id: 'tvc-parfum-eksklusif',
+      title: 'Iklan Sinematik Parfum Botol Kaca',
+      subtitle: 'Pencahayaan moody high-contrast dengan slow-motion percikan embun',
+      contextNote: 'Brand fragrance & gaya hidup premium',
+      defaultVariables: {
+        'Nama Produk': 'Sora Eau de Parfum — Cedar & Bergamot',
+        'Mood & Pencahayaan': 'Dramatis elegan dengan rim light keemasan dan refleksi kaca',
+        'Lokasi Adegan': 'Meja marmer gelap studio dengan kabut tipis dan kilau cahaya senja',
+        'Target Pasar': 'Profesional muda pencinta wewangian tahan lama bergaya modern',
+      },
+      storyboardNotePrefix: 'Sinematografi parfum moody: ',
+    },
+  ],
+  'film-pendek-brand-story': [
+    {
+      id: 'story-keluarga-roti',
+      title: 'Film Pendek Toko Roti Tiga Generasi',
+      subtitle: 'Cerita hangat resep keluarga dari dapur subuh hingga meja sarapan kota',
+      contextNote: 'Brand heritage kuliner & bakery lokal',
+      defaultVariables: {
+        'Nama Brand': 'Roti Klasik 1978',
+        'Nilai Brand': 'Kesabaran fermentasi alami, kehangatan keluarga, dan bahan lokal jujur',
+        'Profil Tokoh': 'Cucu perempuan usia 27 tahun yang memodernisasi toko roti sang kakek',
+        'Latar Tempat': 'Dapur oven kayu tradisional pada pukul 04.30 pagi dan kedai sudut kota',
+      },
+      storyboardNotePrefix: 'Adegan drama keluarga bakery: ',
+    },
+  ],
+  'jingle-brand-iklan': [
+    {
+      id: 'jingle-laundry-ekspres',
+      title: 'Jingle Laundry Ekspres 15 Detik',
+      subtitle: 'Irama pop ceria upbeat dengan slogan cepat wangi & antar jemput',
+      contextNote: 'Iklan jasa lokal, radio daerah, dan WhatsApp status',
+      defaultVariables: {
+        'Nama Brand': 'KilatBersih Laundry',
+        'Durasi Jingle': '15 detik',
+        'Mood Musik': 'Segar, energik, ramah keluarga',
+        'Genre & Instrumen': 'Upbeat Pop dengan ukulele, tepuk tangan ritmis, dan synth bell',
+        'Tagline Brand': 'Bersih kilat, wangi seharian, tinggal klik langsung jemput!',
+        'Target Audiens': 'Keluarga muda & mahasiswa sibuk di kawasan perkotaan',
+      },
+      captionOverride: 'Pratinjau aransemen jingle 15 detik tempo 128 BPM dengan hook vokal singkat di akhir.',
+      highlightsOverride: [
+        'Hook melodi 4 bar langsung menyebut nama brand di detik ke-3',
+        'Varian potong 5 detik khusus audio logo pembuka video Reels',
+        'Normalisasi -14 LUFS siap tayang di media sosial & speaker gerai',
+      ],
+    },
+  ],
+  'bgm-podcast-broadcast': [
+    {
+      id: 'bgm-dokumenter-edukasi',
+      title: 'BGM Ambient Dokumenter & YouTube Edukasi',
+      subtitle: 'Tekstur piano lembut & pad atmosferik yang menjaga fokus penjelasan',
+      contextNote: 'Video esai YouTube, kelas online, dan narasi dokumenter',
+      defaultVariables: {
+        'Nama Program': 'Jejak Sains Nusantara',
+        'Topik Program': 'Sejarah teknologi, lingkungan, dan kisah inovasi Indonesia',
+        'Nuansa Audio': 'Hangat, inspiratif, mengalir tenang tanpa hentakan drum keras',
+        'Tempo BPM': '78 BPM (stabil untuk narasi reflektif)',
+      },
+      captionOverride: 'Pratinjau paket 3 track ambient (Intro, Bed Narasi, Outro) bebas bentrok vokal.',
+      highlightsOverride: [
+        'Rentang frekuensi tengah (1–3 kHz) dibersihkan untuk suara narator',
+        'Loop seamless 2 menit mudah diperpanjang di timeline editor',
+        'Termasuk versi bed tipis untuk segmen penjelasan data',
+      ],
+    },
+  ],
+  'retouch-katalog-kopi': [
+    {
+      id: 'retouch-katalog-skincare',
+      title: 'Retouch Katalog Botol Serum Pastel',
+      subtitle: 'Latar podium minimalis dengan pantulan cahaya lembut & bayangan alami',
+      contextNote: 'Katalog e-commerce kecantikan & produk botol kaca',
+      defaultVariables: {
+        'Jenis Produk': 'Botol kaca dropper serum wajah 30ml dengan label minimalis',
+        'Nuansa Pencahayaan': 'Cahaya pagi lembut dari samping kiri dengan sorotan kaca bersih',
+        'Masalah Foto': 'Pantulan ruangan pada kaca botol dan latar meja kurang seragam',
+        'Latar & Properti': 'Podium batu travertine terang dengan aksen bayangan daun halus',
+        'Platform Publikasi': 'Shopee, Tokopedia, dan halaman produk website resmi',
+      },
+      beforeCaptionOverride: 'Foto mentah botol di meja biasa dengan pantulan lampu kamar',
+      afterCaptionOverride: 'Visual studio podium travertine bersih dengan pantulan terkontrol',
+      afterFilterOverride: 'contrast(1.09) saturate(1.1) brightness(1.06)',
+    },
+  ],
+  'color-grading-potret-editorial': [
+    {
+      id: 'grading-potret-tim-kantor',
+      title: 'Grading Foto Profil Tim & Korporat',
+      subtitle: 'Keseragaman warna kulit, perapian latar kantor, dan tone modern bersih',
+      contextNote: 'Halaman Tim Perusahaan, laporan tahunan, dan profil pembicara',
+      defaultVariables: {
+        'Subjek Foto': 'Tim manajemen 3 orang berpakaian smart-casual di ruang kerja terang',
+        'Lokasi Pemotretan': 'Ruang rapat berdinding kaca dengan cahaya matahari tidak langsung',
+        'Tujuan Penggunaan': 'Company profile website dan materi publikasi media',
+        'Gaya Warna': 'Clean editorial natural, kontras lembut, putih bersih tidak kekuningan',
+      },
+      beforeCaptionOverride: 'Foto indoor mentah dengan campuran cahaya lampu neon & jendela',
+      afterCaptionOverride: 'Tone warna seragam bersih, kulit natural, latar rapi bebas distraksi',
+      afterFilterOverride: 'contrast(1.06) saturate(1.08) brightness(1.04)',
+    },
+  ],
+  'upscale-properti-interior': [
+    {
+      id: 'upscale-fasad-villa',
+      title: 'Upscale 4K Fasad Villa & Eksterior',
+      subtitle: 'Pulihkan detail atap, tanaman taman, dan langit cerah untuk brosur cetak',
+      contextNote: 'Agen properti, developer perumahan, dan pengelola villa',
+      defaultVariables: {
+        'Jenis Ruangan': 'Fasad eksterior villa tropis modern dengan kolam renang dan taman',
+        'Daftar Material': 'Kayu ulin, batu alam andesit, kaca bening, air kolam berkilau',
+        'Sumber Cahaya': 'Cahaya sore cerah dengan bayangan alami pepohonan',
+        'Kebutuhan Cetak / Digital': 'Brosur A4 300 DPI dan galeri utama Airbnb/Traveloka',
+      },
+      beforeCaptionOverride: 'Foto kiriman WhatsApp terkompresi dengan detail dedaunan pecah',
+      afterCaptionOverride: 'Resolusi 4K tajam dengan tekstur batu alam & garis bangunan presisi',
+    },
+  ],
+  'upgrade-foto-kuliner-umkm': [
+    {
+      id: 'upgrade-menu-kue-bakery',
+      title: 'Restorasi Foto Dessert & Cake Rumahan',
+      subtitle: 'Tajamkan tekstur krim & taburan cokelat agar menggugah selera di katalog',
+      contextNote: 'Usaha bakery rumahan, katering, dan menu ojek online',
+      defaultVariables: {
+        'Nama Menu': 'Fudgy Brownies Panggang Potong & Croissant Mentega',
+        'Aplikasi / Media': 'Menu GoFood, GrabFood, dan katalog WhatsApp Business',
+        'Komponen Makanan': 'Lapisan shiny crust brownies, potongan cokelat lumer, serpihan croissant',
+        'Piring & Latar': 'Tatakan kayu hangat dengan serbet linen krem bersih',
+      },
+      beforeCaptionOverride: 'Jepretan HP cepat di meja dapur redup dengan sedikit motion blur',
+      afterCaptionOverride: 'Tekstur crust tajam, pencahayaan hangat alami, siap unggah menu',
+    },
+  ],
+  'poster-hard-selling-promo': [
+    {
+      id: 'poster-promo-paket-kafe',
+      title: 'Poster Promo Bundling Kopi & Sarapan',
+      subtitle: 'Penawaran hemat jam pagi dengan badge harga besar & batas waktu jelas',
+      contextNote: 'Cetak standing banner kasir dan Instagram Story lokal',
+      defaultVariables: {
+        'Tipe Pendekatan': 'Hard Selling (Fokus Harga Hemat & Batas Jam Promo)',
+        'Nama Produk': 'Paket Morning Boost: Es Kopi Susu + Croissant Hangat',
+        'Detail Promo': 'Hanya Rp 35.000 (hemat Rp 14.000), berlaku Senin–Jumat pukul 07.00–10.00',
+        'Target Pembeli': 'Karyawan kantoran dan mahasiswa sebelum jam masuk pagi',
+      },
+      captionOverride: 'Pratinjau tata letak poster promo bundling pagi dengan hierarki harga yang menonjol.',
+      highlightsOverride: [
+        'Badge harga Rp 35rb menjadi titik fokus utama di 1 detik pertama',
+        'Jam berlaku promo diletakkan dekat tombol/arahan lokasi gerai',
+        'Tersedia rasio cetak A3 kasir sekaligus 9:16 untuk Story',
+      ],
+    },
+  ],
+  'poster-soft-selling-edukasi': [
+    {
+      id: 'poster-tips-keuangan-keluarga',
+      title: 'Poster Edukasi Dana Darurat Keluarga',
+      subtitle: 'Infografis ringkas 3 langkah aman finansial dengan CTA konsultasi halus',
+      contextNote: 'Perencana keuangan, produk investasi, dan layanan edukasi',
+      defaultVariables: {
+        'Nama Brand': 'AturKas Finansial',
+        'Masalah Audiens': 'Gaji bulanan habis tanpa terasa dan bingung mulai menabung dana darurat',
+        'Solusi Produk': 'Template pelacak anggaran otomatis + sesi konsultasi 15 menit gratis',
+        'Target Audiens': 'Pasangan muda dan karyawan usia 24–35 tahun',
+      },
+      captionOverride: 'Pratinjau poster edukasi bersih dengan poin angka mudah disimpan audiens.',
+      highlightsOverride: [
+        'Visual editorial tenang dengan 3 blok informasi mudah dipindai',
+        'CTA halus di bagian bawah tanpa terasa memaksa beli',
+        'Dirancang untuk rasio simpan (Save) dan bagikan (Share) tinggi',
+      ],
+    },
+  ],
+  'carousel-edukasi-7-slide': [
+    {
+      id: 'carousel-tips-excel-kerja',
+      title: 'Carousel 7 Slide Rumus Excel Hemat Waktu',
+      subtitle: 'Hook masalah lembur → 5 rumus favorit kantor → CTA simpan cheat sheet',
+      contextNote: 'Konten edukasi karier untuk LinkedIn & Instagram',
+      defaultVariables: {
+        'Jumlah Slide': '7 slide',
+        'Topik Carousel': '5 Rumus Excel yang Memangkas Waktu Rekap Laporan Jadi 10 Menit',
+        'Target Audiens': 'Staf admin, analis pemula, dan fresh graduate',
+        'Tujuan Konten': 'Meningkatkan simpan (saves) dan kunjungan profil ke link materi',
+        'Gaya Bahasa': 'Ringkas, langsung ke contoh nyata, tidak bertele-tele',
+      },
+      captionOverride: 'Pratinjau alur 7 slide micro-blog dengan contoh rumus monospace yang tajam.',
+      highlightsOverride: [
+        'Slide 1 pakai headline kontras berbasis waktu yang dihemat',
+        'Slide 2–6 memuat 1 rumus + 1 contoh kasus kerja nyata per slide',
+        'Slide 7 ajakan komentar kata kunci untuk mendapat file latihan',
+      ],
+    },
+  ],
+  'carousel-studi-kasus-klien': [
+    {
+      id: 'carousel-kasus-redesign-web',
+      title: 'Studi Kasus Upgrade Konversi Landing Page',
+      subtitle: 'Cerita data nyata: dari tingkat klik 1.4% menjadi 4.1% dalam 30 hari',
+      contextNote: 'Studi kasus desainer web, CRO specialist, dan freelancer',
+      defaultVariables: {
+        'Platform Target': 'LinkedIn & Instagram Feed (4:5)',
+        'Bidang Klien': 'Layanan Kursus Bahasa Inggris Online',
+        'Kondisi Sebelum': 'Halaman pendaftaran terlalu panjang dan formulir sering ditinggalkan di ponsel',
+        'Langkah Utama': 'Audit heatmap, penyederhanaan hero CTA, dan ringkas form jadi 2 langkah',
+        'Hasil & Jangka Waktu': 'Konversi pendaftaran naik dari 1.4% ke 4.1% dalam 30 hari',
+      },
+      captionOverride: 'Pratinjau carousel studi kasus STAR dengan sorotan metrik kenaikan konversi.',
+      highlightsOverride: [
+        'Perbandingan visual Sebelum vs Sesudah diletakkan di Slide 3',
+        'Grafik angka kenaikan konversi menonjol sebagai bukti kredibilitas',
+        'Penutup mengajak prospek kirim pesan untuk audit cepat gratis',
+      ],
+    },
+  ],
+  'kalender-konten-30-hari': [
+    {
+      id: 'kalender-klinik-gigi',
+      title: 'Kalender 30 Hari Klinik & Jasa Kesehatan',
+      subtitle: 'Jadwal konten edukasi pasien, mitos vs fakta, dan promo pemeriksaan',
+      contextNote: 'Bisnis jasa lokal berbasis kepercayaan tinggi',
+      defaultVariables: {
+        'Nama Brand & Industri': 'Klinik Gigi Senyum Sehat — Layanan Kesehatan Gigi Keluarga',
+        'Target Audiens': 'Orang tua muda & pekerja profesional di radius 10 km dari klinik',
+        'Platform Utama': 'Instagram Reels, Carousel, dan TikTok Lokal',
+        'Produk Unggulan': 'Scaling lembut tanpa ngilu, tambal estetik, dan pemeriksaan gigi anak',
+        'Frekuensi Posting': '4 konten per minggu (16 konten inti/bulan + Story harian)',
+        'KPI Utama': 'Jumlah klik tombol WhatsApp reservasi jadwal pasien',
+      },
+      captionOverride: 'Pratinjau matriks jadwal konten 30 hari khusus layanan kesehatan & edukasi pasien.',
+      highlightsOverride: [
+        'Proporsi sehat: 50% Edukasi, 25% Bukti & Testimoni, 15% Tim Dokter, 10% Promo',
+        'Setiap ide sudah dilengkapi hook 3 detik pertama & format produksi',
+        'Dilengkapi ide Story interaktif untuk menjaga kedekatan dengan audiens lokal',
+      ],
+    },
+  ],
+  'repurposing-1-jadi-10': [
+    {
+      id: 'repurpose-artikel-blog',
+      title: '1 Artikel Blog Panjang → 10 Konten Sosmed',
+      subtitle: 'Konversi artikel SEO 1.500 kata menjadi skrip video, carousel, dan email',
+      contextNote: 'Content strategist & tim pemasaran B2B/UMKM',
+      defaultVariables: {
+        'Topik Materi Utama': 'Panduan Memilih Sistem Pembayaran Digital untuk Toko Ritel Baru',
+        'Target Audiens': 'Pemilik toko ritel dan pengelola UMKM tahap awal',
+        'Poin Inti Materi': 'Biaya MDR QRIS, pencairan dana H+1, integrasi nota kasir, dan keamanan transaksi',
+      },
+      captionOverride: 'Pratinjau peta distribusi 1 artikel pilar menjadi 10 format siap tayang lintas kanal.',
+      highlightsOverride: [
+        '3 naskah video pendek 30–45 detik dengan sudut hook berbeda',
+        '2 kerangka carousel edukatif + 3 utas LinkedIn/X bernilai tinggi',
+        '1 ringkasan newsletter email + 1 kuis interaktif Instagram Story',
+      ],
+    },
+  ],
+  'pitch-deck-investor-10-slide': [
+    {
+      id: 'pitch-edutech-b2b',
+      title: 'Pitch Deck Platform Pelatihan Vokasi',
+      subtitle: 'Narasi gap keterampilan kerja, traksi mitra korporat, dan rencana ekspansi',
+      contextNote: 'Presentasi pendanaan tahap awal (Pre-Seed / Seed)',
+      defaultVariables: {
+        'Nama Bisnis / Proyek': 'KarirSiap — Platform Micro-Learning & Sertifikasi Vokasi',
+        'Target Audiens Pitch': 'Venture Capital tahap awal & Impact Investor Asia Tenggara',
+        'Masalah Utama': 'Tingginya kesenjangan keterampilan praktis lulusan baru dengan kebutuhan industri',
+        'Solusi Utama': 'Kurikulum berbasis proyek nyata bersama praktisi + penyaluran kerja B2B',
+        'Data Traksi': '4.800 peserta aktif, 28 perusahaan mitra rekrutmen, retensi 82%',
+        'Tujuan Pitch': 'Pendanaan Seed Rp 3,5 Miliar untuk ekspansi katalog kursus & tim B2B',
+      },
+      captionOverride: 'Pratinjau struktur 10 slide pitch deck EdTech dengan sorotan traksi dan alokasi dana.',
+      highlightsOverride: [
+        'Urutan alur 10 slide mengikuti ekspektasi standar investor tahap awal',
+        'Slide Traksi menampilkan pertumbuhan peserta dan mitra secara ringkas',
+        'Slide Ask merinci alokasi dana 18 bulan serta target milestone',
+      ],
+    },
+  ],
+  'proposal-tender-klien-b2b': [
+    {
+      id: 'proposal-pengembangan-sistem',
+      title: 'Proposal Pengembangan Aplikasi Kustom B2B',
+      subtitle: 'Ruang lingkup teknis, linimasa sprint 12 minggu, SLA, dan opsi paket',
+      contextNote: 'Tender IT vendor, software house, dan konsultan sistem',
+      defaultVariables: {
+        'Nama Layanan': 'Pengembangan Sistem Portal Mitra & Manajemen Pesanan Web',
+        'Profil Klien': 'Perusahaan distributor bahan bangunan dengan 120 toko mitra aktif',
+        'Tantangan Klien': 'Pemesanan masih lewat chat manual sehingga stok dan tagihan sering selisih',
+        'Deliverable Utama': 'Portal pemesanan mitra, dashboard admin gudang, notifikasi status, dan pelatihan',
+        'Durasi Proyek': '12 minggu (3 fase pengembangan + 1 bulan pendampingan pasca-rilis)',
+        'Opsi Harga': 'Paket Core (MVP 8 minggu), Paket Bisnis (Penuh + Integrasi ERP), Retainer Maintenance',
+      },
+      captionOverride: 'Pratinjau proposal proyek B2B lengkap dengan matriks ruang lingkup & linimasa kerja.',
+      highlightsOverride: [
+        'Bagian Diagnosis Masalah menunjukkan pemahaman mendalam atas proses klien',
+        '3 opsi paket harga memudahkan klien memilih sesuai anggaran tahunan',
+        'Dilengkapi daftar asumsi kerja & SLA dukungan agar ekspektasi jelas',
+      ],
+    },
+  ],
+  'deck-peluncuran-produk-baru': [
+    {
+      id: 'launch-aplikasi-keuangan',
+      title: 'Deck Peluncuran Fitur Baru Aplikasi SaaS',
+      subtitle: 'Presentasi rilis versi 2.0 untuk webinar pelanggan & tim account executive',
+      contextNote: 'Product marketing & sales enablement perangkat lunak',
+      defaultVariables: {
+        'Nama Produk': 'KasFlow 2.0 — Otomatisasi Rekonsiliasi Rekening',
+        'Target Audiens': 'Manajer keuangan, akuntan, dan pemilik bisnis skala menengah',
+        'Fungsi Produk': 'Mencocokkan mutasi bank dengan daftar invoice secara otomatis setiap pagi',
+        'Fitur Unggulan': 'Deteksi transaksi ganda, laporan arus kas real-time, ekspor jurnal 1 klik',
+        'Harga Produk': 'Mulai Rp 299.000/bulan (gratis uji coba 14 hari untuk pengguna lama)',
+      },
+      captionOverride: 'Pratinjau deck peluncuran fitur SaaS dengan perbandingan alur lama vs baru.',
+      highlightsOverride: [
+        'Slide Demo Fokus menyorot penghematan waktu kerja 8 jam/minggu',
+        'Tabel perbandingan paket transparan tanpa jargon teknis rumit',
+        'Slide FAQ menjawab 4 pertanyaan paling sering dari calon pengguna',
+      ],
+    },
+  ],
+  'company-profile-sales-deck': [
+    {
+      id: 'compro-eo-produksi',
+      title: 'Company Profile Event Organizer & Produksi',
+      subtitle: 'Sorotan portofolio acara korporat, kapasitas tim, dan testimoni klien',
+      contextNote: 'Pengenalan perusahaan jasa kreatif & pengadaan acara',
+      defaultVariables: {
+        'Nama Perusahaan': 'NusaKarya Event & Activation',
+        'Bidang Usaha': 'Penyelenggara Acara Korporat, Konferensi Hybrid & Brand Activation',
+        'Daftar Layanan': 'Konsep kreatif acara, produksi panggung & AV, manajemen registrasi, dokumentasi',
+        'Bukti Kredibilitas': 'Menangani 65+ acara skala 200–3.000 peserta di 8 kota besar Indonesia',
+        'Target Klien': 'Tim HRD, Corporate Communication, dan Brand Manager perusahaan nasional',
+      },
+      captionOverride: 'Pratinjau company profile modern 8 slide siap kirim via email maupun presentasi rapat.',
+      highlightsOverride: [
+        'Galeri portofolio disusun berdasarkan skala acara dan hasil capaian',
+        'Alur kerja 4 tahap meyakinkan klien terhadap ketepatan jadwal tim',
+        'Halaman kontak mencakup QR WhatsApp bisnis & katalog layanan ringkas',
+      ],
+    },
+  ],
+  'slide-mengajar-interaktif-kurmer': [
+    {
+      id: 'slide-ekonomi-sma-inflasi',
+      title: 'Slide Ekonomi SMA: Inflasi & Daya Beli',
+      subtitle: 'Menggunakan contoh harga sembako nyata, grafik tren, dan diskusi kelompok',
+      contextNote: 'Materi Ekonomi Kelas XI (Fase F) Kurikulum Merdeka',
+      defaultVariables: {
+        'Mata Pelajaran': 'Ekonomi',
+        'Jenjang & Kelas': 'SMA Kelas XI (Fase F)',
+        'Topik Pelajaran': 'Konsep Inflasi, Indeks Harga Konsumen, dan Dampaknya pada Rumah Tangga',
+        'Durasi Kelas': '2 × 45 menit',
+        'Tujuan Belajar': 'Siswa mampu menghitung laju inflasi sederhana dan mengevaluasi kebijakan pengendaliannya',
+        'Ringkasan Materi': 'Definisi inflasi, jenis berdasarkan tingkat keparahan, rumus IHK, serta peran Bank Indonesia',
+      },
+      captionOverride: 'Pratinjau slide ajar Ekonomi dengan studi kasus harga harian & latihan hitung cepat.',
+      highlightsOverride: [
+        'Slide pembuka memicu diskusi lewat perbandingan harga jajanan 5 tahun lalu',
+        'Contoh perhitungan IHK dipecah langkah demi langkah secara visual',
+        'Penutup memuat tiket keluar (exit ticket) 2 pertanyaan refleksi',
+      ],
+    },
+  ],
+  'deck-pelatihan-workshop-sop': [
+    {
+      id: 'deck-sop-gudang-qc',
+      title: 'Workshop SOP Penerimaan & QC Gudang',
+      subtitle: 'Panduan visual cek barang datang, pelabelan batch, dan pencatatan stok',
+      contextNote: 'Pelatihan tim operasional ritel, logistik, dan manufaktur ringan',
+      defaultVariables: {
+        'Topik Pelatihan': 'Standar Operasional Penerimaan Barang, Quality Control & FIFO Gudang',
+        'Target Peserta': 'Staf gudang baru, admin stok, dan kepala shift operasional',
+        'Ringkasan SOP': 'Cek surat jalan, inspeksi fisik barang rusak, tempel label tanggal masuk, input stok di hari yang sama',
+      },
+      captionOverride: 'Pratinjau deck pelatihan SOP dengan diagram alur keputusan & checklist praktik.',
+      highlightsOverride: [
+        'Diagram alur Terima vs Retur barang mudah dipahami staf lapangan',
+        'Studi kasus simulasi salah kirim barang untuk latihan tim 15 menit',
+        'Checklist cetak 1 halaman siap ditempel di meja penerimaan gudang',
+      ],
+    },
+  ],
+  'sistem-manajemen-fullstack': [
+    {
+      id: 'app-booking-klinik',
+      title: 'Web App Reservasi & Rekam Kunjungan Klinik',
+      subtitle: 'Dual-Role blueprint: jadwal dokter, antrean pasien, dan hak akses resepsionis',
+      contextNote: 'Aplikasi layanan kesehatan/jasa berbasis jadwal',
+      defaultVariables: {
+        'Nama Sistem': 'KlinikFlow — Manajemen Antrean & Jadwal Praktik',
+        'Masalah Bisnis': 'Jadwal dokter sering bentrok dan pasien menunggu terlalu lama tanpa kepastian nomor antrean',
+        'Tech Stack': 'React + TypeScript + Tailwind CSS + Express + PostgreSQL (Drizzle ORM)',
+        'Peran Pengguna': 'Admin Klinik, Resepsionis, Dokter, dan Pasien',
+        'Fitur Inti': 'Booking slot jadwal, papan antrean live, catatan kunjungan, dan laporan harian',
+      },
+      captionOverride: 'Pratinjau blueprint arsitektur Dual-Role untuk sistem manajemen jadwal & antrean klinik.',
+      highlightsOverride: [
+        'Pemisahan tegas antara peran Arsitek (ERD & kontrak API) dan Eksekutor UI',
+        'Matriks izin RBAC melindungi data kunjungan pasien per peran',
+        'Rencana pengujian end-to-end mencakup pencegahan bentrok slot jadwal',
+      ],
+    },
+  ],
+  'aplikasi-kanban-tracking-tim': [
+    {
+      id: 'app-kanban-sprint-dev',
+      title: 'Kanban Sprint & Bug Tracker Produk',
+      subtitle: 'Kolom Backlog → Dikerjakan → Uji QA → Rilis dengan label prioritas',
+      contextNote: 'Tim developer kecil & product manager',
+      defaultVariables: {
+        'Nama Aplikasi Kanban': 'SprintBoard — Pelacak Tugas & Bug Rilis',
+        'Daftar Kolom': 'Backlog, Sedang Dikerjakan, Menunggu QA, Selesai Rilis',
+        'Atribut Kartu': 'Judul tugas, tingkat prioritas, penanggung jawab, estimasi jam, tag modul',
+        'Penyimpanan Data': 'LocalStorage dengan fitur ekspor/impor JSON cadangan',
+        'Tim Pengguna': 'Tim produk dan software developer 4–10 orang',
+      },
+      captionOverride: 'Pratinjau papan Kanban sprint produk lengkap dengan filter prioritas & progres.',
+      highlightsOverride: [
+        'Pindah status kartu mendukung tombol cepat aksesibel selain drag-and-drop',
+        'Filter instan berdasarkan PIC dan tingkat urgensi bug',
+        'Ringkasan progres rilis di bagian atas papan tanpa mengganggu fokus',
+      ],
+    },
+  ],
+  'website-portofolio-cv-interaktif': [
+    {
+      id: 'web-portofolio-developer',
+      title: 'Portofolio Web Frontend & Full-Stack Dev',
+      subtitle: 'Showcase proyek live, stack teknologi, pengalaman kerja, dan unduh CV',
+      contextNote: 'Fresh graduate IT, software engineer, dan freelancer',
+      defaultVariables: {
+        'Nama & Profesi': 'Raka Pratama — Frontend & Full-Stack Developer',
+        'Keahlian Utama': 'React, TypeScript, Tailwind CSS, Node.js, PostgreSQL, REST API',
+        'Ringkasan Pengalaman': '3 tahun membangun aplikasi web bisnis dan dashboard interaktif berkinerja tinggi',
+        'Daftar Proyek': 'Sistem Inventaris Gudang, Katalog Mobile UMKM, dan Dashboard Analitik Penjualan',
+        'Gaya Desain': 'Minimalis modern berlatar bersih dengan aksen ungu/indigo dan tipografi tajam',
+      },
+      captionOverride: 'Pratinjau situs portofolio developer responsif dengan kartu studi proyek & kontak.',
+      highlightsOverride: [
+        'Setiap proyek menyorot Masalah → Solusi Teknis → Dampak Terukur',
+        'Responsif rapi dari layar ponsel hingga monitor lebar',
+        'Dilengkapi tautan GitHub, LinkedIn, dan tombol salin email 1 klik',
+      ],
+    },
+  ],
+  'katalog-mobile-whatsapp': [
+    {
+      id: 'katalog-hampers-bouquet',
+      title: 'Katalog Mobile Hampers & Florist Order WA',
+      subtitle: 'Pilih ukuran paket, kartu ucapan kustom, dan kirim pesanan terformat ke WA',
+      contextNote: 'Bisnis kado, hampers musiman, dan toko bunga lokal',
+      defaultVariables: {
+        'Nama Toko': 'RangkaiHati Florist & Hampers',
+        'Kategori Produk': 'Buket Bunga Segar, Hampers Lebaran/Wisuda, Paket Kue Kering',
+        'Nomor WA': '6281234567890',
+        'Lokasi Toko': 'Bandung (pengiriman instan seluruh kota)',
+        'Opsi Pengiriman': 'Kurir Instan Same-Day, Ambil di Studio, Jadwal Kirim Tanggal Tertentu',
+      },
+      captionOverride: 'Pratinjau katalog mobile hampers dengan pilihan varian paket & tombol kirim WA.',
+      highlightsOverride: [
+        'Filter kategori cepat memudahkan pembeli memilih sesuai anggaran',
+        'Ringkasan keranjang otomatis menyusun daftar item & total ke teks WhatsApp',
+        'Nyaman dioperasikan dengan satu ibu jari di layar ponsel',
+      ],
+    },
+  ],
+  'redesign-dashboard-saas': [
+    {
+      id: 'redesign-dashboard-hr',
+      title: 'Redesign Dashboard Kehadiran & Cuti HR',
+      subtitle: 'Rangkuman hadir hari ini, daftar persetujuan mendesak, dan tren bulanan',
+      contextNote: 'Aplikasi internal HRIS dan portal manajer tim',
+      defaultVariables: {
+        'Nama Dashboard': 'Portal HR & Kehadiran Karyawan',
+        'Masalah UI Lama': 'Tabel terlalu padat, tombol persetujuan cuti tersembunyi, dan grafik sulit dibaca',
+        'Metrik Utama': 'Tingkat Kehadiran Hari Ini, Permintaan Cuti Menunggu, Lembur Bulan Ini',
+        'Aksi Utama': 'Setujui/Tolak Cuti dalam 1 klik dan Ekspor Rekap Bulanan',
+        'Warna & Font': 'Latar bersih, aksen ungu profesional, dan angka tabular-nums',
+      },
+      captionOverride: 'Pratinjau hasil redesign dashboard HR dengan kartu KPI jelas & daftar persetujuan cepat.',
+      highlightsOverride: [
+        'Tindakan prioritas (persetujuan cuti) diletakkan langsung di atas lipatan layar',
+        'Status kehadiran menggunakan lencana warna lembut yang ramah mata',
+        'Penataan spasi lega menurunkan beban kognitif saat memantau data harian',
+      ],
+    },
+  ],
+  'audit-upgrade-checkout': [
+    {
+      id: 'checkout-upgrade-kelas-online',
+      title: 'Upgrade Checkout Pendaftaran Kelas Online',
+      subtitle: 'Ringkas formulir jadi 3 kolom inti, kode voucher instan, dan pembayaran QRIS',
+      contextNote: 'Platform kursus, tiket webinar, dan produk digital',
+      defaultVariables: {
+        'Jenis Toko': 'Platform Kursus & Workshop Online',
+        'Profil Pembeli': 'Profesional muda yang mendaftar cepat lewat ponsel saat jam istirahat',
+        'Metode Pembayaran': 'QRIS Instan, Virtual Account Bank, E-Wallet (GoPay/OVO/DANA)',
+        'Opsi Kurir': 'Akses digital otomatis via email & WhatsApp (tanpa alamat pengiriman fisik)',
+        'Keluhan Checkout': 'Diminta mengisi alamat rumah lengkap padahal produk digital dan kode promo sulit ditemukan',
+      },
+      captionOverride: 'Pratinjau halaman checkout produk digital 1 layar bebas kolom alamat tidak relevan.',
+      highlightsOverride: [
+        'Hapus kolom alamat fisik memangkas waktu checkout jadi di bawah 30 detik',
+        'Ringkasan manfaat kelas & jaminan akses selamanya tampil di dekat tombol bayar',
+        'QRIS diletakkan sebagai opsi utama karena paling cepat di perangkat mobile',
+      ],
+    },
+  ],
+  'master-excel-surat-masuk-keluar': [
+    {
+      id: 'surat-sekolah-yayasan',
+      title: 'Agenda Surat Sekolah & Yayasan Pendidikan',
+      subtitle: 'Penomoran surat resmi tata usaha (SK, Undangan Wali Murid, Surat Tugas)',
+      contextNote: 'Tata Usaha SD/SMP/SMA, kampus, dan yayasan pendidikan',
+      defaultVariables: {
+        'Nama Instansi / Perusahaan': 'SMA Harapan Bangsa — Tata Usaha Sekolah',
+        'Format Nomor Surat': '001/[Kode Jenis]/SMA-HB/[Bulan Romawi]/[Tahun]',
+        'Kode Divisi': 'TU (Tata Usaha), KUR (Kurikulum), KSW (Kesiswaan), HUM (Humas)',
+        'Daftar Status': 'Menunggu TTD Kepala Sekolah, Terkirim, Diterima Wali/Dinas, Diarsipkan',
+        'Excel atau Google Sheets': 'Google Sheets kolaboratif untuk staf Tata Usaha',
+      },
+      captionOverride: 'Pratinjau buku agenda surat sekolah dengan kode jenis surat TU/KUR/KSW dan status TTD.',
+      highlightsOverride: [
+        'Rumus penomoran otomatis mengelompokkan surat berdasarkan unit Kurikulum & Kesiswaan',
+        'Status Menunggu TTD Kepala Sekolah disorot agar surat penting tidak tertunda',
+        'Arsip tautan pindaian PDF memudahkan persiapan akreditasi sekolah',
+      ],
+    },
+    {
+      id: 'surat-dinas-instansi',
+      title: 'Agenda Surat Organisasi & Instansi Daerah',
+      subtitle: 'Klasifikasi kode arsip dinas, lembar disposisi pimpinan, dan tenggat balas',
+      contextNote: 'Sekretariat lembaga, koperasi, NGO, dan unit instansi',
+      defaultVariables: {
+        'Nama Instansi / Perusahaan': 'Sekretariat Koperasi & Lembaga Pemberdayaan Daerah',
+        'Format Nomor Surat': '001/[Kode Klasifikasi]/SEK/[Bulan Romawi]/[Tahun]',
+        'Kode Divisi': '005 (Undangan), 400 (Sosial), 800 (Kepegawaian), 900 (Keuangan)',
+        'Daftar Status': 'Baru Masuk, Disposisi Pimpinan, Ditindaklanjuti, Selesai & Arsip',
+        'Excel atau Google Sheets': 'Microsoft Excel 365 dengan filter pencarian cepat',
+      },
+      captionOverride: 'Pratinjau agenda surat instansi lengkap kolom nomor klasifikasi arsip & tenggat tindak lanjut.',
+      highlightsOverride: [
+        'Mendukung kode klasifikasi arsip numerik standar instansi',
+        'Kolom Tenggat Balas otomatis menandai surat yang mendekati jatuh tempo',
+        'Rekap bulanan otomatis menghitung jumlah surat masuk & keluar per klasifikasi',
+      ],
+    },
+  ],
+  'kalkulator-hpp-margin-bisnis': [
+    {
+      id: 'hpp-skincare-marketplace',
+      title: 'HPP Fashion & Skincare Marketplace',
+      subtitle: 'Simulasi biaya maklon/jahit, bubble wrap, admin Shopee/TikTok Shop & promo ongkir',
+      contextNote: 'Brand ritel online dengan multi-SKU dan kampanye voucher',
+      defaultVariables: {
+        'Jenis Bisnis': 'Brand Fashion & Skincare Penjualan Online Marketplace',
+        'Contoh Produk': 'Tote Bag Kanvas Premium & Pouch Organizer',
+        'Target Margin': '30% margin bersih setelah potongan admin, gratis ongkir, dan iklan 5%',
+        'Kanal & Komisi': 'Website Langsung (2.5%), Shopee Mall/Star (11.5%), TikTok Shop (10.5%)',
+        'Biaya Tambahan': 'Jahit/produk, hangtag, mailer box, bubble wrap, thank you card, dan biaya packing',
+      },
+      captionOverride: 'Pratinjau kalkulator HPP produk ritel online dengan simulasi biaya admin + voucher toko.',
+      highlightsOverride: [
+        'Memperhitungkan biaya tersembunyi seperti program Gratis Ongkir Xtra & iklan',
+        'Menampilkan harga jual minimum anti-boncos saat ikut Flash Sale',
+        'Perbandingan langsung margin bersih antar kanal penjualan',
+      ],
+    },
+  ],
+  'pencatatan-kas-sederhana': [
+    {
+      id: 'kas-kecil-operasional-kantor',
+      title: 'Kas Kecil Operasional Kantor (Petty Cash)',
+      subtitle: 'Sistem dana tetap (imprest) untuk ATK, konsumsi rapat, kurir, dan pengajuan isi ulang',
+      contextNote: 'Admin kantor, bagian umum (GA), dan tim finance internal',
+      defaultVariables: {
+        'Jenis Usaha / Unit': 'Divisi Umum & Administrasi Kantor (Kas Kecil Bulanan)',
+        'Saldo Awal Kas': 'Rp 3.000.000 (plafon kas kecil sistem imprest)',
+        'Daftar Kategori Kas': 'ATK & Fotokopi, Konsumsi Rapat, Ongkir Kurir, Transportasi Lapangan, Kebersihan',
+        'Metode Pembayaran': 'Tunai Brankas Kantor, Transfer Rekening Operasional',
+        'Periode Rekap': 'Mingguan & laporan pengajuan reimbursement akhir bulan',
+      },
+      captionOverride: 'Pratinjau buku kas kecil kantor lengkap nomor bukti kwitansi & nominal pengajuan isi ulang.',
+      highlightsOverride: [
+        'Menghitung otomatis jumlah dana yang perlu diajukan agar kas kembali ke plafon',
+        'Kolom Nomor Bukti Kwitansi wajib terisi untuk kemudahan audit internal',
+        'Rekap pos biaya menampilkan persentase pengeluaran terbesar bulan berjalan',
+      ],
+    },
+  ],
+  'laporan-laba-rugi-analisis-kas': [
+    {
+      id: 'pnl-toko-ritel-umkm',
+      title: 'Laba Rugi Bulanan Toko Ritel & Grosir',
+      subtitle: 'Pemisahan HPP barang dagang, diskon penjualan, dan rasio beban toko',
+      contextNote: 'Toko ritel, distributor, dan bisnis perdagangan barang',
+      defaultVariables: {
+        'Jenis Usaha': 'Toko Ritel Perlengkapan Rumah Tangga (Offline & Online)',
+        'Skala Omzet': 'Rp 80 juta – Rp 250 juta per bulan',
+        'Sumber Transaksi': 'Rekap aplikasi kasir POS, pencairan marketplace, dan faktur supplier',
+        'Periode Laporan': 'Bulanan dengan perbandingan bulan sebelumnya (MoM)',
+        'Rasio Keuangan': 'Gross Profit Margin, Rasio HPP, Beban Sewa & Gaji, serta Net Profit Margin',
+      },
+      captionOverride: 'Pratinjau Laporan Laba Rugi usaha dagang dengan fokus pemantauan HPP dan margin kotor.',
+      highlightsOverride: [
+        'Struktur COA memisahkan Penjualan Offline, Marketplace, dan Retur/Diskon',
+        'Rasio HPP terhadap omzet otomatis mendeteksi kenaikan harga dari supplier',
+        'Ringkasan 3 poin memberi rekomendasi pengendalian stok dan beban toko',
+      ],
+    },
+  ],
+  'proyeksi-arus-kas-bep': [
+    {
+      id: 'bep-studio-produksi',
+      title: 'Proyeksi Arus Kas Pembelian Alat Produksi',
+      subtitle: 'Hitung balik modal investasi peralatan & simulasi cicilan bulanan 12 bulan',
+      contextNote: 'Studio foto/video, percetakan digital, dan usaha jasa alat',
+      defaultVariables: {
+        'Nama Rencana Ekspansi': 'Pembelian Paket Mesin Cetak Digital & Kamera Studio',
+        'Saldo Kas Awal': 'Rp 95.000.000',
+        'Biaya Tetap': 'Rp 18.500.000 / bulan (sewa ruko, 2 operator, listrik, perawatan mesin)',
+        'Harga & Biaya Variabel': 'Rata-rata order Rp 450.000, biaya bahan & tinta Rp 165.000 per order',
+        'Asumsi Pertumbuhan': '10% per bulan pada kuartal awal lalu stabil 5% per bulan',
+      },
+      captionOverride: 'Pratinjau model BEP & arus kas 12 bulan untuk mengevaluasi balik modal pembelian alat.',
+      highlightsOverride: [
+        'Menghitung berapa order per bulan agar operasional mencapai titik impas',
+        'Memperlihatkan bulan estimasi balik modal (payback period) investasi alat',
+        'Uji stres penurunan order 20% menjaga cadangan kas tetap aman',
+      ],
+    },
+  ],
+  'modul-ajar-bank-soal-hots': [
+    {
+      id: 'modul-matematika-sma-statistika',
+      title: 'Modul Ajar & Soal HOTS Matematika SMA',
+      subtitle: 'Topik Statistika Data Berkelompok dengan stimulus grafik & rubrik skor',
+      contextNote: 'Kurikulum Merdeka Fase E/F berbasis buku resmi di NotebookLM',
+      defaultVariables: {
+        'Topik Materi': 'Statistika: Ukuran Pemusatan & Penyebaran Data dalam Pengambilan Keputusan',
+        'Jenjang & Kelas': 'SMA Kelas X (Fase E)',
+        'Mata Pelajaran': 'Matematika',
+        'Alokasi Waktu': '2 × 45 menit (1 Pertemuan)',
+        'Tujuan Pembelajaran': 'Peserta didik mampu membandingkan mean, median, dan simpangan baku untuk mengevaluasi data kasus nyata',
+        'Jumlah Soal': '4 soal pilihan ganda berbasis tabel data + 2 soal uraian pemecahan masalah',
+      },
+      captionOverride: 'Pratinjau Modul Ajar Matematika SMA lengkap stimulus data nyata dan pembahasan langkah.',
+      highlightsOverride: [
+        'Stimulus soal memakai tabel data penjualan & survei sehari-hari',
+        'Kunci jawaban disertai rubrik penskoran bertahap per langkah hitung',
+        'Tersedia aktivitas diferensiasi untuk siswa cepat paham dan butuh pendampingan',
+      ],
+    },
+  ],
+  'rubrik-penilaian-proyek-umpan-balik': [
+    {
+      id: 'rubrik-presentasi-eksperimen',
+      title: 'Rubrik Laporan Eksperimen & Presentasi SMP',
+      subtitle: 'Penilaian objektif metode ilmiah, analisis hasil, dan kolaborasi kelompok',
+      contextNote: 'Asesmen formatif & sumatif praktikum IPA/IPS',
+      defaultVariables: {
+        'Nama Proyek Siswa': 'Praktikum Pengaruh Cahaya terhadap Pertumbuhan Tanaman & Presentasi Hasil',
+        'Jenjang & Mapel': 'SMP Kelas VIII — Ilmu Pengetahuan Alam (IPA)',
+        'Kriteria & Bobot': 'Ketepatan Prosedur (25%), Pencatatan Data & Grafik (30%), Analisis Kesimpulan (25%), Presentasi Tim (20%)',
+        'Bentuk Karya': 'Laporan Praktikum 3 Halaman & Presentasi Kelompok 5 Menit',
+      },
+      captionOverride: 'Pratinjau matriks rubrik praktikum 4 skala lengkap dengan bank kalimat umpan balik.',
+      highlightsOverride: [
+        'Deskriptor perilaku jelas membedakan skor 1 hingga 4 tanpa subjektivitas',
+        'Mempermudah pembagian nilai individu dalam tugas kelompok',
+        'Template umpan balik fokus pada apresiasi dan 1 langkah perbaikan konkret',
+      ],
+    },
+  ],
+};
+
+function buildSamplePreview(
+  raw: RawGuideSpec,
+  variant: ExtraSampleSpec
+): Pick<GuideSample, 'previewType' | 'beforeAfter' | 'videoPreview' | 'mockupPreview'> {
+  if (raw.previewType === 'before-after' && raw.beforeAfter) {
+    return {
+      previewType: 'before-after',
+      beforeAfter: {
+        ...raw.beforeAfter,
+        beforeCaption: variant.beforeCaptionOverride ?? raw.beforeAfter.beforeCaption,
+        afterCaption: variant.afterCaptionOverride ?? raw.beforeAfter.afterCaption,
+        beforeFilter: variant.beforeFilterOverride ?? raw.beforeAfter.beforeFilter,
+        afterFilter: variant.afterFilterOverride ?? raw.beforeAfter.afterFilter,
+      },
+    };
+  }
+  if (raw.previewType === 'video' && raw.videoPreview) {
+    return {
+      previewType: 'video',
+      videoPreview: {
+        ...raw.videoPreview,
+        storyboard: raw.videoPreview.storyboard.map((frame, index) => ({
+          ...frame,
+          cameraNote:
+            index === 0 && variant.storyboardNotePrefix
+              ? `${variant.storyboardNotePrefix}${frame.cameraNote.charAt(0).toLowerCase()}${frame.cameraNote.slice(1)}`
+              : frame.cameraNote,
+        })),
+      },
+    };
+  }
+  return {
+    previewType: 'mockup',
+    mockupPreview: raw.mockupPreview
+      ? {
+          ...raw.mockupPreview,
+          caption: variant.captionOverride ?? raw.mockupPreview.caption,
+          resolutionLabel: variant.resolutionOverride ?? raw.mockupPreview.resolutionLabel,
+          highlights: variant.highlightsOverride ?? raw.mockupPreview.highlights,
+        }
+      : undefined,
+  };
+}
+
+function materializeGuide(
+  subCategoryId: CategoryId,
+  raw: RawGuideSpec
+): PlaybookGuide {
+  const primaryMeta = GUIDE_PRIMARY_SAMPLE_META[raw.id];
+  const primarySample: GuideSample = {
+    id: primaryMeta?.id ?? `${raw.id}-utama`,
+    title: primaryMeta?.title ?? raw.title,
+    subtitle: primaryMeta?.subtitle ?? raw.subtitle,
+    contextNote: primaryMeta?.contextNote,
+    difficulty: raw.difficulty,
+    estimatedTime: raw.estimatedTime,
+    defaultVariables: { ...(raw.defaultVariables ?? {}) },
+    previewType: raw.previewType,
+    beforeAfter: raw.beforeAfter,
+    videoPreview: raw.videoPreview,
+    mockupPreview: raw.mockupPreview,
+  };
+
+  const extraSpecs = GUIDE_EXTRA_SAMPLES[raw.id] ?? [];
+  const extraSamples: GuideSample[] = extraSpecs.map((spec) => ({
+    id: spec.id,
+    title: spec.title,
+    subtitle: spec.subtitle,
+    contextNote: spec.contextNote,
+    difficulty: spec.difficulty ?? raw.difficulty,
+    estimatedTime: spec.estimatedTime ?? raw.estimatedTime,
+    defaultVariables: { ...spec.defaultVariables },
+    ...buildSamplePreview(raw, spec),
+  }));
+
+  return {
+    id: raw.id,
+    title: raw.title,
+    subtitle: raw.subtitle,
+    description: raw.description,
+    difficulty: raw.difficulty,
+    estimatedTime: raw.estimatedTime,
+    toolStack: raw.toolStack,
+    workflowSteps: raw.workflowSteps,
+    pathways: raw.pathways,
+    promptTemplate: raw.promptTemplate,
+    defaultVariables: raw.defaultVariables,
+    cautions: SUBCATEGORY_CAUTIONS[subCategoryId],
+    samples: [primarySample, ...extraSamples],
+  };
+}
+
+export const PLAYBOOK_CATEGORIES: PlaybookCategory[] = RAW_SUBCATEGORIES.map(
+  (sub) => ({
+    id: sub.id,
+    pillarId: sub.pillarId,
+    title: sub.title,
+    shortTitle: sub.shortTitle,
+    description: sub.description,
+    iconName: sub.iconName,
+    accentTone: sub.accentTone,
+    roles: sub.roles,
+    comingSoon: sub.comingSoon,
+    guides: sub.samples.map((rawGuide) => materializeGuide(sub.id, rawGuide)),
+  })
+);
+
+export function getCategoryById(id: string): PlaybookCategory | undefined {
+  return PLAYBOOK_CATEGORIES.find((cat) => cat.id === id);
+}
+
+export function getGuideById(
+  subCategoryId: string,
+  guideId: string
+): PlaybookGuide | undefined {
+  const cat = getCategoryById(subCategoryId);
+  return cat?.guides.find((g) => g.id === guideId);
+}
+
+export function getPillarById(pillarId: string): PillarDefinition | undefined {
+  return PILLARS.find((pillar) => pillar.id === pillarId);
+}
+
+export function getPillarTitle(pillarId: string): string {
+  return getPillarById(pillarId)?.title ?? '';
+}
+
+export function getSubCategoriesByPillar(
+  pillarId: PlaybookPillarId
+): PlaybookCategory[] {
+  return PLAYBOOK_CATEGORIES.filter((cat) => cat.pillarId === pillarId);
+}
+
+export function countSubCategorySamples(category: PlaybookCategory): number {
+  return category.guides.reduce((sum, guide) => sum + guide.samples.length, 0);
+}
+

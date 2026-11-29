@@ -4,6 +4,7 @@ import type {
   CategoryIconName,
   CategoryId,
   DifficultyLevel,
+  EditorialStatus,
   FeaturedRecommendation,
   GuideCaution,
   GuideSample,
@@ -14,9 +15,11 @@ import type {
   PlaybookPillarId,
   PreviewType,
   ProfessionRole,
+  PromptDefinition,
   SpecificProfessionRole,
   UtilityNavItem,
   VideoPreviewConfig,
+  WorkflowMode,
   WorkflowPathway,
   WorkflowStep,
 } from '../types/playbook';
@@ -58,7 +61,7 @@ export const PILLARS: PillarDefinition[] = [
     id: 'marketing-konten',
     title: 'Marketing & Konten',
     description:
-      'Kerangka kerja kreatif untuk poster promosi, slide carousel berkonversi tinggi, dan sistem bank konten lintas platform.',
+      'Kerangka kerja kreatif untuk poster produk & promosi, carousel berkonversi, bank konten, thumbnail YouTube, hingga video affiliate.',
   },
   {
     id: 'presentasi-deck',
@@ -70,7 +73,7 @@ export const PILLARS: PillarDefinition[] = [
     id: 'dev-uiux',
     title: 'Dev & UI/UX Lab',
     description:
-      'Metodologi Vibe Coding full-stack, pembuatan web statis cepat, serta audit dan peningkatan antarmuka UI/UX modern.',
+      'Metodologi Vibe Coding lintas proyek, web statis & UI/UX, chatbot Telegram, Google Apps Script, deployment, hingga dokumen legal aplikasi.',
   },
   {
     id: 'work-finance-edu',
@@ -123,8 +126,8 @@ export const FEATURED_RECOMMENDATIONS: FeaturedRecommendation[] = [
   },
   {
     subCategoryId: 'vibe-coding-fullstack',
-    guideId: 'sistem-manajemen-fullstack',
-    tag: 'Dual-Role',
+    guideId: 'arsitektur-multi-role-vibe-coding',
+    tag: 'Multi-Role',
   },
   {
     subCategoryId: 'asisten-guru',
@@ -140,12 +143,17 @@ interface RawGuideSpec {
   description: string;
   difficulty: DifficultyLevel;
   estimatedTime: string;
+  workflowMode?: WorkflowMode;
+  status?: EditorialStatus;
+  outcomes?: string[];
   toolStack: string[];
   workflowSteps: WorkflowStep[];
   pathways?: WorkflowPathway[];
+  prompts?: PromptDefinition[];
   promptTemplate: string;
   defaultVariables?: Record<string, string>;
-  previewType: PreviewType;
+  noSamples?: boolean;
+  previewType?: PreviewType;
   beforeAfter?: BeforeAfterConfig;
   videoPreview?: VideoPreviewConfig;
   mockupPreview?: MockupPreviewConfig;
@@ -174,7 +182,7 @@ const RAW_SUBCATEGORIES: RawSubCategorySpec[] = [
     title: 'Video Motion Graphic',
     shortTitle: 'Video Motion Graphic',
     description:
-      'Alur produksi animasi teks, kinetik tipografi, dan video promosi produk vertikal dengan dua jalur eksekusi AI Agent.',
+      'Alur produksi animasi teks, logo statis menjadi intro animasi, kinetik tipografi, dan video promosi produk vertikal dengan dua jalur eksekusi AI.',
     iconName: 'Clapperboard',
     accentTone: 'lavender',
     roles: [
@@ -1188,7 +1196,7 @@ Berikan:
     title: 'Poster Soft & Hard Selling',
     shortTitle: 'Poster Selling',
     description:
-      'Rancang poster promosi berkonversi tinggi (Hard Selling) maupun poster edukasi persuasif (Soft Selling) yang siap cetak & unggah.',
+      'Rancang poster produk & promosi berkonversi tinggi (Hard Selling) maupun poster edukasi persuasif (Soft Selling) yang siap cetak & unggah.',
     iconName: 'Megaphone',
     accentTone: 'rose',
     roles: [
@@ -1647,6 +1655,44 @@ Pecah materi ini menjadi 10 aset konten siap pakai yang bahasanya disesuaikan ti
         },
       },
     ],
+  },
+  {
+    id: 'thumbnail-youtube',
+    pillarId: 'marketing-konten',
+    title: 'Thumbnail YouTube',
+    shortTitle: 'Thumbnail YouTube',
+    description:
+      'Pola komposisi thumbnail YouTube ber-CTR tinggi dengan fokus ekspresi, kontras warna tajam, dan hook 2–4 kata.',
+    iconName: 'ImagePlay',
+    accentTone: 'iris',
+    roles: [
+      'Content Creator',
+      'Video Editor',
+      'Desain Grafis',
+      'Digital Marketing',
+      'Sosmed Analis',
+    ],
+    comingSoon: true,
+    samples: [],
+  },
+  {
+    id: 'video-affiliate',
+    pillarId: 'marketing-konten',
+    title: 'Video Affiliate',
+    shortTitle: 'Video Affiliate',
+    description:
+      'Kerangka skrip, hook ulasan jujur, dan alur produksi video produk affiliate untuk TikTok Shop, Shopee Video, maupun Reels.',
+    iconName: 'ShoppingBag',
+    accentTone: 'amethyst',
+    roles: [
+      'Content Creator',
+      'Digital Marketing',
+      'Owner UMKM & Bisnis',
+      'Copywriter & Strategist',
+      'Sales & Business Dev',
+    ],
+    comingSoon: true,
+    samples: [],
   },
 
   // =========================================================================
@@ -2135,154 +2181,483 @@ Hasilkan:
   {
     id: 'vibe-coding-fullstack',
     pillarId: 'dev-uiux',
-    title: 'Vibe Coding Full-Stack',
-    shortTitle: 'Vibe Coding Full-Stack',
+    title: 'Vibe Coding — Web & Aplikasi',
+    shortTitle: 'Vibe Coding — Web & App',
     description:
-      'Metodologi Dual-Role Vibe Coding: pisahkan peran Arsitek/Analis dan Eksekutor Kode agar aplikasi full-stack minim bug.',
+      'Metodologi Vibe Coding lintas proyek: pisahkan peran Owner, Agent A (Analyst/Planner), dan Agent B (Executor) agar jenis web atau aplikasi apa pun terbangun rapi dan minim bug.',
     iconName: 'Code2',
     accentTone: 'lilac',
-    roles: ['IT Software Dev', 'IT Support', 'Mahasiswa'],
+    roles: ['IT Software Dev', 'IT Support', 'UI/UX Designer', 'Mahasiswa'],
     samples: [
       {
-        id: 'sistem-manajemen-fullstack',
-        title: 'Sistem Manajemen Web App Full-Stack',
-        subtitle: 'Dual-Role Workflow: Arsitek (PRD & Kontrak API) → Eksekutor Kode',
+        id: 'arsitektur-multi-role-vibe-coding',
+        title: 'Arsitektur & Eksekusi Multi-Role Vibe Coding',
+        subtitle:
+          'Pola netral lintas proyek: Owner → Agent A (Analyst/Planner) → Agent B (Executor)',
         description:
-          'Pola paling stabil membangun web app full-stack tanpa kode berantakan: Role 1 merancang PRD, skema database, alur data, dan UI mapping di Gemini/Claude; Role 2 mengeksekusi modular di VS Code / Antigravity / Codex.',
+          'Kerangka kerja project-agnostic untuk membangun web atau aplikasi apa pun tanpa terpaku pada satu jenis sistem. Owner memegang kebutuhan & persetujuan, Agent A (Gemini/ChatGPT/Claude) menyusun PRD hingga paket handoff, lalu Agent B mengeksekusi implementasi & pengujian terarah.',
         difficulty: 'Lanjutan',
-        estimatedTime: '90 menit',
-        toolStack: ['Gemini / Claude (Arsitek)', 'VS Code / Antigravity / Codex (Eksekutor)'],
+        estimatedTime: '60–90 menit',
+        workflowMode: 'multi-role',
+        status: 'published',
+        outcomes: [
+          'PRD, aturan bisnis, dan user flow terkunci sebelum baris kode pertama ditulis',
+          'Model data, arsitektur, dan kriteria penerimaan (acceptance criteria) siap disetujui Owner',
+          'Paket Developer Handoff terstruktur yang siap dieksekusi oleh Agent B',
+        ],
+        toolStack: [
+          'Owner / User (Kebutuhan & Approval)',
+          'Agent A: Gemini / ChatGPT / Claude (Analyst & Architect)',
+          'Agent B: Antigravity / Codex / VS Code + Coding Extension',
+        ],
         previewType: 'mockup',
         mockupPreview: {
           kind: 'fullstack-architecture',
-          caption: 'Blueprint arsitektur Dual-Role: PRD → Skema Data → Kontrak API → Komponen UI.',
-          resolutionLabel: 'Arsitektur Full-Stack',
+          caption:
+            'Alur Multi-Role lintas proyek: Discovery → PRD & Arsitektur → Approval Owner → Handoff Agent B.',
+          resolutionLabel: 'Pola Multi-Role',
           highlights: [
-            'PRD & User Story terverifikasi sebelum baris kode pertama ditulis',
-            'Kontrak API & tipe TypeScript sinkron antara Frontend dan Backend',
-            'Eksekusi bertahap per modul agar mudah diuji dan minim regresi',
+            'Project-agnostic: berlaku untuk landing page interaktif, tool internal, SaaS, maupun mobile web',
+            'Checkpoint approval eksplisit oleh Owner mencegah kode melenceng dari kebutuhan nyata',
+            'VS Code berperan sebagai editor yang dipasangkan dengan coding extension/agent — bukan agent mandiri',
           ],
         },
         workflowSteps: [
           {
             stepNumber: 1,
-            title: 'Role 1 (Arsitek): Kunci PRD, User Flow & UI Mapping',
-            tool: 'Gemini / Claude',
+            title: 'Owner / User: Tetapkan Tujuan, Pengguna, & Kriteria Hasil',
+            tool: 'Owner / User',
             description:
-              'Susun dokumen ringkas berisi ruang lingkup MVP, peran pengguna (Admin/Staf), daftar halaman, serta pemetaan aksi tiap tombol di UI.',
+              'Tuliskan secara ringkas apa yang ingin dibangun, siapa penggunanya, masalah utama yang diselesaikan, batasan penting (waktu, biaya, teknis), serta definisi hasil yang dianggap selesai.',
             proTip:
-              'Tulis eksplisit fitur yang "Tidak Masuk MVP" supaya AI eksekutor tidak menambahkan kompleksitas yang tidak diminta.',
+              'Jangan memaksakan nama framework atau database sejak awal bila belum menjadi syarat wajib—biarkan Agent A membantu mengevaluasi opsi yang paling pas.',
           },
           {
             stepNumber: 2,
-            title: 'Role 1 (Arsitek): Finalisasi Skema Database & Kontrak API',
-            tool: 'Gemini / Claude',
+            title:
+              'Agent A (Analyst / Planner): Discovery, PRD, Arsitektur, & Handoff',
+            tool: 'Gemini / ChatGPT / Claude',
             description:
-              'Minta arsitek menghasilkan definisi tabel relasional/dokumen, payload request/response JSON, kode status error, serta aturan validasi input.',
+              'Salin Kickoff Master Prompt dari PolaAI ke Agent A. Agent A bertindak sebagai Senior System Analyst, Solution Architect, & Product Planner untuk menyusun PRD, business rules, user flow, NFR, model data, arsitektur, kontrak API (bila diperlukan), dan rencana pengujian.',
             proTip:
-              'Simpan blueprint ini sebagai file `ARCHITECTURE.md` di root proyek agar selalu menjadi sumber kebenaran tunggal.',
+              'Instruksikan Agent A bertanya HANYA jika ada gap material yang memengaruhi keputusan arsitektur, dan wajib meminta persetujuan Anda sebelum membuat paket handoff final.',
           },
           {
             stepNumber: 3,
-            title: 'Role 2 (Eksekutor): Implementasi Bertahap & Verifikasi',
-            tool: 'VS Code / Antigravity / Codex',
+            title: 'Owner Checkpoint: Review & Setujui Spesifikasi Inti',
+            tool: 'Owner / User',
             description:
-              'Berikan `ARCHITECTURE.md` ke coding agent lalu eksekusi berurutan: (1) Setup schema & seed, (2) Endpoint API + tes, (3) UI modular terhubung ke API.',
+              'Periksa ruang lingkup MVP, daftar non-tujuan (Out of Scope), aturan bisnis, dan kriteria uji yang disusun Agent A. Berikan koreksi singkat bila ada asumsi yang meleset sebelum masuk fase coding.',
             proTip:
-              'Selalu jalankan type-check (`tsc --noEmit`) dan tes skenario utama setiap selesai satu modul sebelum lanjut ke modul berikutnya.',
+              'Mengoreksi satu paragraf di tahap PRD jauh lebih hemat waktu dibandingkan merombak puluhan file kode setelah eksekusi berjalan.',
+          },
+          {
+            stepNumber: 4,
+            title:
+              'Agent B (Executor): Implementasi Bertahap & Targeted Testing',
+            tool: 'Antigravity / Codex / VS Code + Coding Extension',
+            description:
+              'Serahkan paket handoff final dari Agent A ke coding agent pilihan Anda (Antigravity, Codex, atau VS Code yang dilengkapi coding extension/agent) untuk dikerjakan per modul beserta pengujian terarah. Catatan: VS Code adalah editor, bukan agent mandiri.',
+            proTip:
+              'PolaAI selesai pada tahap panduan pola kerja dan Kickoff Master Prompt untuk Agent A—Anda bebas memilih coding agent eksekutor sesuai lingkungan kerja Anda.',
           },
         ],
-        promptTemplate: `Bertindaklah sebagai Principal Software Architect & Product Analyst (Role 1: Arsitek).
+        promptTemplate: `Bertindaklah sebagai Agent A — Senior System Analyst, Solution Architect, dan Product Planner.
 
-Saya ingin membangun aplikasi web full-stack: [Nama Sistem] untuk menyelesaikan masalah [Masalah Bisnis].
+Saya (Owner/User) ingin merancang spesifikasi dan rencana teknis untuk proyek berikut:
+- Tujuan Proyek: [Tujuan Proyek]
+- Target Pengguna: [Target Pengguna]
+- Masalah Utama yang Diselesaikan: [Masalah Utama]
+- Platform Target: [Platform Target]
+- Fitur & Ruang Lingkup Awal: [Fitur & Ruang Lingkup]
+- Batasan / Constraint (Teknis, Waktu, Biaya, atau Kebijakan): [Batasan & Constraint]
+- Kriteria Hasil yang Diinginkan: [Kriteria Hasil]
 
-Spesifikasi Proyek:
-- Tech Stack Target: [Tech Stack]
-- Peran Pengguna (Roles): [Peran Pengguna]
-- Fitur Inti MVP (Maks 5): [Fitur Inti]
+Aturan Kolaborasi Multi-Role:
+1. Peran Saya (Owner/User): pemegang kebutuhan, keputusan produk, dan pemberi persetujuan (approval).
+2. Peran Anda (Agent A — Analyst/Planner): melakukan requirement discovery, menyusun PRD, aturan bisnis, arsitektur, kriteria uji, dan paket handoff.
+3. Peran Agent B (Executor): coding agent eksternal (seperti Antigravity, Codex, atau VS Code yang dipasangkan dengan coding extension/agent — catatan: VS Code adalah editor, bukan agent mandiri) yang akan menerima paket handoff Anda untuk implementasi dan targeted testing.
 
-Susun dokumen blueprint ` + '`ARCHITECTURE.md`' + ` yang siap dieksekusi oleh Role 2 (Coding Agent di VS Code / Antigravity / Codex):
-1. PRD Ringkas & Batasan Non-MVP (Out of Scope).
-2. Arsitektur Folder & Pemisahan Tanggung Jawab Modul.
-3. Skema Database lengkap dengan tipe data & relasi.
-4. Data Flow & API Contract (Method, Endpoint, Request Body, Response JSON, Validasi Error).
-5. UI Mapping (Halaman → Komponen → Endpoint yang dipanggil).
-6. Urutan Checklist Eksekusi Bertahap (Fase 1 hingga Fase 4) agar minim bug.`,
+Tahapan Kerja yang Wajib Anda Ikuti:
+1. Requirement Discovery Terarah: Ajukan pertanyaan klarifikasi HANYA jika ada gap material yang memengaruhi ruang lingkup atau arsitektur. Jika informasi sudah memadai, nyatakan asumsi secara eksplisit.
+2. Objective, Context, & Batasan Ruang Lingkup: Kunci tujuan utama, daftar fitur inti (MVP), dan hal yang eksplisit di luar ruang lingkup (Out of Scope).
+3. PRD, Business Rules, & User Flow: Jelaskan alur utama pengguna, aturan bisnis, serta skenario edge case dan pesan error yang wajar.
+4. Non-Functional Requirements (NFR), Model Data, & Arsitektur: Rancang struktur data, pemisahan modul, serta kontrak API (HANYA jika proyek membutuhkan backend/API; jika cukup client-side/statis, jelaskan alasannya).
+5. Rencana Pengujian & Acceptance Criteria: Tetapkan kriteria terukur agar hasil implementasi Agent B dapat diverifikasi secara objektif.
+6. Checkpoint Approval Owner: Berhenti di tahap spesifikasi ini dan minta persetujuan saya terlebih dahulu SEBELUM menyusun paket final Developer Handoff untuk Agent B.`,
+        prompts: [
+          {
+            id: 'vibe-kickoff-agent-a',
+            title: 'Kickoff Utama — Agent A (Analyst / Planner)',
+            intent:
+              'Memulai proyek web atau aplikasi apa pun secara netral bersama Agent A hingga menghasilkan PRD, arsitektur, approval checkpoint, dan paket handoff Agent B.',
+            kind: 'kickoff',
+            keywords: [
+              'vibe coding',
+              'agent a',
+              'analyst',
+              'planner',
+              'architect',
+              'prd',
+              'handoff',
+              'multi-role',
+              'web',
+              'aplikasi',
+            ],
+            status: 'published',
+            variables: [
+              {
+                name: 'Tujuan Proyek',
+                placeholder:
+                  'Jelaskan hasil utama yang ingin dicapai aplikasi/web Anda',
+                multiline: true,
+              },
+              {
+                name: 'Target Pengguna',
+                placeholder:
+                  'Siapa pengguna utamanya dan dalam konteks apa mereka memakainya',
+              },
+              {
+                name: 'Masalah Utama',
+                placeholder:
+                  'Hambatan atau proses manual apa yang ingin diselesaikan',
+                multiline: true,
+              },
+              {
+                name: 'Platform Target',
+                placeholder:
+                  'Misal: Web responsif desktop & mobile, PWA, atau aplikasi internal browser',
+              },
+              {
+                name: 'Fitur & Ruang Lingkup',
+                placeholder:
+                  'Daftar kemampuan utama yang dibutuhkan pada versi pertama',
+                multiline: true,
+              },
+              {
+                name: 'Batasan & Constraint',
+                placeholder:
+                  'Misal: 100% statis tanpa biaya server, wajib mudah dipakai di ponsel, atau target waktu',
+              },
+              {
+                name: 'Kriteria Hasil',
+                placeholder:
+                  'Tanda konkret bahwa versi pertama siap dipakai atau dirilis',
+                multiline: true,
+              },
+            ],
+            template: `Bertindaklah sebagai Agent A — Senior System Analyst, Solution Architect, dan Product Planner.
+
+Saya (Owner/User) ingin merancang spesifikasi dan rencana teknis untuk proyek berikut:
+- Tujuan Proyek: [Tujuan Proyek]
+- Target Pengguna: [Target Pengguna]
+- Masalah Utama yang Diselesaikan: [Masalah Utama]
+- Platform Target: [Platform Target]
+- Fitur & Ruang Lingkup Awal: [Fitur & Ruang Lingkup]
+- Batasan / Constraint (Teknis, Waktu, Biaya, atau Kebijakan): [Batasan & Constraint]
+- Kriteria Hasil yang Diinginkan: [Kriteria Hasil]
+
+Aturan Kolaborasi Multi-Role:
+1. Peran Saya (Owner/User): pemegang kebutuhan, keputusan produk, dan pemberi persetujuan (approval).
+2. Peran Anda (Agent A — Analyst/Planner): melakukan requirement discovery, menyusun PRD, aturan bisnis, arsitektur, kriteria uji, dan paket handoff.
+3. Peran Agent B (Executor): coding agent eksternal (seperti Antigravity, Codex, atau VS Code yang dipasangkan dengan coding extension/agent — catatan: VS Code adalah editor, bukan agent mandiri) yang akan menerima paket handoff Anda untuk implementasi dan targeted testing.
+
+Tahapan Kerja yang Wajib Anda Ikuti:
+1. Requirement Discovery Terarah: Ajukan pertanyaan klarifikasi HANYA jika ada gap material yang memengaruhi ruang lingkup atau arsitektur. Jika informasi sudah memadai, nyatakan asumsi secara eksplisit.
+2. Objective, Context, & Batasan Ruang Lingkup: Kunci tujuan utama, daftar fitur inti (MVP), dan hal yang eksplisit di luar ruang lingkup (Out of Scope).
+3. PRD, Business Rules, & User Flow: Jelaskan alur utama pengguna, aturan bisnis, serta skenario edge case dan pesan error yang wajar.
+4. Non-Functional Requirements (NFR), Model Data, & Arsitektur: Rancang struktur data, pemisahan modul, serta kontrak API (HANYA jika proyek membutuhkan backend/API; jika cukup client-side/statis, jelaskan alasannya).
+5. Rencana Pengujian & Acceptance Criteria: Tetapkan kriteria terukur agar hasil implementasi Agent B dapat diverifikasi secara objektif.
+6. Checkpoint Approval Owner: Berhenti di tahap spesifikasi ini dan minta persetujuan saya terlebih dahulu SEBELUM menyusun paket final Developer Handoff untuk Agent B.`,
+            defaultVariables: {
+              'Tujuan Proyek':
+                'Membangun web portal pemesanan layanan bengkel & estimasi biaya transparan bagi pelanggan',
+              'Target Pengguna':
+                'Pemilik kendaraan pribadi dan admin penerima order bengkel',
+              'Masalah Utama':
+                'Pelanggan sulit memperkirakan estimasi biaya dan antrean servis tanpa bolak-balik bertanya lewat chat',
+              'Platform Target':
+                'Web responsif mobile-first (dapat diakses dari browser ponsel & desktop)',
+              'Fitur & Ruang Lingkup':
+                'Katalog paket servis, kalkulator estimasi biaya, pemilihan slot jadwal, dan ringkasan booking siap kirim',
+              'Batasan & Constraint':
+                'Fokus pada alur cepat di jaringan seluler, tanpa integrasi pembayaran daring pada versi pertama',
+              'Kriteria Hasil':
+                'Pelanggan dapat memilih layanan hingga mendapatkan estimasi dan jadwal dalam kurang dari 2 menit tanpa kebingungan',
+            },
+          },
+          {
+            id: 'vibe-audit-prd-gap',
+            title: 'Audit Gap & Edge Case Sebelum Approval',
+            intent:
+              'Menguji draf PRD/arsitektur buatan Agent A terhadap potensi ambiguitas, risiko keamanan, dan skenario gagal sebelum dieksekusi Agent B.',
+            kind: 'supplementary',
+            keywords: ['audit', 'prd', 'edge case', 'review', 'risiko'],
+            status: 'published',
+            variables: [
+              {
+                name: 'Ringkasan Spesifikasi Saat Ini',
+                placeholder:
+                  'Tempel ringkasan PRD atau keputusan arsitektur yang ingin diaudit',
+                multiline: true,
+              },
+              {
+                name: 'Area Paling Rawan',
+                placeholder:
+                  'Misal: validasi input, peran akses, responsivitas mobile, atau sinkronisasi data',
+              },
+            ],
+            template: `Bertindaklah sebagai Technical Reviewer untuk spesifikasi proyek berikut:
+
+Ringkasan Spesifikasi:
+[Ringkasan Spesifikasi Saat Ini]
+
+Fokus Audit Prioritas: [Area Paling Rawan]
+
+Lakukan review ringkas dan langsung pada inti:
+1. Identifikasi maksimal 5 ambiguitas atau gap material yang bisa membuat Agent B salah menafsirkan kebutuhan.
+2. Sorot skenario edge case penting (data kosong, input tidak valid, gagal jaringan/penyimpanan, atau perbedaan perangkat).
+3. Berikan usulan revisi konkret agar spesifikasi siap disetujui Owner sebelum handoff.`,
+            defaultVariables: {
+              'Ringkasan Spesifikasi Saat Ini':
+                'Draf PRD portal booking layanan dengan pilihan paket, estimasi harga, dan slot jadwal harian',
+              'Area Paling Rawan':
+                'Bentrok jadwal pada jam yang sama, pembatalan booking, dan validasi nomor kontak',
+            },
+          },
+          {
+            id: 'vibe-qa-acceptance-checklist',
+            title: 'Checklist Verifikasi & Targeted QA Pasca-Build',
+            intent:
+              'Mengubah acceptance criteria proyek menjadi daftar uji terarah untuk memeriksa hasil pekerjaan Agent B.',
+            kind: 'supplementary',
+            keywords: ['qa', 'testing', 'acceptance', 'verifikasi', 'checklist'],
+            status: 'published',
+            variables: [
+              {
+                name: 'Fitur yang Selesai Dibangun',
+                placeholder:
+                  'Sebutkan modul atau halaman yang baru diselesaikan oleh Agent B',
+                multiline: true,
+              },
+              {
+                name: 'Perangkat & Ukuran Layar Target',
+                placeholder:
+                  'Misal: Mobile 360px, Tablet 768px, Desktop 1280px+',
+              },
+            ],
+            template: `Bertindaklah sebagai QA Engineer untuk memverifikasi hasil implementasi berikut:
+
+Fitur yang Baru Selesai:
+[Fitur yang Selesai Dibangun]
+
+Target Perangkat: [Perangkat & Ukuran Layar Target]
+
+Susun rencana targeted QA yang ringkas dan dapat langsung dieksekusi:
+1. Daftar skenario Happy Path & Negative/Edge Case utama beserta hasil yang diharapkan.
+2. Daftar cek regresi untuk fitur existing yang berdekatan.
+3. Daftar pemeriksaan tampilan responsif, aksesibilitas dasar, dan konsistensi data sebelum rilis.`,
+            defaultVariables: {
+              'Fitur yang Selesai Dibangun':
+                'Halaman katalog layanan, formulir pemilihan slot jadwal, dan halaman ringkasan estimasi',
+              'Perangkat & Ukuran Layar Target':
+                'Mobile 360px, Tablet 768px, dan Desktop 1280px/1440px',
+            },
+          },
+        ],
         defaultVariables: {
-          'Nama Sistem': 'Sistem Manajemen Inventaris & Pengadaan Multi-Gudang',
-          'Masalah Bisnis': 'Pencatatan barang masuk/keluar antar gudang sering terlambat dan stok minus tidak terdeteksi',
-          'Tech Stack': 'React TypeScript, Tailwind CSS, Express API, PostgreSQL + Drizzle ORM',
-          'Peran Pengguna': 'Admin Pusat, Kepala Gudang, Staf Operasional',
-          'Fitur Inti': 'Master Produk, Mutasi Stok Antar Gudang, Approval PO, Peringatan Stok Minimum, Ekspor Laporan CSV',
+          'Tujuan Proyek':
+            'Membangun web portal pemesanan layanan bengkel & estimasi biaya transparan bagi pelanggan',
+          'Target Pengguna':
+            'Pemilik kendaraan pribadi dan admin penerima order bengkel',
+          'Masalah Utama':
+            'Pelanggan sulit memperkirakan estimasi biaya dan antrean servis tanpa bolak-balik bertanya lewat chat',
+          'Platform Target':
+            'Web responsif mobile-first (dapat diakses dari browser ponsel & desktop)',
+          'Fitur & Ruang Lingkup':
+            'Katalog paket servis, kalkulator estimasi biaya, pemilihan slot jadwal, dan ringkasan booking siap kirim',
+          'Batasan & Constraint':
+            'Fokus pada alur cepat di jaringan seluler, tanpa integrasi pembayaran daring pada versi pertama',
+          'Kriteria Hasil':
+            'Pelanggan dapat memilih layanan hingga mendapatkan estimasi dan jadwal dalam kurang dari 2 menit tanpa kebingungan',
         },
       },
       {
-        id: 'aplikasi-kanban-tracking-tim',
-        title: 'Aplikasi Kanban & Tracking Proyek Tim',
-        subtitle: 'Papan kerja interaktif dengan filter prioritas & progres sprint',
+        id: 'vibe-coding-prototipe-cepat',
+        title: 'Vibe Coding Single-Agent untuk Prototipe & Utilitas Cepat',
+        subtitle:
+          'Pola ringkas tanpa multi-role untuk kalkulator, landing page, atau micro-app statis',
         description:
-          'Bangun aplikasi manajemen tugas kolaboratif dengan pemisahan state murni, aturan transisi status yang teruji, dan UI responsif.',
-        difficulty: 'Menengah',
-        estimatedTime: '60 menit',
-        toolStack: ['Claude (Arsitek)', 'VS Code / Antigravity / Codex'],
-        previewType: 'mockup',
-        mockupPreview: {
-          kind: 'saas-kanban',
-          caption: 'Pratinjau papan Kanban 3 kolom dengan progres sprint dan penugasan tim.',
-          resolutionLabel: 'Web App Workspace',
-          highlights: [
-            'Transisi status tugas tervalidasi (Backlog → Dikerjakan → Selesai)',
-            'Filter instan berdasarkan penanggung jawab, prioritas, dan tenggat',
-            'Ringkasan beban kerja tim dengan angka tabular yang presisi',
-          ],
-        },
+          'Tidak semua proyek memerlukan pemisahan multi-role yang berat. Untuk prototipe cepat, alat bantu browser, atau halaman statis berlingkup kecil, gunakan pola Single-Agent dengan spesifikasi satu layar yang ketat dan verifikasi langsung.',
+        difficulty: 'Pemula',
+        estimatedTime: '25–40 menit',
+        workflowMode: 'single-agent',
+        status: 'published',
+        noSamples: true,
+        outcomes: [
+          'Prototipe atau micro-app berjalan cepat dengan cakupan fitur yang disiplin',
+          'Tidak terjebak over-engineering pada kebutuhan sederhana',
+        ],
+        toolStack: [
+          'Owner / User (Brief Ringkas)',
+          '1 AI Coding Tool / Canvas (Gemini / Claude / Codex / Antigravity)',
+          'Browser Uji Responsif',
+        ],
         workflowSteps: [
           {
             stepNumber: 1,
-            title: 'Definisikan State Machine & Struktur Data Tugas',
-            tool: 'Claude',
+            title: 'Batasi Ruang Lingkup Menjadi 1 Tujuan Utama',
+            tool: 'Owner / User',
             description:
-              'Rancang interface TypeScript untuk Board, Column, Task, serta pure functions untuk pemindahan kartu dan kalkulasi progres sprint.',
+              'Pastikan proyek cukup kecil untuk dikerjakan dalam 1–2 iterasi (misalnya 1–3 halaman atau 1 utilitas interaktif tanpa database rumit).',
             proTip:
-              'Pisahkan fungsi logika board ke file utilitas murni agar mudah dibuatkan unit test otomatis.',
+              'Jika proyek mulai memerlukan multi-peran pengguna, database relasional, atau banyak integrasi, pindahlah ke panduan Multi-Role Vibe Coding.',
           },
           {
             stepNumber: 2,
-            title: 'Bangun Antarmuka Papan & Modal Detail Tugas',
-            tool: 'VS Code / Antigravity / Codex',
+            title: 'Jalankan Kickoff Single-Agent dengan Kriteria Jelas',
+            tool: 'AI Coding Tool / Canvas',
             description:
-              'Eksekusi layout papan responsif, formulir tambah/ubah tugas dengan validasi, serta shortcut keyboard untuk navigasi cepat.',
+              'Gunakan Kickoff Prompt di tab Master Prompt Builder untuk mendefinisikan tujuan, tampilan, input/output, dan aturan validasi sebelum kode ditulis.',
             proTip:
-              'Pastikan seluruh aksi bisa dilakukan lewat tombol maupun keyboard (aksesibel) selain drag-and-drop.',
+              'Minta AI menulis rencana 5 poin singkat terlebih dahulu sebelum menghasilkan kode agar Anda bisa memotong fitur yang tidak perlu.',
           },
           {
             stepNumber: 3,
-            title: 'Integrasi Persistensi & Pengujian Alur Pengguna',
-            tool: 'VS Code / Antigravity / Codex',
+            title: 'Uji Langsung di Desktop & Ponsel Lalu Poles Bertahap',
+            tool: 'Browser',
             description:
-              'Sambungkan state ke backend API atau localStorage, lalu verifikasi skenario tambah → pindah kolom → muat ulang halaman.',
+              'Coba seluruh tombol dengan input kosong, input ekstrem, serta ukuran layar sempit (360px), lalu minta perbaikan terarah per poin.',
             proTip:
-              'Tambahkan empty state yang jelas pada kolom kosong supaya tampilan tetap rapi.',
+              'Sampaikan koreksi secara spesifik per komponen alih-alih meminta AI menulis ulang seluruh halaman.',
           },
         ],
-        promptTemplate: `Bertindaklah sebagai Senior Full-Stack Engineer untuk membangun [Nama Aplikasi Kanban].
+        promptTemplate: `Bertindaklah sebagai Product Engineer untuk membangun prototipe cepat secara rapi dan terfokus.
 
-Kebutuhan Fungsional:
-- Kolom Status: [Daftar Kolom]
-- Atribut Kartu Tugas: [Atribut Kartu]
-- Jenis Penyimpanan Data: [Penyimpanan Data]
-- Target Pengguna: [Tim Pengguna]
+Konteks Proyek:
+- Tujuan Utama: [Tujuan Utama]
+- Pengguna Target: [Pengguna Target]
+- Alur Input → Proses → Output: [Alur Utama]
+- Gaya Tampilan & Perangkat: [Gaya & Perangkat]
+- Hal yang TIDAK Perlu Dibuat (Out of Scope): [Di Luar Ruang Lingkup]
 
-Tuliskan rencana teknis & kontrak implementasi:
-1. Interface TypeScript lengkap dan pure helper functions untuk manipulasi kartu + filter.
-2. Struktur komponen React modular (Board, Column, TaskCard, TaskModal, FilterBar).
-3. Kasus uji (unit test & skenario end-to-end) yang wajib lulus sebelum rilis.`,
+Instruksi Eksekusi:
+1. Tampilkan rencana implementasi singkat (maksimal 5 poin) sebelum menulis kode.
+2. Bangun kode yang bersih, responsif untuk mobile & desktop, serta tangani kondisi input kosong/tidak valid.
+3. Setelah selesai, tuliskan 5 langkah pemeriksaan mandiri agar saya dapat memverifikasi seluruh fungsi inti.`,
+        prompts: [
+          {
+            id: 'vibe-single-kickoff',
+            title: 'Kickoff Utama — Single-Agent Prototipe Cepat',
+            intent:
+              'Membangun micro-app, kalkulator, atau halaman statis berlingkup kecil secara cepat tanpa over-engineering.',
+            kind: 'kickoff',
+            keywords: [
+              'single-agent',
+              'prototipe',
+              'micro-app',
+              'cepat',
+              'vibe coding',
+            ],
+            status: 'published',
+            variables: [
+              {
+                name: 'Tujuan Utama',
+                placeholder:
+                  'Apa satu masalah spesifik yang diselesaikan alat/halaman ini',
+                multiline: true,
+              },
+              {
+                name: 'Pengguna Target',
+                placeholder: 'Siapa yang akan menggunakannya',
+              },
+              {
+                name: 'Alur Utama',
+                placeholder:
+                  'Jelaskan langkah dari input pengguna hingga hasil yang ditampilkan',
+                multiline: true,
+              },
+              {
+                name: 'Gaya & Perangkat',
+                placeholder:
+                  'Misal: Bersih & minimalis, optimal untuk ponsel 360px dan desktop',
+              },
+              {
+                name: 'Di Luar Ruang Lingkup',
+                placeholder:
+                  'Misal: Tanpa login, tanpa database, tanpa integrasi pembayaran',
+              },
+            ],
+            template: `Bertindaklah sebagai Product Engineer untuk membangun prototipe cepat secara rapi dan terfokus.
+
+Konteks Proyek:
+- Tujuan Utama: [Tujuan Utama]
+- Pengguna Target: [Pengguna Target]
+- Alur Input → Proses → Output: [Alur Utama]
+- Gaya Tampilan & Perangkat: [Gaya & Perangkat]
+- Hal yang TIDAK Perlu Dibuat (Out of Scope): [Di Luar Ruang Lingkup]
+
+Instruksi Eksekusi:
+1. Tampilkan rencana implementasi singkat (maksimal 5 poin) sebelum menulis kode.
+2. Bangun kode yang bersih, responsif untuk mobile & desktop, serta tangani kondisi input kosong/tidak valid.
+3. Setelah selesai, tuliskan 5 langkah pemeriksaan mandiri agar saya dapat memverifikasi seluruh fungsi inti.`,
+            defaultVariables: {
+              'Tujuan Utama':
+                'Membuat kalkulator pembagian anggaran bulanan sederhana yang bisa langsung dicetak atau disalin ringkasannya',
+              'Pengguna Target': 'Pekerja muda & freelancer',
+              'Alur Utama':
+                'Pengguna memasukkan pemasukan bulanan → memilih proporsi kebutuhan/tabungan/keinginan → melihat rincian nominal otomatis',
+              'Gaya & Perangkat':
+                'Bersih, kontras tinggi, nyaman di ponsel 360px maupun desktop',
+              'Di Luar Ruang Lingkup':
+                'Tanpa akun login, tanpa sinkronisasi cloud, tanpa koneksi rekening bank',
+            },
+          },
+          {
+            id: 'vibe-single-polish',
+            title: 'Iterasi Perbaikan Terarah (Tanpa Rewrite Total)',
+            intent:
+              'Memperbaiki bug spesifik atau merapikan tampilan komponen tertentu tanpa merusak bagian yang sudah bekerja.',
+            kind: 'supplementary',
+            keywords: ['perbaikan', 'iterasi', 'bug', 'polish'],
+            status: 'published',
+            variables: [
+              {
+                name: 'Bagian yang Bermasalah',
+                placeholder:
+                  'Sebutkan halaman, tombol, atau perilaku yang keliru',
+              },
+              {
+                name: 'Perilaku yang Diinginkan',
+                placeholder:
+                  'Jelaskan hasil yang benar setelah perbaikan diterapkan',
+                multiline: true,
+              },
+            ],
+            template: `Lakukan perbaikan terarah HANYA pada bagian berikut tanpa mengubah fitur lain yang sudah berjalan baik:
+
+- Bagian yang Bermasalah: [Bagian yang Bermasalah]
+- Perilaku yang Diinginkan: [Perilaku yang Diinginkan]
+
+Jelaskan akar masalah secara singkat, terapkan perubahan minimal pada kode terkait, lalu sebutkan cara menguji bahwa bug tersebut sudah teratasi.`,
+            defaultVariables: {
+              'Bagian yang Bermasalah':
+                'Tombol reset pada layar ponsel 360px melebar keluar dari kartu',
+              'Perilaku yang Diinginkan':
+                'Tombol membungkus rapi di dalam kartu tanpa menimbulkan scroll horizontal',
+            },
+          },
+        ],
         defaultVariables: {
-          'Nama Aplikasi Kanban': 'KerjaRapi Sprint Board',
-          'Daftar Kolom': 'Perencanaan, Sedang Dikerjakan, Review QA, Selesai',
-          'Atribut Kartu': 'Judul, PIC, Prioritas, Tenggat Waktu, Checklist Sub-tugas',
-          'Penyimpanan Data': 'REST API + SQLite/PostgreSQL dengan optimistic update',
-          'Tim Pengguna': 'Tim produk dan agensi digital berisi 5–20 orang',
+          'Tujuan Utama':
+            'Membuat kalkulator pembagian anggaran bulanan sederhana yang bisa langsung dicetak atau disalin ringkasannya',
+          'Pengguna Target': 'Pekerja muda & freelancer',
+          'Alur Utama':
+            'Pengguna memasukkan pemasukan bulanan → memilih proporsi kebutuhan/tabungan/keinginan → melihat rincian nominal otomatis',
+          'Gaya & Perangkat':
+            'Bersih, kontras tinggi, nyaman di ponsel 360px maupun desktop',
+          'Di Luar Ruang Lingkup':
+            'Tanpa akun login, tanpa sinkronisasi cloud, tanpa koneksi rekening bank',
         },
       },
     ],
@@ -2600,6 +2975,58 @@ Berikan:
         },
       },
     ],
+  },
+  {
+    id: 'chatbot-telegram',
+    pillarId: 'dev-uiux',
+    title: 'Chatbot Telegram',
+    shortTitle: 'Chatbot Telegram',
+    description:
+      'Pola perancangan bot Telegram untuk notifikasi, layanan FAQ, hingga pencatatan otomatis dengan keamanan token yang benar.',
+    iconName: 'Bot',
+    accentTone: 'iris',
+    roles: ['IT Software Dev', 'IT Support', 'Owner UMKM & Bisnis', 'Admin & Operasional'],
+    comingSoon: true,
+    samples: [],
+  },
+  {
+    id: 'google-apps-script-dashboard',
+    pillarId: 'dev-uiux',
+    title: 'Google Apps Script & Dashboard',
+    shortTitle: 'Apps Script & Dashboard',
+    description:
+      'Otomatisasi Google Sheets, Forms, Gmail, dan dashboard web ringan memanfaatkan Google Apps Script dengan batas kuota yang aman.',
+    iconName: 'FileSpreadsheet',
+    accentTone: 'lavender',
+    roles: ['Admin & Operasional', 'IT Support', 'IT Software Dev', 'Finance', 'Owner UMKM & Bisnis'],
+    comingSoon: true,
+    samples: [],
+  },
+  {
+    id: 'deployment-hosting',
+    pillarId: 'dev-uiux',
+    title: 'Deployment & Hosting',
+    shortTitle: 'Deployment & Hosting',
+    description:
+      'Panduan publikasi web statis maupun aplikasi modern ke Vercel dan Netlify beserta konfigurasi domain, build, dan environment variable.',
+    iconName: 'Rocket',
+    accentTone: 'amethyst',
+    roles: ['IT Software Dev', 'IT Support', 'Mahasiswa', 'UI/UX Designer'],
+    comingSoon: true,
+    samples: [],
+  },
+  {
+    id: 'dokumen-legal-kebijakan',
+    pillarId: 'dev-uiux',
+    title: 'Dokumen Legal & Kebijakan',
+    shortTitle: 'Dokumen Legal & Kebijakan',
+    description:
+      'Penyusunan draf awal Privacy Policy, Terms of Service, dan kebijakan penggunaan aplikasi yang siap ditinjau secara hukum.',
+    iconName: 'ShieldCheck',
+    accentTone: 'rose',
+    roles: ['Owner UMKM & Bisnis', 'IT Software Dev', 'Admin & Operasional', 'Sales & Business Dev'],
+    comingSoon: true,
+    samples: [],
   },
 
   // =========================================================================
@@ -3376,19 +3803,19 @@ const SUBCATEGORY_CAUTIONS: Record<CategoryId, GuideCaution[]> = {
       category: 'batasan-ai',
       title: 'Jangan pernah menaruh API key rahasia atau logika izin di sisi klien',
       detail:
-        'AI terkadang menulis panggilan API atau validasi peran langsung di frontend demi kecepatan. Selalu audit endpoint backend, autentikasi, dan aturan akses database secara terpisah.',
+        'AI terkadang menulis panggilan API atau validasi peran langsung di frontend demi kecepatan. Selalu audit autentikasi, aturan akses data, dan variabel lingkungan (environment variables) sebelum rilis.',
     },
     {
       category: 'akun-tool',
-      title: 'Pisahkan peran Arsitek & Eksekutor serta gunakan kontrol versi Git',
+      title: 'Pahami peran Agent A vs Agent B (VS Code adalah editor, bukan agent mandiri)',
       detail:
-        'Simpan PRD & skema database di dokumen terpisah sebelum menjalankan AI Coding Agent (Cursor / Windsurf / AI Studio), dan commit setiap fitur yang sudah lolos uji.',
+        'Gunakan Agent A (Gemini/ChatGPT/Claude) untuk PRD & arsitektur, lalu serahkan handoff ke Agent B (Antigravity, Codex, atau VS Code + coding extension/agent) dengan kontrol versi Git yang rapi.',
     },
     {
       category: 'jebakan-umum',
-      title: 'Meminta seluruh aplikasi sekaligus dalam satu prompt raksasa',
+      title: 'Melewati tahap approval Owner & meminta seluruh aplikasi dalam satu prompt',
       detail:
-        'Pecah pengerjaan menjadi iterasi kecil (Skema DB → API → UI → Uji Edge Case). Prompt bertahap jauh lebih stabil dan mudah dilacak saat muncul bug.',
+        'Selalu tinjau dan setujui PRD sebelum coding dimulai, lalu pecah pengerjaan menjadi iterasi kecil beserta targeted testing agar mudah dilacak bila muncul regresi.',
     },
   ],
   'static-web-mobile': [
@@ -3489,6 +3916,126 @@ const SUBCATEGORY_CAUTIONS: Record<CategoryId, GuideCaution[]> = {
       title: 'Soal berlabel "HOTS" ternyata masih sekadar hafalan (C1–C2)',
       detail:
         'Pastikan setiap soal HOTS memiliki stimulus (kasus nyata, tabel data, atau grafik) dan menuntut siswa membandingkan, mengevaluasi, atau merancang solusi—bukan menanyakan definisi.',
+    },
+  ],
+  'thumbnail-youtube': [
+    {
+      category: 'batasan-ai',
+      title: 'Teks terlalu panjang di thumbnail sulit terbaca di layar ponsel',
+      detail:
+        'Batasi teks thumbnail maksimal 2–4 kata berhuruf tebal dengan kontras tinggi, lalu uji keterbacaannya pada ukuran kecil (lebar ~160px).',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Pastikan hak penggunaan foto wajah, font, dan elemen grafis',
+      detail:
+        'Hindari memakai foto figur publik atau aset berlisensi tanpa izin dalam thumbnail komersial agar terhindar dari klaim hak cipta.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Clickbait berlebihan yang tidak sesuai isi video',
+      detail:
+        'Thumbnail yang menyesatkan memang bisa menaikkan klik awal, tetapi menjatuhkan retensi tonton (watch time) dan rekomendasi algoritma YouTube.',
+    },
+  ],
+  'video-affiliate': [
+    {
+      category: 'batasan-ai',
+      title: 'Wajib patuhi aturan hak cipta & disclosure (pengungkapan afiliasi)',
+      detail:
+        'Jangan mencomot ulang klip video kreator lain tanpa izin, dan cantumkan penanda konten afiliasi/promosi secara jujur sesuai kebijakan platform.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Hindari klaim manfaat produk yang berlebihan atau melanggar aturan',
+      detail:
+        'Produk kesehatan, kosmetik, dan keuangan memiliki regulasi iklan ketat; selalu verifikasi klaim berdasarkan spesifikasi resmi penjual.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Skrip terlalu kaku seperti brosur membuat penonton langsung swipe',
+      detail:
+        'Buka 3 detik pertama dengan masalah nyata pengguna dan tunjukkan demonstrasi pemakaian produk secara natural sebelum CTA keranjang.',
+    },
+  ],
+  'chatbot-telegram': [
+    {
+      category: 'batasan-ai',
+      title: 'Lindungi Bot Token Telegram — jangan pernah commit ke repositori publik',
+      detail:
+        'Token dari BotFather memberikan kendali penuh atas bot Anda. Simpan token hanya di environment variable server/worker dan segera revoke jika pernah terekspos.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Pahami perbedaan mode Webhook vs Long Polling serta batas rate limit',
+      detail:
+        'Webhook memerlukan endpoint HTTPS aktif yang stabil, sedangkan batas kirim pesan Telegram membatasi broadcast massal agar bot tidak diblokir.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Tidak membatasi akses perintah admin berdasarkan Chat ID / User ID',
+      detail:
+        'Selalu validasi daftar user ID yang berwenang sebelum mengeksekusi perintah sensitif seperti rekap data atau penghapusan catatan.',
+    },
+  ],
+  'google-apps-script-dashboard': [
+    {
+      category: 'batasan-ai',
+      title: 'Perhatikan kuota harian, batas waktu eksekusi, dan otorisasi Google',
+      detail:
+        'Google Apps Script memiliki batas waktu eksekusi per skrip (~6 menit), kuota pengiriman email/fetch harian, serta layar persetujuan izin (OAuth consent) saat pertama dijalankan.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Tinjau cakupan izin (scopes) dan siapa yang boleh mengakses Web App',
+      detail:
+        'Jangan mempublikasikan Web App dengan opsi "Execute as Me" + "Anyone" jika skrip memodifikasi data internal sensitif tanpa lapisan validasi.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Membaca/menulis sel satu per satu di dalam loop membuat skrip lambat',
+      detail:
+        'Gunakan operasi batch (`getValues()` dan `setValues()`) pada rentang sel sekaligus agar skrip jauh lebih cepat dan tidak menyentuh batas eksekusi.',
+    },
+  ],
+  'deployment-hosting': [
+    {
+      category: 'batasan-ai',
+      title: 'Pisahkan variabel publik (VITE_*) dari rahasia server saat konfigurasi hosting',
+      detail:
+        'Segala variabel berawalan `VITE_` ikut terbawa ke bundle browser. Jangan pernah menaruh secret key, kredensial database, atau token privat di sana.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Verifikasi build lokal (`npm run build`) dan aturan routing SPA',
+      detail:
+        'Sebelum deploy ke Vercel atau Netlify, pastikan build lokal bersih tanpa error serta konfigurasi fallback/hash route berjalan konsisten.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Langsung deploy ke domain produksi tanpa preview deployment',
+      detail:
+        'Manfaatkan Preview URL terlebih dahulu untuk menguji tautan, tampilan mobile, dan aset gambar sebelum mempromosikan rilis ke domain utama.',
+    },
+  ],
+  'dokumen-legal-kebijakan': [
+    {
+      category: 'batasan-ai',
+      title: 'Draf AI BUKAN nasihat hukum — wajib ditinjau ulang secara legal',
+      detail:
+        'Privacy Policy, Terms of Service, dan kebijakan aplikasi yang disusun AI hanyalah kerangka awal. Wajib diperiksa konsultan hukum/pemilik produk agar sesuai regulasi (termasuk UU PDP Indonesia) dan praktik nyata aplikasi Anda.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Sesuaikan dengan data aktual yang benar-benar dikumpulkan aplikasi',
+      detail:
+        'Jangan menyalin klausul generik yang menyebut cookie, analitik, atau pembayaran pihak ketiga jika aplikasi tidak menggunakannya — atau sebaliknya, melupakan layanan yang sebenarnya dipakai.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Mencantumkan kontak fiktif atau tanggal berlaku yang kedaluwarsa',
+      detail:
+        'Pastikan nama pengelola, alamat email kontak resmi, prosedur permintaan hapus data, dan tanggal pembaruan terakhir diisi data asli sebelum publikasi.',
     },
   ],
 };
@@ -3650,17 +4197,11 @@ const GUIDE_PRIMARY_SAMPLE_META: Record<
     subtitle: 'Alur eskalasi komplain, simulasi peran, dan daftar periksa mutu',
     contextNote: 'Onboarding karyawan baru & tim operasional',
   },
-  'sistem-manajemen-fullstack': {
-    id: 'app-manajemen-inventaris',
-    title: 'Web App Inventaris & Order Multi-Gudang',
-    subtitle: 'Arsitektur Dual-Role lengkap: ERD, API REST, dan RBAC admin/staf',
-    contextNote: 'Aplikasi internal operasional bisnis berkembang',
-  },
-  'aplikasi-kanban-tracking-tim': {
-    id: 'app-kanban-agensi',
-    title: 'Kanban Produksi Konten Agensi',
-    subtitle: 'Kolom Ide → Produksi → Review Klien → Tayang dengan filter PIC',
-    contextNote: 'Pelacakan deadline tim kreatif 5–15 orang',
+  'arsitektur-multi-role-vibe-coding': {
+    id: 'blueprint-multi-role-vibe-coding',
+    title: 'Diagram Alur Multi-Role (Owner → Agent A → Agent B)',
+    subtitle: 'Visualisasi tahapan discovery, PRD, approval checkpoint, dan handoff',
+    contextNote: 'Contoh ilustrasi proses kerja — bukan template proyek baku',
   },
   'website-portofolio-cv-interaktif': {
     id: 'web-portofolio-designer',
@@ -4494,32 +5035,58 @@ function materializeGuide(
   subCategoryId: CategoryId,
   raw: RawGuideSpec
 ): PlaybookGuide {
-  const primaryMeta = GUIDE_PRIMARY_SAMPLE_META[raw.id];
-  const primarySample: GuideSample = {
-    id: primaryMeta?.id ?? `${raw.id}-utama`,
-    title: primaryMeta?.title ?? raw.title,
-    subtitle: primaryMeta?.subtitle ?? raw.subtitle,
-    contextNote: primaryMeta?.contextNote,
-    difficulty: raw.difficulty,
-    estimatedTime: raw.estimatedTime,
-    defaultVariables: { ...(raw.defaultVariables ?? {}) },
-    previewType: raw.previewType,
-    beforeAfter: raw.beforeAfter,
-    videoPreview: raw.videoPreview,
-    mockupPreview: raw.mockupPreview,
-  };
+  const samples: GuideSample[] = raw.noSamples
+    ? []
+    : (() => {
+        const primaryMeta = GUIDE_PRIMARY_SAMPLE_META[raw.id];
+        const primarySample: GuideSample = {
+          id: primaryMeta?.id ?? `${raw.id}-utama`,
+          title: primaryMeta?.title ?? raw.title,
+          subtitle: primaryMeta?.subtitle ?? raw.subtitle,
+          contextNote: primaryMeta?.contextNote,
+          difficulty: raw.difficulty,
+          estimatedTime: raw.estimatedTime,
+          defaultVariables: { ...(raw.defaultVariables ?? {}) },
+          previewType: raw.previewType ?? 'mockup',
+          beforeAfter: raw.beforeAfter,
+          videoPreview: raw.videoPreview,
+          mockupPreview: raw.mockupPreview,
+        };
 
-  const extraSpecs = GUIDE_EXTRA_SAMPLES[raw.id] ?? [];
-  const extraSamples: GuideSample[] = extraSpecs.map((spec) => ({
-    id: spec.id,
-    title: spec.title,
-    subtitle: spec.subtitle,
-    contextNote: spec.contextNote,
-    difficulty: spec.difficulty ?? raw.difficulty,
-    estimatedTime: spec.estimatedTime ?? raw.estimatedTime,
-    defaultVariables: { ...spec.defaultVariables },
-    ...buildSamplePreview(raw, spec),
-  }));
+        const extraSpecs = GUIDE_EXTRA_SAMPLES[raw.id] ?? [];
+        const extraSamples: GuideSample[] = extraSpecs.map((spec) => ({
+          id: spec.id,
+          title: spec.title,
+          subtitle: spec.subtitle,
+          contextNote: spec.contextNote,
+          difficulty: spec.difficulty ?? raw.difficulty,
+          estimatedTime: spec.estimatedTime ?? raw.estimatedTime,
+          defaultVariables: { ...spec.defaultVariables },
+          ...buildSamplePreview(raw, spec),
+        }));
+
+        return [primarySample, ...extraSamples];
+      })();
+
+  const prompts: PromptDefinition[] =
+    raw.prompts && raw.prompts.length > 0
+      ? raw.prompts
+      : [
+          {
+            id: `${raw.id}-kickoff`,
+            title: `Kickoff Utama — ${raw.title}`,
+            intent: raw.subtitle,
+            kind: 'kickoff',
+            template: raw.promptTemplate,
+            defaultVariables: raw.defaultVariables
+              ? { ...raw.defaultVariables }
+              : undefined,
+            status: raw.status ?? 'published',
+          },
+        ];
+
+  const primaryKickoff =
+    prompts.find((p) => p.kind === 'kickoff') ?? prompts[0];
 
   return {
     id: raw.id,
@@ -4528,13 +5095,20 @@ function materializeGuide(
     description: raw.description,
     difficulty: raw.difficulty,
     estimatedTime: raw.estimatedTime,
+    workflowMode:
+      raw.workflowMode ??
+      (raw.pathways && raw.pathways.length > 0 ? 'multi-tool' : 'single-agent'),
+    status: raw.status ?? 'published',
+    outcomes: raw.outcomes,
     toolStack: raw.toolStack,
     workflowSteps: raw.workflowSteps,
     pathways: raw.pathways,
-    promptTemplate: raw.promptTemplate,
-    defaultVariables: raw.defaultVariables,
+    prompts,
+    promptTemplate: primaryKickoff?.template ?? raw.promptTemplate,
+    defaultVariables:
+      primaryKickoff?.defaultVariables ?? raw.defaultVariables,
     cautions: SUBCATEGORY_CAUTIONS[subCategoryId],
-    samples: [primarySample, ...extraSamples],
+    samples,
   };
 }
 
@@ -4565,6 +5139,12 @@ export function getGuideById(
   return cat?.guides.find((g) => g.id === guideId);
 }
 
+export function getSubCategoryCautions(
+  subCategoryId: CategoryId
+): GuideCaution[] {
+  return SUBCATEGORY_CAUTIONS[subCategoryId] ?? [];
+}
+
 export function getPillarById(pillarId: string): PillarDefinition | undefined {
   return PILLARS.find((pillar) => pillar.id === pillarId);
 }
@@ -4582,4 +5162,5 @@ export function getSubCategoriesByPillar(
 export function countSubCategorySamples(category: PlaybookCategory): number {
   return category.guides.reduce((sum, guide) => sum + guide.samples.length, 0);
 }
+
 

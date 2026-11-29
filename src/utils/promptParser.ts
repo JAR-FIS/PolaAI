@@ -5,6 +5,8 @@ import type {
   PlaybookCategory,
   PlaybookGuide,
   ProfessionRole,
+  PromptDefinition,
+  PromptVariableDefinition,
   ToastTone,
   UtilityNavItem,
   WorkflowPathway,
@@ -20,13 +22,22 @@ export interface PromptSegment {
 
 export interface ResolvedGuideWorkflow {
   activePathway: WorkflowPathway | null;
+  /** All prompts available for this guide (1 primary kickoff + 0..n supplementary) */
+  prompts: PromptDefinition[];
+  /** Currently active prompt definition (defaults to primary kickoff) */
+  activePrompt: PromptDefinition;
+  /** Explicit or fallback-extracted variable definitions for the active prompt */
+  variableDefinitions: PromptVariableDefinition[];
+  /** Variable names in display order */
+  variableNames: string[];
   /** Unique key scoped to guide + pathway (for workflow checklist progress) */
   workflowProgressKey: string;
-  /** Unique key scoped to guide + sample + pathway (for prompt variable inputs) */
+  /** Unique key scoped to guide + prompt + pathway (isolated from sample selection) */
   promptScopeKey: string;
   toolStack: string[];
   workflowSteps: WorkflowStep[];
   promptTemplate: string;
+  /** Explicit example values populated ONLY when user clicks "Isi Contoh" */
   defaultVariables: Record<string, string>;
 }
 
@@ -58,13 +69,46 @@ export function extractVariables(template: string): string[] {
 }
 
 /**
+ * Returns explicit variable definitions when declared on a PromptDefinition
+ * (preventing literal [brackets] in code/instructions from being mis-detected),
+ * or falls back safely to scanning bracketed placeholders in legacy templates.
+ */
+export function getPromptVariableDefinitions(
+  template: string,
+  explicitVariables?: PromptVariableDefinition[]
+): PromptVariableDefinition[] {
+  if (explicitVariables && explicitVariables.length > 0) {
+    const seen = new Set<string>();
+    const deduped: PromptVariableDefinition[] = [];
+    for (const def of explicitVariables) {
+      const normalized = def.name.trim();
+      if (normalized && !seen.has(normalized)) {
+        seen.add(normalized);
+        deduped.push({ ...def, name: normalized });
+      }
+    }
+    return deduped;
+  }
+
+  return extractVariables(template).map((name) => ({ name }));
+}
+
+/**
  * Splits a prompt template into plain text and variable tokens for
  * real-time highlighted rendering in the Master Prompt Builder.
+ * When `allowedVariables` is provided (from explicit variable definitions),
+ * any bracketed text NOT in `allowedVariables` is preserved verbatim as plain text.
  */
 export function tokenizePrompt(
   template: string,
-  values: Record<string, string>
+  values: Record<string, string>,
+  allowedVariables?: readonly string[]
 ): PromptSegment[] {
+  const allowedSet =
+    allowedVariables && allowedVariables.length > 0
+      ? new Set(allowedVariables.map((v) => v.trim()))
+      : null;
+
   const segments: PromptSegment[] = [];
   let lastIndex = 0;
 
@@ -72,6 +116,10 @@ export function tokenizePrompt(
     const matchIndex = match.index ?? 0;
     const fullMatch = match[0];
     const variableName = match[1]?.trim() ?? '';
+
+    if (allowedSet && !allowedSet.has(variableName)) {
+      continue;
+    }
 
     if (matchIndex > lastIndex) {
       segments.push({
@@ -107,9 +155,10 @@ export function tokenizePrompt(
  */
 export function compilePrompt(
   template: string,
-  values: Record<string, string>
+  values: Record<string, string>,
+  allowedVariables?: readonly string[]
 ): string {
-  return tokenizePrompt(template, values)
+  return tokenizePrompt(template, values, allowedVariables)
     .map((segment) => segment.content)
     .join('');
 }
@@ -128,7 +177,7 @@ export function countFilledVariables(
 
 /**
  * Computes smart copy feedback toast message & tone based on whether all
- * bracketed prompt variables have been filled.
+ * prompt variables have been filled.
  */
 export function getPromptCopyFeedback(
   variables: string[],
@@ -154,51 +203,122 @@ export function getPromptCopyFeedback(
 }
 
 /**
- * Resolves the active workflow pathway (toolStack, workflowSteps, promptTemplate,
- * and merged defaultVariables) for a Guide + selected Sample.
+ * Normalizes a guide's prompt catalog non-destructively.
+ * Ensures there is always a primary kickoff prompt even for legacy guides.
  */
-export function resolveActivePathway(
+export function getGuidePrompts(guide: PlaybookGuide): PromptDefinition[] {
+  if (guide.prompts && guide.prompts.length > 0) {
+    return guide.prompts;
+  }
+
+  return [
+    {
+      id: `${guide.id}-kickoff`,
+      title: `Kickoff Utama — ${guide.title}`,
+      intent: guide.subtitle || 'Prompt pembuka utama untuk menjalankan alur kerja panduan ini.',
+      kind: 'kickoff',
+      template: guide.promptTemplate,
+      defaultVariables: guide.defaultVariables
+        ? { ...guide.defaultVariables }
+        : undefined,
+      status: guide.status ?? 'published',
+    },
+  ];
+}
+
+/**
+ * Resolves the active workflow pathway and prompt catalog for a Guide.
+ * Strictly decoupled from `GuideSample`: selecting a sample NEVER overwrites
+ * the kickoff prompt template or silently fills project examples.
+ */
+export function resolveGuidePromptContext(
   guide: PlaybookGuide,
-  sample?: GuideSample,
+  selectedPromptId?: string,
   selectedPathwayId?: string
 ): ResolvedGuideWorkflow {
-  const activeSample = sample ?? guide.samples[0];
-  const sampleId = activeSample?.id ?? 'default';
-
   const activePathway =
     guide.pathways && guide.pathways.length > 0
       ? guide.pathways.find((p) => p.id === selectedPathwayId) ??
         guide.pathways[0]
       : null;
 
+  const basePrompts = getGuidePrompts(guide);
+
+  // If the active pathway overrides the kickoff template/defaults, reflect that
+  // cleanly on the kickoff prompt without losing supplementary prompts.
+  const prompts: PromptDefinition[] = basePrompts.map((prompt) => {
+    if (
+      prompt.kind === 'kickoff' &&
+      activePathway &&
+      (activePathway.promptTemplate || activePathway.defaultVariables)
+    ) {
+      return {
+        ...prompt,
+        template: activePathway.promptTemplate ?? prompt.template,
+        defaultVariables: activePathway.defaultVariables
+          ? {
+              ...(prompt.defaultVariables ?? {}),
+              ...activePathway.defaultVariables,
+            }
+          : prompt.defaultVariables,
+        pathwayId: activePathway.id,
+      };
+    }
+    return prompt;
+  });
+
+  const primaryKickoff =
+    prompts.find((p) => p.kind === 'kickoff') ?? prompts[0];
+
+  const activePrompt =
+    (selectedPromptId
+      ? prompts.find((p) => p.id === selectedPromptId)
+      : undefined) ?? primaryKickoff;
+
+  const variableDefinitions = getPromptVariableDefinitions(
+    activePrompt.template,
+    activePrompt.variables
+  );
+  const variableNames = variableDefinitions.map((v) => v.name);
+
   const toolStack = activePathway ? activePathway.toolStack : guide.toolStack;
   const workflowSteps = activePathway
     ? activePathway.workflowSteps
     : guide.workflowSteps;
-  const promptTemplate =
-    activePathway?.promptTemplate ??
-    activeSample?.promptTemplate ??
-    guide.promptTemplate;
 
-  const mergedDefaults: Record<string, string> = {
-    ...(guide.defaultVariables ?? {}),
-    ...(activePathway?.defaultVariables ?? {}),
-    ...(activeSample?.defaultVariables ?? {}),
+  const exampleVariables: Record<string, string> = {
+    ...(activePrompt.defaultVariables ?? {}),
   };
+
+  const pathwayScopeSuffix = activePathway ? `::${activePathway.id}` : '';
 
   return {
     activePathway,
-    workflowProgressKey: activePathway
-      ? `${guide.id}::${activePathway.id}`
-      : guide.id,
-    promptScopeKey: activePathway
-      ? `${guide.id}::${sampleId}::${activePathway.id}`
-      : `${guide.id}::${sampleId}`,
+    prompts,
+    activePrompt,
+    variableDefinitions,
+    variableNames,
+    workflowProgressKey: `${guide.id}${pathwayScopeSuffix}`,
+    promptScopeKey: `${guide.id}::${activePrompt.id}${pathwayScopeSuffix}`,
     toolStack,
     workflowSteps,
-    promptTemplate,
-    defaultVariables: mergedDefaults,
+    promptTemplate: activePrompt.template,
+    defaultVariables: exampleVariables,
   };
+}
+
+/**
+ * Backward-compatible alias for `resolveGuidePromptContext`.
+ * Intentionally ignores `sample` defaults so sample selection never silently
+ * overrides the kickoff prompt or injects example values.
+ */
+export function resolveActivePathway(
+  guide: PlaybookGuide,
+  _sample?: GuideSample,
+  selectedPathwayId?: string,
+  selectedPromptId?: string
+): ResolvedGuideWorkflow {
+  return resolveGuidePromptContext(guide, selectedPromptId, selectedPathwayId);
 }
 
 /**
@@ -215,7 +335,8 @@ export function filterCategoriesByRole(
 }
 
 /**
- * Performs case-insensitive search across all pillars, sub-categories, guides,
+ * Performs case-insensitive search across all pillars, sub-categories (including
+ * comingSoon topics), guides, prompts (titles, intents, keywords), outcomes,
  * samples, tools, pathways, professions, and daily utilities.
  */
 export function searchWorkspace(
@@ -245,7 +366,27 @@ export function searchWorkspace(
       .join(' ')
       .toLowerCase();
 
+    // Support searching comingSoon or 0-guide sub-categories directly
+    if (category.guides.length === 0) {
+      if (tokens.every((token) => categoryHaystack.includes(token))) {
+        results.push({
+          type: 'subcategory',
+          id: `sub:${category.id}`,
+          title: category.title,
+          subtitle: category.comingSoon
+            ? `Segera Hadir · ${category.description}`
+            : category.description,
+          categoryTitle: pillarTitle,
+          pillarTitle,
+          subCategoryId: category.id,
+          comingSoon: category.comingSoon,
+        });
+      }
+      continue;
+    }
+
     for (const guide of category.guides) {
+      const guidePrompts = getGuidePrompts(guide);
       const allTools = Array.from(
         new Set([
           ...guide.toolStack,
@@ -261,9 +402,20 @@ export function searchWorkspace(
         return tokens.some((token) => lowerTool.includes(token));
       });
 
-      // Find if a specific sample matches directly
+      const matchedPrompt = guidePrompts.find((prompt) => {
+        const promptText = [
+          prompt.title,
+          prompt.intent,
+          ...(prompt.keywords ?? []),
+        ]
+          .join(' ')
+          .toLowerCase();
+        return tokens.every((token) => promptText.includes(token));
+      });
+
       const matchedSample = guide.samples.find((sample) => {
-        const sampleText = `${sample.title} ${sample.subtitle} ${sample.contextNote ?? ''}`.toLowerCase();
+        const sampleText =
+          `${sample.title} ${sample.subtitle} ${sample.contextNote ?? ''}`.toLowerCase();
         return tokens.every((token) => sampleText.includes(token));
       });
 
@@ -273,7 +425,12 @@ export function searchWorkspace(
         guide.subtitle,
         guide.description,
         guide.difficulty,
+        guide.workflowMode ?? '',
+        ...(guide.outcomes ?? []),
         ...allTools,
+        ...guidePrompts.map((p) =>
+          [p.title, p.intent, ...(p.keywords ?? [])].join(' ')
+        ),
         ...guide.workflowSteps.map((s) => `${s.title} ${s.tool}`),
         ...(guide.pathways?.map(
           (p) =>
@@ -291,19 +448,26 @@ export function searchWorkspace(
       );
 
       if (guideMatches) {
-        const targetSample = matchedSample ?? guide.samples[0];
+        const sampleCountLabel =
+          guide.samples.length > 0
+            ? `${guide.samples.length} sampel`
+            : `${guidePrompts.length} prompt`;
+
         results.push({
-          type: 'guide',
+          type: matchedPrompt && !matchedSample ? 'prompt' : 'guide',
           id: `${category.id}:${guide.id}`,
           title: guide.title,
-          subtitle: matchedSample
-            ? `${matchedSample.title} · ${guide.samples.length} sampel`
-            : `${guide.subtitle} · ${guide.samples.length} sampel`,
+          subtitle: matchedPrompt
+            ? `Prompt: ${matchedPrompt.title} · ${sampleCountLabel}`
+            : matchedSample
+              ? `${matchedSample.title} · ${sampleCountLabel}`
+              : `${guide.subtitle} · ${sampleCountLabel}`,
           categoryTitle: category.title,
           pillarTitle,
           subCategoryId: category.id,
           guideId: guide.id,
-          sampleId: targetSample?.id,
+          sampleId: matchedSample?.id,
+          promptId: matchedPrompt?.id,
           matchedTools:
             matchedTools.length > 0 ? matchedTools : guide.toolStack,
         });

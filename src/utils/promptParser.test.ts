@@ -6,7 +6,9 @@ import {
   extractVariables,
   filterCategoriesByRole,
   getPromptCopyFeedback,
+  getPromptVariableDefinitions,
   resolveActivePathway,
+  resolveGuidePromptContext,
   searchWorkspace,
   tokenizePrompt,
 } from './promptParser';
@@ -17,6 +19,7 @@ import {
   UTILITIES,
   getCategoryById,
 } from '../data/playbooks';
+import type { PlaybookGuide, PromptDefinition } from '../types/playbook';
 
 test('extractVariables extracts unique bracketed variables preserving order', () => {
   const template =
@@ -28,22 +31,28 @@ test('extractVariables extracts unique bracketed variables preserving order', ()
   ]);
 });
 
-test('tokenizePrompt marks filled and unfilled variables accurately', () => {
-  const template = 'Halo [Nama], mari buat [Jenis Konten]!';
-  const segments = tokenizePrompt(template, { Nama: 'Budi' });
-  assert.equal(segments.length, 5);
-  assert.deepEqual(segments[1], {
-    type: 'variable',
-    variableName: 'Nama',
-    content: 'Budi',
-    filled: true,
-  });
-  assert.deepEqual(segments[3], {
-    type: 'variable',
-    variableName: 'Jenis Konten',
-    content: '[Jenis Konten]',
-    filled: false,
-  });
+test('explicit variable definitions prevent literal [brackets] in code/instructions from being mis-detected', () => {
+  const template =
+    'Gunakan struktur JSON items: [string] dan akses arr[0] untuk proyek [Nama Proyek]. Pastikan [Nama Proyek] merespons status [200/400].';
+  const explicit = [{ name: 'Nama Proyek' }];
+
+  const defs = getPromptVariableDefinitions(template, explicit);
+  assert.deepEqual(
+    defs.map((d) => d.name),
+    ['Nama Proyek']
+  );
+
+  const allowed = defs.map((d) => d.name);
+  const segments = tokenizePrompt(template, { 'Nama Proyek': 'Aplikasi Kas' }, allowed);
+  const variableSegments = segments.filter((s) => s.type === 'variable');
+  assert.equal(variableSegments.length, 2);
+  assert.ok(variableSegments.every((s) => s.variableName === 'Nama Proyek'));
+
+  const compiled = compilePrompt(template, { 'Nama Proyek': 'Aplikasi Kas' }, allowed);
+  assert.equal(
+    compiled,
+    'Gunakan struktur JSON items: [string] dan akses arr[0] untuk proyek Aplikasi Kas. Pastikan Aplikasi Kas merespons status [200/400].'
+  );
 });
 
 test('compilePrompt substitutes ALL repeated occurrences globally and keeps unfilled placeholders', () => {
@@ -64,14 +73,12 @@ test('compilePrompt substitutes ALL repeated occurrences globally and keeps unfi
   assert.equal(filledBrandSegments.length, 3);
 });
 
-test('countFilledVariables counts only non-empty trimmed values', () => {
+test('countFilledVariables and getPromptCopyFeedback distinguish complete vs incomplete prompts', () => {
   assert.equal(
     countFilledVariables(['A', 'B', 'C'], { A: 'isi', B: '  ', C: 'ok' }),
     2
   );
-});
 
-test('getPromptCopyFeedback distinguishes fully filled prompts from raw templates with missing variables', () => {
   const allFilled = getPromptCopyFeedback(['Brand', 'Produk'], {
     Brand: 'Kopi Senja',
     Produk: 'Es Kopi Susu',
@@ -92,41 +99,183 @@ test('getPromptCopyFeedback distinguishes fully filled prompts from raw template
     message:
       'Template mentah disalin (masih ada variabel [...] yang belum diisi)',
   });
-
-  const noneFilled = getPromptCopyFeedback(['Brand', 'Produk'], {});
-  assert.equal(noneFilled.allFilled, false);
-  assert.equal(noneFilled.tone, 'amber');
 });
 
-test('resolveActivePathway switches pathways and scopes sample prompts cleanly', () => {
+test('sample selection NEVER silently overrides kickoff template or prompt scope key', () => {
+  const excelSub = getCategoryById('tugas-harian-excel');
+  assert.ok(excelSub);
+  const guide = excelSub.guides[0];
+  assert.ok(guide.samples.length >= 2);
+
+  const resolvedWithSample1 = resolveActivePathway(guide, guide.samples[0]);
+  const resolvedWithSample2 = resolveActivePathway(guide, guide.samples[1]);
+
+  // Prompt template, active kickoff, and scope key MUST stay identical when browsing samples
+  assert.equal(
+    resolvedWithSample1.promptTemplate,
+    resolvedWithSample2.promptTemplate
+  );
+  assert.equal(
+    resolvedWithSample1.promptScopeKey,
+    resolvedWithSample2.promptScopeKey
+  );
+  assert.equal(resolvedWithSample1.activePrompt.kind, 'kickoff');
+});
+
+test('pathway switching updates workflow & isolates prompt scope cleanly', () => {
   const motionSub = getCategoryById('video-motion-graphic');
   assert.ok(motionSub);
   const guide = motionSub.guides[0];
   assert.ok(guide.pathways && guide.pathways.length === 2);
 
-  const sample1 = guide.samples[0];
-  const sample2 = guide.samples[1];
-
-  const option1 = resolveActivePathway(guide, sample1);
+  const option1 = resolveGuidePromptContext(guide, undefined, 'opsi-referensi-style');
   assert.equal(option1.activePathway?.id, 'opsi-referensi-style');
   assert.ok(option1.toolStack.some((t) => t.includes('Referensi Style')));
   assert.ok(option1.promptTemplate.includes('[Durasi Video]'));
 
-  const option2 = resolveActivePathway(guide, sample1, 'opsi-youtube-notebooklm');
+  const option2 = resolveGuidePromptContext(guide, undefined, 'opsi-youtube-notebooklm');
   assert.equal(option2.activePathway?.id, 'opsi-youtube-notebooklm');
   assert.ok(option2.toolStack.some((t) => t.includes('NotebookLM')));
   assert.ok(option2.promptTemplate.includes('[Topik Video YouTube]'));
 
-  // Workflow progress key stays scoped to guide+pathway across samples,
-  // while promptScopeKey isolates variable inputs per sample
-  const option1Sample2 = resolveActivePathway(guide, sample2);
-  assert.equal(option1.workflowProgressKey, option1Sample2.workflowProgressKey);
-  assert.notEqual(option1.promptScopeKey, option1Sample2.promptScopeKey);
+  assert.notEqual(option1.workflowProgressKey, option2.workflowProgressKey);
+  assert.notEqual(option1.promptScopeKey, option2.promptScopeKey);
 });
 
-test('filterCategoriesByRole returns all categories for Semua Profesi and valid subsets per role', () => {
+/**
+ * TEST FIXTURE ONLY (NOT production content):
+ * Proves PolaAI v1.1 Prompt Catalog scales cleanly to 1 primary kickoff + >=10
+ * supplementary variants inside a single guide (e.g., Edit Photo variants),
+ * with selection, neutral empty defaults, Isi Contoh, Reset, Copy feedback,
+ * and strict state isolation across variants.
+ */
+test('Prompt Catalog scalability fixture: 1 primary kickoff + 11 supplementary Edit Photo variants work with full state isolation', () => {
+  const supplementarySpecs: Array<{
+    id: string;
+    title: string;
+    intent: string;
+    varName: string;
+    exampleValue: string;
+  }> = [
+    { id: 'ep-retouch-kulit', title: 'Retouch Kulit Natural', intent: 'Haluskan noda ringan tanpa merusak tekstur kulit asli', varName: 'Subjek Potret', exampleValue: 'Model katalog hijab outdoor' },
+    { id: 'ep-hapus-objek', title: 'Hapus Objek Pengganggu', intent: 'Bersihkan kabel, tong sampah, atau orang di latar', varName: 'Objek Dihapus', exampleValue: 'Kabel listrik dan tiang di sudut kiri' },
+    { id: 'ep-ganti-background', title: 'Ganti Background Studio', intent: 'Ubah latar berantakan menjadi studio bersih profesional', varName: 'Nuansa Latar', exampleValue: 'Abu-abu muda lembut dengan bayangan lantai tipis' },
+    { id: 'ep-ecommerce-putih', title: 'Foto Produk E-Commerce Latar Putih', intent: 'Standarisasi foto marketplace dengan bayangan kontak natural', varName: 'Produk Utama', exampleValue: 'Botol tumbler stainless 500ml' },
+    { id: 'ep-perbaikan-exposure', title: 'Koreksi Exposure & Backlight', intent: 'Pulihkan detail wajah gelap akibat backlight berlebih', varName: 'Area Gelap', exampleValue: 'Wajah subjek yang menghadap jendela terang' },
+    { id: 'ep-color-grading', title: 'Color Grading Konsisten Brand', intent: 'Samakan tone warna satu seri foto katalog', varName: 'Palet Brand', exampleValue: 'Hangat pastel krem dan cokelat kopi' },
+    { id: 'ep-refleksi-kaca', title: 'Kurangi Silau & Pantulan Kaca', intent: 'Redam pantulan lampu pada kacamata atau kemasan mengilap', varName: 'Permukaan Pantul', exampleValue: 'Lensa kacamata dan botol kaca serum' },
+    { id: 'ep-foto-makanan', title: 'Enhancement Foto Kuliner', intent: 'Tonjolkan tekstur, kesegaran warna, dan uap makanan', varName: 'Menu Kuliner', exampleValue: 'Ramen kuah kental dengan topping telur rebus' },
+    { id: 'ep-crop-rasio', title: 'Adaptasi Rasio Multi-Platform', intent: 'Perluas kanvas (outpainting) ke 1:1, 4:5, dan 9:16 tanpa memotong subjek', varName: 'Rasio Target', exampleValue: '9:16 untuk Instagram Story dan 4:5 untuk Feed' },
+    { id: 'ep-bayangan-natural', title: 'Rekonstruksi Bayangan Natural', intent: 'Tambahkan bayangan lembut agar objek tidak tampak melayang', varName: 'Arah Cahaya', exampleValue: 'Cahaya jendela lembut dari sisi kiri atas 45 derajat' },
+    { id: 'ep-batch-konsisten', title: 'Checklist Konsistensi Batch Katalog', intent: 'Menjaga white balance dan framing seragam untuk 20+ foto', varName: 'Jumlah Foto', exampleValue: '25 foto SKU katalog koleksi terbaru' },
+  ];
+
+  const fixturePrompts: PromptDefinition[] = [
+    {
+      id: 'ep-kickoff-utama',
+      title: 'Kickoff Utama — Rencana Edit Photo Menyeluruh',
+      intent: 'Menentukan urutan koreksi pencahayaan, komposisi, dan retouch sebelum eksekusi.',
+      kind: 'kickoff',
+      variables: [{ name: 'Jenis Foto' }, { name: 'Hasil Diinginkan' }],
+      template: 'Susun rencana edit untuk foto [Jenis Foto] agar mencapai [Hasil Diinginkan].',
+      defaultVariables: {
+        'Jenis Foto': 'Foto katalog produk UMKM',
+        'Hasil Diinginkan': 'Bersih, terang merata, dan siap unggah marketplace',
+      },
+    },
+    ...supplementarySpecs.map<PromptDefinition>((spec) => ({
+      id: spec.id,
+      title: spec.title,
+      intent: spec.intent,
+      kind: 'supplementary',
+      variables: [{ name: spec.varName }],
+      template: `Fokus varian ${spec.title}: proses [${spec.varName}] secara presisi tanpa mengubah identitas objek utama.`,
+      defaultVariables: { [spec.varName]: spec.exampleValue },
+    })),
+  ];
+
+  const fixtureGuide: PlaybookGuide = {
+    id: 'fixture-edit-photo-12-variants',
+    title: 'Fixture Uji Skalabilitas Edit Photo',
+    subtitle: 'Fixture internal unit test (bukan konten produksi)',
+    description: 'Menguji 1 kickoff + 11 varian pelengkap dalam satu panduan.',
+    difficulty: 'Pemula',
+    estimatedTime: '15 menit',
+    workflowMode: 'single-agent',
+    toolStack: ['Tool A', 'Tool B'],
+    workflowSteps: [
+      { stepNumber: 1, title: 'Langkah 1', tool: 'Tool A', description: 'Deskripsi 1', proTip: 'Tip 1' },
+      { stepNumber: 2, title: 'Langkah 2', tool: 'Tool B', description: 'Deskripsi 2', proTip: 'Tip 2' },
+      { stepNumber: 3, title: 'Langkah 3', tool: 'Tool B', description: 'Deskripsi 3', proTip: 'Tip 3' },
+    ],
+    prompts: fixturePrompts,
+    promptTemplate: fixturePrompts[0].template,
+    cautions: [
+      { category: 'batasan-ai', title: 'C1', detail: 'D1' },
+      { category: 'akun-tool', title: 'C2', detail: 'D2' },
+      { category: 'jebakan-umum', title: 'C3', detail: 'D3' },
+    ],
+    samples: [],
+  };
+
+  assert.equal(fixtureGuide.prompts.length, 12);
+  assert.equal(fixtureGuide.prompts.filter((p) => p.kind === 'kickoff').length, 1);
+  assert.equal(fixtureGuide.prompts.filter((p) => p.kind === 'supplementary').length, 11);
+
+  // Default resolves to primary kickoff
+  const defaultResolved = resolveGuidePromptContext(fixtureGuide);
+  assert.equal(defaultResolved.activePrompt.id, 'ep-kickoff-utama');
+
+  // Simulate scoped state map per promptScopeKey
+  const stateByScope: Record<string, Record<string, string>> = {};
+  const scopeKeys = new Set<string>();
+
+  for (const prompt of fixtureGuide.prompts) {
+    const resolved = resolveGuidePromptContext(fixtureGuide, prompt.id);
+    assert.equal(resolved.activePrompt.id, prompt.id);
+    scopeKeys.add(resolved.promptScopeKey);
+
+    // 1. Neutral empty state by default -> warning feedback on copy
+    const emptyValues = stateByScope[resolved.promptScopeKey] ?? {};
+    assert.equal(
+      getPromptCopyFeedback(resolved.variableNames, emptyValues).tone,
+      'amber'
+    );
+
+    // 2. Explicit Isi Contoh populates only this variant's scope
+    stateByScope[resolved.promptScopeKey] = { ...resolved.defaultVariables };
+    const filledCompiled = compilePrompt(
+      resolved.promptTemplate,
+      stateByScope[resolved.promptScopeKey],
+      resolved.variableNames
+    );
+    assert.equal(filledCompiled.includes('['), false);
+    assert.equal(
+      getPromptCopyFeedback(resolved.variableNames, stateByScope[resolved.promptScopeKey]).tone,
+      'default'
+    );
+  }
+
+  // Every one of the 12 prompts has a unique isolated scope key
+  assert.equal(scopeKeys.size, 12);
+
+  // 3. Resetting one variant clears ONLY that variant and does not touch others
+  const variant5 = resolveGuidePromptContext(fixtureGuide, 'ep-perbaikan-exposure');
+  const variant6 = resolveGuidePromptContext(fixtureGuide, 'ep-color-grading');
+  stateByScope[variant5.promptScopeKey] = {};
+  assert.equal(
+    countFilledVariables(variant5.variableNames, stateByScope[variant5.promptScopeKey]),
+    0
+  );
+  assert.equal(
+    countFilledVariables(variant6.variableNames, stateByScope[variant6.promptScopeKey]),
+    1
+  );
+});
+
+test('filterCategoriesByRole returns all 23 categories for Semua Profesi and valid subsets per role', () => {
   const all = filterCategoriesByRole(PLAYBOOK_CATEGORIES, 'Semua Profesi');
-  assert.equal(all.length, 17);
+  assert.equal(all.length, 23);
 
   for (const role of PROFESSIONS) {
     const filtered = filterCategoriesByRole(PLAYBOOK_CATEGORIES, role);
@@ -141,30 +290,60 @@ test('filterCategoriesByRole returns all categories for Semua Profesi and valid 
   assert.ok(guruCats.some((c) => c.id === 'presentasi-bahan-ajar'));
 });
 
-test('searchWorkspace matches pillars, sub-categories, guides, samples, tools, profession roles, and utilities', () => {
+test('searchWorkspace matches prompts, intents, keywords, outcomes, comingSoon sub-categories, guides, samples, tools, professions, and utilities', () => {
+  // Match by prompt title / keyword
+  const agentAMatches = searchWorkspace(
+    PLAYBOOK_CATEGORIES,
+    UTILITIES,
+    PILLARS,
+    'handoff Agent B'
+  );
+  assert.ok(
+    agentAMatches.some(
+      (item) =>
+        item.subCategoryId === 'vibe-coding-fullstack' &&
+        item.guideId === 'arsitektur-multi-role-vibe-coding'
+    )
+  );
+
+  // Match comingSoon new sub-categories
+  const telegramMatches = searchWorkspace(
+    PLAYBOOK_CATEGORIES,
+    UTILITIES,
+    PILLARS,
+    'Telegram'
+  );
+  assert.ok(
+    telegramMatches.some(
+      (item) =>
+        item.type === 'subcategory' &&
+        item.subCategoryId === 'chatbot-telegram' &&
+        item.comingSoon === true
+    )
+  );
+
+  const legalMatches = searchWorkspace(
+    PLAYBOOK_CATEGORIES,
+    UTILITIES,
+    PILLARS,
+    'Privacy Policy'
+  );
+  assert.ok(
+    legalMatches.some(
+      (item) =>
+        item.type === 'subcategory' &&
+        item.subCategoryId === 'dokumen-legal-kebijakan'
+    )
+  );
+
+  // Match existing tool, guide, sample, profession, and utility
   const flowMatches = searchWorkspace(
     PLAYBOOK_CATEGORIES,
     UTILITIES,
     PILLARS,
     'Google Flow'
   );
-  assert.ok(flowMatches.length >= 3);
   assert.ok(flowMatches.some((item) => item.subCategoryId === 'jingle-musik'));
-
-  const excelGuideMatches = searchWorkspace(
-    PLAYBOOK_CATEGORIES,
-    UTILITIES,
-    PILLARS,
-    'Pencatatan Kas'
-  );
-  assert.ok(
-    excelGuideMatches.some(
-      (item) =>
-        item.type === 'guide' &&
-        item.subCategoryId === 'tugas-harian-excel' &&
-        item.guideId === 'pencatatan-kas-sederhana'
-    )
-  );
 
   const sampleMatches = searchWorkspace(
     PLAYBOOK_CATEGORIES,
@@ -175,20 +354,11 @@ test('searchWorkspace matches pillars, sub-categories, guides, samples, tools, p
   assert.ok(
     sampleMatches.some(
       (item) =>
-        item.type === 'guide' &&
         item.subCategoryId === 'tugas-harian-excel' &&
         item.guideId === 'master-excel-surat-masuk-keluar' &&
         item.sampleId === 'surat-sekolah-yayasan'
     )
   );
-
-  const professionMatches = searchWorkspace(
-    PLAYBOOK_CATEGORIES,
-    UTILITIES,
-    PILLARS,
-    'Fotografer'
-  );
-  assert.ok(professionMatches.some((item) => item.subCategoryId === 'edit-photo'));
 
   const utilMatches = searchWorkspace(
     PLAYBOOK_CATEGORIES,

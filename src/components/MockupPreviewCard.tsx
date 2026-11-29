@@ -247,36 +247,36 @@ function renderDomainMockup(kind: MockupKind, expanded: boolean) {
         <div className={`flex h-full flex-col justify-between gap-2.5 bg-[#F6F4FF] p-3.5 dark:bg-[#161229] ${textScale}`}>
           <div className="flex items-center justify-between gap-2 border-b border-purple-100 pb-2 dark:border-purple-900/40">
             <span className="truncate font-semibold text-slate-800 dark:text-slate-100">
-              ARCHITECTURE.md · Dual-Role
+              Pola Multi-Role · Lintas Proyek
             </span>
             <span className="shrink-0 font-mono text-[10px] text-[#7C3AED] dark:text-purple-300">
-              Spesifikasi
+              Owner Gate
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-xl border border-purple-100 bg-[#FFFFFF] p-2.5 dark:border-purple-900/40 dark:bg-[#1E1933]">
               <div className="font-semibold text-[#7C3AED] dark:text-purple-300">
-                Role 1 · Arsitek
+                Agent A · Planner
               </div>
               <ul className="mt-1.5 space-y-1 text-slate-600 dark:text-slate-300">
-                <li>1. PRD &amp; Scope MVP</li>
-                <li>2. Skema DB Relasional</li>
-                <li>3. Kontrak API JSON</li>
+                <li>1. Discovery &amp; PRD</li>
+                <li>2. Arsitektur &amp; Scope</li>
+                <li>3. Kriteria Penerimaan</li>
               </ul>
             </div>
             <div className="rounded-xl border border-purple-100 bg-[#FFFFFF] p-2.5 dark:border-purple-900/40 dark:bg-[#1E1933]">
               <div className="font-semibold text-slate-800 dark:text-slate-100">
-                Role 2 · Eksekutor
+                Agent B · Executor
               </div>
               <ul className="mt-1.5 space-y-1 text-slate-600 dark:text-slate-300">
-                <li>1. Schema &amp; Seed</li>
-                <li>2. REST API + Tes</li>
-                <li>3. UI Modular React</li>
+                <li>1. Eksekusi Bertahap</li>
+                <li>2. Uji &amp; Refactor Aman</li>
+                <li>3. Laporan Perubahan</li>
               </ul>
             </div>
           </div>
           <div className="truncate rounded-xl border border-purple-200/80 bg-[#FFFFFF] px-2.5 py-1.5 font-mono text-[10px] text-[#523596] dark:border-purple-800/50 dark:bg-[#1E1933] dark:text-purple-200">
-            POST /api/mutasi-stok → 201 · TypeScript Tervalidasi
+            Owner Approval → Handoff Spec → Build &amp; Verifikasi
           </div>
         </div>
       );

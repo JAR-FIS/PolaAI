@@ -3,6 +3,7 @@ import {
   AudioLines,
   CaseSensitive,
   FileText,
+  FolderOpen,
   Menu,
   Moon,
   Search,
@@ -16,10 +17,12 @@ import type { GlobalSearchResult, UtilityId } from '../types/playbook';
 
 interface TopBarProps {
   activeUtilityId: UtilityId | null;
+  isDigitalProductsActive: boolean;
   isDark: boolean;
   onToggleTheme: () => void;
   onOpenMobileMenu: () => void;
   onOpenUtility: (utilityId: UtilityId) => void;
+  onOpenDigitalProducts: () => void;
   onSelectSearchResult: (result: GlobalSearchResult) => void;
 }
 
@@ -27,10 +30,12 @@ const SEARCH_PLACEHOLDER = 'Cari panduan/prompt apa?';
 
 export function TopBar({
   activeUtilityId,
+  isDigitalProductsActive,
   isDark,
   onToggleTheme,
   onOpenMobileMenu,
   onOpenUtility,
+  onOpenDigitalProducts,
   onSelectSearchResult,
 }: TopBarProps) {
   const [query, setQuery] = useState('');
@@ -143,8 +148,15 @@ export function TopBar({
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="truncate text-[13px] font-bold text-slate-900 dark:text-white">
-                {item.title}
+              <div className="flex items-center gap-2">
+                <span className="truncate text-[13px] font-bold text-slate-900 dark:text-white">
+                  {item.title}
+                </span>
+                {item.comingSoon && (
+                  <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300">
+                    Segera Hadir
+                  </span>
+                )}
               </div>
               <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
                 <span>{item.categoryTitle}</span>
@@ -322,8 +334,25 @@ export function TopBar({
         </div>
       </div>
 
-      {/* Right: Utility Text Pills + Divider + Theme Toggle */}
+      {/* Right: Produk Digital (xl+) + Utility Text Pills + Divider + Theme Toggle */}
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        {/* Compact Desktop Produk Digital Shortcut (xl+ so Search/TTS/Case are never crowded; also in Sidebar & mobile drawer) */}
+        <button
+          type="button"
+          onClick={onOpenDigitalProducts}
+          title="Produk Digital Gratis"
+          aria-label="Produk Digital"
+          aria-pressed={isDigitalProductsActive}
+          className={`hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] xl:inline-flex ${
+            isDigitalProductsActive
+              ? 'border-[#7C3AED] bg-[#7C3AED] text-white shadow-sm dark:border-[#7C3AED] dark:bg-[#7C3AED] dark:text-white'
+              : 'border-purple-100 bg-purple-50 text-purple-700 hover:bg-purple-100 dark:border-purple-800/50 dark:bg-purple-950/50 dark:text-purple-200 dark:hover:bg-purple-900/60'
+          }`}
+        >
+          <FolderOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>Produk Digital</span>
+        </button>
+
         {/* Utility Pill 1: Text-to-Speech (TTS) */}
         <button
           type="button"

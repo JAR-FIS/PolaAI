@@ -1,230 +1,364 @@
-import { ChevronRight, Eye, Layers } from 'lucide-react';
-import type { GuideSample, PlaybookGuide } from '../types/playbook';
+import {
+  CheckCircle2,
+  Compass,
+  Expand,
+  Info,
+  Layers,
+  Sparkles,
+  TerminalSquare,
+  Wrench,
+} from 'lucide-react';
+import type { GuideSample, PlaybookGuide, WorkflowMode } from '../types/playbook';
 import { BeforeAfterSlider } from './BeforeAfterSlider';
 import { VideoPreviewCard } from './VideoPreviewCard';
 import { MockupPreviewCard } from './MockupPreviewCard';
-import { CollapsibleRightPanel, type RightRailItem } from './CollapsibleRightPanel';
+import {
+  CollapsibleRightPanel,
+  type RightRailItem,
+} from './CollapsibleRightPanel';
 
 interface SampleInspectorProps {
   guide: PlaybookGuide;
-  activeSample: GuideSample;
+  activeSample: GuideSample | null;
   onSelectSample: (sampleId: string) => void;
+  onApplySampleExample?: (sample: GuideSample) => void;
   onOpenLightbox: (sample: GuideSample) => void;
   variant: 'desktop' | 'mobile';
   collapsed?: boolean;
   onToggleCollapse?: () => void;
 }
 
+const WORKFLOW_MODE_META: Record<
+  WorkflowMode,
+  { label: string; description: string }
+> = {
+  'multi-role': {
+    label: 'Pola Multi-Role',
+    description:
+      'Memisahkan peran Owner, Agent A (Analyst/Planner), dan Agent B (Executor) dengan approval checkpoint.',
+  },
+  'multi-tool': {
+    label: 'Pola Multi-Tool',
+    description:
+      'Menghubungkan beberapa tool AI sesuai keunggulan tiap tahap kerja.',
+  },
+  'single-agent': {
+    label: 'Pola Single-Agent',
+    description:
+      'Fokus pada satu AI tool untuk iterasi cepat tanpa overhead koordinasi berlapis.',
+  },
+};
+
 export function SampleInspector({
   guide,
   activeSample,
   onSelectSample,
+  onApplySampleExample,
   onOpenLightbox,
   variant,
   collapsed = false,
-  onToggleCollapse = () => {},
+  onToggleCollapse,
 }: SampleInspectorProps) {
-  const previewBlock = (
-    <div key={activeSample.id}>
-      {activeSample.previewType === 'before-after' && activeSample.beforeAfter && (
-        <BeforeAfterSlider
-          config={activeSample.beforeAfter}
-          onExpand={() => onOpenLightbox(activeSample)}
-        />
-      )}
-      {activeSample.previewType === 'video' && activeSample.videoPreview && (
-        <VideoPreviewCard
-          config={activeSample.videoPreview}
-          onExpand={() => onOpenLightbox(activeSample)}
-        />
-      )}
-      {activeSample.previewType === 'mockup' && activeSample.mockupPreview && (
-        <MockupPreviewCard
-          config={activeSample.mockupPreview}
-          sampleTitle={activeSample.title}
-          onExpand={() => onOpenLightbox(activeSample)}
-        />
+  const hasSamples = guide.samples.length > 0;
+  const effectiveSample =
+    activeSample ?? (hasSamples ? guide.samples[0] : null);
+  const activeIndex = effectiveSample
+    ? guide.samples.findIndex((s) => s.id === effectiveSample.id)
+    : -1;
+
+  const canApplySamplePrompt = Boolean(
+    effectiveSample &&
+      onApplySampleExample &&
+      (effectiveSample.promptTemplate ||
+        (effectiveSample.defaultVariables &&
+          Object.keys(effectiveSample.defaultVariables).length > 0))
+  );
+
+  // Mobile variant: when a guide has 0 samples, don't render an empty media block above the guide
+  if (variant === 'mobile' && !effectiveSample) {
+    return null;
+  }
+
+  const modeMeta = WORKFLOW_MODE_META[guide.workflowMode ?? 'single-agent'];
+
+  const renderZeroSampleContextCard = () => (
+    <div
+      data-testid="inspector-context-fallback"
+      className="space-y-4"
+    >
+      <div className="rounded-2xl border border-purple-100/90 bg-[#FFFFFF] p-5 shadow-[0_12px_32px_-12px_rgba(82,53,150,0.16)] dark:border-purple-900/40 dark:bg-[#1E1933] dark:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.5)]">
+        <div className="flex items-center gap-2 text-xs font-bold text-[#7C3AED] dark:text-purple-300">
+          <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{modeMeta.label}</span>
+        </div>
+        <h2 className="mt-2 text-base font-bold text-slate-900 dark:text-white">
+          Fokus Pola Kerja &amp; Master Prompt
+        </h2>
+        <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          {modeMeta.description}
+        </p>
+
+        <div className="mt-4 flex items-start gap-2 rounded-xl border border-purple-100 bg-[#F6F4FF] p-3 text-xs text-slate-600 dark:border-purple-900/40 dark:bg-[#161229] dark:text-slate-300">
+          <Info
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300"
+            aria-hidden="true"
+          />
+          <p className="leading-relaxed">
+            Panduan ini berfokus pada alur langkah dan Master Prompt tanpa
+            media sampel visual. Gunakan tab{' '}
+            <span className="font-bold text-slate-800 dark:text-white">
+              Master Prompt Builder
+            </span>{' '}
+            untuk mengisi konteks proyek Anda.
+          </p>
+        </div>
+      </div>
+
+      {/* Tool Overview */}
+      <div className="rounded-2xl border border-purple-100/90 bg-[#FFFFFF] p-5 shadow-[0_12px_32px_-12px_rgba(82,53,150,0.14)] dark:border-purple-900/40 dark:bg-[#1E1933] dark:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.45)]">
+        <div className="flex items-center gap-2">
+          <Wrench className="h-4 w-4 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+            Ringkasan Tool &amp; Peran
+          </h3>
+        </div>
+        <ul className="mt-3 space-y-2">
+          {guide.toolStack.map((tool, index) => (
+            <li
+              key={`${tool}-${index}`}
+              className="flex items-start gap-2 rounded-xl border border-purple-100/70 bg-[#FAF9FF] px-3 py-2 text-xs font-semibold text-slate-700 dark:border-purple-900/30 dark:bg-[#161229] dark:text-slate-200"
+            >
+              <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#7C3AED]/15 text-[10px] font-bold text-[#7C3AED] tabular-nums dark:bg-purple-500/20 dark:text-purple-300">
+                {index + 1}
+              </span>
+              <span className="leading-snug">{tool}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-4 flex items-center justify-between border-t border-purple-100/80 pt-3 text-xs text-slate-500 dark:border-purple-900/30 dark:text-slate-400">
+          <span className="inline-flex items-center gap-1.5 font-semibold">
+            <TerminalSquare className="h-3.5 w-3.5 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
+            Katalog Prompt
+          </span>
+          <span className="font-bold text-slate-800 tabular-nums dark:text-slate-100">
+            {guide.prompts.length} prompt siap pakai
+          </span>
+        </div>
+      </div>
+
+      {/* Outcomes Overview */}
+      {guide.outcomes && guide.outcomes.length > 0 && (
+        <div className="rounded-2xl border border-purple-100/90 bg-[#FFFFFF] p-5 shadow-[0_12px_32px_-12px_rgba(82,53,150,0.14)] dark:border-purple-900/40 dark:bg-[#1E1933]">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+            Output Panduan
+          </h3>
+          <ul className="mt-3 space-y-2">
+            {guide.outcomes.map((outcome, i) => (
+              <li
+                key={i}
+                className="flex items-start gap-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300"
+              >
+                <CheckCircle2
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                  aria-hidden="true"
+                />
+                <span>{outcome}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );
 
-  if (variant === 'mobile') {
-    return (
-      <section
-        aria-label="Inspektor Sampel"
-        className="space-y-4 rounded-2xl border border-purple-100/90 bg-[#F6F4FF] p-3.5 shadow-[0_12px_32px_-10px_rgba(82,53,150,0.14)] sm:space-y-5 sm:p-5 lg:hidden dark:border-purple-900/40 dark:bg-[#161229]"
-      >
-        {/* Clean Responsive Sample Switcher Grid (1 col mobile, 2 cols tablet) */}
-        <div>
-          <div className="mb-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-slate-800 dark:text-slate-100">
-            <span>Daftar Sampel Panduan</span>
-            <span className="font-normal text-slate-500 tabular-nums dark:text-slate-400">
-              {guide.samples.length} sampel
+  const renderPreview = (sample: GuideSample) => {
+    if (sample.previewType === 'before-after' && sample.beforeAfter) {
+      return <BeforeAfterSlider config={sample.beforeAfter} />;
+    }
+    if (sample.previewType === 'video' && sample.videoPreview) {
+      return <VideoPreviewCard config={sample.videoPreview} />;
+    }
+    if (sample.mockupPreview) {
+      return (
+        <MockupPreviewCard
+          config={sample.mockupPreview}
+          sampleTitle={sample.title}
+        />
+      );
+    }
+    return null;
+  };
+
+  const samplePanelBody = effectiveSample ? (
+    <div className="space-y-4 sm:space-y-5">
+      {/* Guide Sample Switcher Card */}
+      {guide.samples.length > 1 && (
+        <div className="rounded-2xl border border-purple-100/90 bg-[#FFFFFF] p-3.5 shadow-[0_10px_28px_-12px_rgba(82,53,150,0.14)] sm:p-4 dark:border-purple-900/40 dark:bg-[#1E1933] dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.45)]">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#523596] dark:text-purple-300">
+              <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+              Pilih Sampel ({guide.samples.length})
+            </span>
+            <span className="text-[11px] font-medium text-slate-400 tabular-nums dark:text-slate-500">
+              {activeIndex >= 0 ? `${activeIndex + 1}/${guide.samples.length}` : ''}
             </span>
           </div>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+
+          <div
+            role="tablist"
+            aria-label="Daftar sampel panduan"
+            className="space-y-2"
+          >
             {guide.samples.map((sample, index) => {
-              const isSelected = sample.id === activeSample.id;
+              const isSelected = sample.id === effectiveSample.id;
               return (
                 <button
                   key={sample.id}
                   type="button"
+                  role="tab"
+                  aria-selected={isSelected}
                   onClick={() => onSelectSample(sample.id)}
-                  aria-pressed={isSelected}
-                  className={`flex min-w-0 flex-col rounded-xl border px-3.5 py-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] ${
+                  className={`flex w-full items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-all ${
                     isSelected
-                      ? 'border-[#7C3AED] bg-[#FFFFFF] text-[#523596] shadow-sm dark:border-[#8B5CF6] dark:bg-[#1E1933] dark:text-purple-200'
-                      : 'border-purple-100 bg-[#FFFFFF]/75 text-slate-700 hover:border-purple-300 dark:border-purple-900/40 dark:bg-[#1E1933]/60 dark:text-slate-300'
+                      ? 'border-[#7C3AED] bg-[#F6F4FF] text-[#523596] shadow-sm dark:border-purple-400 dark:bg-[#2A214A] dark:text-white'
+                      : 'border-purple-100/80 bg-[#FAF9FF]/60 text-slate-700 hover:border-purple-200 hover:bg-[#F6F4FF] dark:border-purple-900/40 dark:bg-[#161229] dark:text-slate-300 dark:hover:border-purple-700/60 dark:hover:bg-[#231B3E]'
                   }`}
                 >
-                  <span className="font-mono text-[10px] opacity-75 tabular-nums">
-                    Sampel #{index + 1} · {sample.difficulty}
+                  <span
+                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${
+                      isSelected
+                        ? 'bg-[#7C3AED] text-white dark:bg-[#8B5CF6]'
+                        : 'bg-purple-100 text-[#523596] dark:bg-purple-950/60 dark:text-purple-300'
+                    }`}
+                  >
+                    {index + 1}
                   </span>
-                  <span className="mt-1 line-clamp-2 text-xs font-semibold leading-snug">
-                    {sample.title}
-                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className={`text-xs font-bold leading-snug ${
+                        isSelected
+                          ? 'text-[#523596] dark:text-white'
+                          : 'text-slate-800 dark:text-slate-200'
+                      }`}
+                    >
+                      {sample.title}
+                    </p>
+                    <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500 dark:text-slate-400">
+                      {sample.contextNote ?? sample.subtitle}
+                    </p>
+                  </div>
                 </button>
               );
             })}
           </div>
         </div>
+      )}
 
-        {/* Visual Preview inside floating white card */}
-        <div className="min-w-0 rounded-2xl border border-purple-100/80 bg-[#FFFFFF] p-3.5 shadow-sm sm:p-4 dark:border-purple-900/40 dark:bg-[#1E1933]">
-          {previewBlock}
+      {/* Floating White Preview Card inside Soft Lavender Right Inspector */}
+      <div className="rounded-2xl border border-purple-100/90 bg-[#FFFFFF] p-4 shadow-[0_12px_32px_-12px_rgba(82,53,150,0.16)] sm:p-5 dark:border-purple-900/40 dark:bg-[#1E1933] dark:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.5)]">
+        <div className="mb-3.5 flex items-start justify-between gap-2.5 sm:mb-4 sm:gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#7C3AED] dark:text-purple-300">
+              <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Pratinjau Hasil Nyata</span>
+            </div>
+            <h2 className="mt-1 text-sm font-bold leading-snug text-slate-900 sm:text-base dark:text-white">
+              {effectiveSample.title}
+            </h2>
+            {effectiveSample.contextNote && (
+              <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                {effectiveSample.contextNote}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenLightbox(effectiveSample)}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-purple-100 bg-[#F6F4FF] px-2.5 py-2 text-xs font-semibold text-[#523596] transition-colors hover:bg-purple-100/80 whitespace-nowrap sm:px-3 dark:border-purple-800/50 dark:bg-[#161229] dark:text-purple-200 dark:hover:bg-[#261E45]"
+            aria-label={`Perbesar pratinjau ${effectiveSample.title}`}
+          >
+            <Expand className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Perbesar</span>
+          </button>
         </div>
+
+        {renderPreview(effectiveSample)}
+
+        {/* Explicit Opt-In Action: Sample NEVER silently overwrites kickoff prompt */}
+        {canApplySamplePrompt && (
+          <div className="mt-4 border-t border-purple-100/80 pt-3.5 dark:border-purple-900/40">
+            <button
+              type="button"
+              onClick={() => onApplySampleExample?.(effectiveSample)}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-purple-200 bg-[#F6F4FF] px-3.5 py-2.5 text-xs font-bold text-[#523596] transition-all hover:border-[#7C3AED] hover:bg-purple-100/80 dark:border-purple-700/50 dark:bg-[#161229] dark:text-purple-200 dark:hover:border-purple-400 dark:hover:bg-[#261E45]"
+            >
+              <TerminalSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Gunakan Prompt Contoh</span>
+            </button>
+            <p className="mt-1.5 text-center text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+              Opsional — memilih sampel tidak otomatis mengubah Kickoff Utama.
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  ) : (
+    renderZeroSampleContextCard()
+  );
+
+  if (variant === 'mobile') {
+    return (
+      <section aria-label="Inspektor Sampel & Pratinjau" className="lg:hidden">
+        {samplePanelBody}
       </section>
     );
   }
 
-  const railItems: RightRailItem[] = [
-    {
-      id: 'preview',
-      label: `Perbesar Pratinjau: ${activeSample.title}`,
-      icon: <Eye className="h-[17px] w-[17px]" aria-hidden="true" />,
-      onClick: () => onOpenLightbox(activeSample),
-    },
-    ...guide.samples.map((sample, index) => ({
-      id: sample.id,
-      label: `#${index + 1} · ${sample.title}`,
-      active: sample.id === activeSample.id,
-      icon: (
-        <span className="font-mono text-xs font-bold tabular-nums">
-          #{index + 1}
-        </span>
-      ),
-      onClick: () => onSelectSample(sample.id),
-    })),
-  ];
+  const railItems: RightRailItem[] = hasSamples
+    ? guide.samples.map((sample, index) => ({
+        id: sample.id,
+        label: `Sampel ${index + 1}: ${sample.title}`,
+        icon: (
+          <span className="text-xs font-bold tabular-nums">{index + 1}</span>
+        ),
+        active: effectiveSample?.id === sample.id,
+        onClick: () => {
+          onSelectSample(sample.id);
+          if (collapsed && onToggleCollapse) {
+            onToggleCollapse();
+          }
+        },
+      }))
+    : [
+        {
+          id: 'context-overview',
+          label: 'Konteks & Ringkasan Tool Panduan',
+          icon: <Compass className="h-4 w-4" aria-hidden="true" />,
+          active: true,
+          onClick: onToggleCollapse,
+        },
+      ];
 
   return (
     <CollapsibleRightPanel
-      ariaLabel="Inspektor Sampel dan Pratinjau"
-      panelTitle="Pratinjau & Sampel"
-      collapsedLabel="SAMPEL"
+      ariaLabel={
+        hasSamples ? 'Panel Sampel & Pratinjau' : 'Panel Konteks Panduan'
+      }
+      panelTitle={hasSamples ? 'Sampel & Pratinjau' : 'Konteks Panduan'}
+      collapsedLabel={hasSamples ? 'SAMPEL' : 'KONTEKS'}
       headerIcon={
-        <Layers
-          className="h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-400"
-          aria-hidden="true"
-        />
+        hasSamples ? (
+          <Sparkles className="h-4 w-4 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
+        ) : (
+          <Compass className="h-4 w-4 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
+        )
       }
       collapsed={collapsed}
-      onToggleCollapse={onToggleCollapse}
+      onToggleCollapse={onToggleCollapse ?? (() => {})}
       railItems={railItems}
     >
-      <div className="space-y-6">
-        {/* Top Floating White Card: Visual Preview */}
-        <section
-          aria-label="Pratinjau Visual Sampel"
-          className="rounded-2xl border border-purple-100/80 bg-[#FFFFFF] p-5 shadow-[0_12px_32px_-10px_rgba(82,53,150,0.15)] xl:p-6 dark:border-purple-900/40 dark:bg-[#1E1933] dark:shadow-[0_12px_32px_-10px_rgba(0,0,0,0.45)]"
-        >
-          <div className="mb-4 flex items-baseline justify-between gap-2">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-              Pratinjau Visual
-            </h2>
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              {activeSample.previewType === 'before-after'
-                ? 'Sebelum / Sesudah'
-                : activeSample.previewType === 'video'
-                  ? 'Storyboard & Frame'
-                  : 'Blueprint Hasil'}
-            </span>
-          </div>
-          {previewBlock}
-        </section>
-
-        {/* Bottom Floating White Card: Daftar Sampel */}
-        <section
-          aria-label="Daftar Sampel Panduan"
-          className="rounded-2xl border border-purple-100/80 bg-[#FFFFFF] p-5 shadow-[0_12px_32px_-10px_rgba(82,53,150,0.15)] xl:p-6 dark:border-purple-900/40 dark:bg-[#1E1933] dark:shadow-[0_12px_32px_-10px_rgba(0,0,0,0.45)]"
-        >
-          <div className="mb-4 flex items-baseline justify-between">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-              Daftar Sampel
-            </h2>
-            <span className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
-              {guide.samples.length} tersedia
-            </span>
-          </div>
-
-          <ul className="space-y-3">
-            {guide.samples.map((sample, index) => {
-              const isSelected = sample.id === activeSample.id;
-              return (
-                <li key={sample.id}>
-                  <button
-                    type="button"
-                    onClick={() => onSelectSample(sample.id)}
-                    aria-current={isSelected ? 'true' : undefined}
-                    className={`group flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] xl:p-4 ${
-                      isSelected
-                        ? 'border-[#7C3AED] bg-[#F6F4FF] shadow-xs dark:border-[#8B5CF6] dark:bg-[#261E45]'
-                        : 'border-purple-100/80 bg-[#FFFFFF] hover:border-purple-200 hover:bg-[#F6F4FF]/55 dark:border-purple-900/40 dark:bg-[#161229] dark:hover:border-purple-700/60 dark:hover:bg-[#1F1938]'
-                    }`}
-                  >
-                    <div
-                      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-semibold tabular-nums ${
-                        isSelected
-                          ? 'bg-[#7C3AED] text-white shadow-xs dark:bg-[#8B5CF6]'
-                          : 'bg-[#F6F4FF] text-[#523596] dark:bg-[#1E1933] dark:text-purple-300'
-                      }`}
-                    >
-                      #{index + 1}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div
-                        className={`text-[13px] font-semibold leading-snug ${
-                          isSelected
-                            ? 'text-[#523596] dark:text-purple-200'
-                            : 'text-slate-900 dark:text-white'
-                        }`}
-                      >
-                        {sample.title}
-                      </div>
-                      <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-                        {sample.subtitle}
-                      </p>
-                      <div className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500">
-                        <span>{sample.difficulty}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="tabular-nums">{sample.estimatedTime}</span>
-                      </div>
-                    </div>
-                    <ChevronRight
-                      className={`mt-1 h-4 w-4 shrink-0 transition-transform ${
-                        isSelected
-                          ? 'translate-x-0.5 text-[#7C3AED] dark:text-purple-300'
-                          : 'text-slate-300 group-hover:text-slate-500 dark:text-slate-600'
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      </div>
+      {samplePanelBody}
     </CollapsibleRightPanel>
   );
 }

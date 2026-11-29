@@ -42,6 +42,7 @@ interface HomeInspectorProps {
 function getToneClasses(tone: CardAccentTone) {
   switch (tone) {
     case 'lavender':
+    case 'iris':
       return {
         cardBg:
           'bg-[#F5F3FF] hover:bg-[#EFEBFF] border-purple-100/90 dark:bg-[#19152E] dark:hover:bg-[#211B3D] dark:border-purple-900/40',
@@ -51,6 +52,7 @@ function getToneClasses(tone: CardAccentTone) {
           'bg-[#7C3AED] text-white group-hover:bg-[#6D28D9] dark:bg-[#8B5CF6]',
       };
     case 'lilac':
+    case 'amethyst':
       return {
         cardBg:
           'bg-[#F8F1FF] hover:bg-[#F3E7FF] border-fuchsia-100/90 dark:bg-[#1E152E] dark:hover:bg-[#281B3D] dark:border-fuchsia-900/35',
@@ -80,7 +82,8 @@ export function HomeMasterMenuCenter({
 }: HomeMasterMenuCenterProps) {
   const [showAllRoles, setShowAllRoles] = useState(false);
 
-  const INITIAL_VISIBLE_ROLES = 10;
+  // "Semua Profesi" + 10 specific professions initially visible -> 10 of 20 specific professions hidden ("Lainnya (+10)")
+  const INITIAL_VISIBLE_ROLES = 11;
   const hiddenCount = Math.max(0, PROFESSIONS.length - INITIAL_VISIBLE_ROLES);
 
   const visibleRoles = useMemo(() => {
@@ -108,7 +111,7 @@ export function HomeMasterMenuCenter({
         {/* Welcome Header */}
         <section aria-label="Sambutan Beranda">
           <p className="text-xs font-bold text-[#7C3AED] dark:text-purple-400">
-            17 Sub-Kategori · {totalGuidesCount} Panduan Playbook AI
+            {PLAYBOOK_CATEGORIES.length} Sub-Kategori · {totalGuidesCount} Panduan Playbook AI
           </p>
           <h1 className="mt-1.5 text-balance text-2xl font-bold tracking-tight text-slate-900 md:text-3xl dark:text-white">
             Pilih Alur Kerja AI Sesuai Kebutuhanmu
@@ -215,7 +218,11 @@ export function HomeMasterMenuCenter({
 
                   <div className="mt-5 flex items-center justify-between border-t border-purple-900/5 pt-3.5 dark:border-white/5">
                     <span className="text-xs font-medium text-slate-600 tabular-nums dark:text-slate-300">
-                      {category.guides.length} panduan · {totalSamples} sampel
+                      {category.comingSoon && category.guides.length === 0
+                        ? 'Materi sedang disiapkan'
+                        : totalSamples > 0
+                          ? `${category.guides.length} panduan · ${totalSamples} sampel`
+                          : `${category.guides.length} panduan aktif`}
                     </span>
                     <span
                       aria-hidden="true"

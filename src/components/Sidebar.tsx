@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import {
   ChevronRight,
   Code2,
+  FolderOpen,
   GraduationCap,
+  Heart,
   Home,
   Layers,
   Megaphone,
@@ -43,10 +45,14 @@ function PillarIcon({
 
 interface SidebarProps {
   isHomeActive: boolean;
+  isDigitalProductsActive: boolean;
+  isDonationActive: boolean;
   activeSubCategoryId: CategoryId | null;
   activePillarId: PlaybookPillarId | null;
   onSelectHome: () => void;
   onSelectSubCategory: (subCategoryId: CategoryId) => void;
+  onSelectDigitalProducts: () => void;
+  onSelectDonation: () => void;
   collapsed: boolean;
   onToggleCollapse: () => void;
   mobileOpen: boolean;
@@ -55,10 +61,14 @@ interface SidebarProps {
 
 export function Sidebar({
   isHomeActive,
+  isDigitalProductsActive,
+  isDonationActive,
   activeSubCategoryId,
   activePillarId,
   onSelectHome,
   onSelectSubCategory,
+  onSelectDigitalProducts,
+  onSelectDonation,
   collapsed,
   onToggleCollapse,
   mobileOpen,
@@ -123,6 +133,16 @@ export function Sidebar({
 
   const handleSubCategoryClick = (subCategoryId: CategoryId) => {
     onSelectSubCategory(subCategoryId);
+    onCloseMobile();
+  };
+
+  const handleDigitalProductsClick = () => {
+    onSelectDigitalProducts();
+    onCloseMobile();
+  };
+
+  const handleDonationClick = () => {
+    onSelectDonation();
     onCloseMobile();
   };
 
@@ -330,7 +350,7 @@ export function Sidebar({
                               onClick={() => handleSubCategoryClick(subCategory.id)}
                               aria-current={isActive ? 'page' : undefined}
                               data-active={isActive ? 'true' : 'false'}
-                              className={`flex w-full items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-[13px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 whitespace-nowrap ${
+                              className={`flex w-full items-start gap-2 rounded-xl border px-3 py-2 text-left text-[13px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
                                 isActive
                                   ? 'border-white/25 bg-[#8B5CF6]/90 font-bold text-white shadow-sm'
                                   : 'border-transparent font-medium text-purple-100/85 hover:bg-white/10 hover:text-white'
@@ -338,18 +358,20 @@ export function Sidebar({
                             >
                               <span
                                 aria-hidden="true"
-                                className={`text-sm leading-none ${
+                                className={`mt-0.5 shrink-0 text-sm leading-none ${
                                   isActive ? 'text-white' : 'text-purple-200/75'
                                 }`}
                               >
                                 •
                               </span>
-                              <span className="truncate">{subCategory.title}</span>
-                              {subCategory.comingSoon && (
-                                <span className="ml-auto shrink-0 rounded-full bg-white/15 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-purple-100 whitespace-nowrap">
-                                  Segera Hadir
-                                </span>
-                              )}
+                              <span className="min-w-0 flex-1 leading-snug">
+                                <span className="block">{subCategory.title}</span>
+                                {subCategory.comingSoon && (
+                                  <span className="mt-1 inline-block rounded-full bg-white/15 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-purple-100">
+                                    Segera Hadir
+                                  </span>
+                                )}
+                              </span>
                             </button>
                           </li>
                         );
@@ -360,6 +382,80 @@ export function Sidebar({
               </section>
             );
           })}
+        </div>
+        {/* Divider + Static Owner Resources (Produk Digital & Dukung PolaAI) */}
+        <div
+          className={`my-4 border-t border-white/10 ${isMiniRail ? 'mx-1.5' : 'mx-1'}`}
+          aria-hidden="true"
+        />
+
+        {!isMiniRail && (
+          <div className="mb-2 px-2.5 text-[11px] font-bold uppercase tracking-wider text-purple-200/70">
+            Sumber &amp; Dukungan
+          </div>
+        )}
+
+        <div className={isMiniRail ? 'space-y-2' : 'space-y-1'}>
+          <button
+            type="button"
+            onClick={handleDigitalProductsClick}
+            title={isMiniRail ? 'Produk Digital' : undefined}
+            aria-label="Produk Digital"
+            aria-current={isDigitalProductsActive ? 'page' : undefined}
+            data-active={isDigitalProductsActive ? 'true' : 'false'}
+            className={`relative flex w-full items-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+              isMiniRail
+                ? 'h-11 justify-center px-0'
+                : 'gap-2.5 px-3 py-2.5 text-left text-[13.5px] font-bold whitespace-nowrap'
+            } ${
+              isDigitalProductsActive
+                ? 'bg-white/15 text-white shadow-sm ring-1 ring-white/20'
+                : 'text-purple-100/85 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {isDigitalProductsActive && !isMiniRail && (
+              <span
+                aria-hidden="true"
+                className="absolute -left-3.5 top-2 bottom-2 w-[3.5px] rounded-r-full bg-white"
+              />
+            )}
+            <FolderOpen className="h-[17px] w-[17px] shrink-0" aria-hidden="true" />
+            {!isMiniRail && (
+              <>
+                <span>Produk Digital</span>
+                <span className="ml-auto rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold text-purple-100">
+                  Gratis
+                </span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDonationClick}
+            title={isMiniRail ? 'Dukung PolaAI' : undefined}
+            aria-label="Dukung PolaAI"
+            aria-current={isDonationActive ? 'page' : undefined}
+            data-active={isDonationActive ? 'true' : 'false'}
+            className={`relative flex w-full items-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+              isMiniRail
+                ? 'h-11 justify-center px-0'
+                : 'gap-2.5 px-3 py-2.5 text-left text-[13.5px] font-bold whitespace-nowrap'
+            } ${
+              isDonationActive
+                ? 'bg-white/15 text-white shadow-sm ring-1 ring-white/20'
+                : 'text-purple-100/85 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {isDonationActive && !isMiniRail && (
+              <span
+                aria-hidden="true"
+                className="absolute -left-3.5 top-2 bottom-2 w-[3.5px] rounded-r-full bg-white"
+              />
+            )}
+            <Heart className="h-[17px] w-[17px] shrink-0" aria-hidden="true" />
+            {!isMiniRail && <span>Dukung PolaAI</span>}
+          </button>
         </div>
       </nav>
 
@@ -372,15 +468,15 @@ export function Sidebar({
       >
         {isMiniRail ? (
           <p
-            title="PolaAI v1.0 · 100% Statis"
+            title="PolaAI v1.1 · 100% Statis"
             className="text-center text-[10px] font-medium text-white/50"
           >
-            v1.0
+            v1.1
           </p>
         ) : (
           <div className="space-y-0.5 text-center">
             <p className="text-[11px] font-medium text-white/60">
-              PolaAI v1.0 · 100% Statis
+              PolaAI v1.1 · 100% Statis
             </p>
             <p className="text-[10px] font-medium text-white/40">
               © 2026 PolaAI

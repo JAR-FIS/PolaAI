@@ -28,6 +28,7 @@ interface CategoryOverviewViewProps {
 function getToneClasses(tone: CardAccentTone) {
   switch (tone) {
     case 'lavender':
+    case 'iris':
       return {
         cardBg:
           'bg-[#F5F3FF] hover:bg-[#EFEBFF] border-purple-100/90 dark:bg-[#19152E] dark:hover:bg-[#211B3D] dark:border-purple-900/40',
@@ -37,6 +38,7 @@ function getToneClasses(tone: CardAccentTone) {
           'bg-[#7C3AED] text-white group-hover:bg-[#6D28D9] dark:bg-[#8B5CF6]',
       };
     case 'lilac':
+    case 'amethyst':
       return {
         cardBg:
           'bg-[#F8F1FF] hover:bg-[#F3E7FF] border-fuchsia-100/90 dark:bg-[#1E152E] dark:hover:bg-[#281B3D] dark:border-fuchsia-900/35',
@@ -161,9 +163,15 @@ export function CategoryOverviewView({
                       >
                         <CategoryIcon name={sub.iconName} className="h-5 w-5" />
                       </div>
-                      <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-bold text-[#523596] tabular-nums dark:bg-[#1E1933] dark:text-purple-200">
-                        {sub.guides.length} panduan
-                      </span>
+                      {sub.comingSoon && sub.guides.length === 0 ? (
+                        <span className="rounded-full border border-amber-200/80 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 whitespace-nowrap dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300">
+                          Segera Hadir
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-bold text-[#523596] tabular-nums dark:bg-[#1E1933] dark:text-purple-200">
+                          {sub.guides.length} panduan
+                        </span>
+                      )}
                     </div>
 
                     <h3 className="mt-4 text-base font-bold tracking-tight text-slate-900 dark:text-white">
@@ -176,7 +184,11 @@ export function CategoryOverviewView({
 
                   <div className="mt-5 flex items-center justify-between border-t border-purple-900/5 pt-3.5 dark:border-white/5">
                     <span className="text-xs font-medium text-slate-600 tabular-nums dark:text-slate-300">
-                      {sub.guides.length} panduan · {sampleTotal} sampel
+                      {sub.comingSoon && sub.guides.length === 0
+                        ? 'Materi sedang disiapkan'
+                        : sampleTotal > 0
+                          ? `${sub.guides.length} panduan · ${sampleTotal} sampel`
+                          : `${sub.guides.length} panduan aktif`}
                     </span>
                     <span
                       aria-hidden="true"

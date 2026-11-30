@@ -172,6 +172,63 @@ export interface BeforeAfterConfig {
   afterCaption: string;
 }
 
+export type AppLanguage = 'id' | 'en';
+
+export type MediaProvenance =
+  | 'verified-output'
+  | 'storyboard-concept'
+  | 'external-reference'
+  | 'unavailable';
+
+export interface YouTubeSampleMedia {
+  type: 'youtube';
+  videoId: string;
+  url: string;
+  title: string;
+  sourceAuthor: string;
+  sourcePlatform: 'YouTube';
+  thumbnailUrl?: string;
+  aspectRatio?: '9:16' | '16:9';
+  provenance: MediaProvenance;
+  note?: string;
+}
+
+export interface DirectVideoSampleMedia {
+  type: 'video';
+  src: string;
+  posterUrl?: string;
+  title: string;
+  aspectRatio?: '9:16' | '16:9';
+  provenance: MediaProvenance;
+  note?: string;
+}
+
+export interface StoryboardSampleMedia {
+  type: 'storyboard';
+  thumbnailUrl?: string;
+  thumbnailAlt: string;
+  aspectRatio: '9:16' | '16:9';
+  duration: string;
+  fps: string;
+  resolution: string;
+  storyboard: VideoStoryboardFrame[];
+  provenance: 'storyboard-concept';
+  note?: string;
+}
+
+export interface UnavailableSampleMedia {
+  type: 'none';
+  title: string;
+  reason: string;
+  provenance: 'unavailable';
+}
+
+export type SampleMedia =
+  | YouTubeSampleMedia
+  | DirectVideoSampleMedia
+  | StoryboardSampleMedia
+  | UnavailableSampleMedia;
+
 export interface VideoStoryboardFrame {
   timecode: string;
   label: string;
@@ -188,9 +245,13 @@ export interface VideoPreviewConfig {
   fps: string;
   resolution: string;
   storyboard: VideoStoryboardFrame[];
+  /** Explicit v1.3 media discriminator; defaults to storyboard when omitted */
+  media?: SampleMedia;
+  provenance?: MediaProvenance;
 }
 
 export type MockupKind =
+  | 'motion-ui-explainer'
   | 'audio-jingle'
   | 'poster-selling'
   | 'poster-carousel'
@@ -217,6 +278,7 @@ export interface MockupPreviewConfig {
   caption: string;
   resolutionLabel: string;
   highlights: string[];
+  provenance?: MediaProvenance;
 }
 
 /**
@@ -234,6 +296,7 @@ export interface GuideSample {
   promptTemplate?: string;
   defaultVariables?: Record<string, string>;
   previewType: PreviewType;
+  provenance?: MediaProvenance;
   beforeAfter?: BeforeAfterConfig;
   videoPreview?: VideoPreviewConfig;
   mockupPreview?: MockupPreviewConfig;
@@ -305,6 +368,208 @@ export interface FeaturedRecommendation {
   tag: string;
 }
 
+export interface CheatShortcutDefinition {
+  /** Exact PolaAI shortcut label, e.g. '/GOLDENHOUR' */
+  code: string;
+  slug: string;
+  group: 'camera-angle' | 'visual-style' | 'restoration';
+  title: string;
+  titleEn: string;
+  summary: string;
+  summaryEn: string;
+  photoRequirements: string;
+  photoRequirementsEn: string;
+  exampleInput: string;
+  exampleInputEn: string;
+  caution: string;
+  cautionEn: string;
+  subcategoryId: CategoryId;
+  guideId: string;
+  promptId: string;
+  keywords: string[];
+}
+
+export type SmartPromptCategoryId =
+  | 'vibe-coding'
+  | 'automation-n8n'
+  | 'business-analysis'
+  | 'finance'
+  | 'video-production'
+  | 'neutral';
+
+export type SmartPromptSectionKey =
+  | 'ROLE'
+  | 'TASK'
+  | 'CONTEXT'
+  | 'REASONING'
+  | 'STOP'
+  | 'OUTPUT';
+
+export interface SmartPromptDraft {
+  category: SmartPromptCategoryId;
+  brief: string;
+  targetUsers?: string;
+  constraints?: string;
+  desiredOutput?: string;
+}
+
+export interface SmartPromptSection {
+  key: SmartPromptSectionKey;
+  labelId: string;
+  labelEn: string;
+  purposeId: string;
+  purposeEn: string;
+  content: string;
+}
+
+export interface SmartPromptCompletenessRule {
+  id: string;
+  labelId: string;
+  labelEn: string;
+  passed: boolean;
+  hintId: string;
+  hintEn: string;
+}
+
+export interface SmartPromptCompletenessReport {
+  passedCount: number;
+  totalCount: number;
+  percent: number;
+  isAmbiguous: boolean;
+  rules: SmartPromptCompletenessRule[];
+}
+
+export interface SmartPromptOutput {
+  category: SmartPromptCategoryId;
+  effectiveCategory: SmartPromptCategoryId;
+  usedNeutralFallback: boolean;
+  sections: SmartPromptSection[];
+  compiledPrompt: string;
+  completeness: SmartPromptCompletenessReport;
+}
+
+export type PustakaSectionId = 'tutorial' | 'repo' | 'skills' | 'cheat-sheet';
+
+export type PustakaTutorialTrack = 'motion-graphics' | 'claude-n8n';
+
+export type PustakaRepoCategory =
+  | 'ai-coding'
+  | 'video-audio'
+  | 'produktivitas'
+  | 'transfer-file'
+  | 'deployment'
+  | 'security';
+
+export interface BilingualText {
+  id: string;
+  en: string;
+}
+
+export interface GlossaryItem {
+  term: string;
+  meaning: BilingualText;
+}
+
+export interface TutorialStepItem {
+  stepNumber: number;
+  title: BilingualText;
+  explanation: BilingualText;
+  commandOrPrompt?: string;
+  commandLabel?: BilingualText;
+  expectedResult: BilingualText;
+  securityNote?: BilingualText;
+}
+
+export interface TutorialTroubleshootItem {
+  symptom: BilingualText;
+  solution: BilingualText;
+}
+
+export interface PustakaCrossLink {
+  type: 'guide' | 'subcategory' | 'pillar' | 'tutorial' | 'repo' | 'cheat-point' | 'smart-prompt';
+  label: BilingualText;
+  subCategoryId?: CategoryId;
+  guideId?: string;
+  pillarId?: PlaybookPillarId;
+  tutorialId?: string;
+  repoId?: string;
+  smartCategory?: SmartPromptCategoryId;
+}
+
+export interface PustakaTutorial {
+  id: string;
+  track: PustakaTutorialTrack;
+  order: number;
+  title: BilingualText;
+  subtitle: BilingualText;
+  difficulty: DifficultyLevel;
+  estimatedTime: BilingualText;
+  sourceDoc: string;
+  expectedOutcome: BilingualText;
+  suitableFor: BilingualText[];
+  requiredToolsAndAccounts: {
+    name: string;
+    note: BilingualText;
+    costStatus: 'free-open-source' | 'paid-account-needed' | 'check-official';
+  }[];
+  prerequisites: BilingualText[];
+  glossary: GlossaryItem[];
+  steps: TutorialStepItem[];
+  troubleshooting: TutorialTroubleshootItem[];
+  checklist: BilingualText[];
+  honestSampleNote: BilingualText;
+  securityCallout?: BilingualText;
+  relatedLinks: PustakaCrossLink[];
+  keywords: string[];
+}
+
+export interface PustakaRepo {
+  id: string;
+  name: string;
+  category: PustakaRepoCategory;
+  summary: BilingualText;
+  primaryUseCase: BilingualText;
+  requirements: BilingualText;
+  url: string;
+  verificationNote: BilingualText;
+  relatedLinks?: PustakaCrossLink[];
+  keywords: string[];
+}
+
+export type RemotionComponentKind =
+  | 'official-skill'
+  | 'official-library'
+  | 'community-pattern'
+  | 'project-guardrail';
+
+export interface RemotionComponentItem {
+  order: number;
+  id: string;
+  name: string;
+  kind: RemotionComponentKind;
+  priorityFoundation: boolean;
+  summary: BilingualText;
+  usageOrCommand: string;
+  officialUrl?: string;
+  honestNote: BilingualText;
+}
+
+export type SkillArtifactKind = 'skill' | 'plugin' | 'library' | 'repository';
+
+export interface ClaudeSkillRepoItem {
+  id: string;
+  name: string;
+  artifactKind: SkillArtifactKind;
+  group: 'promaster' | 'claude-ecosystem' | 'n8n-automation';
+  summary: BilingualText;
+  whenToUse: BilingualText;
+  url: string;
+  licenseNote: BilingualText;
+  honestQualification: BilingualText;
+  relatedLinks?: PustakaCrossLink[];
+  keywords: string[];
+}
+
 export type AppRoute =
   | { view: 'home' }
   | { view: 'category'; pillarId: PlaybookPillarId }
@@ -314,13 +579,27 @@ export type AppRoute =
       subCategoryId: CategoryId;
       guideId: string;
       sampleId?: string;
+      promptId?: string;
     }
+  | { view: 'cheat-point' }
+  | { view: 'smart-prompt'; presetCategory?: SmartPromptCategoryId }
+  | { view: 'pustaka'; section?: PustakaSectionId; tutorialId?: string }
   | { view: 'utility'; utilityId: UtilityId }
   | { view: 'digital-products' }
   | { view: 'donation' };
 
 export interface GlobalSearchResult {
-  type: 'guide' | 'sample' | 'prompt' | 'subcategory' | 'utility';
+  type:
+    | 'guide'
+    | 'sample'
+    | 'prompt'
+    | 'subcategory'
+    | 'utility'
+    | 'shortcut'
+    | 'tutorial'
+    | 'repository'
+    | 'skill'
+    | 'smart-prompt';
   id: string;
   title: string;
   subtitle: string;
@@ -331,6 +610,11 @@ export interface GlobalSearchResult {
   sampleId?: string;
   promptId?: string;
   utilityId?: UtilityId;
+  shortcutCode?: string;
+  tutorialId?: string;
+  pustakaSection?: PustakaSectionId;
+  externalUrl?: string;
+  smartCategory?: SmartPromptCategoryId;
   matchedTools?: string[];
   comingSoon?: boolean;
 }

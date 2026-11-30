@@ -1,4 +1,5 @@
 import type {
+  AppLanguage,
   GlobalSearchResult,
   GuideSample,
   PillarDefinition,
@@ -12,6 +13,14 @@ import type {
   WorkflowPathway,
   WorkflowStep,
 } from '../types/playbook';
+import { resolveVariablePlaceholder } from '../data/variablePlaceholders';
+import { CHEAT_POINT_SHORTCUTS } from '../data/cheatPointShortcuts';
+import {
+  CLAUDE_AND_N8N_SKILL_REPOS,
+  PUSTAKA_REPOSITORIES,
+  PUSTAKA_TUTORIALS,
+  REMOTION_COMPONENTS,
+} from '../data/pustakaPraktis';
 
 export interface PromptSegment {
   type: 'text' | 'variable';
@@ -72,10 +81,12 @@ export function extractVariables(template: string): string[] {
  * Returns explicit variable definitions when declared on a PromptDefinition
  * (preventing literal [brackets] in code/instructions from being mis-detected),
  * or falls back safely to scanning bracketed placeholders in legacy templates.
+ * Always attaches a concrete, domain-specific `placeholder` hint (NEVER pre-filled as value).
  */
 export function getPromptVariableDefinitions(
   template: string,
-  explicitVariables?: PromptVariableDefinition[]
+  explicitVariables?: PromptVariableDefinition[],
+  lang: AppLanguage = 'id'
 ): PromptVariableDefinition[] {
   if (explicitVariables && explicitVariables.length > 0) {
     const seen = new Set<string>();
@@ -84,13 +95,24 @@ export function getPromptVariableDefinitions(
       const normalized = def.name.trim();
       if (normalized && !seen.has(normalized)) {
         seen.add(normalized);
-        deduped.push({ ...def, name: normalized });
+        deduped.push({
+          ...def,
+          name: normalized,
+          placeholder: resolveVariablePlaceholder(
+            normalized,
+            lang,
+            def.placeholder
+          ),
+        });
       }
     }
     return deduped;
   }
 
-  return extractVariables(template).map((name) => ({ name }));
+  return extractVariables(template).map((name) => ({
+    name,
+    placeholder: resolveVariablePlaceholder(name, lang),
+  }));
 }
 
 /**
@@ -181,14 +203,18 @@ export function countFilledVariables(
  */
 export function getPromptCopyFeedback(
   variables: string[],
-  values: Record<string, string>
+  values: Record<string, string>,
+  lang: AppLanguage = 'id'
 ): PromptCopyFeedback {
   const filledCount = countFilledVariables(variables, values);
   const allFilled = variables.length === 0 || filledCount >= variables.length;
 
   if (allFilled) {
     return {
-      message: 'Master Prompt berhasil disalin!',
+      message:
+        lang === 'en'
+          ? 'Master Prompt copied to clipboard!'
+          : 'Master Prompt berhasil disalin!',
       tone: 'default',
       allFilled: true,
     };
@@ -196,7 +222,9 @@ export function getPromptCopyFeedback(
 
   return {
     message:
-      'Template mentah disalin (masih ada variabel [...] yang belum diisi)',
+      lang === 'en'
+        ? 'Raw template copied (some [...] variables are still empty)'
+        : 'Template mentah disalin (masih ada variabel [...] yang belum diisi)',
     tone: 'amber',
     allFilled: false,
   };
@@ -234,7 +262,8 @@ export function getGuidePrompts(guide: PlaybookGuide): PromptDefinition[] {
 export function resolveGuidePromptContext(
   guide: PlaybookGuide,
   selectedPromptId?: string,
-  selectedPathwayId?: string
+  selectedPathwayId?: string,
+  lang: AppLanguage = 'id'
 ): ResolvedGuideWorkflow {
   const activePathway =
     guide.pathways && guide.pathways.length > 0
@@ -277,7 +306,8 @@ export function resolveGuidePromptContext(
 
   const variableDefinitions = getPromptVariableDefinitions(
     activePrompt.template,
-    activePrompt.variables
+    activePrompt.variables,
+    lang
   );
   const variableNames = variableDefinitions.map((v) => v.name);
 
@@ -336,8 +366,8 @@ export function filterCategoriesByRole(
 
 /**
  * Performs case-insensitive search across all pillars, sub-categories (including
- * comingSoon topics), guides, prompts (titles, intents, keywords), outcomes,
- * samples, tools, pathways, professions, and daily utilities.
+ * comingSoon topics), guides, prompts (titles, intents, keywords), 14 Cheat Point
+ * GPT shortcuts, outcomes, samples, tools, pathways, professions, and daily utilities.
  */
 export function searchWorkspace(
   categories: PlaybookCategory[],
@@ -352,7 +382,40 @@ export function searchWorkspace(
 
   const tokens = query.split(/\s+/).filter(Boolean);
   const pillarMap = new Map(pillars.map((p) => [p.id, p.title]));
+  const categoryMap = new Map(categories.map((c) => [c.id, c]));
   const results: GlobalSearchResult[] = [];
+
+  // 1. Cheat Point GPT 14 Shortcuts (prioritized when user searches /CODE or shortcut keywords)
+  for (const shortcut of CHEAT_POINT_SHORTCUTS) {
+    const shortcutHaystack = [
+      shortcut.code,
+      shortcut.slug,
+      shortcut.title,
+      shortcut.titleEn,
+      shortcut.summary,
+      shortcut.summaryEn,
+      'cheat point gpt shortcut pintasan',
+      ...shortcut.keywords,
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    if (tokens.every((token) => shortcutHaystack.includes(token))) {
+      const targetCat = categoryMap.get(shortcut.subcategoryId);
+      results.push({
+        type: 'shortcut',
+        id: `shortcut:${shortcut.slug}`,
+        title: `${shortcut.code} — ${shortcut.title}`,
+        subtitle: shortcut.summary,
+        categoryTitle: targetCat?.title ?? 'Cheat Point GPT',
+        pillarTitle: 'Cheat Point GPT',
+        subCategoryId: shortcut.subcategoryId,
+        guideId: shortcut.guideId,
+        promptId: shortcut.promptId,
+        shortcutCode: shortcut.code,
+      });
+    }
+  }
 
   for (const category of categories) {
     const pillarTitle = pillarMap.get(category.pillarId) ?? '';
@@ -497,6 +560,137 @@ export function searchWorkspace(
         categoryTitle: 'Utilitas Harian',
         pillarTitle: utilPillarTitle,
         utilityId: util.id,
+      });
+    }
+  }
+
+  // Smart Prompt Anatomy entry
+  const smartPromptHaystack =
+    'smart prompt anatomy 6 komponen role task context reasoning stop output composer susun instruksi kompleks'.toLowerCase();
+  if (tokens.every((token) => smartPromptHaystack.includes(token))) {
+    results.push({
+      type: 'smart-prompt',
+      id: 'smart-prompt:composer',
+      title: 'Smart Prompt Anatomy (6 Komponen)',
+      subtitle:
+        'Ubah kebutuhan sederhana menjadi prompt terstruktur ROLE, TASK, CONTEXT, REASONING, STOP, OUTPUT.',
+      categoryTitle: 'Smart Prompt',
+      pillarTitle: 'Smart Prompt Anatomy',
+      smartCategory: 'vibe-coding',
+    });
+  }
+
+  // Pustaka Praktis — 6 Step-by-Step Tutorials
+  for (const tutorial of PUSTAKA_TUTORIALS) {
+    const haystack = [
+      tutorial.title.id,
+      tutorial.title.en,
+      tutorial.subtitle.id,
+      tutorial.subtitle.en,
+      tutorial.expectedOutcome.id,
+      tutorial.expectedOutcome.en,
+      'pustaka praktis tutorial langkah demi langkah',
+      ...tutorial.keywords,
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    if (tokens.every((token) => haystack.includes(token))) {
+      results.push({
+        type: 'tutorial',
+        id: `tutorial:${tutorial.id}`,
+        title: tutorial.title.id,
+        subtitle: tutorial.subtitle.id,
+        categoryTitle:
+          tutorial.track === 'motion-graphics'
+            ? 'Tutorial Motion Graphics'
+            : 'Tutorial Claude & n8n',
+        pillarTitle: 'Pustaka Praktis',
+        tutorialId: tutorial.id,
+        pustakaSection: 'tutorial',
+      });
+    }
+  }
+
+  // Pustaka Praktis — 19 GitHub Repositories
+  for (const repo of PUSTAKA_REPOSITORIES) {
+    const haystack = [
+      repo.name,
+      repo.summary.id,
+      repo.summary.en,
+      repo.primaryUseCase.id,
+      repo.primaryUseCase.en,
+      repo.category,
+      'github repo repository tools open source pustaka praktis',
+      ...repo.keywords,
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    if (tokens.every((token) => haystack.includes(token))) {
+      results.push({
+        type: 'repository',
+        id: `repo:${repo.id}`,
+        title: repo.name,
+        subtitle: repo.summary.id,
+        categoryTitle: 'Tools & Repository GitHub',
+        pillarTitle: 'Pustaka Praktis',
+        pustakaSection: 'repo',
+        externalUrl: repo.url,
+      });
+    }
+  }
+
+  // Pustaka Praktis — AI Skills & Remotion Components
+  for (const comp of REMOTION_COMPONENTS) {
+    const haystack = [
+      comp.name,
+      comp.summary.id,
+      comp.summary.en,
+      comp.usageOrCommand,
+      'remotion skill library guardrail antigravity motion graphics',
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    if (tokens.every((token) => haystack.includes(token))) {
+      results.push({
+        type: 'skill',
+        id: `remotion-comp:${comp.id}`,
+        title: `#${comp.order} ${comp.name}`,
+        subtitle: comp.summary.id,
+        categoryTitle: 'AI Skills & Komponen Remotion',
+        pillarTitle: 'Pustaka Praktis',
+        pustakaSection: 'skills',
+        externalUrl: comp.officialUrl,
+      });
+    }
+  }
+
+  for (const skillRepo of CLAUDE_AND_N8N_SKILL_REPOS) {
+    const haystack = [
+      skillRepo.name,
+      skillRepo.summary.id,
+      skillRepo.summary.en,
+      skillRepo.whenToUse.id,
+      skillRepo.whenToUse.en,
+      skillRepo.artifactKind,
+      'claude code skill plugin mcp repository pustaka praktis',
+      ...skillRepo.keywords,
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    if (tokens.every((token) => haystack.includes(token))) {
+      results.push({
+        type: 'skill',
+        id: `skill-repo:${skillRepo.id}`,
+        title: skillRepo.name,
+        subtitle: skillRepo.summary.id,
+        categoryTitle: 'AI Skills & Komponen Pendukung',
+        pillarTitle: 'Pustaka Praktis',
+        pustakaSection: 'skills',
+        externalUrl: skillRepo.url,
       });
     }
   }

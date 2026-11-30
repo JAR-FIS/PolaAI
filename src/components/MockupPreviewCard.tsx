@@ -1,6 +1,8 @@
-import { CheckCircle2, Maximize2, Music2 } from 'lucide-react';
+import { CheckCircle2, Maximize2, Music2, Sparkles } from 'lucide-react';
 import type { MockupKind, MockupPreviewConfig } from '../types/playbook';
 import { parseInlineCodeTokens } from '../utils/workflowUtils';
+import { useLanguage } from '../i18n/LanguageContext';
+import { UI_STRINGS } from '../i18n/uiTranslations';
 
 interface MockupPreviewCardProps {
   config: MockupPreviewConfig;
@@ -13,6 +15,47 @@ function renderDomainMockup(kind: MockupKind, expanded: boolean) {
   const textScale = expanded ? 'text-xs' : 'text-[10px]';
 
   switch (kind) {
+    case 'motion-ui-explainer':
+      return (
+        <div
+          data-testid="motion-ui-explainer-mockup"
+          className={`flex h-full flex-col justify-between gap-2.5 bg-[#F6F4FF] p-3.5 dark:bg-[#161229] ${textScale}`}
+        >
+          <div className="flex items-center justify-between gap-2 border-b border-purple-100 pb-2 dark:border-purple-900/50">
+            <span className="inline-flex min-w-0 items-center gap-1.5 font-bold text-[#523596] dark:text-purple-200">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
+              <span className="truncate">Motion UI Explainer · 16:9 (4 Adegan)</span>
+            </span>
+            <span className="shrink-0 font-mono text-[#7C3AED] tabular-nums dark:text-purple-300">
+              00:30 · 60 FPS
+            </span>
+          </div>
+          <div className="grid flex-1 grid-cols-2 gap-2">
+            {[
+              { time: '00:00–00:05', label: '01 Masalah', desc: 'Teks kinetik: Rekap manual lambat & rawan selisih' },
+              { time: '00:05–00:14', label: '02 Zoom UI', desc: 'Sorotan tombol & alur aplikasi otomatis' },
+              { time: '00:14–00:24', label: '03 Grafik Dampak', desc: 'Angka bergerak: hemat 3 jam/minggu' },
+              { time: '00:24–00:30', label: '04 Outro CTA', desc: 'Logo bersih + ajakan coba gratis' },
+            ].map((scene, idx) => (
+              <div
+                key={scene.label}
+                className={`flex flex-col justify-between rounded-xl border p-2 ${
+                  idx === 1
+                    ? 'border-[#7C3AED] bg-[#7C3AED] text-white dark:bg-[#8B5CF6]'
+                    : 'border-purple-100 bg-[#FFFFFF] text-slate-800 dark:border-purple-900/40 dark:bg-[#1E1933] dark:text-slate-100'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1 font-mono text-[9px] opacity-80 tabular-nums">
+                  <span>{scene.label}</span>
+                  <span>{scene.time}</span>
+                </div>
+                <p className="mt-1 leading-snug opacity-90">{scene.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+
     case 'audio-jingle':
       return (
         <div className={`flex h-full flex-col justify-between gap-2.5 bg-[#F6F4FF] p-4 dark:bg-[#161229] ${textScale}`}>
@@ -703,11 +746,14 @@ export function MockupPreviewCard({
   onExpand,
   expanded = false,
 }: MockupPreviewCardProps) {
+  const { lang } = useLanguage();
+  const ui = UI_STRINGS[lang];
+
   return (
     <div className="space-y-4">
       {/* Crisp Visual Preview Frame */}
       <div
-        aria-label={`Pratinjau visual ${sampleTitle}`}
+        aria-label={`${ui.inspector.panelSamples}: ${sampleTitle}`}
         className={`overflow-hidden rounded-xl border border-purple-100/90 dark:border-purple-900/40 ${
           expanded ? 'min-h-[340px]' : 'min-h-[210px]'
         }`}
@@ -724,11 +770,11 @@ export function MockupPreviewCard({
           <button
             type="button"
             onClick={onExpand}
-            aria-label="Perbesar pratinjau visual"
+            aria-label={ui.inspector.expand}
             className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-purple-200/80 bg-[#F6F4FF] px-2.5 py-1.5 text-[11px] font-semibold text-[#523596] transition-colors hover:border-[#7C3AED] hover:bg-purple-100/70 dark:border-purple-800/60 dark:bg-[#161229] dark:text-purple-200 dark:hover:border-purple-500"
           >
             <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Perbesar</span>
+            <span>{ui.inspector.expand}</span>
           </button>
         )}
       </div>

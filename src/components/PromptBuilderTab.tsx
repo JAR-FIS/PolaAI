@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import type {
+  CategoryId,
   PromptDefinition,
   PromptVariableDefinition,
   ToastTone,
@@ -21,6 +22,19 @@ import {
   getPromptCopyFeedback,
   tokenizePrompt,
 } from '../utils/promptParser';
+import {
+  inferSmartPromptCategory,
+  isComplexSubCategory,
+} from '../utils/smartPromptComposer';
+import {
+  resolveVariableDisplayLabel,
+  resolveVariablePlaceholder,
+} from '../data/variablePlaceholders';
+import { findShortcutByPromptId } from '../data/cheatPointShortcuts';
+import { useLanguage } from '../i18n/LanguageContext';
+import { UI_STRINGS } from '../i18n/uiTranslations';
+import { localizePromptTemplate } from '../i18n/catalogTranslationsEn';
+import { SmartPromptComposer } from './SmartPromptComposer';
 
 interface SampleExampleBanner {
   sampleTitle: string;
@@ -28,6 +42,7 @@ interface SampleExampleBanner {
 }
 
 interface PromptBuilderTabProps {
+  subCategoryId?: CategoryId;
   prompts: PromptDefinition[];
   activePrompt: PromptDefinition;
   onSelectPrompt: (promptId: string) => void;
@@ -45,6 +60,7 @@ interface PromptBuilderTabProps {
 }
 
 export function PromptBuilderTab({
+  subCategoryId,
   prompts,
   activePrompt,
   onSelectPrompt,
@@ -60,7 +76,29 @@ export function PromptBuilderTab({
   onCopySuccess,
   copiedRecently,
 }: PromptBuilderTabProps) {
+  const { lang } = useLanguage();
+  const ui = UI_STRINGS[lang];
   const [promptFilter, setPromptFilter] = useState('');
+  const [builderMode, setBuilderMode] = useState<'standard' | 'smart-anatomy'>(
+    'standard'
+  );
+  const isComplexGuide = isComplexSubCategory(subCategoryId);
+  const suggestedSmartCategory = inferSmartPromptCategory(subCategoryId);
+
+  const activeShortcut = useMemo(
+    () => findShortcutByPromptId(activePrompt.id),
+    [activePrompt.id]
+  );
+
+  // Localize display prompt template while keeping all canonical `[Variable]` tokens intact
+  const displayTemplate = useMemo(
+    () =>
+      localizePromptTemplate(
+        { ...activePrompt, template: promptTemplate },
+        lang
+      ),
+    [activePrompt, promptTemplate, lang]
+  );
 
   const variableNames = useMemo(
     () => variableDefinitions.map((v) => v.name),
@@ -75,13 +113,13 @@ export function PromptBuilderTab({
     : undefined;
 
   const segments = useMemo(
-    () => tokenizePrompt(promptTemplate, values, allowedVariablesForParser),
-    [promptTemplate, values, allowedVariablesForParser]
+    () => tokenizePrompt(displayTemplate, values, allowedVariablesForParser),
+    [displayTemplate, values, allowedVariablesForParser]
   );
 
   const compiledPrompt = useMemo(
-    () => compilePrompt(promptTemplate, values, allowedVariablesForParser),
-    [promptTemplate, values, allowedVariablesForParser]
+    () => compilePrompt(displayTemplate, values, allowedVariablesForParser),
+    [displayTemplate, values, allowedVariablesForParser]
   );
 
   const filledCount = countFilledVariables(variableNames, values);
@@ -95,7 +133,14 @@ export function PromptBuilderTab({
     const q = promptFilter.trim().toLowerCase();
     if (!q) return prompts;
     return prompts.filter((p) => {
-      const text = [p.title, p.intent, ...(p.keywords ?? [])]
+      const sc = findShortcutByPromptId(p.id);
+      const text = [
+        p.title,
+        p.intent,
+        sc?.code ?? '',
+        ...(p.keywords ?? []),
+        ...(sc?.keywords ?? []),
+      ]
         .join(' ')
         .toLowerCase();
       return text.includes(q);
@@ -103,7 +148,7 @@ export function PromptBuilderTab({
   }, [prompts, promptFilter]);
 
   const handleCopy = async () => {
-    const feedback = getPromptCopyFeedback(variableNames, values);
+    const feedback = getPromptCopyFeedback(variableNames, values, lang);
     let copied = false;
 
     try {
@@ -135,15 +180,68 @@ export function PromptBuilderTab({
     if (copied) {
       onCopySuccess(feedback.message, feedback.tone);
     } else {
-      onCopySuccess(
-        'Gagal mengakses clipboard otomatis. Silakan salin teks secara manual.',
-        'amber'
-      );
+      onCopySuccess(ui.promptBuilder.clipboardError, 'amber');
     }
   };
 
   return (
     <div className="space-y-6">
+      {/* Optional Mode Switcher: Standard Variable Prompt Builder (Default) vs Smart Prompt Anatomy (6 Parts) */}
+      <div
+        data-testid="prompt-builder-mode-bar"
+        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-purple-100/90 bg-[#F8F6FF] p-3 dark:border-purple-900/40 dark:bg-[#161229]"
+      >
+        <div
+          role="group"
+          aria-label="Mode Prompt Builder"
+          className="grid grid-cols-1 sm:inline-flex gap-1.5 rounded-xl bg-white/90 p-1 border border-purple-100 dark:bg-[#1E1933] dark:border-purple-900/50"
+        >
+          <button
+            type="button"
+            data-testid="mode-standard-builder-btn"
+            aria-pressed={builderMode === 'standard'}
+            onClick={() => setBuilderMode('standard')}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+              builderMode === 'standard'
+                ? 'bg-[#7C3AED] text-white shadow-xs dark:bg-[#8B5CF6]'
+                : 'text-slate-600 hover:text-[#523596] dark:text-slate-300 dark:hover:text-white'
+            }`}
+          >
+            <TerminalSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{ui.smartPrompt.modeStandardBuilder}</span>
+          </button>
+          <button
+            type="button"
+            data-testid="mode-smart-anatomy-btn"
+            aria-pressed={builderMode === 'smart-anatomy'}
+            onClick={() => setBuilderMode('smart-anatomy')}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+              builderMode === 'smart-anatomy'
+                ? 'bg-[#7C3AED] text-white shadow-xs dark:bg-[#8B5CF6]'
+                : 'text-slate-600 hover:text-[#523596] dark:text-slate-300 dark:hover:text-white'
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{ui.smartPrompt.modeSmartAnatomy}</span>
+          </button>
+        </div>
+
+        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+          {isComplexGuide
+            ? ui.smartPrompt.recommendedForComplex
+            : ui.smartPrompt.optionalForLight}
+        </span>
+      </div>
+
+      {builderMode === 'smart-anatomy' ? (
+        <SmartPromptComposer
+          initialCategory={suggestedSmartCategory}
+          lang={lang}
+          compact
+          onShowToast={(msg, tone) => onCopySuccess(msg, tone ?? 'default')}
+        />
+      ) : (
+        <>
       {/* Prompt Catalog Selector (Kickoff Utama + 0..n Supplementary Prompts) */}
       <div
         data-testid="prompt-catalog-card"
@@ -160,9 +258,14 @@ export function PromptBuilderTab({
                 }`}
               >
                 {activePrompt.kind === 'kickoff'
-                  ? 'Kickoff Utama'
-                  : 'Prompt Pelengkap'}
+                  ? ui.promptBuilder.kickoffBadge
+                  : ui.promptBuilder.supplementaryBadge}
               </span>
+              {activeShortcut && (
+                <span className="rounded-full bg-[#523596] px-2.5 py-0.5 font-mono text-[11px] font-bold text-white dark:bg-[#7C3AED]">
+                  {ui.promptBuilder.shortcutTag(activeShortcut.code)}
+                </span>
+              )}
               {activePathwayLabel && (
                 <span className="rounded-full bg-[#F6F4FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#7C3AED] dark:bg-[#1E1933] dark:text-purple-300">
                   {activePathwayLabel}
@@ -170,7 +273,7 @@ export function PromptBuilderTab({
               )}
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 tabular-nums dark:text-slate-400">
                 <Layers className="h-3 w-3" aria-hidden="true" />
-                {prompts.length} prompt tersedia
+                {ui.promptBuilder.promptsAvailable(prompts.length)}
               </span>
             </div>
 
@@ -183,12 +286,12 @@ export function PromptBuilderTab({
           </div>
         </div>
 
-        {/* Selectable Catalog when a guide has multiple prompts (scales cleanly to 10+ variants) */}
+        {/* Selectable Catalog when a guide has multiple prompts */}
         {prompts.length > 1 && (
           <div className="mt-4 border-t border-purple-100/80 pt-4 dark:border-purple-900/40">
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Katalog Prompt Panduan
+                {ui.promptBuilder.catalogHeading}
               </p>
               {prompts.length >= 6 && (
                 <div className="relative w-full sm:w-56">
@@ -200,8 +303,8 @@ export function PromptBuilderTab({
                     type="text"
                     value={promptFilter}
                     onChange={(e) => setPromptFilter(e.target.value)}
-                    placeholder="Filter varian prompt..."
-                    aria-label="Filter varian prompt"
+                    placeholder={ui.promptBuilder.filterPlaceholder}
+                    aria-label={ui.promptBuilder.filterPlaceholder}
                     className="w-full rounded-lg border border-purple-100 bg-[#F6F4FF]/70 py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#7C3AED] focus:bg-white focus:outline-none dark:border-purple-900/40 dark:bg-[#1E1933] dark:text-slate-100"
                   />
                 </div>
@@ -210,13 +313,14 @@ export function PromptBuilderTab({
 
             <div
               role="group"
-              aria-label="Daftar varian prompt panduan"
+              aria-label={ui.promptBuilder.catalogHeading}
               className={`grid grid-cols-1 gap-2 sm:grid-cols-2 ${
                 prompts.length >= 6 ? 'max-h-60 overflow-y-auto pr-1' : ''
               }`}
             >
               {filteredPrompts.map((promptItem) => {
                 const isSelected = promptItem.id === activePrompt.id;
+                const sc = findShortcutByPromptId(promptItem.id);
                 return (
                   <button
                     key={promptItem.id}
@@ -230,17 +334,24 @@ export function PromptBuilderTab({
                     }`}
                   >
                     <div className="flex w-full items-center justify-between gap-2">
-                      <span
-                        className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
-                          promptItem.kind === 'kickoff'
-                            ? 'bg-[#7C3AED]/15 text-[#7C3AED] dark:bg-purple-500/25 dark:text-purple-200'
-                            : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300'
-                        }`}
-                      >
-                        {promptItem.kind === 'kickoff'
-                          ? 'Kickoff Utama'
-                          : 'Pelengkap'}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                            promptItem.kind === 'kickoff'
+                              ? 'bg-[#7C3AED]/15 text-[#7C3AED] dark:bg-purple-500/25 dark:text-purple-200'
+                              : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300'
+                          }`}
+                        >
+                          {promptItem.kind === 'kickoff'
+                            ? ui.subCategory.kickoffBadge
+                            : ui.subCategory.supplementaryBadge}
+                        </span>
+                        {sc && (
+                          <span className="rounded bg-[#523596] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white dark:bg-[#7C3AED]">
+                            {sc.code}
+                          </span>
+                        )}
+                      </div>
                       {isSelected && (
                         <Check
                           className="h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300"
@@ -260,7 +371,7 @@ export function PromptBuilderTab({
 
               {filteredPrompts.length === 0 && (
                 <p className="col-span-full py-3 text-center text-xs text-slate-500 dark:text-slate-400">
-                  Tidak ada varian prompt yang cocok dengan “{promptFilter}”.
+                  {ui.promptBuilder.noFilterMatch(promptFilter)}
                 </p>
               )}
             </div>
@@ -275,8 +386,10 @@ export function PromptBuilderTab({
           className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-purple-200 bg-[#F6F4FF] px-4 py-3 text-xs text-[#523596] dark:border-purple-700/50 dark:bg-[#1E1933] dark:text-purple-200"
         >
           <p className="leading-relaxed">
-            <span className="font-bold">Mode Prompt Contoh Aktif:</span>{' '}
-            memuat contoh dari sampel{' '}
+            <span className="font-bold">
+              {ui.promptBuilder.sampleModeActive}
+            </span>{' '}
+            {ui.promptBuilder.sampleModeLoading}{' '}
             <span className="font-bold">{sampleExampleBanner.sampleTitle}</span>.
           </p>
           <button
@@ -285,7 +398,7 @@ export function PromptBuilderTab({
             className="inline-flex items-center gap-1 rounded-lg border border-purple-200 bg-white px-2.5 py-1 text-[11px] font-bold text-[#523596] transition-colors hover:bg-purple-50 dark:border-purple-700/50 dark:bg-[#161229] dark:text-purple-200"
           >
             <X className="h-3 w-3" aria-hidden="true" />
-            Kembali ke Kickoff Netral
+            {ui.promptBuilder.backToNeutralKickoff}
           </button>
         </div>
       )}
@@ -295,12 +408,10 @@ export function PromptBuilderTab({
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Kustomisasi Variabel Prompt
+              {ui.promptBuilder.customizeHeading}
             </h3>
             <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              Kolom sengaja kosong/netral secara bawaan — isi sesuai proyek Anda
-              atau klik <span className="font-semibold">Isi Contoh</span> bila
-              ingin melihat ilustrasi.
+              {ui.promptBuilder.customizeHint}
             </p>
           </div>
 
@@ -312,7 +423,7 @@ export function PromptBuilderTab({
                 className="inline-flex items-center gap-1.5 rounded-xl border border-purple-200 bg-[#F6F4FF] px-3 py-2 text-xs font-semibold text-[#523596] transition-colors hover:bg-purple-100/80 dark:border-purple-700/50 dark:bg-[#1E1933] dark:text-purple-200 dark:hover:bg-[#261E45]"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Isi Contoh
+                {ui.promptBuilder.fillExample}
               </button>
             )}
             <button
@@ -322,7 +433,7 @@ export function PromptBuilderTab({
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-purple-900/40 dark:bg-[#1E1933] dark:text-slate-300 dark:hover:bg-[#261E45]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Reset Variabel
+              {ui.promptBuilder.resetVariables}
             </button>
           </div>
         </div>
@@ -348,58 +459,66 @@ export function PromptBuilderTab({
                 .replace(/\s+/g, '-')}`;
               const currentValue = values[varDef.name] ?? '';
               const isFilled = currentValue.trim().length > 0;
-              const placeholderText =
-                varDef.placeholder ?? `Masukkan ${varDef.name.toLowerCase()}...`;
+              const displayLabel = resolveVariableDisplayLabel(
+                varDef.name,
+                lang,
+                varDef.label
+              );
+              const placeholderText = resolveVariablePlaceholder(
+                varDef.name,
+                lang,
+                varDef.placeholder
+              );
 
               return (
                 <div
                   key={varDef.name}
                   className={`space-y-1.5 ${spanTwo ? 'sm:col-span-2' : ''}`}
                 >
-                <div className="flex items-center justify-between gap-2">
-                  <label
-                    htmlFor={inputId}
-                    className="block text-xs font-bold text-slate-700 dark:text-slate-200"
-                  >
-                    {varDef.label ?? varDef.name}
-                  </label>
-                  {isFilled && (
-                    <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                      Terisi
-                    </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor={inputId}
+                      className="block text-xs font-bold text-slate-700 dark:text-slate-200"
+                    >
+                      {displayLabel}
+                    </label>
+                    {isFilled && (
+                      <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        {ui.promptBuilder.filledBadge}
+                      </span>
+                    )}
+                  </div>
+
+                  {varDef.multiline ? (
+                    <textarea
+                      id={inputId}
+                      rows={2}
+                      value={currentValue}
+                      onChange={(e) =>
+                        onChangeVariable(varDef.name, e.target.value)
+                      }
+                      placeholder={placeholderText}
+                      className="w-full resize-y rounded-xl border border-purple-100 bg-[#FAF9FF] px-3.5 py-2.5 text-sm text-slate-900 transition-all placeholder:text-slate-400 focus:border-[#7C3AED] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-purple-900/40 dark:bg-[#1E1933] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-purple-400 dark:focus:bg-[#161229]"
+                    />
+                  ) : (
+                    <input
+                      id={inputId}
+                      type="text"
+                      value={currentValue}
+                      onChange={(e) =>
+                        onChangeVariable(varDef.name, e.target.value)
+                      }
+                      placeholder={placeholderText}
+                      className="w-full rounded-xl border border-purple-100 bg-[#FAF9FF] px-3.5 py-2.5 text-sm text-slate-900 transition-all placeholder:text-slate-400 focus:border-[#7C3AED] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-purple-900/40 dark:bg-[#1E1933] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-purple-400 dark:focus:bg-[#161229]"
+                    />
+                  )}
+
+                  {varDef.helperText && (
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {varDef.helperText}
+                    </p>
                   )}
                 </div>
-
-                {varDef.multiline ? (
-                  <textarea
-                    id={inputId}
-                    rows={2}
-                    value={currentValue}
-                    onChange={(e) =>
-                      onChangeVariable(varDef.name, e.target.value)
-                    }
-                    placeholder={placeholderText}
-                    className="w-full resize-y rounded-xl border border-purple-100 bg-[#FAF9FF] px-3.5 py-2.5 text-sm text-slate-900 transition-all placeholder:text-slate-400 focus:border-[#7C3AED] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-purple-900/40 dark:bg-[#1E1933] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-purple-400 dark:focus:bg-[#161229]"
-                  />
-                ) : (
-                  <input
-                    id={inputId}
-                    type="text"
-                    value={currentValue}
-                    onChange={(e) =>
-                      onChangeVariable(varDef.name, e.target.value)
-                    }
-                    placeholder={placeholderText}
-                    className="w-full rounded-xl border border-purple-100 bg-[#FAF9FF] px-3.5 py-2.5 text-sm text-slate-900 transition-all placeholder:text-slate-400 focus:border-[#7C3AED] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-purple-900/40 dark:bg-[#1E1933] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-purple-400 dark:focus:bg-[#161229]"
-                  />
-                )}
-
-                {varDef.helperText && (
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    {varDef.helperText}
-                  </p>
-                )}
-              </div>
               );
             });
           })()}
@@ -415,28 +534,32 @@ export function PromptBuilderTab({
             </div>
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                Pratinjau Master Prompt
+                {ui.promptBuilder.previewHeading}
               </h3>
               <p className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
-                {filledCount} dari {variableNames.length} variabel terisi
+                {ui.promptBuilder.varsFilledSummary(
+                  filledCount,
+                  variableNames.length
+                )}
               </p>
             </div>
           </div>
 
           <button
             type="button"
+            data-testid="copy-prompt-btn"
             onClick={handleCopy}
             className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-xs font-bold text-white shadow-[0_8px_20px_-6px_rgba(124,58,237,0.55)] transition-all hover:bg-[#6D28D9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED]"
           >
             {copiedRecently ? (
               <>
                 <Check className="h-4 w-4" aria-hidden="true" />
-                <span>Tersalin!</span>
+                <span>{ui.promptBuilder.copied}</span>
               </>
             ) : (
               <>
                 <Copy className="h-4 w-4" aria-hidden="true" />
-                <span>Salin Prompt</span>
+                <span>{ui.promptBuilder.copyPrompt}</span>
               </>
             )}
           </button>
@@ -450,16 +573,9 @@ export function PromptBuilderTab({
               aria-hidden="true"
             />
             <p className="leading-relaxed">
-              Masih ada{' '}
-              <span className="font-bold tabular-nums">
-                {variableNames.length - filledCount}
-              </span>{' '}
-              variabel{' '}
-              <code className="rounded bg-amber-100/90 px-1 py-0.5 font-mono text-[11px] font-semibold dark:bg-amber-500/20">
-                [...]
-              </code>{' '}
-              yang belum diisi. Anda tetap dapat menyalin template mentah jika
-              ingin mengisinya langsung di tool AI eksternal.
+              {ui.promptBuilder.unfilledWarning(
+                variableNames.length - filledCount
+              )}
             </p>
           </div>
         )}
@@ -489,6 +605,8 @@ export function PromptBuilderTab({
           </pre>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

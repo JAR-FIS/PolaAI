@@ -8,7 +8,11 @@ import {
   TerminalSquare,
   Wrench,
 } from 'lucide-react';
-import type { GuideSample, PlaybookGuide, WorkflowMode } from '../types/playbook';
+import type {
+  GuideSample,
+  MediaProvenance,
+  PlaybookGuide,
+} from '../types/playbook';
 import { BeforeAfterSlider } from './BeforeAfterSlider';
 import { VideoPreviewCard } from './VideoPreviewCard';
 import { MockupPreviewCard } from './MockupPreviewCard';
@@ -16,6 +20,8 @@ import {
   CollapsibleRightPanel,
   type RightRailItem,
 } from './CollapsibleRightPanel';
+import { useLanguage } from '../i18n/LanguageContext';
+import { UI_STRINGS } from '../i18n/uiTranslations';
 
 interface SampleInspectorProps {
   guide: PlaybookGuide;
@@ -28,26 +34,21 @@ interface SampleInspectorProps {
   onToggleCollapse?: () => void;
 }
 
-const WORKFLOW_MODE_META: Record<
-  WorkflowMode,
-  { label: string; description: string }
-> = {
-  'multi-role': {
-    label: 'Pola Multi-Role',
-    description:
-      'Memisahkan peran Owner, Agent A (Analyst/Planner), dan Agent B (Executor) dengan approval checkpoint.',
-  },
-  'multi-tool': {
-    label: 'Pola Multi-Tool',
-    description:
-      'Menghubungkan beberapa tool AI sesuai keunggulan tiap tahap kerja.',
-  },
-  'single-agent': {
-    label: 'Pola Single-Agent',
-    description:
-      'Fokus pada satu AI tool untuk iterasi cepat tanpa overhead koordinasi berlapis.',
-  },
-};
+export function resolveSampleProvenance(sample: GuideSample): MediaProvenance {
+  if (sample.provenance) return sample.provenance;
+  if (sample.previewType === 'video' && sample.videoPreview) {
+    if (sample.videoPreview.media) return sample.videoPreview.media.provenance;
+    if (sample.videoPreview.provenance) return sample.videoPreview.provenance;
+    return 'storyboard-concept';
+  }
+  if (sample.previewType === 'mockup' && sample.mockupPreview) {
+    return sample.mockupPreview.provenance ?? 'storyboard-concept';
+  }
+  if (sample.previewType === 'before-after') {
+    return 'storyboard-concept';
+  }
+  return 'unavailable';
+}
 
 export function SampleInspector({
   guide,
@@ -59,6 +60,9 @@ export function SampleInspector({
   collapsed = false,
   onToggleCollapse,
 }: SampleInspectorProps) {
+  const { lang } = useLanguage();
+  const ui = UI_STRINGS[lang];
+
   const hasSamples = guide.samples.length > 0;
   const effectiveSample =
     activeSample ?? (hasSamples ? guide.samples[0] : null);
@@ -79,20 +83,17 @@ export function SampleInspector({
     return null;
   }
 
-  const modeMeta = WORKFLOW_MODE_META[guide.workflowMode ?? 'single-agent'];
+  const modeMeta = ui.workflowModes[guide.workflowMode ?? 'single-agent'];
 
   const renderZeroSampleContextCard = () => (
-    <div
-      data-testid="inspector-context-fallback"
-      className="space-y-4"
-    >
+    <div data-testid="inspector-context-fallback" className="space-y-4">
       <div className="rounded-2xl border border-purple-100/90 bg-[#FFFFFF] p-5 shadow-[0_12px_32px_-12px_rgba(82,53,150,0.16)] dark:border-purple-900/40 dark:bg-[#1E1933] dark:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.5)]">
         <div className="flex items-center gap-2 text-xs font-bold text-[#7C3AED] dark:text-purple-300">
           <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{modeMeta.label}</span>
         </div>
         <h2 className="mt-2 text-base font-bold text-slate-900 dark:text-white">
-          Fokus Pola Kerja &amp; Master Prompt
+          {ui.inspector.focusHeading}
         </h2>
         <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
           {modeMeta.description}
@@ -103,23 +104,19 @@ export function SampleInspector({
             className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300"
             aria-hidden="true"
           />
-          <p className="leading-relaxed">
-            Panduan ini berfokus pada alur langkah dan Master Prompt tanpa
-            media sampel visual. Gunakan tab{' '}
-            <span className="font-bold text-slate-800 dark:text-white">
-              Master Prompt Builder
-            </span>{' '}
-            untuk mengisi konteks proyek Anda.
-          </p>
+          <p className="leading-relaxed">{ui.inspector.zeroSampleNote}</p>
         </div>
       </div>
 
       {/* Tool Overview */}
       <div className="rounded-2xl border border-purple-100/90 bg-[#FFFFFF] p-5 shadow-[0_12px_32px_-12px_rgba(82,53,150,0.14)] dark:border-purple-900/40 dark:bg-[#1E1933] dark:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.45)]">
         <div className="flex items-center gap-2">
-          <Wrench className="h-4 w-4 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
+          <Wrench
+            className="h-4 w-4 text-[#7C3AED] dark:text-purple-300"
+            aria-hidden="true"
+          />
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-            Ringkasan Tool &amp; Peran
+            {ui.inspector.toolSummaryHeading}
           </h3>
         </div>
         <ul className="mt-3 space-y-2">
@@ -138,11 +135,14 @@ export function SampleInspector({
 
         <div className="mt-4 flex items-center justify-between border-t border-purple-100/80 pt-3 text-xs text-slate-500 dark:border-purple-900/30 dark:text-slate-400">
           <span className="inline-flex items-center gap-1.5 font-semibold">
-            <TerminalSquare className="h-3.5 w-3.5 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
-            Katalog Prompt
+            <TerminalSquare
+              className="h-3.5 w-3.5 text-[#7C3AED] dark:text-purple-300"
+              aria-hidden="true"
+            />
+            {ui.inspector.promptCatalogLabel}
           </span>
           <span className="font-bold text-slate-800 tabular-nums dark:text-slate-100">
-            {guide.prompts.length} prompt siap pakai
+            {ui.inspector.promptsReady(guide.prompts.length)}
           </span>
         </div>
       </div>
@@ -151,7 +151,7 @@ export function SampleInspector({
       {guide.outcomes && guide.outcomes.length > 0 && (
         <div className="rounded-2xl border border-purple-100/90 bg-[#FFFFFF] p-5 shadow-[0_12px_32px_-12px_rgba(82,53,150,0.14)] dark:border-purple-900/40 dark:bg-[#1E1933]">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-            Output Panduan
+            {ui.inspector.outcomesHeading}
           </h3>
           <ul className="mt-3 space-y-2">
             {guide.outcomes.map((outcome, i) => (
@@ -190,6 +190,10 @@ export function SampleInspector({
     return null;
   };
 
+  const sampleProvenance = effectiveSample
+    ? resolveSampleProvenance(effectiveSample)
+    : 'unavailable';
+
   const samplePanelBody = effectiveSample ? (
     <div className="space-y-4 sm:space-y-5">
       {/* Guide Sample Switcher Card */}
@@ -198,16 +202,18 @@ export function SampleInspector({
           <div className="mb-3 flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#523596] dark:text-purple-300">
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-              Pilih Sampel ({guide.samples.length})
+              {ui.inspector.chooseSample(guide.samples.length)}
             </span>
             <span className="text-[11px] font-medium text-slate-400 tabular-nums dark:text-slate-500">
-              {activeIndex >= 0 ? `${activeIndex + 1}/${guide.samples.length}` : ''}
+              {activeIndex >= 0
+                ? `${activeIndex + 1}/${guide.samples.length}`
+                : ''}
             </span>
           </div>
 
           <div
             role="tablist"
-            aria-label="Daftar sampel panduan"
+            aria-label={ui.inspector.panelSamples}
             className="space-y-2"
           >
             {guide.samples.map((sample, index) => {
@@ -259,9 +265,12 @@ export function SampleInspector({
       <div className="rounded-2xl border border-purple-100/90 bg-[#FFFFFF] p-4 shadow-[0_12px_32px_-12px_rgba(82,53,150,0.16)] sm:p-5 dark:border-purple-900/40 dark:bg-[#1E1933] dark:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.5)]">
         <div className="mb-3.5 flex items-start justify-between gap-2.5 sm:mb-4 sm:gap-3">
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#7C3AED] dark:text-purple-300">
+            <div
+              data-testid="sample-provenance-label"
+              className="flex items-center gap-1.5 text-xs font-bold text-[#7C3AED] dark:text-purple-300"
+            >
               <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Pratinjau Hasil Nyata</span>
+              <span>{ui.provenance[sampleProvenance]}</span>
             </div>
             <h2 className="mt-1 text-sm font-bold leading-snug text-slate-900 sm:text-base dark:text-white">
               {effectiveSample.title}
@@ -276,10 +285,10 @@ export function SampleInspector({
             type="button"
             onClick={() => onOpenLightbox(effectiveSample)}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-purple-100 bg-[#F6F4FF] px-2.5 py-2 text-xs font-semibold text-[#523596] transition-colors hover:bg-purple-100/80 whitespace-nowrap sm:px-3 dark:border-purple-800/50 dark:bg-[#161229] dark:text-purple-200 dark:hover:bg-[#261E45]"
-            aria-label={`Perbesar pratinjau ${effectiveSample.title}`}
+            aria-label={`${ui.inspector.expand} ${effectiveSample.title}`}
           >
             <Expand className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Perbesar</span>
+            <span>{ui.inspector.expand}</span>
           </button>
         </div>
 
@@ -294,10 +303,10 @@ export function SampleInspector({
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-purple-200 bg-[#F6F4FF] px-3.5 py-2.5 text-xs font-bold text-[#523596] transition-all hover:border-[#7C3AED] hover:bg-purple-100/80 dark:border-purple-700/50 dark:bg-[#161229] dark:text-purple-200 dark:hover:border-purple-400 dark:hover:bg-[#261E45]"
             >
               <TerminalSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Gunakan Prompt Contoh</span>
+              <span>{ui.inspector.useExamplePrompt}</span>
             </button>
             <p className="mt-1.5 text-center text-[11px] leading-snug text-slate-500 dark:text-slate-400">
-              Opsional — memilih sampel tidak otomatis mengubah Kickoff Utama.
+              {ui.inspector.useExampleHint}
             </p>
           </div>
         )}
@@ -309,7 +318,7 @@ export function SampleInspector({
 
   if (variant === 'mobile') {
     return (
-      <section aria-label="Inspektor Sampel & Pratinjau" className="lg:hidden">
+      <section aria-label={ui.inspector.panelSamples} className="lg:hidden">
         {samplePanelBody}
       </section>
     );
@@ -318,7 +327,7 @@ export function SampleInspector({
   const railItems: RightRailItem[] = hasSamples
     ? guide.samples.map((sample, index) => ({
         id: sample.id,
-        label: `Sampel ${index + 1}: ${sample.title}`,
+        label: `${index + 1}: ${sample.title}`,
         icon: (
           <span className="text-xs font-bold tabular-nums">{index + 1}</span>
         ),
@@ -333,7 +342,7 @@ export function SampleInspector({
     : [
         {
           id: 'context-overview',
-          label: 'Konteks & Ringkasan Tool Panduan',
+          label: ui.inspector.panelContext,
           icon: <Compass className="h-4 w-4" aria-hidden="true" />,
           active: true,
           onClick: onToggleCollapse,
@@ -343,15 +352,27 @@ export function SampleInspector({
   return (
     <CollapsibleRightPanel
       ariaLabel={
-        hasSamples ? 'Panel Sampel & Pratinjau' : 'Panel Konteks Panduan'
+        hasSamples ? ui.inspector.panelSamples : ui.inspector.panelContext
       }
-      panelTitle={hasSamples ? 'Sampel & Pratinjau' : 'Konteks Panduan'}
-      collapsedLabel={hasSamples ? 'SAMPEL' : 'KONTEKS'}
+      panelTitle={
+        hasSamples ? ui.inspector.panelSamples : ui.inspector.panelContext
+      }
+      collapsedLabel={
+        hasSamples
+          ? ui.inspector.collapsedSamples
+          : ui.inspector.collapsedContext
+      }
       headerIcon={
         hasSamples ? (
-          <Sparkles className="h-4 w-4 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
+          <Sparkles
+            className="h-4 w-4 text-[#7C3AED] dark:text-purple-300"
+            aria-hidden="true"
+          />
         ) : (
-          <Compass className="h-4 w-4 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
+          <Compass
+            className="h-4 w-4 text-[#7C3AED] dark:text-purple-300"
+            aria-hidden="true"
+          />
         )
       }
       collapsed={collapsed}

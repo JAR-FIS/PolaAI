@@ -30,6 +30,8 @@ import {
   type V12NewGuideSpec,
   type V12PromptEntry,
 } from './promptCatalogV12';
+import { V13_CHEAT_SHORTCUT_PROMPTS } from './cheatPointShortcuts';
+import { V13_GUIDE_WORKFLOW_REFINEMENTS } from './workflowRefinementsV13';
 
 export type { PlaybookCategory, PlaybookGuide, GuideSample };
 
@@ -189,7 +191,7 @@ const RAW_SUBCATEGORIES: RawSubCategorySpec[] = [
     title: 'Video Motion Graphic',
     shortTitle: 'Video Motion Graphic',
     description:
-      'Alur produksi animasi teks, logo statis menjadi intro animasi, kinetik tipografi, dan video promosi produk vertikal dengan dua jalur eksekusi AI.',
+      'Produksi animasi grafis, teks kinetik, infografis angka bergerak, animasi logo, karakter 2D, dan explainer antarmuka aplikasi (Motion UI) berbasis AI.',
     iconName: 'Clapperboard',
     accentTone: 'lavender',
     roles: [
@@ -204,53 +206,68 @@ const RAW_SUBCATEGORIES: RawSubCategorySpec[] = [
     samples: [
       {
         id: 'reels-promosi-produk',
-        title: 'Reels Promosi Produk 9:16',
-        subtitle: 'Video iklan dinamis dengan kinetik teks & 2 opsi jalur AI Agent',
+        title: 'Motion Graphic Teks Kinetik & Infografis Produk (9:16)',
+        subtitle:
+          'Animasi teks kinetik, infografis bergerak & karakter 2D dengan 2 opsi jalur AI',
         description:
-          'Pilih jalur kerja sesuai bahan mentahmu: gunakan referensi style video agar konsisten secara visual, atau ubah video materi panjang dari YouTube menjadi rangkaian part motion graphic via NotebookLM.',
+          'Buat animasi grafis (bukan sekadar video mentah): pilih jalur referensi gaya visual agar ritme tipografi konsisten, atau ubah video materi panjang dari YouTube menjadi seri motion graphic edukatif via NotebookLM.',
         difficulty: 'Pemula',
         estimatedTime: '25 menit',
         toolStack: [
-          'Referensi Style Video',
-          'AI Agent (Storyboard)',
-          'Claude Remotion / Gemini Task Neon',
-          'CapCut',
+          'Anda (Referensi Gaya & Tujuan)',
+          'AI Perencana (Storyboard Kinetik)',
+          'AI Eksekutor (Claude Remotion / Gemini Task Neon)',
         ],
         previewType: 'video',
         videoPreview: {
-          thumbnailUrl: '/src/assets/images/video_motion_sneaker_1795914628608.jpg',
-          thumbnailAlt: 'Keyframe promosi sepatu lari urban bergaya studio motion graphic',
+          thumbnailUrl: 'https://i.ytimg.com/vi/77e86hLOzbc/hq2.jpg',
+          thumbnailAlt:
+            'Video referensi gaya motion graphic eksternal oleh Milyty di YouTube Shorts',
           aspectRatio: '9:16',
-          duration: '00:18',
-          fps: '60 fps',
-          resolution: '1080 × 1920',
+          duration: 'Shorts',
+          fps: 'Referensi',
+          resolution: 'YouTube 9:16',
+          provenance: 'external-reference',
+          media: {
+            type: 'youtube',
+            videoId: '77e86hLOzbc',
+            url: 'https://www.youtube.com/shorts/77e86hLOzbc',
+            title:
+              'Referensi Gaya Motion Graphic Storytelling & Teks Kinetik (Milyty)',
+            sourceAuthor: 'Milyty',
+            sourcePlatform: 'YouTube',
+            thumbnailUrl: 'https://i.ytimg.com/vi/77e86hLOzbc/hq2.jpg',
+            aspectRatio: '9:16',
+            provenance: 'external-reference',
+            note: 'Video referensi gaya eksternal dari YouTube (bukan output generatif PolaAI). Gunakan untuk mempelajari ritme animasi teks & transisi grafis.',
+          },
           storyboard: [
             {
               timecode: '00:00 – 00:03',
-              label: 'Hook Visual',
-              cameraNote: 'Zoom cepat ke siluet produk dengan teks kinetik besar',
-              filterStyle: 'contrast(1.08) saturate(1.1)',
+              label: 'Hook Teks Kinetik',
+              cameraNote: 'Kemunculan judul besar kontras tinggi dengan transisi tegas',
+              filterStyle: 'contrast(1.06) saturate(1.06)',
               objectPosition: '50% 42%',
             },
             {
               timecode: '00:03 – 00:09',
-              label: '3 Keunggulan Utama',
-              cameraNote: 'Transisi slide diagonal dengan callout fitur ringkas',
-              filterStyle: 'brightness(1.04) contrast(1.02)',
-              objectPosition: '36% 50%',
+              label: 'Poin Infografis',
+              cameraNote: 'Animasi ikon & angka bergerak yang menekankan 3 pesan inti',
+              filterStyle: 'brightness(1.03) contrast(1.02)',
+              objectPosition: '45% 50%',
             },
             {
               timecode: '00:09 – 00:14',
-              label: 'Detail Material',
-              cameraNote: 'Slow-motion orbit 30° menyorot tekstur sol dan jahitan',
-              filterStyle: 'contrast(1.12) saturate(1.15)',
-              objectPosition: '62% 55%',
+              label: 'Transisi Visual',
+              cameraNote: 'Perpindahan panel bersih dengan ritme narasi yang tenang',
+              filterStyle: 'contrast(1.08) saturate(1.08)',
+              objectPosition: '55% 50%',
             },
             {
               timecode: '00:14 – 00:18',
-              label: 'CTA & Promo',
-              cameraNote: 'Packshot simetris dengan kode voucher & ajakan klik keranjang',
-              filterStyle: 'brightness(1.0) contrast(1.05)',
+              label: 'Penutup & Ajakan',
+              cameraNote: 'Kartu penutup rapi berisi ringkasan & ajakan bertindak',
+              filterStyle: 'brightness(1.0) contrast(1.04)',
               objectPosition: '50% 50%',
             },
           ],
@@ -260,111 +277,110 @@ const RAW_SUBCATEGORIES: RawSubCategorySpec[] = [
             id: 'opsi-referensi-style',
             label: 'Opsi 1: Dari Referensi Style Video',
             summary:
-              'Cocok jika kamu sudah punya contoh video kompetitor atau referensi animasi yang gaya transisi & tipografinya ingin ditiru.',
+              'Cocok jika Anda sudah punya contoh gaya animasi grafis/tipografi (seperti referensi YouTube di panel kanan) yang pola gerak dan ritmenya ingin diadaptasi.',
             toolStack: [
-              'Referensi Style Video',
-              'AI Agent (Storyboard)',
-              'Claude Remotion / Gemini Task Neon',
-              'CapCut',
+              'Anda (Referensi Gaya)',
+              'AI Perencana (Storyboard Kinetik)',
+              'AI Eksekutor (Claude Remotion / Gemini Task Neon)',
             ],
             workflowSteps: [
               {
                 stepNumber: 1,
-                title: 'Lampirkan Referensi Style Video ke AI Agent',
-                tool: 'Gemini / Claude (AI Agent)',
+                title: 'Siapkan Video Referensi Gaya & Tujuan Konten',
+                tool: 'Anda → AI Perencana (Gemini / Claude)',
                 description:
-                  'Unggah klip referensi (atau tangkapan 4–6 frame kunci) ke AI Agent lalu minta analisis ritme cut, palet warna, gaya tipografi kinetik, dan pola easing animasinya.',
+                  'Pilih 1 video referensi gaya motion graphic (atau tangkap 4–6 frame kuncinya), catat produk/topik serta warna brand Anda. Lalu klik tombol "Buat & Salin Prompt" di PolaAI dan unggah referensi ke AI Perencana.',
                 proTip:
-                  'Sebutkan secara spesifik bagian mana yang ingin diadaptasi (mis. tempo transisi & layout teks) dan bagian mana yang wajib diganti sesuai identitas brand.',
+                  'Sebutkan secara spesifik bagian yang ingin diadaptasi (mis. tempo muncul teks & pola transisi) dan bagian yang wajib diganti sesuai brand Anda.',
               },
               {
                 stepNumber: 2,
-                title: 'Generate Storyboard & Spesifikasi Scene Terukur',
-                tool: 'AI Agent (Storyboard)',
+                title: 'Susun Storyboard Detik-per-Detik & Cek Keterbacaan',
+                tool: 'AI Perencana (Gemini / Claude)',
                 description:
-                  'Gunakan Master Prompt untuk memecah durasi menjadi scene detik-per-detik berisi teks layar (maks 5 kata), koordinat elemen, serta arahan animasi masuk/keluar.',
+                  'Tempel Master Prompt dari PolaAI agar AI Perencana memecah durasi menjadi tabel adegan berisi teks layar (maks 5 kata), arah gerak animasi, dan narasi. Baca ulang storyboard dan pastikan tidak ada klaim salah sebelum dieksekusi.',
                 proTip:
-                  'Kunci rasio 9:16 dan zona aman (safe area) atas/bawah agar teks tidak tertutup tombol UI Reels atau TikTok.',
+                  'Kunci rasio 9:16 dan zona aman (safe area) atas/bawah agar teks kinetik tidak tertutup tombol layar saat diputar di HP.',
               },
               {
                 stepNumber: 3,
-                title: 'Eksekusi Render Kode / Video di Agent AI Lain',
-                tool: 'Claude Remotion / Gemini Task model Neon',
+                title: 'Jalankan Render Motion Graphic di AI Eksekutor',
+                tool: 'Claude Remotion / Gemini Task Neon / AI Video Generator',
                 description:
-                  'Tempel storyboard final ke Agent eksekutor seperti Claude Remotion (berbasis React video) atau Gemini Task model Neon untuk menghasilkan komposisi motion graphic presisi.',
+                  'Salin spesifikasi storyboard yang sudah Anda setujui lalu tempel ke AI Eksekutor seperti Claude Remotion (kode video React) atau AI Video Generator pilihan Anda untuk merender animasi grafis & tipografi.',
                 proTip:
-                  'Minta eksekutor merender preview per 1 scene terlebih dahulu untuk memverifikasi gaya sebelum merender keseluruhan durasi.',
+                  'Uji render 1 adegan pembuka terlebih dahulu untuk mengecek ukuran huruf, warna, dan kehalusan animasi sebelum merender seluruh durasi.',
               },
               {
                 stepNumber: 4,
-                title: 'Sinkronisasi Audio, Beat & Ekspor Final',
-                tool: 'CapCut',
+                title: 'Review Ejaan Teks, Resolusi & Ritme Audio Sebelum Simpan',
+                tool: 'Anda (Periksa & Simpan)',
                 description:
-                  'Gabungkan hasil render dengan musik latar, efek whoosh halus pada setiap perpindahan teks, dan voiceover yang pas dengan beat.',
+                  'Putar ulang hasil render di layar ponsel: cek apakah ada teks/subtitle yang salah eja, huruf terpotong, atau gerakan terlalu cepat. Jika sudah bersih dan terbaca jelas, unduh hasil final 1080p.',
                 proTip:
-                  'Ekspor 1080p 60fps agar gerakan tipografi kinetik tetap mulus tanpa patah-patah di layar ponsel.',
+                  'Uji tempo naskah voiceover terlebih dahulu lewat alat Text-to-Speech (TTS) bawaan PolaAI agar durasi adegan pas dengan kecepatan baca.',
               },
             ],
             promptTemplate: `Bertindaklah sebagai Senior Motion Graphic Director.
 
-Saya melampirkan referensi style video untuk membuat video promosi vertikal 9:16 berdurasi [Durasi Video] bagi produk [Nama Produk] dengan target [Target Audiens].
+Saya melampirkan referensi style video untuk membuat motion graphic vertikal 9:16 berdurasi [Durasi Video] bagi produk/topik [Nama Produk] dengan target [Target Audiens].
 
 Spesifikasi Brand:
 - Gaya Visual Referensi: [Gaya Visual]
 - Warna Dominan Brand: [Warna Brand]
 - Pesan Utama / Promo: [Pesan Utama]
 
-Susun output terstruktur agar siap dieksekusi oleh Agent AI lain (Claude Remotion / Gemini Task model Neon):
-1. Dekonstruksi style referensi (tempo cut, tipografi, kurva easing, transisi).
-2. Tabel Storyboard per scene (Timecode | Teks Layar maks 5 kata | Arah Gerak & Transisi | Voiceover Bahasa Indonesia).
-3. Prompt spesifikasi teknis siap tempel untuk Agent eksekutor lengkap dengan ukuran kanvas 1080x1920 dan 60fps.`,
+Susun output terstruktur agar siap dieksekusi langsung oleh AI Eksekutor (Claude Remotion / Gemini Task Neon / AI Video Generator):
+1. Dekonstruksi style referensi (tempo cut, tipografi kinetik, kurva easing, transisi grafis).
+2. Tabel Storyboard per scene (Timecode | Teks Layar maks 5 kata | Arah Gerak & Infografis | Narasi Bahasa Indonesia).
+3. Prompt spesifikasi teknis siap tempel untuk AI Eksekutor lengkap dengan ukuran kanvas 1080x1920, zona aman teks, dan arahan audio tanpa perlu editor manual.`,
             defaultVariables: {
               'Durasi Video': '18 detik',
               'Nama Produk': 'Sepatu Lari Urban Pace V2',
               'Target Audiens': 'Pekerja muda usia 22–34 tahun di kota besar',
-              'Gaya Visual': 'Minimalis studio 3D modern dengan tipografi kinetik tegas',
+              'Gaya Visual': 'Minimalis modern dengan tipografi kinetik tegas dan ikon grafis',
               'Warna Brand': 'Ungu Royal #7C3AED & Putih Bersih',
-              'Pesan Utama': 'Ringan dipakai seharian, diskon peluncuran 20%',
+              'Pesan Utama': 'Ringan dipakai seharian, promo peluncuran terbatas',
             },
           },
           {
             id: 'opsi-youtube-notebooklm',
             label: 'Opsi 2: Dari Video YouTube + NotebookLM',
             summary:
-              'Cocok untuk mengubah video materi/podcast YouTube berdurasi panjang menjadi seri motion graphic edukatif atau promosi yang tajam.',
+              'Cocok untuk mengubah video materi/podcast YouTube berdurasi panjang menjadi seri motion graphic edukatif atau infografis bergerak.',
             toolStack: [
               'Video YouTube',
               'NotebookLM (Ringkasan)',
-              'AI Agent (Pecah Part & Storyboard)',
+              'AI Perencana (Pecah Part & Storyboard)',
               'Claude Remotion / Gemini Task Neon',
             ],
             workflowSteps: [
               {
                 stepNumber: 1,
-                title: 'Ambil Tautan Video Materi dari YouTube & Ringkas di NotebookLM',
+                title: 'Ringkas Sumber Video YouTube di NotebookLM',
                 tool: 'YouTube → NotebookLM',
                 description:
-                  'Masukkan tautan video YouTube sumber ke NotebookLM, lalu ekstrak poin inti, kutipan paling kuat, data angka, serta urutan argumen utamanya tanpa melenceng dari isi asli.',
+                  'Buka NotebookLM, tambahkan tautan video YouTube sumber Anda, lalu minta ringkasan poin inti, kutipan kuat, dan angka penting tanpa mengubah maksud pembicara asli.',
                 proTip:
-                  'Minta NotebookLM menyertakan timestamp sumber asli supaya kamu mudah memverifikasi konteks data jika dibutuhkan.',
+                  'Minta NotebookLM menyertakan timestamp sumber asli supaya Anda mudah memverifikasi fakta sebelum dijadikan infografis.',
               },
               {
                 stepNumber: 2,
-                title: 'Tempel ke AI Agent & Pecah Jadi Beberapa Part Jika Panjang',
-                tool: 'AI Agent (Storyboard)',
+                title: 'Salin Prompt PolaAI & Pecah Materi Menjadi Beberapa Part',
+                tool: 'PolaAI → AI Perencana (Gemini / Claude)',
                 description:
-                  'Salin hasil ringkasan NotebookLM ke AI Agent. Jika materi melebihi 45 detik, instruksikan AI memecahnya menjadi Part 1, Part 2, dan Part 3 dengan hook dan cliffhanger di setiap part.',
+                  'Buka Master Prompt Builder di PolaAI, tempel ringkasan NotebookLM ke kolom variabel, lalu salin prompt ke AI Perencana untuk memecah materi panjang menjadi Part 1, 2, dan 3 dengan hook dan storyboard rapi.',
                 proTip:
-                  'Jaga durasi tiap part di kisaran 20–35 detik agar tingkat tonton sampai habis (retention rate) tetap tinggi.',
+                  'Jaga durasi tiap part 20–35 detik agar pesan grafis tetap padat dan mudah diikuti penonton pemula.',
               },
               {
                 stepNumber: 3,
-                title: 'Eksekusi Visual Motion Graphic di Agent AI Lain',
-                tool: 'Claude Remotion / Gemini Task model Neon',
+                title: 'Render Visual Motion Graphic di AI Eksekutor & Review',
+                tool: 'Claude Remotion / Gemini Task Neon',
                 description:
-                  'Kirim spesifikasi storyboard per part ke Claude Remotion atau Gemini Task model Neon untuk membangun animasi grafik data, highlight kata kunci, dan transisi antar poin.',
+                  'Kirim spesifikasi storyboard per part ke Claude Remotion atau AI Video Generator untuk menghasilkan animasi grafik data, sorotan kata kunci, dan transisi antar poin. Periksa akurasi angka & ejaan sebelum disimpan.',
                 proTip:
-                  'Gunakan satu template komponen desain yang sama untuk seluruh part agar seri konten terlihat konsisten di feed.',
+                  'Gunakan palet warna dan ukuran font yang sama untuk seluruh part agar seri konten terlihat seragam.',
               },
             ],
             promptTemplate: `Bertindaklah sebagai Content Strategist & Motion Graphic Scriptwriter.
@@ -397,94 +413,83 @@ Buatkan paket produksi lengkap:
         workflowSteps: [
           {
             stepNumber: 1,
-            title: 'Lampirkan Referensi Style Video ke AI Agent',
-            tool: 'Gemini / Claude (AI Agent)',
+            title: 'Lampirkan Referensi Style Video ke AI Perencana',
+            tool: 'Gemini / Claude (AI Perencana)',
             description:
               'Unggah klip referensi untuk menganalisis tempo cut, tipografi kinetik, dan palet warnanya.',
             proTip:
               'Sebutkan secara jelas elemen gaya yang diadaptasi dan elemen brand yang diganti.',
           },
         ],
-        promptTemplate: `Buat storyboard video vertikal 9:16 untuk [Nama Produk] bagi [Target Audiens] dengan gaya [Gaya Visual].`,
+        promptTemplate: `Buat storyboard motion graphic vertikal 9:16 untuk [Nama Produk] bagi [Target Audiens] dengan gaya [Gaya Visual].`,
       },
       {
         id: 'explainer-fitur-saas',
-        title: 'Explainer Fitur Aplikasi SaaS 16:9',
-        subtitle: 'Animasi antarmuka bersih untuk peluncuran produk digital',
+        title: 'Animasi Penjelasan Fitur Aplikasi & Alur Produk (Motion UI)',
+        subtitle:
+          'Animasi antarmuka aplikasi, diagram alur & highlight fitur 16:9 berbasis AI',
         description:
-          'Ubah daftar fitur teknis menjadi video explainer berdurasi 45 detik dengan alur narasi Masalah → Demo UI → Manfaat Terukur.',
+          'Ubah daftar fitur aplikasi atau layanan digital menjadi video penjelasan motion UI berdurasi 45 detik dengan alur Masalah → Animasi Antarmuka → Manfaat Terukur tanpa perlu editor video manual.',
         difficulty: 'Menengah',
-        estimatedTime: '40 menit',
-        toolStack: ['Claude', 'Claude Remotion / Runway', 'CapCut'],
-        previewType: 'video',
-        videoPreview: {
-          thumbnailUrl: '/src/assets/images/video_motion_sneaker_1795914628608.jpg',
-          thumbnailAlt: 'Pratinjau animasi presentasi fitur produk digital modern',
-          aspectRatio: '16:9',
-          duration: '00:45',
-          fps: '30 fps',
-          resolution: '1920 × 1080',
-          storyboard: [
-            {
-              timecode: '00:00 – 00:08',
-              label: 'Opening Problem',
-              cameraNote: 'Animasi kartu tugas menumpuk lalu merapi dalam 1 klik',
-              filterStyle: 'saturate(0.85) contrast(1.06)',
-              objectPosition: '50% 45%',
-            },
-            {
-              timecode: '00:08 – 00:25',
-              label: 'Sorotan Fitur Inti',
-              cameraNote: 'Zoom-in presisi pada komponen UI dengan highlight kursor',
-              filterStyle: 'contrast(1.08) brightness(1.03)',
-              objectPosition: '42% 52%',
-            },
-            {
-              timecode: '00:25 – 00:38',
-              label: 'Dampak & Metrik',
-              cameraNote: 'Transisi angka naik halus dengan kurva easing cepat',
-              filterStyle: 'saturate(1.12) contrast(1.04)',
-              objectPosition: '58% 48%',
-            },
-            {
-              timecode: '00:38 – 00:45',
-              label: 'Outro Logo & CTA',
-              cameraNote: 'Logo reveal bersih di latar terang dengan URL situs',
-              filterStyle: 'brightness(1.05)',
-              objectPosition: '50% 50%',
-            },
+        estimatedTime: '35 menit',
+        workflowMode: 'multi-tool',
+        toolStack: [
+          'Anda (Daftar Fitur & Tangkapan UI)',
+          'AI Perencana (Claude / Gemini)',
+          'AI Motion UI Executor (Claude Remotion / AI Video Generator)',
+        ],
+        previewType: 'mockup',
+        mockupPreview: {
+          kind: 'motion-ui-explainer',
+          provenance: 'storyboard-concept',
+          caption:
+            'Storyboard & ilustrasi konsep alur 4 adegan animasi antarmuka aplikasi (16:9) — bukan hasil render video otomatis PolaAI.',
+          resolutionLabel: 'Storyboard Konsep UI 16:9',
+          highlights: [
+            'Adegan 01 (00:00–00:08): Ilustrasi masalah pencatatan manual berubah rapi',
+            'Adegan 02 (00:08–00:25): Animasi fokus kursor & sorotan 3 fitur inti UI',
+            'Adegan 03–04 (00:25–00:45): Grafik dampak terukur + logo penutup bersih',
           ],
         },
         workflowSteps: [
           {
             stepNumber: 1,
-            title: 'Rancang Naskah Voiceover & Struktur Adegan',
-            tool: 'Claude',
+            title: 'Siapkan Masalah Pengguna, 3 Fitur Inti & Tangkapan Layar UI',
+            tool: 'Anda (Persiapan Bahan)',
             description:
-              'Tulis naskah berkecepatan 120–130 kata per menit agar narasi terdengar tenang, meyakinkan, dan tidak terburu-buru.',
+              'Catat 1 masalah utama yang diselesaikan aplikasi Anda, 3 fitur paling penting, dan siapkan 2–3 tangkapan layar antarmuka (tanpa data pribadi nyata). Lalu klik tombol "Buat & Salin Prompt" di PolaAI.',
             proTip:
-              'Uji baca naskah memakai fitur Text-to-Speech di PolaAI untuk mengukur durasi bicara yang akurat.',
+              'Fokus pada maksimal 3 fitur utama agar durasi 45 detik tetap lega dan mudah dipahami penonton baru.',
           },
           {
             stepNumber: 2,
-            title: 'Bangun Animasi UI & Transisi Geometri',
-            tool: 'Claude Remotion / Runway',
+            title: 'Susun Naskah Narasi & Storyboard Motion UI di AI Perencana',
+            tool: 'AI Perencana (Claude / Gemini)',
             description:
-              'Generate bumper pembuka dan animasi layar antarmuka yang selaras dengan palet warna aplikasi.',
+              'Tempel Master Prompt dari PolaAI ke Claude atau Gemini. Tunggu keluaran berupa naskah voiceover (120–130 kata/menit), rincian adegan gerak komponen UI, dan prompt spesifikasi untuk AI Eksekutor.',
             proTip:
-              'Tambahkan parameter gerakan "locked subtle push-in" agar fokus penonton tetap pada teks penjelas.',
+              'Uji baca naskah narasi memakai fitur Text-to-Speech (TTS) di PolaAI untuk memastikan durasi bicara benar-benar pas 40–45 detik.',
           },
           {
             stepNumber: 3,
-            title: 'Komposit Rekaman Layar & Subtitle di Timeline',
-            tool: 'CapCut',
+            title: 'Render Animasi UI & Transisi di AI Eksekutor',
+            tool: 'Claude Remotion / AI Video Generator',
             description:
-              'Gabungkan screen recording fitur dengan keyframe zoom halus, bayangan lembut, dan subtitle bersih.',
+              'Salin spesifikasi storyboard dari langkah 2 lalu tempel ke Claude Remotion (untuk animasi UI vektor/React tajam) atau AI Video Generator yang mendukung gambar referensi layar aplikasi.',
             proTip:
-              'Gunakan kurva Graph Ease Out pada setiap zoom UI supaya gerakan kamera terasa seperti video peluncuran profesional.',
+              'Minta animasi gerak halus ("subtle push-in & clean card reveal") supaya tulisan di layar aplikasi tetap tajam dan tidak buram.',
+          },
+          {
+            stepNumber: 4,
+            title: 'Periksa Keterbacaan Teks UI, Subtitle & Resolusi Sebelum Simpan',
+            tool: 'Anda (Periksa & Simpan)',
+            description:
+              'Putar pratinjau hasil render di layar laptop dan ponsel: pastikan ejaan label tombol UI tidak berubah, angka statistik jujur, dan teks penjelas terbaca jelas sebelum disimpan untuk situs atau presentasi.',
+            proTip:
+              'Jika video AI mengubah teks kecil pada antarmuka, gunakan Claude Remotion berbasis komponen UI bersih agar setiap huruf 100% akurat.',
           },
         ],
-        promptTemplate: `Saya membutuhkan konsep video explainer motion graphic 16:9 untuk peluncuran [Nama Aplikasi].
+        promptTemplate: `Saya membutuhkan konsep video animasi penjelasan fitur aplikasi (Motion UI) 16:9 untuk [Nama Aplikasi].
 
 Detail Produk:
 - Masalah Utama Pengguna: [Masalah Pengguna]
@@ -493,9 +498,9 @@ Detail Produk:
 - Durasi Target: [Durasi]
 
 Susun keluaran lengkap dalam Bahasa Indonesia:
-1. Naskah Voiceover siap baca (tandai jeda dengan [jeda 0.5d]).
-2. Rincian visual per adegan: aset UI apa yang harus direkam, titik fokus zoom, dan teks overlay singkat.
-3. Prompt latar motion graphic untuk AI Video Generator (Bahasa Inggris).`,
+1. Naskah Voiceover siap baca (tandai jeda napas dengan tanda koma/titik yang jelas).
+2. Rincian storyboard Motion UI per adegan: komponen antarmuka apa yang tampil, titik sorotan kursor/zoom, dan teks ringkas di layar (maks 6 kata).
+3. Prompt spesifikasi animasi siap tempel untuk Claude Remotion atau AI Video Generator (Bahasa Inggris) tanpa editor manual wajib.`,
         defaultVariables: {
           'Nama Aplikasi': 'KasirKilat Cloud',
           'Masalah Pengguna': 'Rekap penjualan harian antar cabang masih manual dan rawan selisih',
@@ -527,20 +532,69 @@ Susun keluaran lengkap dalam Bahasa Indonesia:
       {
         id: 'iklan-sinematik-produk',
         title: 'Iklan Sinematik Produk Realistis',
-        subtitle: 'TVC komersial bergaya anamorphic dengan Google Flow',
+        subtitle: 'TVC komersial bergaya anamorphic dengan AI Perencana & Google Flow',
         description:
-          'Alur profesional merancang bahasa kamera sinema di Gemini, mengeksekusi generasi klip konsisten di Google Flow, dan menyempurnakan color grading serta sound design di CapCut.',
+          'Alur praktis merancang bahasa kamera sinema di AI Perencana (Gemini) lalu mengeksekusi klip konsisten langsung di Google Flow — tanpa memerlukan editor manual wajib.',
         difficulty: 'Menengah',
-        estimatedTime: '35 menit',
-        toolStack: ['Gemini', 'Google Flow', 'CapCut'],
+        estimatedTime: '30 menit',
+        workflowMode: 'multi-tool',
+        toolStack: [
+          'Anda (Foto Produk & Brief)',
+          'AI Perencana (Gemini)',
+          'AI Video Generator (Google Flow / Veo)',
+        ],
         previewType: 'video',
         videoPreview: {
           thumbnailUrl: '/src/assets/images/video_cinematic_perfume_1795914624904.jpg',
-          thumbnailAlt: 'Adegan sinematik botol parfum amber di atas batu basah dengan cahaya keemasan',
+          thumbnailAlt:
+            'Storyboard konsep adegan sinematik botol parfum amber di atas batu basah',
           aspectRatio: '16:9',
           duration: '00:24',
           fps: '24 fps',
           resolution: '3840 × 2160',
+          provenance: 'storyboard-concept',
+          media: {
+            type: 'storyboard',
+            thumbnailUrl: '/src/assets/images/video_cinematic_perfume_1795914624904.jpg',
+            thumbnailAlt:
+              'Storyboard konsep adegan sinematik botol parfum amber di atas batu basah',
+            aspectRatio: '16:9',
+            duration: '00:24',
+            fps: '24 fps',
+            resolution: '3840 × 2160',
+            provenance: 'storyboard-concept',
+            note: 'Storyboard gambar diam untuk ilustrasi sudut kamera & alur 4 shot (bukan klip video yang diputar).',
+            storyboard: [
+              {
+                timecode: '00:00 – 00:06',
+                label: 'Establishing Mist',
+                cameraNote: 'Slow dolly-in lensa 50mm anamorphic menembus kabut pagi',
+                filterStyle: 'contrast(1.06) saturate(1.04)',
+                objectPosition: '50% 45%',
+              },
+              {
+                timecode: '00:06 – 00:12',
+                label: 'Macro Water Ripple',
+                cameraNote: 'Extreme close-up tetesan air jatuh membentuk riak konsentris',
+                filterStyle: 'contrast(1.14) saturate(1.12)',
+                objectPosition: '50% 68%',
+              },
+              {
+                timecode: '00:12 – 00:18',
+                label: 'Golden Rim Reveal',
+                cameraNote: 'Orbit lambat 45° saat sinar matahari keemasan menyapu botol',
+                filterStyle: 'sepia(0.1) contrast(1.1) brightness(1.04)',
+                objectPosition: '52% 40%',
+              },
+              {
+                timecode: '00:18 – 00:24',
+                label: 'Hero Packshot',
+                cameraNote: 'Static locked frame simetris dengan ruang bersih untuk tagline',
+                filterStyle: 'contrast(1.08)',
+                objectPosition: '50% 50%',
+              },
+            ],
+          },
           storyboard: [
             {
               timecode: '00:00 – 00:06',
@@ -566,7 +620,7 @@ Susun keluaran lengkap dalam Bahasa Indonesia:
             {
               timecode: '00:18 – 00:24',
               label: 'Hero Packshot',
-              cameraNote: 'Static locked frame simetris, fade-in tipografi serif tipis',
+              cameraNote: 'Static locked frame simetris dengan ruang bersih untuk tagline',
               filterStyle: 'contrast(1.08)',
               objectPosition: '50% 50%',
             },
@@ -575,30 +629,30 @@ Susun keluaran lengkap dalam Bahasa Indonesia:
         workflowSteps: [
           {
             stepNumber: 1,
-            title: 'Susun Shot List & Prompt Kamera Sinematografi',
-            tool: 'Gemini',
+            title: 'Susun Shot List & Prompt Kamera di AI Perencana (Gemini)',
+            tool: 'PolaAI → Gemini (AI Perencana)',
             description:
-              'Terjemahkan brief produk menjadi 4 shot berurutan lengkap dengan jenis lensa (35mm/85mm), pergerakan kamera (dolly, crane, orbit), dan pencahayaan.',
+              'Buka Master Prompt Builder di PolaAI, isi detail produk dan suasana cahaya, klik "Salin Prompt", lalu tempel ke Gemini untuk mendapatkan 4 shot berurutan lengkap dengan lensa, gerak kamera, dan pencahayaan.',
             proTip:
-              'Selalu deskripsikan fisika elemen alam (kabut, riak air, partikel debu) agar hasil generasi terlihat fotorealistis.',
+              'Selalu deskripsikan fisika elemen alam (kabut, riak air, partikel cahaya) agar hasil generasi terlihat fotorealistis.',
           },
           {
             stepNumber: 2,
-            title: 'Generate Klip & Pertahankan Konsistensi Visual',
-            tool: 'Google Flow',
+            title: 'Generate Klip Konsisten & Audio Langsung di Google Flow',
+            tool: 'Google Flow / Veo (AI Video Generator)',
             description:
-              'Masukkan prompt tiap shot ke Google Flow menggunakan fitur Scene Builder & Ingredients to Video agar bentuk produk tetap identik di setiap sudut kamera.',
+              'Buka Google Flow, unggah foto produk asli sebagai bahan (Ingredients to Video), lalu tempel prompt tiap shot dari Gemini secara berurutan di Scene Builder termasuk arahan suara foley/ambien langsung dari AI.',
             proTip:
-              'Gunakan frame terakhir Shot 1 sebagai start-frame Shot 2 untuk transisi kamera yang mulus tanpa potong patah.',
+              'Gunakan frame terakhir Shot 1 sebagai start-frame Shot 2 untuk transisi kamera mulus tanpa potong patah.',
           },
           {
             stepNumber: 3,
-            title: 'Color Grading Film & Layering Sound Design',
-            tool: 'CapCut',
+            title: 'Review Akurasi Label Produk, Resolusi & Konsistensi Warna',
+            tool: 'Anda (Periksa & Simpan)',
             description:
-              'Susun 4 klip pada timeline 24fps, terapkan LUT film warm-teal tipis (intensitas 35%), lalu lapis efek suara foley (air, angin, sub-bass riser).',
+              'Putar ulang 4 shot yang dihasilkan: periksa apakah bentuk botol, ejaan label, warna, dan rasio sudah konsisten serta bebas artefak aneh sebelum mengunduh klip final.',
             proTip:
-              'Suara foley menyumbang 50% rasa sinematik—tambahkan efek ruangan halus (room tone) agar transisi audio tidak terasa kosong.',
+              'Jika teks kecil di kemasan meleset saat kamera bergerak cepat, ulangi shot terakhir dengan instruksi "static locked camera, preserve exact label".',
           },
         ],
         promptTemplate: `Bertindaklah sebagai Director of Photography (DoP) iklan komersial kelas internasional.
@@ -607,12 +661,12 @@ Saya akan membuat iklan sinematik realistis menggunakan Google Flow untuk produk
 
 Buatkan:
 1. Konsep cerita visual 4 shot berdurasi total 24 detik (masing-masing 6 detik).
-2. Untuk setiap shot, tulis prompt siap salin untuk Google Flow (Bahasa Inggris sinematik) yang mencakup:
-   - Subject & Material Texture
+2. Untuk setiap shot, tulis prompt siap salin untuk Google Flow / Veo (Bahasa Inggris sinematik) yang mencakup:
+   - Subject & Material Texture (jaga bentuk dan label produk asli)
    - Camera Movement & Focal Length (mis. 50mm anamorphic, slow dolly-in)
    - Lighting & Atmosphere ([Mood & Pencahayaan])
-   - Color Palette & 24fps cinematic motion.
-3. Panduan sound design (foley & ambien) untuk tahap akhir di CapCut untuk audiens [Target Pasar].`,
+   - Color Palette, 24fps cinematic motion, serta arahan audio foley & ambien bawaan untuk audiens [Target Pasar].
+3. Checklist pengecekan kualitas hasil render (fidelitas kemasan, konsistensi warna, dan resolusi).`,
         defaultVariables: {
           'Nama Produk': 'Parfum Ekstrak Kayu Gaharu "Aurum"',
           'Mood & Pencahayaan': 'Golden hour dramatis, rim light hangat, kabut tipis',
@@ -623,20 +677,33 @@ Buatkan:
       {
         id: 'film-pendek-brand-story',
         title: 'Film Pendek Brand Storytelling',
-        subtitle: 'Narasi emosional 3 babak dengan konsistensi karakter',
+        subtitle: 'Narasi emosional 3 babak dengan konsistensi karakter di Google Flow',
         description:
-          'Bangun narasi merek yang menyentuh emosi audiens menggunakan konsistensi karakter & lingkungan di Google Flow.',
+          'Bangun narasi merek yang menyentuh emosi audiens menggunakan konsistensi karakter & lingkungan di Google Flow tanpa perlu editor manual wajib.',
         difficulty: 'Lanjutan',
-        estimatedTime: '50 menit',
-        toolStack: ['Gemini', 'Google Flow', 'CapCut'],
+        estimatedTime: '45 menit',
+        workflowMode: 'multi-tool',
+        toolStack: [
+          'Anda (Nilai Brand & Cerita)',
+          'AI Perencana (Gemini)',
+          'AI Video Generator (Google Flow / Veo)',
+        ],
         previewType: 'video',
         videoPreview: {
-          thumbnailUrl: '/src/assets/images/video_cinematic_perfume_1795914624904.jpg',
-          thumbnailAlt: 'Frame sinematik brand storytelling dengan pencahayaan alami hangat',
+          thumbnailUrl: '',
+          thumbnailAlt: 'Sample video film pendek brand storytelling belum tersedia',
           aspectRatio: '16:9',
           duration: '00:40',
           fps: '24 fps',
           resolution: '1920 × 1080',
+          provenance: 'unavailable',
+          media: {
+            type: 'none',
+            title: 'Sample Video Brand Storytelling Belum Tersedia',
+            reason:
+              'Panduan ini belum memiliki klip video terverifikasi dari Owner. Gunakan Master Prompt Builder untuk menyusun Character Anchor & 6 shot sinematik siap tempel di Google Flow.',
+            provenance: 'unavailable',
+          },
           storyboard: [
             {
               timecode: '00:00 – 00:10',
@@ -671,30 +738,30 @@ Buatkan:
         workflowSteps: [
           {
             stepNumber: 1,
-            title: 'Bangun Character Bible & 3-Act Treatment',
-            tool: 'Gemini',
+            title: 'Susun Character Anchor & Naskah 3 Babak di AI Perencana',
+            tool: 'PolaAI → Gemini (AI Perencana)',
             description:
-              'Tetapkan deskripsi visual karakter utama secara detail (usia, pakaian, warna kulit, pencahayaan wajah) supaya konsisten di semua shot.',
+              'Buka Master Prompt Builder di PolaAI, isi profil tokoh, latar tempat, dan nilai brand, lalu salin prompt ke Gemini untuk membuat "Character Anchor" identik dan urutan 6 shot cerita.',
             proTip:
-              'Simpan satu paragraf "Character Anchor" yang ditempel ulang identik di awal setiap prompt shot.',
+              'Simpan satu paragraf Character Anchor (usia, pakaian, warna kulit, pencahayaan) yang ditempel ulang identik di awal setiap shot.',
           },
           {
             stepNumber: 2,
-            title: 'Produksi Adegan Berurutan dengan Scene Builder',
-            tool: 'Google Flow',
+            title: 'Produksi Adegan Berurutan di Google Flow Scene Builder',
+            tool: 'Google Flow / Veo (AI Video Generator)',
             description:
-              'Render adegan per 6–8 detik sambil mengunci referensi karakter dan latar tempat menggunakan fitur Asset/Ingredients.',
+              'Buka Google Flow, kunci aset karakter dan lokasi memakai fitur Ingredients/Scene Builder, lalu render adegan per 6–8 detik secara berurutan lengkap dengan ambien suara lembut.',
             proTip:
-              'Hindari perubahan kostum atau waktu hari secara mendadak dalam satu rangkaian adegan.',
+              'Hindari perubahan kostum atau waktu hari secara mendadak dalam satu rangkaian agar konsistensi wajah tetap terjaga.',
           },
           {
             stepNumber: 3,
-            title: 'Editing Ritme, Narasi & Letterbox 2.39:1',
-            tool: 'CapCut',
+            title: 'Review Konsistensi Karakter, Narasi & Lisensi Aset',
+            tool: 'Anda (Periksa & Simpan)',
             description:
-              'Potong adegan mengikuti napas narasi, tambahkan cinema bars 2.39:1 tipis, dan padukan musik instrumen piano/string lembut.',
+              'Tonton seluruh rangkaian shot dari awal hingga akhir: cek apakah wajah tokoh konsisten, tidak ada distorsi tangan/teks, dan suasana audio sesuai emosi merek sebelum mengunduh dan membagikan.',
             proTip:
-              'Biarkan 2 detik hening dengan suara alam sebelum kalimat tagline muncul untuk efek emosional maksimal.',
+              'Jika salah satu shot menampilkan wajah yang bergeser, cukup render ulang 1 shot tersebut menggunakan frame referensi dari shot sebelumnya.',
           },
         ],
         promptTemplate: `Rancang treatment film pendek brand storytelling berdurasi 40 detik untuk brand [Nama Brand].
@@ -706,9 +773,9 @@ Konteks Cerita:
 - Tagline Penutup: [Tagline]
 
 Hasilkan:
-1. "Character & Environment Anchor" (Bahasa Inggris) agar tampilan konsisten di Google Flow.
-2. Struktur 3 Babak (6 shot) lengkap dengan prompt kamera Google Flow (Bahasa Inggris) dan narasi puitis Bahasa Indonesia.
-3. Rekomendasi palet warna LUT dan ritme musik untuk penyuntingan akhir di CapCut.`,
+1. "Character & Environment Anchor" (Bahasa Inggris) agar tampilan karakter dan lokasi konsisten di Google Flow.
+2. Struktur 3 Babak (6 shot) lengkap dengan prompt kamera Google Flow / Veo (Bahasa Inggris), arahan ambien audio, dan narasi puitis Bahasa Indonesia.
+3. Checklist QA konsistensi karakter, pencahayaan, dan ritme emosi sebelum menyimpan hasil.`,
         defaultVariables: {
           'Nama Brand': 'Kopi Lereng Nusantara',
           'Nilai Brand': 'Kemitraan adil bersama petani kopi lokal generasi kedua',
@@ -906,7 +973,11 @@ Hasilkan:
           'Alur edit foto produk berbasis tujuan: perbaiki pencahayaan datar, rapikan latar studio, dan jaga akurasi teks kemasan untuk berbagai jenis produk komersial.',
         difficulty: 'Pemula',
         estimatedTime: '15 menit',
-        toolStack: ['Gemini', 'Photoshop Generative Fill', 'Lightroom'],
+        toolStack: [
+          'Anda (Foto Produk Mentah)',
+          'AI Perencana (Gemini / ChatGPT)',
+          'AI Photo Editor (Eksekusi Foto)',
+        ],
         previewType: 'before-after',
         beforeAfter: {
           imageUrl: '/src/assets/images/photo_edit_product_1795914623419.jpg',
@@ -923,30 +994,30 @@ Hasilkan:
         workflowSteps: [
           {
             stepNumber: 1,
-            title: 'Audit Foto Mentah & Susun Arahan Retouch',
-            tool: 'Gemini',
+            title: 'Siapkan Foto Produk Mentah & Salin Prompt dari PolaAI',
+            tool: 'PolaAI → AI Perencana (Gemini / ChatGPT)',
             description:
-              'Unggah foto mentah ke Gemini untuk mendeteksi area refleksi mengganggu, keseimbangan white balance, dan komposisi properti pendukung.',
+              'Siapkan foto produk asli dalam cahaya cukup, buka Master Prompt Builder di PolaAI, isi jenis produk dan latar studio yang diinginkan, lalu klik "Salin Prompt".',
             proTip:
-              'Minta Gemini membuat daftar koreksi spesifik per zona (latar, botol, label, permukaan meja) agar hasil edit tetap natural.',
+              'Cantumkan instruksi tegas agar bentuk botol/kemasan dan ejaan label asli tidak diubah sedikit pun.',
           },
           {
             stepNumber: 2,
-            title: 'Perbaiki Latar & Tambah Properti Meja',
-            tool: 'Photoshop Generative Fill',
+            title: 'Unggah Foto & Jalankan Retouch Latar + Pencahayaan di AI Photo Editor',
+            tool: 'AI Photo Editor (ChatGPT Image / Gemini)',
             description:
-              'Seleksi latar berantakan lalu ganti menjadi meja batu travertine hangat dengan biji kopi sangrai yang sesuai arah cahaya jendela.',
+              'Buka AI Photo Editor yang mendukung unggahan foto, lampirkan foto produk asli Anda, lalu tempel prompt dari PolaAI untuk merapikan latar, menambah properti meja natural, dan menyeimbangkan pencahayaan sekaligus.',
             proTip:
-              'Jangan pernah menyentuh area teks label produk saat melakukan Generative Fill agar tipografi kemasan tetap 100% akurat.',
+              'Jika warna latar masih terlalu ramai, balas langsung: "Sederhanakan permukaan meja agar fokus 100% pada produk dan label."',
           },
           {
             stepNumber: 3,
-            title: 'Final Color Grading & Penajaman Tekstur',
-            tool: 'Lightroom',
+            title: 'Periksa Ejaan Label, Warna Asli & Simpan untuk Katalog',
+            tool: 'Anda (Periksa & Simpan)',
             description:
-              'Sesuaikan kurva S-tone ringan, hangatkan highlight (+8), perkuat kejernihan tekstur (+15), dan ekspor dalam sRGB untuk katalog marketplace.',
+              'Perbesar area label kemasan untuk memastikan setiap huruf dan logo 100% identik dengan foto mentah. Pastikan warna produk jujur sebelum mengunduh untuk katalog web atau marketplace.',
             proTip:
-              'Simpan preset Lightroom agar seluruh varian rasa produk memiliki identitas warna katalog yang seragam.',
+              'Gunakan deskripsi gaya pencahayaan yang sama untuk semua varian produk agar halaman katalog terlihat seragam.',
           },
         ],
         promptTemplate: `Bertindaklah sebagai Senior Commercial Product Retoucher.
@@ -958,9 +1029,9 @@ Kondisi Foto Saat Ini:
 - Permukaan & Properti yang Diinginkan: [Latar & Properti]
 - Target Platform: [Platform Publikasi]
 
-Berikan panduan teknis lengkap:
-1. Prompt presisi (Bahasa Inggris) untuk Generative Fill / AI Photo Editor guna mengganti latar tanpa mengubah bentuk & teks kemasan asli.
-2. Pengaturan parameter Lightroom (Exposure, Contrast, Highlights, Shadows, Temp, Tint, Texture, Clarity) dalam angka rekomendasi.
+Berikan panduan dan prompt siap eksekusi (AI-only):
+1. Prompt presisi (Bahasa Inggris) siap tempel ke AI Photo Editor berbasis unggahan foto untuk mengganti latar dan menyeimbangkan pencahayaan tanpa mengubah bentuk serta teks kemasan asli.
+2. Arahan koreksi warna, kontras, dan tekstur natural langsung melalui instruksi AI.
 3. Checklist Quality Control sebelum ekspor agar warna akurat di layar ponsel.`,
         defaultVariables: {
           'Jenis Produk': 'Botol Kaca Kopi Cold Brew 250ml',
@@ -973,12 +1044,16 @@ Berikan panduan teknis lengkap:
       {
         id: 'color-grading-potret-editorial',
         title: 'Edit & Retouch Potret, Latar Belakang & Gaya Visual',
-        subtitle: 'Color grading kulit natural, pasfoto resmi, ganti background, hingga transformasi gaya foto editorial',
+        subtitle: 'Color grading kulit natural, pasfoto resmi, ganti background, hingga transformasi gaya foto & pintasan Cheat Point',
         description:
-          'Panduan serbaguna untuk mengolah foto potret dan transformasi visual sesuai kebutuhan Anda—mulai dari retouch natural, pasfoto, penggantian latar, hingga gaya DSLR, sinematik, dan konsep kreatif.',
+          'Panduan serbaguna berbasis AI untuk mengolah foto unggahan—mulai dari retouch kulit natural, pasfoto, penggantian latar, gaya DSLR/sinematik, hingga pintasan sudut kamera Cheat Point GPT tanpa editor manual wajib.',
         difficulty: 'Pemula',
         estimatedTime: '15 menit',
-        toolStack: ['Gemini', 'AI Object Remover', 'Lightroom'],
+        toolStack: [
+          'Anda (Foto Unggahan Asli)',
+          'AI Perencana (Gemini / ChatGPT)',
+          'AI Photo Editor (Eksekusi Foto)',
+        ],
         previewType: 'before-after',
         beforeAfter: {
           imageUrl: '/src/assets/images/photo_edit_portrait_1795914624457.jpg',
@@ -993,42 +1068,40 @@ Berikan panduan teknis lengkap:
         workflowSteps: [
           {
             stepNumber: 1,
-            title: 'Tentukan Resep Warna & Area Bersih-Bersih',
-            tool: 'Gemini',
+            title: 'Siapkan Foto Asli & Pilih Varian Prompt di PolaAI',
+            tool: 'PolaAI — Master Prompt Builder',
             description:
-              'Gunakan prompt untuk menyusun resep warna kulit natural (skin-tone safe) serta mengidentifikasi objek latar yang perlu diredam.',
+              'Pilih 1 foto jelas menghadap cahaya (wajah tidak terpotong). Klik tombol "Buat & Salin Prompt", pilih varian tujuan Anda (Retouch Editorial, Pasfoto, Ganti Background, /GOLDENHOUR, /BLUEPRINT, atau pintasan kamera lainnya), isi variabel, lalu klik "Salin Prompt".',
             proTip:
-              'Jaga tekstur kulit tetap alami—hindari efek smoothing berlebihan yang membuat wajah tampak seperti plastik.',
+              'Jaga tekstur kulit tetap alami dengan menuliskan batas "jangan ubah bentuk wajah, hidung, mata, atau warna kulit asli".',
           },
           {
             stepNumber: 2,
-            title: 'Hapus Distraksi Latar & Rapikan Pencahayaan',
-            tool: 'AI Object Remover',
+            title: 'Unggah Foto & Tempel Prompt di AI Photo Editor',
+            tool: 'AI Photo Editor (ChatGPT Image / Gemini)',
             description:
-              'Bersihkan kabel, gelas plastik, atau benda mencolok di meja agar perhatian langsung tertuju pada ekspresi subjek.',
+              'Buka AI Photo Editor yang mendukung edit dari foto unggahan, lampirkan foto asli Anda terlebih dahulu, lalu tempel prompt dari PolaAI dan kirim. Tunggu AI merapikan latar, pencahayaan, dan gaya warna secara terpadu.',
             proTip:
-              'Terapkan sedikit vignette lembut (-10) di tepi bingkai supaya wajah subjek menjadi pusat gravitasi visual.',
+              'Jika warna wajah terlihat terlalu hangat atau pucat, cukup balas di chat yang sama: "Kembalikan warna kulit ke natural asli sambil pertahankan pencahayaan latar."',
           },
           {
             stepNumber: 3,
-            title: 'HSL Grading & Masking Subjek',
-            tool: 'Lightroom',
+            title: 'Bandingkan Kemiripan Identitas & Simpan Hasil Terbaik',
+            tool: 'Anda (Periksa & Simpan)',
             description:
-              'Gunakan Subject Mask untuk menaikkan kecerahan wajah +0.25 EV secara halus, lalu turunkan saturasi hijau latar agar nuansa kafe tetap elegan.',
+              'Bandingkan foto hasil berdampingan dengan foto asli di area mata, senyum, rambut, dan jari tangan. Jika identitas tetap 100% mirip dan tidak ada artefak latar, unduh gambar resolusi terbaik.',
             proTip:
-              'Pastikan channel Orange (warna kulit) memiliki Luminance +5 dan Saturation terkendali agar tidak terlihat jingga berlebih.',
+              'Untuk kebutuhan pasfoto resmi instansi, pastikan rasio ukuran dan warna latar sesuai syarat resmi sebelum dicetak.',
           },
         ],
         promptTemplate: `Bertindaklah sebagai Editorial Portrait Retoucher untuk kebutuhan personal branding.
 
-Bantu saya menyusun alur edit untuk foto potret [Subjek Foto] yang diambil di [Lokasi Pemotretan] dengan tujuan penggunaan [Tujuan Penggunaan].
+Bantu saya mengedit foto unggahan [Subjek Foto] yang diambil di [Lokasi Pemotretan] untuk kebutuhan [Tujuan Penggunaan] dengan gaya akhir [Gaya Warna].
 
-Gaya Akhir yang Diinginkan: [Gaya Warna]
-
-Susun output secara terstruktur:
-1. Instruksi pembersihan latar (object removal) yang perlu diprioritaskan agar komposisi bersih.
-2. Resep Color Grading HSL (Red, Orange, Yellow, Green, Blue) yang menjaga warna kulit Indonesia tetap natural dan bercahaya.
-3. Prompt pelengkap untuk penyesuaian pencahayaan lembut menggunakan AI Photo Editor.`,
+Susun instruksi siap tempel ke AI Photo Editor (AI-only):
+1. Pembersihan distraksi latar (object removal) secara rapi tanpa menyentuh wajah/pakaian subjek.
+2. Penyesuaian pencahayaan lembut dan keseimbangan warna yang menjaga warna kulit natural dan tekstur pori asli.
+3. Checklist verifikasi identitas wajah sebelum gambar disimpan.`,
         defaultVariables: {
           'Subjek Foto': 'Desainer kreatif sedang bekerja dengan laptop dan tablet gambar',
           'Lokasi Pemotretan': 'Kafe minimalis berinterior kayu dekat jendela besar',
@@ -1044,7 +1117,7 @@ Susun output secara terstruktur:
     title: 'Upgrade Photo',
     shortTitle: 'Upgrade Photo',
     description:
-      'Tingkatkan resolusi foto buram menjadi tajam 4K, pulihkan detail arsitektur, dan perbaiki pencahayaan foto ponsel.',
+      'Tingkatkan resolusi foto buram menjadi tajam 4K, restorasi foto lama rusak (/RESTORE), upscale (/UPSCALE), dan pewarnaan konservatif (/COLORIZE) berbasis AI.',
     iconName: 'Sparkles',
     accentTone: 'lilac',
     roles: [
@@ -1059,12 +1132,16 @@ Susun output secara terstruktur:
       {
         id: 'upscale-properti-interior',
         title: 'Upscale 4K Foto Properti & Interior',
-        subtitle: 'Ubah foto ruangan buram/low-res menjadi siap cetak brosur 4K',
+        subtitle: 'Ubah foto ruangan buram/low-res menjadi tajam 4K berbasis AI',
         description:
-          'Workflow restorasi detail serat kayu, kain linen, dan pencahayaan seimbang untuk foto properti, vila, dan desain interior.',
+          'Workflow restorasi detail serat kayu, kain linen, garis arsitektur lurus, dan pencahayaan seimbang menggunakan AI Perencana + AI Photo Upscaler tanpa editor manual wajib.',
         difficulty: 'Pemula',
         estimatedTime: '12 menit',
-        toolStack: ['Gemini', 'Magnific / Upscayl AI', 'Lightroom'],
+        toolStack: [
+          'Anda (Foto Asli & Daftar Material)',
+          'AI Perencana (Gemini / ChatGPT)',
+          'AI Photo Upscaler (Magnific / Upscayl / AI Photo Editor)',
+        ],
         previewType: 'before-after',
         beforeAfter: {
           imageUrl: '/src/assets/images/photo_upgrade_arch_1795914625754.jpg',
@@ -1079,30 +1156,30 @@ Susun output secara terstruktur:
         workflowSteps: [
           {
             stepNumber: 1,
-            title: 'Identifikasi Material Kunci untuk Panduan Upscaler',
-            tool: 'Gemini',
+            title: 'Identifikasi Material Nyata & Salin Prompt di PolaAI',
+            tool: 'PolaAI → AI Perencana (Gemini / ChatGPT)',
             description:
-              'Deskripsikan secara presisi material di dalam ruangan (plafon kayu jati, dinding plester matte, sofa linen) agar mesin AI Upscaler merekonstruksi tekstur yang tepat.',
+              'Catat material nyata di dalam foto ruangan (plafon kayu, dinding plester, sofa linen), isi di Master Prompt Builder PolaAI, lalu klik "Salin Prompt" untuk membuat arahan tekstur presisi.',
             proTip:
-              'Semakin spesifik nama material pada prompt upscaler, semakin kecil risiko AI menciptakan pola aneh pada dinding atau kain.',
+              'Semakin spesifik nama material asli yang Anda sebutkan, semakin kecil risiko AI menciptakan pola palsu pada dinding atau furnitur.',
           },
           {
             stepNumber: 2,
-            title: 'Jalankan Upscale 2x–4x dengan Creativity Terkendali',
-            tool: 'Magnific / Upscayl AI',
+            title: 'Jalankan Upscale 2x–4x di AI Photo Upscaler',
+            tool: 'AI Photo Upscaler (Magnific / Upscayl / AI Photo Editor)',
             description:
-              'Atur Scale 2x atau 4x, Resemblance tinggi (+1 hingga +2), dan Creativity rendah (-2 hingga 0) supaya struktur arsitektur tidak berubah bentuk.',
+              'Unggah foto ruangan asli ke AI Upscaler, tempel prompt tekstural dari langkah 1, dan pilih tingkat kreativitas rendah (Resemblance tinggi) agar struktur jendela, pintu, dan furnitur tetap 100% jujur.',
             proTip:
-              'Untuk foto properti jual-beli, hindari nilai Creativity tinggi agar bentuk furnitur dan jendela tetap jujur sesuai kondisi nyata.',
+              'Untuk iklan properti jual-beli atau sewa, jangan memakai Creativity tinggi agar kondisi ruangan tidak menyesatkan calon penyewa.',
           },
           {
             stepNumber: 3,
-            title: 'Koreksi Perspektif Garis Vertikal & Detail Akhir',
-            tool: 'Lightroom',
+            title: 'Periksa Kelurusan Garis Bangunan & Keaslian Furnitur',
+            tool: 'Anda (Periksa & Simpan)',
             description:
-              'Aktifkan fitur Transform → Vertical untuk meluruskan kusen pintu/dinding, lalu lakukan sharpening ringan (Amount 35, Masking 60).',
+              'Bandingkan foto sebelum dan sesudah pada zoom 100%: pastikan tiang/kusen tetap lurus, jumlah jendela sama, dan tidak ada objek baru yang dikarang AI sebelum disimpan untuk brosur atau listing.',
             proTip:
-              'Gunakan Masking pada sharpening agar penajaman hanya bekerja pada garis tepi bangunan, bukan memunculkan noise di dinding polos.',
+              'Selalu simpan file mentah asli sebagai arsip pembuktian keaslian properti.',
           },
         ],
         promptTemplate: `Saya ingin melakukan AI Upscale 4K pada foto interior/properti [Jenis Ruangan] yang saat ini beresolusi rendah dan agak buram.
@@ -1112,10 +1189,10 @@ Detail Nyata di Dalam Foto:
 - Arah Cahaya: [Sumber Cahaya]
 - Penggunaan Akhir: [Kebutuhan Cetak / Digital]
 
-Buatkan:
-1. Prompt tekstural presisi (Bahasa Inggris) untuk Magnific AI / Creative Upscaler yang menjaga geometri bangunan tetap 100% asli.
-2. Rekomendasi angka parameter (Scale, Creativity, HDR, Resemblance).
-3. Panduan koreksi perspektif dan warna akhir agar setara foto majalah arsitektur.`,
+Buatkan paket eksekusi AI-only:
+1. Prompt tekstural presisi (Bahasa Inggris) untuk AI Photo Upscaler yang menjaga geometri bangunan, garis vertikal, dan furnitur tetap 100% asli.
+2. Rekomendasi pengaturan konservatif (Scale, Creativity rendah, Resemblance tinggi) agar tidak ada detail palsu.
+3. Checklist verifikasi kejujuran foto properti sebelum publikasi.`,
         defaultVariables: {
           'Jenis Ruangan': 'Ruang tamu vila tropis menghadap taman dan kolam',
           'Daftar Material': 'Plafon bilah kayu jati, sofa kain linen krem, karpet anyaman goni, bingkai kaca aluminium hitam',
@@ -1126,12 +1203,16 @@ Buatkan:
       {
         id: 'upgrade-foto-kuliner-umkm',
         title: 'Restorasi & Tajamkan Foto Kuliner UMKM',
-        subtitle: 'Sulap jepretan HP redup menjadi foto menu menggugah selera',
+        subtitle: 'Sulap jepretan HP redup menjadi foto menu tajam berbasis AI',
         description:
-          'Solusi cepat bagi pemilik bisnis F&B untuk meningkatkan ketajaman tekstur makanan, kesegaran sayur, dan pencahayaan foto menu online.',
+          'Solusi cepat bagi pemilik bisnis F&B untuk meningkatkan ketajaman tekstur makanan, kesegaran sayur, dan pencahayaan hangat memakai AI Photo Upscaler tanpa editor manual wajib.',
         difficulty: 'Pemula',
         estimatedTime: '10 menit',
-        toolStack: ['Gemini', 'Real-ESRGAN / Magnific', 'Snapseed'],
+        toolStack: [
+          'Anda (Foto Menu HP)',
+          'AI Perencana (Gemini / ChatGPT)',
+          'AI Photo Upscaler / Editor (Eksekusi Foto)',
+        ],
         previewType: 'before-after',
         beforeAfter: {
           imageUrl: '/src/assets/images/photo_upgrade_food_1795914626683.jpg',
@@ -1146,30 +1227,30 @@ Buatkan:
         workflowSteps: [
           {
             stepNumber: 1,
-            title: 'Susun Prompt Penguat Tekstur Hidangan',
-            tool: 'Gemini',
+            title: 'Catat Komponen Hidangan & Salin Prompt dari PolaAI',
+            tool: 'PolaAI — Master Prompt Builder',
             description:
-              'Buat deskripsi detail elemen masakan (kilau bumbu kacang, kerenyahan bawang goreng, kuning telur segar) sebagai panduan upscaling.',
+              'Buka Master Prompt Builder di PolaAI, isi nama menu, komponen asli di piring, dan media publikasi (GoFood/GrabFood/Instagram), lalu klik "Salin Prompt".',
             proTip:
-              'Fokus pada kata kunci "natural appetizing sheen" agar makanan tampak segar baru matang tanpa terlihat berminyak berlebihan.',
+              'Sebutkan porsi dan isi asli hidangan agar AI hanya menajamkan tekstur dan cahaya—bukan menambah lauk yang tidak ada di menu nyata.',
           },
           {
             stepNumber: 2,
-            title: 'Upscale & Hilangkan Motion Blur',
-            tool: 'Real-ESRGAN / Magnific',
+            title: 'Unggah Foto HP & Jalankan Penajaman di AI Photo Editor',
+            tool: 'AI Photo Upscaler / AI Photo Editor',
             description:
-              'Proses foto untuk menajamkan fokus pada piring utama sambil mempertahankan blur lembut (depth of field) pada gelas di latar belakang.',
+              'Unggah foto jepretan HP Anda ke AI Photo Editor/Upscaler lalu tempel prompt dari PolaAI untuk menghilangkan blur ringan, menghangatkan cahaya piring utama, dan menajamkan tekstur bumbu.',
             proTip:
-              'Periksa kembali bentuk garnis dan alat makan setelah upscale supaya tidak muncul distorsi kecil.',
+              'Gunakan frasa "natural appetizing sheen, realistic home-cooked texture" agar makanan terlihat segar baru matang, bukan seperti plastik.',
           },
           {
             stepNumber: 3,
-            title: 'Sentuhan Akhir Kontras & Warna Hangat',
-            tool: 'Snapseed',
+            title: 'Cek Kejujuran Porsi & Rasio Menu Sebelum Diunggah',
+            tool: 'Anda (Periksa & Simpan)',
             description:
-              'Gunakan alat Selective untuk mencerahkan area piring utama (+15 Brightness, +12 Structure) dan hangatkan White Balance sedikit (+6).',
+              'Pastikan ukuran porsi, warna kuah/bumbu, dan bentuk lauk tetap sesuai produk yang diterima pembeli. Unduh dalam rasio 1:1 (aplikasi pesan antar) atau 4:5 (Instagram).',
             proTip:
-              'Crop ke rasio 1:1 (GoFood/GrabFood) atau 4:5 (Instagram) dengan posisi hidangan sedikit mengarah ke pusat cahaya.',
+              'Periksa area sendok, garpu, dan pinggiran piring agar tidak ada distorsi kecil hasil upscaling.',
           },
         ],
         promptTemplate: `Bertindaklah sebagai Food Photographer & Retoucher untuk bisnis kuliner UMKM Indonesia.
@@ -1180,10 +1261,10 @@ Detail Hidangan:
 - Komponen Utama: [Komponen Makanan]
 - Wadah & Alas: [Piring & Latar]
 
-Berikan:
-1. Prompt AI Upscale (Bahasa Inggris) untuk mempertajam tekstur hidangan tanpa mengubah porsi asli.
-2. Langkah cepat penyuntingan di Snapseed/Lightroom (Brightness, Ambience, Warmth, Structure).
-3. Tips komposisi crop terbaik agar tingkat klik menu meningkat.`,
+Berikan paket eksekusi AI-only:
+1. Prompt AI Upscale & Lighting Enhancement (Bahasa Inggris) untuk mempertajam tekstur hidangan dan menghangatkan cahaya tanpa mengubah porsi atau bahan asli.
+2. Arahan framing/crop rasio 1:1 dan 4:5 agar tingkat klik menu meningkat.
+3. Checklist verifikasi kejujuran visual menu sebelum diunggah ke aplikasi pesan antar.`,
         defaultVariables: {
           'Nama Menu': 'Nasi Goreng Kampung Spesial Sate Ayam',
           'Aplikasi / Media': 'Katalog GoFood, GrabFood, dan Buku Menu Cetak',
@@ -4148,15 +4229,15 @@ const GUIDE_PRIMARY_SAMPLE_META: Record<
 > = {
   'reels-promosi-produk': {
     id: 'reels-sneaker-urban',
-    title: 'Promo Sepatu Lari Urban 9:16',
-    subtitle: 'Motion graphic studio 3D minimalis dengan tipografi kinetik tegas',
-    contextNote: 'Produk fashion/sport untuk iklan Reels & TikTok',
+    title: 'Referensi Gaya Motion Graphic Storytelling (YouTube Shorts)',
+    subtitle: 'Video referensi gaya eksternal (Milyty — YouTube) untuk ritme teks kinetik & transisi',
+    contextNote: 'Referensi gaya eksternal (bukan output PolaAI) — gunakan untuk studi tempo visual',
   },
   'explainer-fitur-saas': {
     id: 'explainer-kasir-cloud',
-    title: 'Explainer Aplikasi Kasir & Inventaris',
-    subtitle: 'Demo alur pencatatan stok real-time & laporan laba otomatis',
-    contextNote: 'SaaS B2B UMKM dengan animasi antarmuka bersih',
+    title: 'Storyboard Motion UI: Aplikasi Kasir & Inventaris',
+    subtitle: 'Ilustrasi konsep alur animasi antarmuka 16:9 (Masalah → Demo UI → Manfaat)',
+    contextNote: 'Konsep storyboard Motion UI untuk produk digital & aplikasi bisnis',
   },
   'iklan-sinematik-produk': {
     id: 'tvc-kopi-artisan',
@@ -5085,10 +5166,23 @@ function buildSamplePreview(
     };
   }
   if (raw.previewType === 'video' && raw.videoPreview) {
+    const isInheritedExternalVideo = raw.videoPreview.media?.type === 'youtube';
     return {
       previewType: 'video',
       videoPreview: {
         ...raw.videoPreview,
+        provenance: isInheritedExternalVideo
+          ? 'unavailable'
+          : raw.videoPreview.provenance,
+        media: isInheritedExternalVideo
+          ? {
+              type: 'none',
+              title: variant.title,
+              provenance: 'unavailable',
+              reason:
+                'Video contoh khusus variasi ini belum tersedia. Tinjau catatan urutan adegan storyboard di bawah atau pilih sampel pertama untuk melihat video referensi gaya eksternal.',
+            }
+          : raw.videoPreview.media,
         storyboard: raw.videoPreview.storyboard.map((frame, index) => ({
           ...frame,
           cameraNote:
@@ -5212,6 +5306,13 @@ for (const entry of V12_PROMPTS) {
   list.push(toPromptDefinition(entry));
   V12_PROMPTS_BY_TARGET.set(key, list);
 }
+// Attach 8 v1.3 Cheat Point GPT supplementary prompts cleanly without altering any legacy ID
+for (const entry of V13_CHEAT_SHORTCUT_PROMPTS) {
+  const key = `${entry.subcategoryId}::${entry.targetGuideId}`;
+  const list = V12_PROMPTS_BY_TARGET.get(key) ?? [];
+  list.push(entry.prompt);
+  V12_PROMPTS_BY_TARGET.set(key, list);
+}
 
 const V12_NEW_GUIDES_BY_SUB = new Map<CategoryId, V12NewGuideSpec[]>();
 for (const group of V12_NEW_GUIDE_SPECS) {
@@ -5278,6 +5379,11 @@ function materializeV12Guide(
     ? [kickoff, ...supplementaries]
     : supplementaries;
 
+  const refinement = V13_GUIDE_WORKFLOW_REFINEMENTS[spec.id];
+  const combinedCautions = refinement?.extraCautions
+    ? [...spec.cautions, ...refinement.extraCautions]
+    : spec.cautions;
+
   return {
     id: spec.id,
     title: spec.title,
@@ -5288,12 +5394,12 @@ function materializeV12Guide(
     workflowMode: spec.mode,
     status: 'published',
     outcomes: spec.outcomes,
-    toolStack: spec.toolStack,
-    workflowSteps: spec.workflowSteps,
+    toolStack: refinement?.toolStack ?? spec.toolStack,
+    workflowSteps: refinement?.workflowSteps ?? spec.workflowSteps,
     prompts: orderedPrompts,
     promptTemplate: kickoff?.template ?? '',
     defaultVariables: undefined,
-    cautions: mergeGuideCautions(subCategoryId, spec.cautions),
+    cautions: mergeGuideCautions(subCategoryId, combinedCautions),
     samples: [],
   };
 }

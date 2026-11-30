@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   BookOpen,
   Bot,
   Check,
@@ -14,21 +15,33 @@ import {
   SlidersHorizontal,
   Sparkles,
   Table2,
+  TerminalSquare,
+  User,
 } from 'lucide-react';
-import type { WorkflowPathway, WorkflowStep } from '../types/playbook';
+import type {
+  WorkflowMode,
+  WorkflowPathway,
+  WorkflowStep,
+} from '../types/playbook';
 import {
   computeStepProgress,
   getToolBadgeStyle,
   parseInlineCodeTokens,
   type ToolBadgeIconKey,
 } from '../utils/workflowUtils';
+import { WorkflowTopologyDiagram } from './WorkflowTopologyDiagram';
+import { useLanguage } from '../i18n/LanguageContext';
+import { UI_STRINGS } from '../i18n/uiTranslations';
+import { translateWorkflowStep } from '../i18n/catalogTranslationsEn';
 
 interface WorkflowTabProps {
   workflowKey: string;
+  workflowMode?: WorkflowMode;
   steps: WorkflowStep[];
   completedSteps: number[];
   onToggleStepComplete: (stepNumber: number) => void;
   onResetProgress: () => void;
+  onOpenPromptBuilder?: () => void;
   pathways?: WorkflowPathway[];
   activePathwayId?: string;
   onSelectPathway?: (pathwayId: string) => void;
@@ -89,14 +102,19 @@ function RichInlineText({ text }: { text: string }) {
 
 export function WorkflowTab({
   workflowKey,
+  workflowMode = 'single-agent',
   steps,
   completedSteps,
   onToggleStepComplete,
   onResetProgress,
+  onOpenPromptBuilder,
   pathways,
   activePathwayId,
   onSelectPathway,
 }: WorkflowTabProps) {
+  const { lang } = useLanguage();
+  const ui = UI_STRINGS[lang];
+
   const hasMultiplePathways = Boolean(pathways && pathways.length > 1);
   const currentPathway = hasMultiplePathways
     ? pathways?.find((p) => p.id === activePathwayId) ?? pathways?.[0]
@@ -106,20 +124,65 @@ export function WorkflowTab({
 
   return (
     <div className="space-y-6">
+      {/* Lightweight Static-Interactive Workflow Topology Diagram (F07) */}
+      <WorkflowTopologyDiagram workflowMode={workflowMode} lang={lang} />
+
+      {/* Plain-Language Role Legend for Multi-Role Guides (F06) */}
+      {workflowMode === 'multi-role' && (
+        <section
+          aria-label={ui.workflow.roleLegendTitle}
+          data-testid="multi-role-legend"
+          className="rounded-2xl border border-purple-100/90 bg-[#FFFFFF] p-4 shadow-[0_8px_24px_-12px_rgba(82,53,150,0.12)] sm:p-5 dark:border-purple-900/45 dark:bg-[#161229]"
+        >
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#523596] dark:text-purple-200">
+            {ui.workflow.roleLegendTitle}
+          </h3>
+          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div className="rounded-xl border border-purple-100 bg-[#F6F4FF]/70 p-3 dark:border-purple-900/40 dark:bg-[#1E1933]">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#523596] dark:text-purple-200">
+                <User className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{ui.workflow.roleYou}</span>
+              </div>
+              <p className="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                {ui.workflow.roleYouDesc}
+              </p>
+            </div>
+            <div className="rounded-xl border border-purple-100 bg-[#F6F4FF]/70 p-3 dark:border-purple-900/40 dark:bg-[#1E1933]">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#7C3AED] dark:text-purple-300">
+                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{ui.workflow.roleAgentA}</span>
+              </div>
+              <p className="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                {ui.workflow.roleAgentADesc}
+              </p>
+            </div>
+            <div className="rounded-xl border border-purple-100 bg-[#F6F4FF]/70 p-3 dark:border-purple-900/40 dark:bg-[#1E1933]">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-white">
+                <Bot className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{ui.workflow.roleAgentB}</span>
+              </div>
+              <p className="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                {ui.workflow.roleAgentBDesc}
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Multi-Pathway Segmented Switcher (Opsi Jalur Panduan) */}
       {hasMultiplePathways && pathways && onSelectPathway && (
         <section
-          aria-label="Pilihan Jalur Panduan"
+          aria-label={ui.workflow.choosePathway}
           className="rounded-2xl border border-purple-100/90 bg-[#F6F4FF]/80 p-4 shadow-[0_10px_28px_-12px_rgba(82,53,150,0.12)] sm:p-5 dark:border-purple-900/45 dark:bg-[#161229]"
         >
           <div className="flex items-center gap-2 text-xs font-bold text-[#523596] dark:text-purple-300">
             <GitBranch className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Pilih Opsi Jalur Panduan</span>
+            <span>{ui.workflow.choosePathway}</span>
           </div>
 
           <div
             role="group"
-            aria-label="Opsi jalur alur kerja"
+            aria-label={ui.workflow.choosePathway}
             className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"
           >
             {pathways.map((pathway) => {
@@ -150,28 +213,31 @@ export function WorkflowTab({
         </section>
       )}
 
-      {/* Compact Interactive Progress Bar Header */}
+      {/* Compact Interactive Progress Bar Header + Direct Prompt Builder Jump (F06) */}
       <section
-        aria-label="Progres Praktik Alur Kerja"
+        aria-label={ui.workflow.progressPrefix}
         className="rounded-2xl border border-purple-100/80 bg-[#FFFFFF] px-4 py-4 shadow-[0_8px_24px_-12px_rgba(82,53,150,0.12)] sm:px-5 dark:border-purple-900/40 dark:bg-[#161229]"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
-              Langkah Eksekusi Multi-Tool
+              {ui.workflow.stepsHeading}
             </h2>
             <p
               data-testid="workflow-progress-label"
               className="mt-0.5 text-xs font-semibold text-slate-500 tabular-nums dark:text-slate-400"
             >
-              Progres Praktik:{' '}
+              {ui.workflow.progressPrefix}{' '}
               <span className="text-[#7C3AED] dark:text-purple-300">
-                {progress.completedCount}/{progress.totalCount} tahap selesai
+                {ui.workflow.stepsDone(
+                  progress.completedCount,
+                  progress.totalCount
+                )}
               </span>
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             {progress.completedCount > 0 && (
               <button
                 type="button"
@@ -179,12 +245,24 @@ export function WorkflowTab({
                 className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-500 transition-colors hover:bg-[#F6F4FF] hover:text-[#523596] dark:text-slate-400 dark:hover:bg-[#1E1933] dark:hover:text-purple-200"
               >
                 <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                <span>Ulangi</span>
+                <span>{ui.workflow.reset}</span>
               </button>
             )}
             <span className="font-mono text-xs font-bold text-[#523596] tabular-nums dark:text-purple-200">
               {progress.percentage}%
             </span>
+            {onOpenPromptBuilder && (
+              <button
+                type="button"
+                data-testid="workflow-open-prompt-btn"
+                onClick={onOpenPromptBuilder}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] px-3.5 py-2 text-xs font-bold text-white shadow-[0_6px_18px_-4px_rgba(124,58,237,0.45)] transition-all hover:bg-[#6D28D9] whitespace-nowrap dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED]"
+              >
+                <TerminalSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{ui.workflow.openPromptCta}</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -193,7 +271,7 @@ export function WorkflowTab({
           aria-valuenow={progress.percentage}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label="Persentase tahap alur kerja yang telah selesai"
+          aria-label={ui.workflow.progressPrefix}
           className="mt-3 h-2 w-full overflow-hidden rounded-full bg-purple-100/80 dark:bg-purple-950/70"
         >
           <div
@@ -213,7 +291,8 @@ export function WorkflowTab({
         data-testid="workflow-timeline"
         className="relative space-y-0"
       >
-        {steps.map((step, index) => {
+        {steps.map((rawStep, index) => {
+          const step = translateWorkflowStep(rawStep, lang);
           const isDone = completedSteps.includes(step.stepNumber);
           const isLast = index === steps.length - 1;
           const badgeStyle = getToolBadgeStyle(step.tool);
@@ -228,11 +307,9 @@ export function WorkflowTab({
                 <button
                   type="button"
                   onClick={() => onToggleStepComplete(step.stepNumber)}
-                  aria-label={
-                    isDone
-                      ? `Batalkan selesai tahap ${step.stepNumber}`
-                      : `Tandai tahap ${step.stepNumber} selesai`
-                  }
+                  aria-label={`${ui.workflow.stepPrefix} ${step.stepNumber}: ${
+                    isDone ? ui.workflow.stepDone : ui.workflow.markDone
+                  }`}
                   aria-pressed={isDone}
                   className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 font-mono text-[11px] font-bold tabular-nums transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] sm:h-10 sm:w-10 sm:text-xs ${
                     isDone
@@ -241,7 +318,10 @@ export function WorkflowTab({
                   }`}
                 >
                   {isDone ? (
-                    <Check className="h-3.5 w-3.5 stroke-[2.5] sm:h-4 sm:w-4" aria-hidden="true" />
+                    <Check
+                      className="h-3.5 w-3.5 stroke-[2.5] sm:h-4 sm:w-4"
+                      aria-hidden="true"
+                    />
                   ) : (
                     `0${step.stepNumber}`
                   )}
@@ -310,7 +390,9 @@ export function WorkflowTab({
                     >
                       {isDone && <Check className="h-3 w-3 stroke-[3]" />}
                     </span>
-                    <span>{isDone ? 'Selesai' : 'Tandai Selesai'}</span>
+                    <span>
+                      {isDone ? ui.workflow.stepDone : ui.workflow.markDone}
+                    </span>
                   </button>
                 </div>
 
@@ -327,7 +409,7 @@ export function WorkflowTab({
                   />
                   <div className="min-w-0 break-words">
                     <span className="font-bold text-amber-900 dark:text-amber-300">
-                      Tips Praktis:{' '}
+                      {ui.workflow.practicalTip}{' '}
                     </span>
                     <RichInlineText text={step.proTip} />
                   </div>
@@ -337,6 +419,23 @@ export function WorkflowTab({
           );
         })}
       </ol>
+
+      {/* Bottom Ready-to-Prompt Callout */}
+      {onOpenPromptBuilder && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-purple-200/80 bg-[#F6F4FF] px-4 py-3.5 sm:px-5 dark:border-purple-800/50 dark:bg-[#1E1933]">
+          <p className="text-xs font-medium leading-relaxed text-slate-700 dark:text-slate-200">
+            {ui.workflow.openPromptHint}
+          </p>
+          <button
+            type="button"
+            onClick={onOpenPromptBuilder}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#7C3AED] px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#6D28D9] dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED]"
+          >
+            <TerminalSquare className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{ui.workflow.openPromptCta}</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,9 +1,13 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowRight,
+  BookOpen,
   ChevronRight,
+  Command,
   Flame,
   SlidersHorizontal,
+  Sparkles,
+  Wand2,
   Wrench,
 } from 'lucide-react';
 import {
@@ -11,10 +15,9 @@ import {
   PLAYBOOK_CATEGORIES,
   PROFESSIONS,
   UTILITIES,
-  countSubCategorySamples,
   getCategoryById,
   getGuideById,
-  getPillarTitle,
+  getPillarById,
 } from '../data/playbooks';
 import { filterCategoriesByRole } from '../utils/promptParser';
 import type {
@@ -25,17 +28,36 @@ import type {
 } from '../types/playbook';
 import { CategoryIcon, UtilityIcon } from './CategoryIcon';
 import { CollapsibleRightPanel } from './CollapsibleRightPanel';
+import { useLanguage } from '../i18n/LanguageContext';
+import { UI_STRINGS } from '../i18n/uiTranslations';
+import {
+  translateGuideSummary,
+  translatePillar,
+  translateProfession,
+  translateSubCategory,
+} from '../i18n/catalogTranslationsEn';
 
 interface HomeMasterMenuCenterProps {
   selectedRole: ProfessionRole;
   onSelectRole: (role: ProfessionRole) => void;
   onOpenSubCategory: (subCategoryId: CategoryId) => void;
-  onOpenGuide: (subCategoryId: CategoryId, guideId: string, sampleId?: string) => void;
+  onOpenGuide: (
+    subCategoryId: CategoryId,
+    guideId: string,
+    sampleId?: string
+  ) => void;
   onOpenUtility: (utilityId: UtilityId) => void;
+  onOpenCheatPoint: () => void;
+  onOpenSmartPrompt: () => void;
+  onOpenPustaka: () => void;
 }
 
 interface HomeInspectorProps {
-  onOpenGuide: (subCategoryId: CategoryId, guideId: string, sampleId?: string) => void;
+  onOpenGuide: (
+    subCategoryId: CategoryId,
+    guideId: string,
+    sampleId?: string
+  ) => void;
   onOpenUtility: (utilityId: UtilityId) => void;
 }
 
@@ -79,10 +101,14 @@ export function HomeMasterMenuCenter({
   onOpenSubCategory,
   onOpenGuide,
   onOpenUtility,
+  onOpenCheatPoint,
+  onOpenSmartPrompt,
+  onOpenPustaka,
 }: HomeMasterMenuCenterProps) {
+  const { lang } = useLanguage();
+  const ui = UI_STRINGS[lang];
   const [showAllRoles, setShowAllRoles] = useState(false);
 
-  // "Semua Profesi" + 10 specific professions initially visible -> 10 of 20 specific professions hidden ("Lainnya (+10)")
   const INITIAL_VISIBLE_ROLES = 11;
   const hiddenCount = Math.max(0, PROFESSIONS.length - INITIAL_VISIBLE_ROLES);
 
@@ -100,45 +126,147 @@ export function HomeMasterMenuCenter({
     [selectedRole]
   );
 
-  const totalGuidesCount = useMemo(
-    () => PLAYBOOK_CATEGORIES.reduce((sum, cat) => sum + cat.guides.length, 0),
-    []
-  );
+  const { totalGuidesCount, totalPromptsCount } = useMemo(() => {
+    let guides = 0;
+    let prompts = 0;
+    for (const cat of PLAYBOOK_CATEGORIES) {
+      guides += cat.guides.length;
+      for (const g of cat.guides) {
+        prompts += g.prompts.length;
+      }
+    }
+    return { totalGuidesCount: guides, totalPromptsCount: prompts };
+  }, []);
 
   return (
     <main className="column-scroll min-w-0 flex-1 overflow-y-auto bg-[#FFFFFF] px-3.5 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7 dark:bg-[#0C0A15]">
       <div className="mx-auto max-w-4xl space-y-6 sm:space-y-7">
         {/* Welcome Header */}
-        <section aria-label="Sambutan Beranda">
-          <p className="text-xs font-bold text-[#7C3AED] dark:text-purple-400">
-            {PLAYBOOK_CATEGORIES.length} Sub-Kategori · {totalGuidesCount} Panduan Playbook AI
+        <section aria-label="Home Welcome">
+          <p className="text-xs font-bold text-[#7C3AED] tabular-nums dark:text-purple-400">
+            {ui.home.kicker(
+              PLAYBOOK_CATEGORIES.length,
+              totalGuidesCount,
+              totalPromptsCount
+            )}
           </p>
           <h1 className="mt-1.5 text-balance text-2xl font-bold tracking-tight text-slate-900 md:text-3xl dark:text-white">
-            Pilih Alur Kerja AI Sesuai Kebutuhanmu
+            {ui.home.heroTitle}
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Temukan panduan multi-tool terstruktur, Master Prompt interaktif siap pakai, dan pratinjau hasil nyata untuk mempercepat pekerjaan harianmu.
+            {ui.home.heroSubtitle}
           </p>
         </section>
 
-        {/* Interactive Role Filter Chips (20 Professions + Show More Toggle) */}
-        <section aria-label="Filter Berdasarkan Profesi" className="space-y-3">
+        {/* Cheat Point GPT Highlight Banner (F03) */}
+        <section aria-label="Cheat Point GPT">
+          <button
+            type="button"
+            data-testid="home-cheat-point-banner"
+            onClick={onOpenCheatPoint}
+            className="group flex w-full flex-col justify-between gap-4 rounded-2xl border border-purple-200/90 bg-gradient-to-br from-[#F4F0FF] via-[#F7F4FF] to-[#EFEAFF] p-5 text-left shadow-[0_12px_30px_-12px_rgba(82,53,150,0.18)] transition-all hover:-translate-y-0.5 hover:border-[#7C3AED]/60 sm:flex-row sm:items-center sm:p-6 dark:border-purple-700/50 dark:bg-gradient-to-br dark:from-[#211A3B] dark:via-[#1D1735] dark:to-[#18132E]"
+          >
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#7C3AED] text-white shadow-sm dark:bg-[#8B5CF6]">
+                <Command className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-bold text-[#7C3AED] ring-1 ring-purple-200/80 dark:bg-[#141026]/80 dark:text-purple-300 dark:ring-purple-700/50">
+                  <Sparkles className="h-3 w-3" aria-hidden="true" />
+                  {ui.home.cheatBannerBadge}
+                </span>
+                <h2 className="mt-1.5 text-base font-bold text-slate-900 dark:text-white">
+                  {ui.home.cheatBannerTitle}
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  {ui.home.cheatBannerDesc}
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-xl bg-[#7C3AED] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-colors group-hover:bg-[#6D28D9] whitespace-nowrap sm:self-center dark:bg-[#8B5CF6]">
+              <span>{ui.home.cheatBannerCta}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+          </button>
+        </section>
+
+        {/* v1.4 Quick-Access Row: Pustaka Praktis + Smart Prompt Anatomy */}
+        <section
+          aria-label="Pustaka Praktis & Smart Prompt"
+          className="grid grid-cols-1 sm:grid-cols-2 gap-3.5"
+        >
+          <button
+            type="button"
+            data-testid="home-pustaka-card"
+            onClick={onOpenPustaka}
+            className="group flex flex-col justify-between gap-3 rounded-2xl border border-purple-200/80 bg-[#FAF8FF] p-4 sm:p-5 text-left shadow-[0_10px_28px_-12px_rgba(82,53,150,0.14)] transition-all hover:-translate-y-0.5 hover:border-[#7C3AED]/60 hover:bg-[#F4F0FF] dark:border-purple-800/45 dark:bg-[#17122B] dark:hover:bg-[#1E173B]"
+          >
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#523596] text-white shadow-xs dark:bg-[#7C3AED]">
+                <BookOpen className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white">
+                  {ui.pustaka.homeCardTitle}
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  {ui.pustaka.homeCardDesc}
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#6D28D9] dark:text-[#C4B5FD]">
+              <span>{ui.pustaka.homeCardCta}</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="home-smart-prompt-card"
+            onClick={onOpenSmartPrompt}
+            className="group flex flex-col justify-between gap-3 rounded-2xl border border-purple-200/80 bg-[#FAF8FF] p-4 sm:p-5 text-left shadow-[0_10px_28px_-12px_rgba(82,53,150,0.14)] transition-all hover:-translate-y-0.5 hover:border-[#7C3AED]/60 hover:bg-[#F4F0FF] dark:border-purple-800/45 dark:bg-[#17122B] dark:hover:bg-[#1E173B]"
+          >
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7C3AED] text-white shadow-xs dark:bg-[#8B5CF6]">
+                <Wand2 className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white">
+                  {ui.smartPrompt.homeCardTitle}
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  {ui.smartPrompt.homeCardDesc}
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#6D28D9] dark:text-[#C4B5FD]">
+              <span>{ui.smartPrompt.homeCardCta}</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </span>
+          </button>
+        </section>
+
+        {/* Interactive Role Filter Chips */}
+        <section aria-label={ui.home.roleFilterLabel} className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
               <SlidersHorizontal
                 className="h-3.5 w-3.5 text-[#7C3AED] dark:text-purple-400"
                 aria-hidden="true"
               />
-              <span>Filter Profesi</span>
+              <span>{ui.home.roleFilterLabel}</span>
             </div>
             <span className="text-xs font-medium text-slate-500 tabular-nums dark:text-slate-400">
-              Menampilkan {filteredCategories.length} dari {PLAYBOOK_CATEGORIES.length} sub-kategori
+              {ui.home.roleShowing(
+                filteredCategories.length,
+                PLAYBOOK_CATEGORIES.length
+              )}
             </span>
           </div>
 
           <div
             role="group"
-            aria-label="Pilih profesi untuk memfilter kategori"
+            aria-label={ui.home.roleFilterLabel}
             className="flex flex-wrap gap-2"
           >
             {visibleRoles.map((role) => {
@@ -155,7 +283,7 @@ export function HomeMasterMenuCenter({
                       : 'border border-purple-100 bg-[#F6F4FF] text-slate-700 hover:border-purple-300 hover:text-[#523596] dark:border-purple-900/50 dark:bg-[#161229] dark:text-slate-300 dark:hover:border-purple-700 dark:hover:text-white'
                   }`}
                 >
-                  {role}
+                  {translateProfession(role, lang)}
                 </button>
               );
             })}
@@ -167,26 +295,37 @@ export function HomeMasterMenuCenter({
                 aria-expanded={showAllRoles}
                 className="rounded-full border border-dashed border-purple-300 bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-bold text-[#7C3AED] transition-colors hover:border-[#7C3AED] hover:bg-[#F6F4FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] whitespace-nowrap shrink-0 dark:border-purple-700/70 dark:bg-[#110D20] dark:text-purple-300 dark:hover:border-purple-400 dark:hover:bg-[#1A1530]"
               >
-                {showAllRoles ? 'Tampilkan Sedikit' : `Lainnya (+${hiddenCount})`}
+                {showAllRoles
+                  ? ui.home.showLess
+                  : ui.home.moreRoles(hiddenCount)}
               </button>
             )}
           </div>
         </section>
 
         {/* Master Menu Sub-Category Grid */}
-        <section aria-label="Daftar Sub-Kategori Playbook">
+        <section aria-label={ui.nav.playbookCategories}>
           <div
             data-testid="master-menu-grid"
             className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3"
           >
-            {filteredCategories.map((category) => {
-              const tone = getToneClasses(category.accentTone);
-              const totalSamples = countSubCategorySamples(category);
+            {filteredCategories.map((rawCategory) => {
+              const category = translateSubCategory(rawCategory, lang);
+              const tone = getToneClasses(rawCategory.accentTone);
+              const totalPrompts = rawCategory.guides.reduce(
+                (sum, g) => sum + g.prompts.length,
+                0
+              );
+              const rawPillar = getPillarById(rawCategory.pillarId);
+              const pillarLabel = rawPillar
+                ? translatePillar(rawPillar, lang).title
+                : '';
+
               return (
                 <button
-                  key={category.id}
+                  key={rawCategory.id}
                   type="button"
-                  onClick={() => onOpenSubCategory(category.id)}
+                  onClick={() => onOpenSubCategory(rawCategory.id)}
                   className={`group flex flex-col justify-between rounded-2xl border p-5 text-left shadow-[0_10px_28px_-12px_rgba(82,53,150,0.14)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-12px_rgba(82,53,150,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] sm:p-6 dark:shadow-[0_10px_28px_-12px_rgba(0,0,0,0.45)] ${tone.cardBg}`}
                 >
                   <div>
@@ -194,15 +333,18 @@ export function HomeMasterMenuCenter({
                       <div
                         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${tone.iconBg}`}
                       >
-                        <CategoryIcon name={category.iconName} className="h-5 w-5" />
+                        <CategoryIcon
+                          name={rawCategory.iconName}
+                          className="h-5 w-5"
+                        />
                       </div>
                       <div className="flex flex-col items-end gap-1">
                         <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                          {getPillarTitle(category.pillarId)}
+                          {pillarLabel}
                         </span>
-                        {category.comingSoon && (
+                        {rawCategory.comingSoon && (
                           <span className="inline-flex items-center rounded-full border border-amber-200/80 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700 whitespace-nowrap dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300">
-                            Segera Hadir
+                            {ui.nav.comingSoon}
                           </span>
                         )}
                       </div>
@@ -218,11 +360,12 @@ export function HomeMasterMenuCenter({
 
                   <div className="mt-5 flex items-center justify-between border-t border-purple-900/5 pt-3.5 dark:border-white/5">
                     <span className="text-xs font-medium text-slate-600 tabular-nums dark:text-slate-300">
-                      {category.comingSoon && category.guides.length === 0
-                        ? 'Materi sedang disiapkan'
-                        : totalSamples > 0
-                          ? `${category.guides.length} panduan · ${totalSamples} sampel`
-                          : `${category.guides.length} panduan aktif`}
+                      {rawCategory.comingSoon && rawCategory.guides.length === 0
+                        ? ui.home.materialInProgress
+                        : ui.home.guidesAndPrompts(
+                            rawCategory.guides.length,
+                            totalPrompts
+                          )}
                     </span>
                     <span
                       aria-hidden="true"
@@ -253,6 +396,9 @@ export function HomeInspectorContent({
   onOpenGuide,
   onOpenUtility,
 }: HomeInspectorProps) {
+  const { lang } = useLanguage();
+  const ui = UI_STRINGS[lang];
+
   const recommendedItems = useMemo(() => {
     return FEATURED_RECOMMENDATIONS.map((rec) => {
       const category = getCategoryById(rec.subCategoryId);
@@ -266,18 +412,21 @@ export function HomeInspectorContent({
     <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-1">
       {/* Rekomendasi Populer Floating Card */}
       <section
-        aria-label="Rekomendasi Populer"
+        aria-label={ui.home.popularTitle}
         className="rounded-2xl border border-purple-100/80 bg-[#FFFFFF] p-5 shadow-[0_12px_32px_-10px_rgba(82,53,150,0.15)] xl:p-6 dark:border-purple-900/40 dark:bg-[#1E1933] dark:shadow-[0_12px_32px_-10px_rgba(0,0,0,0.45)]"
       >
         <div className="flex items-center justify-between gap-2 border-b border-purple-100/80 pb-4 dark:border-purple-900/40">
           <div className="flex items-center gap-2">
-            <Flame className="h-4 w-4 text-[#7C3AED] dark:text-purple-400" aria-hidden="true" />
+            <Flame
+              className="h-4 w-4 text-[#7C3AED] dark:text-purple-400"
+              aria-hidden="true"
+            />
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-              Rekomendasi Populer
+              {ui.home.popularTitle}
             </h2>
           </div>
           <span className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
-            {recommendedItems.length} pilihan
+            {ui.home.popularCount(recommendedItems.length)}
           </span>
         </div>
 
@@ -285,6 +434,8 @@ export function HomeInspectorContent({
           {recommendedItems.map((entry) => {
             if (!entry) return null;
             const { rec, category, guide } = entry;
+            const locSub = translateSubCategory(category, lang);
+            const locGuide = translateGuideSummary(guide, lang);
             return (
               <li key={`${category.id}-${guide.id}`}>
                 <button
@@ -303,10 +454,10 @@ export function HomeInspectorContent({
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="line-clamp-2 text-[13px] font-semibold leading-snug text-slate-900 group-hover:text-[#523596] dark:text-white dark:group-hover:text-purple-200">
-                      {guide.title}
+                      {locGuide.title}
                     </div>
                     <div className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                      <span className="truncate">{category.shortTitle}</span>
+                      <span className="truncate">{locSub.shortTitle}</span>
                       <span aria-hidden="true">·</span>
                       <span className="shrink-0 font-medium text-[#7C3AED] dark:text-purple-300">
                         {rec.tag}
@@ -326,13 +477,16 @@ export function HomeInspectorContent({
 
       {/* Utilitas Cepat Floating Card */}
       <section
-        aria-label="Akses Cepat Utilitas"
+        aria-label={ui.home.utilitiesTitle}
         className="rounded-2xl border border-purple-100/80 bg-[#FFFFFF] p-5 shadow-[0_12px_32px_-10px_rgba(82,53,150,0.15)] xl:p-6 dark:border-purple-900/40 dark:bg-[#1E1933] dark:shadow-[0_12px_32px_-10px_rgba(0,0,0,0.45)]"
       >
         <div className="flex items-center gap-2 border-b border-purple-100/80 pb-4 dark:border-purple-900/40">
-          <Wrench className="h-4 w-4 text-[#7C3AED] dark:text-purple-400" aria-hidden="true" />
+          <Wrench
+            className="h-4 w-4 text-[#7C3AED] dark:text-purple-400"
+            aria-hidden="true"
+          />
           <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-            Utilitas Harian Cepat
+            {ui.home.utilitiesTitle}
           </h2>
         </div>
 
@@ -378,11 +532,14 @@ export function HomeRightInspector({
   collapsed,
   onToggleCollapse,
 }: HomeRightInspectorProps) {
+  const { lang } = useLanguage();
+  const ui = UI_STRINGS[lang];
+
   return (
     <CollapsibleRightPanel
-      ariaLabel="Rekomendasi Populer dan Utilitas Cepat"
-      panelTitle="Sorotan Cepat"
-      collapsedLabel="SOROTAN"
+      ariaLabel={ui.home.quickHighlights}
+      panelTitle={ui.home.quickHighlights}
+      collapsedLabel={ui.home.collapsedHighlights}
       headerIcon={
         <Flame
           className="h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-400"
@@ -394,12 +551,12 @@ export function HomeRightInspector({
       railItems={[
         {
           id: 'popular',
-          label: 'Rekomendasi Populer',
+          label: ui.home.popularTitle,
           icon: <Flame className="h-[17px] w-[17px]" aria-hidden="true" />,
         },
         {
           id: 'utilities',
-          label: 'Utilitas Harian Cepat',
+          label: ui.home.utilitiesTitle,
           icon: <Wrench className="h-[17px] w-[17px]" aria-hidden="true" />,
         },
       ]}

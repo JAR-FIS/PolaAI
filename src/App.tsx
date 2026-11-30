@@ -17,6 +17,7 @@ import {
   UTILITIES,
   getCategoryById,
   getGuideById,
+  getPillarById,
   getPillarTitle,
 } from './data/playbooks';
 import { resolveGuidePromptContext } from './utils/promptParser';
@@ -32,11 +33,13 @@ import type {
   GuideSample,
   PlaybookPillarId,
   ProfessionRole,
+  PustakaSectionId,
+  SmartPromptCategoryId,
   SpecificProfessionRole,
   ToastTone,
   UtilityId,
-  WorkflowMode,
 } from './types/playbook';
+import { getPustakaTutorialById } from './data/pustakaPraktis';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import {
@@ -45,6 +48,9 @@ import {
 } from './components/HomeMasterMenu';
 import { CategoryOverviewView } from './components/CategoryOverviewView';
 import { SubCategoryDirectoryView } from './components/SubCategoryDirectoryView';
+import { CheatPointView } from './components/CheatPointView';
+import { SmartPromptPage } from './components/SmartPromptPage';
+import { PustakaPraktisView } from './components/PustakaPraktisView';
 import {
   WorkspaceBreadcrumb,
   type BreadcrumbSegment,
@@ -59,6 +65,16 @@ import { CaseConverterUtility } from './components/CaseConverterUtility';
 import { DigitalProductsPage } from './components/DigitalProductsPage';
 import { DonationPage } from './components/DonationPage';
 import { Toast } from './components/Toast';
+import { useLanguage } from './i18n/LanguageContext';
+import { UI_STRINGS } from './i18n/uiTranslations';
+import {
+  translateDifficulty,
+  translateEstimatedTime,
+  translateGuideSummary,
+  translatePillar,
+  translateProfession,
+  translateSubCategory,
+} from './i18n/catalogTranslationsEn';
 
 type WorkspaceTab = 'workflow' | 'prompt' | 'cautions';
 
@@ -73,12 +89,6 @@ interface SamplePromptOverride {
   sampleTitle: string;
   template?: string;
 }
-
-const WORKFLOW_MODE_LABELS: Record<WorkflowMode, string> = {
-  'multi-role': 'Multi-Role',
-  'multi-tool': 'Multi-Tool',
-  'single-agent': 'Single-Agent',
-};
 
 function getInitialDarkTheme(): boolean {
   if (typeof window === 'undefined') return false;
@@ -137,6 +147,8 @@ function getInitialCompletedSteps(): Record<string, number[]> {
 }
 
 export default function App() {
+  const { lang } = useLanguage();
+  const ui = UI_STRINGS[lang];
   const initialParsed = useMemo(() => getInitialParsedHash(), []);
 
   const [isDark, setIsDark] = useState<boolean>(getInitialDarkTheme);
@@ -157,14 +169,28 @@ export default function App() {
   >({});
   const [selectedPromptByGuide, setSelectedPromptByGuide] = useState<
     Record<string, string>
-  >({});
+  >(() => {
+    if (
+      initialParsed.route.view === 'guide' &&
+      initialParsed.route.promptId
+    ) {
+      return {
+        [initialParsed.route.guideId]: initialParsed.route.promptId,
+      };
+    }
+    return {};
+  });
   const [samplePromptOverride, setSamplePromptOverride] =
     useState<SamplePromptOverride | null>(null);
 
   const [completedStepsByKey, setCompletedStepsByKey] = useState<
     Record<string, number[]>
   >(getInitialCompletedSteps);
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('workflow');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>(() =>
+    initialParsed.route.view === 'guide' && initialParsed.route.promptId
+      ? 'prompt'
+      : 'workflow'
+  );
   const [promptVarsByKey, setPromptVarsByKey] = useState<
     Record<string, Record<string, string>>
   >({});
@@ -256,8 +282,22 @@ export default function App() {
       }
 
       setRoute(parsed);
+      if (parsed.view === 'guide') {
+        if (parsed.promptId) {
+          setSelectedPromptByGuide((prev) => ({
+            ...prev,
+            [parsed.guideId]: parsed.promptId!,
+          }));
+          setActiveTab('prompt');
+        } else {
+          setActiveTab('workflow');
+        }
+      }
       if (
         parsed.view === 'home' ||
+        parsed.view === 'cheat-point' ||
+        parsed.view === 'smart-prompt' ||
+        parsed.view === 'pustaka' ||
         parsed.view === 'utility' ||
         parsed.view === 'digital-products' ||
         parsed.view === 'donation'
@@ -329,9 +369,10 @@ export default function App() {
     return resolveGuidePromptContext(
       activeGuide,
       selectedPromptByGuide[activeGuide.id],
-      selectedPathwayByGuide[activeGuide.id]
+      selectedPathwayByGuide[activeGuide.id],
+      lang
     );
-  }, [activeGuide, selectedPromptByGuide, selectedPathwayByGuide]);
+  }, [activeGuide, selectedPromptByGuide, selectedPathwayByGuide, lang]);
 
   const activeUtility = useMemo(() => {
     if (route.view !== 'utility') return null;
@@ -441,6 +482,10 @@ export default function App() {
         sampleId && guide.samples.some((s) => s.id === sampleId)
           ? sampleId
           : undefined;
+      const validPromptId =
+        promptId && guide.prompts.some((p) => p.id === promptId)
+          ? promptId
+          : undefined;
 
       if (!preserveProfession) {
         setBreadcrumbProfession(null);
@@ -450,18 +495,59 @@ export default function App() {
         subCategoryId: cat.id,
         guideId: guide.id,
         ...(validSampleId ? { sampleId: validSampleId } : {}),
+        ...(validPromptId ? { promptId: validPromptId } : {}),
       });
 
-      if (promptId && guide.prompts.some((p) => p.id === promptId)) {
+      if (validPromptId) {
         setSelectedPromptByGuide((prev) => ({
           ...prev,
-          [guide.id]: promptId,
+          [guide.id]: validPromptId,
         }));
         setActiveTab('prompt');
       } else {
         setActiveTab('workflow');
       }
 
+      setSamplePromptOverride(null);
+      setMobileMenuOpen(false);
+      setCopiedRecently(false);
+      setLinkCopied(false);
+    },
+    []
+  );
+
+  const handleOpenCheatPoint = useCallback(() => {
+    setBreadcrumbProfession(null);
+    setRoute({ view: 'cheat-point' });
+    setSamplePromptOverride(null);
+    setMobileMenuOpen(false);
+    setCopiedRecently(false);
+    setLinkCopied(false);
+  }, []);
+
+  const handleOpenSmartPrompt = useCallback(
+    (presetCategory?: SmartPromptCategoryId) => {
+      setBreadcrumbProfession(null);
+      setRoute({
+        view: 'smart-prompt',
+        ...(presetCategory ? { presetCategory } : {}),
+      });
+      setSamplePromptOverride(null);
+      setMobileMenuOpen(false);
+      setCopiedRecently(false);
+      setLinkCopied(false);
+    },
+    []
+  );
+
+  const handleOpenPustaka = useCallback(
+    (section: PustakaSectionId = 'tutorial', tutorialId?: string) => {
+      setBreadcrumbProfession(null);
+      setRoute({
+        view: 'pustaka',
+        section,
+        ...(section === 'tutorial' && tutorialId ? { tutorialId } : {}),
+      });
       setSamplePromptOverride(null);
       setMobileMenuOpen(false);
       setCopiedRecently(false);
@@ -531,15 +617,42 @@ export default function App() {
         ...prev,
         [activeGuide.id]: promptId,
       }));
+      if (route.view === 'guide') {
+        const chosen = activeGuide.prompts.find((p) => p.id === promptId);
+        const nextRoute: AppRoute = {
+          view: 'guide',
+          subCategoryId: route.subCategoryId,
+          guideId: route.guideId,
+          ...(route.sampleId ? { sampleId: route.sampleId } : {}),
+          ...(chosen && chosen.kind !== 'kickoff' ? { promptId } : {}),
+        };
+        setRoute(nextRoute);
+      }
       setSamplePromptOverride(null);
       setCopiedRecently(false);
     },
-    [activeGuide]
+    [activeGuide, route]
   );
 
   const handleSelectSearchResult = useCallback(
     (result: GlobalSearchResult) => {
       setBreadcrumbProfession(null);
+      if (result.type === 'smart-prompt') {
+        handleOpenSmartPrompt(result.smartCategory);
+        return;
+      }
+      if (result.type === 'tutorial') {
+        handleOpenPustaka('tutorial', result.tutorialId);
+        return;
+      }
+      if (result.type === 'repository') {
+        handleOpenPustaka('repo');
+        return;
+      }
+      if (result.type === 'skill') {
+        handleOpenPustaka('skills');
+        return;
+      }
       if (result.type === 'utility' && result.utilityId) {
         handleOpenUtility(result.utilityId);
         return;
@@ -558,7 +671,13 @@ export default function App() {
         );
       }
     },
-    [handleOpenGuide, handleOpenSubCategoryDirect, handleOpenUtility]
+    [
+      handleOpenGuide,
+      handleOpenPustaka,
+      handleOpenSmartPrompt,
+      handleOpenSubCategoryDirect,
+      handleOpenUtility,
+    ]
   );
 
   const handleCopyShareLink = useCallback(async () => {
@@ -597,34 +716,78 @@ export default function App() {
 
     if (copied) {
       setLinkCopied(true);
-      showToast('Link langsung panduan berhasil disalin');
+      showToast(ui.guide.linkCopiedToast);
       if (linkCopyTimerRef.current)
         window.clearTimeout(linkCopyTimerRef.current);
       linkCopyTimerRef.current = window.setTimeout(() => {
         setLinkCopied(false);
       }, 2000);
     } else {
-      showToast('Salin link langsung dari bilah alamat browser');
+      showToast(ui.guide.linkManualToast);
     }
-  }, [route, showToast]);
+  }, [route, showToast, ui.guide.linkCopiedToast, ui.guide.linkManualToast]);
 
   // Build contextual clickable breadcrumb segments for the Center Workspace
   const breadcrumbSegments = useMemo<BreadcrumbSegment[]>(() => {
     if (route.view === 'home') return [];
 
+    const resolvePillarLabel = (pillarId: PlaybookPillarId) => {
+      const pillar = getPillarById(pillarId);
+      return pillar ? translatePillar(pillar, lang).title : getPillarTitle(pillarId);
+    };
+
     const segments: BreadcrumbSegment[] = [
       {
         id: 'home',
-        label: 'Beranda',
+        label: ui.nav.home,
         isHome: true,
         onClick: () => handleGoHome(true),
       },
     ];
 
+    if (route.view === 'cheat-point') {
+      segments.push({
+        id: 'cheat-point',
+        label: ui.nav.cheatPoint,
+      });
+      return segments;
+    }
+
+    if (route.view === 'smart-prompt') {
+      segments.push({
+        id: 'smart-prompt',
+        label: ui.nav.smartPrompt,
+      });
+      return segments;
+    }
+
+    if (route.view === 'pustaka') {
+      const matchedTut = route.tutorialId
+        ? getPustakaTutorialById(route.tutorialId)
+        : undefined;
+      if (matchedTut) {
+        segments.push({
+          id: 'pustaka',
+          label: ui.nav.pustakaPraktis,
+          onClick: () => handleOpenPustaka('tutorial'),
+        });
+        segments.push({
+          id: `pustaka-tut-${matchedTut.id}`,
+          label: matchedTut.title[lang],
+        });
+      } else {
+        segments.push({
+          id: 'pustaka',
+          label: ui.nav.pustakaPraktis,
+        });
+      }
+      return segments;
+    }
+
     if (route.view === 'digital-products') {
       segments.push({
         id: 'digital-products',
-        label: 'Produk Digital',
+        label: ui.nav.digitalProducts,
       });
       return segments;
     }
@@ -632,7 +795,7 @@ export default function App() {
     if (route.view === 'donation') {
       segments.push({
         id: 'donation',
-        label: 'Dukung PolaAI',
+        label: ui.nav.supportPolaAi,
       });
       return segments;
     }
@@ -648,7 +811,7 @@ export default function App() {
     if (breadcrumbProfession) {
       segments.push({
         id: `profession-${breadcrumbProfession}`,
-        label: breadcrumbProfession,
+        label: translateProfession(breadcrumbProfession, lang),
         isProfession: true,
         onClick: () => handleReturnToProfession(breadcrumbProfession),
       });
@@ -657,38 +820,41 @@ export default function App() {
     if (route.view === 'category') {
       segments.push({
         id: `pillar-${route.pillarId}`,
-        label: getPillarTitle(route.pillarId),
+        label: resolvePillarLabel(route.pillarId),
       });
       return segments;
     }
 
     if (route.view === 'subcategory' && activeSubCategory) {
+      const subLabel = translateSubCategory(activeSubCategory, lang).title;
       segments.push({
         id: `pillar-${activeSubCategory.pillarId}`,
-        label: getPillarTitle(activeSubCategory.pillarId),
+        label: resolvePillarLabel(activeSubCategory.pillarId),
         onClick: () => handleOpenPillar(activeSubCategory.pillarId),
       });
       segments.push({
         id: `sub-${activeSubCategory.id}`,
-        label: activeSubCategory.title,
+        label: subLabel,
       });
       return segments;
     }
 
     if (route.view === 'guide' && activeSubCategory && activeGuide) {
+      const subLabel = translateSubCategory(activeSubCategory, lang).title;
+      const guideLabel = translateGuideSummary(activeGuide, lang).title;
       segments.push({
         id: `pillar-${activeSubCategory.pillarId}`,
-        label: getPillarTitle(activeSubCategory.pillarId),
+        label: resolvePillarLabel(activeSubCategory.pillarId),
         onClick: () => handleOpenPillar(activeSubCategory.pillarId),
       });
       segments.push({
         id: `sub-${activeSubCategory.id}`,
-        label: activeSubCategory.title,
+        label: subLabel,
         onClick: () => handleOpenSubCategoryDirect(activeSubCategory.id, true),
       });
       segments.push({
         id: `guide-${activeGuide.id}`,
-        label: activeGuide.title,
+        label: guideLabel,
       });
       return segments;
     }
@@ -696,11 +862,19 @@ export default function App() {
     return segments;
   }, [
     route,
+    lang,
+    ui.nav.home,
+    ui.nav.cheatPoint,
+    ui.nav.smartPrompt,
+    ui.nav.pustakaPraktis,
+    ui.nav.digitalProducts,
+    ui.nav.supportPolaAi,
     activeUtility,
     breadcrumbProfession,
     activeSubCategory,
     activeGuide,
     handleGoHome,
+    handleOpenPustaka,
     handleReturnToProfession,
     handleOpenPillar,
     handleOpenSubCategoryDirect,
@@ -747,7 +921,7 @@ export default function App() {
       ...prev,
       [workflowProgressKey]: [],
     }));
-    showToast('Progres praktik direset ke awal');
+    showToast(ui.toasts.progressReset);
   };
 
   const handleChangeVariable = (name: string, value: string) => {
@@ -767,7 +941,7 @@ export default function App() {
       ...prev,
       [promptScopeKey]: { ...resolvedWorkflow.defaultVariables },
     }));
-    showToast('Contoh variabel berhasil diisi');
+    showToast(ui.toasts.exampleFilled);
   };
 
   const handleResetVariables = () => {
@@ -777,7 +951,7 @@ export default function App() {
       [promptScopeKey]: {},
     }));
     setSamplePromptOverride(null);
-    showToast('Semua variabel dikosongkan kembali');
+    showToast(ui.toasts.variablesReset);
   };
 
   // Explicit opt-in handler when user intentionally clicks "Gunakan Prompt Contoh" on a Sample
@@ -811,9 +985,9 @@ export default function App() {
         }));
       }
       setActiveTab('prompt');
-      showToast(`Prompt contoh "${sample.title}" diterapkan`);
+      showToast(ui.toasts.sampleApplied(sample.title));
     },
-    [activeGuide, resolvedWorkflow, showToast]
+    [activeGuide, resolvedWorkflow, showToast, ui.toasts]
   );
 
   const handleClearSampleOverride = useCallback(() => {
@@ -823,8 +997,8 @@ export default function App() {
       ...prev,
       [promptScopeKey]: {},
     }));
-    showToast('Kembali ke Kickoff Utama netral');
-  }, [promptScopeKey, showToast]);
+    showToast(ui.toasts.backToNeutral);
+  }, [promptScopeKey, showToast, ui.toasts.backToNeutral]);
 
   const sidebarActiveSubCategoryId: CategoryId | null =
     route.view === 'subcategory' || route.view === 'guide'
@@ -842,11 +1016,17 @@ export default function App() {
       {/* Zone 1: Collapsible Royal Purple Left Sidebar (276px Expanded / 76px Mini-Rail) */}
       <Sidebar
         isHomeActive={route.view === 'home'}
+        isCheatPointActive={route.view === 'cheat-point'}
+        isSmartPromptActive={route.view === 'smart-prompt'}
+        isPustakaActive={route.view === 'pustaka'}
         isDigitalProductsActive={route.view === 'digital-products'}
         isDonationActive={route.view === 'donation'}
         activeSubCategoryId={sidebarActiveSubCategoryId}
         activePillarId={sidebarActivePillarId}
         onSelectHome={() => handleGoHome(true)}
+        onSelectCheatPoint={handleOpenCheatPoint}
+        onSelectSmartPrompt={() => handleOpenSmartPrompt()}
+        onSelectPustaka={() => handleOpenPustaka('tutorial')}
         onSelectSubCategory={(subId) =>
           handleOpenSubCategoryDirect(subId, false)
         }
@@ -879,6 +1059,90 @@ export default function App() {
                 selectedRole={selectedRole}
                 onSelectRole={setSelectedRole}
                 onOpenSubCategory={handleOpenSubCategoryFromHome}
+                onOpenGuide={(subId, guideId, sampleId) =>
+                  handleOpenGuide(subId, guideId, sampleId, false)
+                }
+                onOpenCheatPoint={handleOpenCheatPoint}
+                onOpenSmartPrompt={() => handleOpenSmartPrompt()}
+                onOpenPustaka={() => handleOpenPustaka('tutorial')}
+                onOpenUtility={handleOpenUtility}
+              />
+              <HomeRightInspector
+                onOpenGuide={(subId, guideId, sampleId) =>
+                  handleOpenGuide(subId, guideId, sampleId, false)
+                }
+                onOpenUtility={handleOpenUtility}
+                collapsed={rightPanelCollapsed}
+                onToggleCollapse={() =>
+                  setRightPanelCollapsed((prev) => !prev)
+                }
+              />
+            </>
+          ) : route.view === 'smart-prompt' ? (
+            <>
+              <main className="column-scroll min-w-0 flex-1 overflow-y-auto bg-[#FFFFFF] px-3.5 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7 dark:bg-[#0C0A15]">
+                <div className="mx-auto max-w-4xl space-y-5">
+                  <WorkspaceBreadcrumb segments={breadcrumbSegments} />
+                  <SmartPromptPage
+                    presetCategory={route.presetCategory}
+                    lang={lang}
+                    onShowToast={showToast}
+                    onOpenPustaka={handleOpenPustaka}
+                  />
+                </div>
+              </main>
+              <HomeRightInspector
+                onOpenGuide={(subId, guideId, sampleId) =>
+                  handleOpenGuide(subId, guideId, sampleId, false)
+                }
+                onOpenUtility={handleOpenUtility}
+                collapsed={rightPanelCollapsed}
+                onToggleCollapse={() =>
+                  setRightPanelCollapsed((prev) => !prev)
+                }
+              />
+            </>
+          ) : route.view === 'pustaka' ? (
+            <>
+              <main className="column-scroll min-w-0 flex-1 overflow-y-auto bg-[#FFFFFF] px-3.5 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7 dark:bg-[#0C0A15]">
+                <div className="mx-auto max-w-4xl space-y-5">
+                  <WorkspaceBreadcrumb segments={breadcrumbSegments} />
+                  <PustakaPraktisView
+                    activeSection={route.section ?? 'tutorial'}
+                    activeTutorialId={route.tutorialId}
+                    lang={lang}
+                    onChangeSection={handleOpenPustaka}
+                    onOpenCheatPoint={handleOpenCheatPoint}
+                    onOpenSmartPrompt={handleOpenSmartPrompt}
+                    onSelectPillar={handleOpenPillar}
+                    onSelectSubCategory={(subId) =>
+                      handleOpenSubCategoryDirect(subId, false)
+                    }
+                    onSelectGuide={(subId, guideId) =>
+                      handleOpenGuide(subId, guideId, undefined, false)
+                    }
+                    onShowToast={showToast}
+                  />
+                </div>
+              </main>
+              <HomeRightInspector
+                onOpenGuide={(subId, guideId, sampleId) =>
+                  handleOpenGuide(subId, guideId, sampleId, false)
+                }
+                onOpenUtility={handleOpenUtility}
+                collapsed={rightPanelCollapsed}
+                onToggleCollapse={() =>
+                  setRightPanelCollapsed((prev) => !prev)
+                }
+              />
+            </>
+          ) : route.view === 'cheat-point' ? (
+            <>
+              <CheatPointView
+                breadcrumbSegments={breadcrumbSegments}
+                onOpenPrompt={(subId, guideId, promptId) =>
+                  handleOpenGuide(subId, guideId, undefined, false, promptId)
+                }
                 onOpenGuide={(subId, guideId, sampleId) =>
                   handleOpenGuide(subId, guideId, sampleId, false)
                 }
@@ -955,8 +1219,8 @@ export default function App() {
               <SubCategoryDirectoryView
                 subCategory={activeSubCategory}
                 breadcrumbSegments={breadcrumbSegments}
-                onOpenGuide={(subId, guideId, sampleId) =>
-                  handleOpenGuide(subId, guideId, sampleId, true)
+                onOpenGuide={(subId, guideId, sampleId, promptId) =>
+                  handleOpenGuide(subId, guideId, sampleId, true, promptId)
                 }
                 onOpenUtility={handleOpenUtility}
                 onGoHome={() => handleGoHome(true)}
@@ -1031,7 +1295,7 @@ export default function App() {
                             className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4"
                             aria-hidden="true"
                           />
-                          <span>Panduan &amp; Alur Kerja</span>
+                          <span>{ui.guide.tabWorkflow}</span>
                         </button>
 
                         <button
@@ -1051,7 +1315,7 @@ export default function App() {
                             className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4"
                             aria-hidden="true"
                           />
-                          <span>Master Prompt Builder</span>
+                          <span>{ui.guide.tabPrompt}</span>
                         </button>
 
                         <button
@@ -1071,7 +1335,7 @@ export default function App() {
                             className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4"
                             aria-hidden="true"
                           />
-                          <span>Perlu Diperhatikan</span>
+                          <span>{ui.guide.tabCautions}</span>
                         </button>
                       </div>
                     </section>
@@ -1087,128 +1351,139 @@ export default function App() {
                     />
 
                     {/* Playbook Header Card */}
-                    <section
-                      aria-label="Ringkasan Panduan Aktif"
-                      className="rounded-2xl border border-purple-100/80 bg-[#FFFFFF] p-4 shadow-[0_12px_32px_-10px_rgba(82,53,150,0.15)] sm:p-6 lg:p-7 dark:border-purple-900/40 dark:bg-[#161229] dark:shadow-[0_12px_32px_-10px_rgba(0,0,0,0.45)]"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2.5">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                          <span className="inline-flex items-center gap-1 font-bold text-[#7C3AED] dark:text-purple-300">
-                            <Signal className="h-3.5 w-3.5" aria-hidden="true" />
-                            Tingkat {activeGuide.difficulty}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span className="inline-flex items-center gap-1 tabular-nums">
-                            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                            Estimasi {activeGuide.estimatedTime}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span className="inline-flex items-center gap-1 font-semibold text-[#523596] dark:text-purple-300">
-                            <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-                            {
-                              WORKFLOW_MODE_LABELS[
-                                activeGuide.workflowMode ?? 'single-agent'
-                              ]
-                            }
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span className="inline-flex items-center gap-1 tabular-nums">
-                            <Layers
-                              className="h-3.5 w-3.5 text-[#7C3AED] dark:text-purple-400"
-                              aria-hidden="true"
-                            />
-                            {activeGuide.samples.length > 0
-                              ? `${activeGuide.samples.length} sampel`
-                              : `${resolvedWorkflow.prompts.length} prompt`}
-                          </span>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={handleCopyShareLink}
-                          aria-label="Salin link langsung panduan"
-                          className="inline-flex items-center gap-1.5 rounded-full border border-purple-100 bg-[#F6F4FF] px-3 py-1 text-[11px] font-semibold text-[#523596] transition-all hover:border-purple-300 hover:bg-purple-100/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] whitespace-nowrap shrink-0 dark:border-purple-800/50 dark:bg-[#1E1933] dark:text-purple-200 dark:hover:border-purple-500 dark:hover:bg-[#261E45]"
+                    {(() => {
+                      const guideCopy = translateGuideSummary(activeGuide, lang);
+                      const modeKey = activeGuide.workflowMode ?? 'single-agent';
+                      return (
+                        <section
+                          aria-label="Ringkasan Panduan Aktif"
+                          className="rounded-2xl border border-purple-200/80 bg-gradient-to-br from-[#F4F0FF] via-[#F7F4FF] to-[#EFEAFF] p-4 shadow-[0_12px_32px_-12px_rgba(82,53,150,0.16)] sm:p-6 lg:p-7 dark:border-purple-700/45 dark:bg-gradient-to-br dark:from-[#211A3B] dark:via-[#1D1735] dark:to-[#18132E] dark:shadow-[0_12px_32px_-10px_rgba(0,0,0,0.5)]"
                         >
-                          {linkCopied ? (
-                            <>
-                              <Check
-                                className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
-                                aria-hidden="true"
-                              />
-                              <span>Link Disalin</span>
-                            </>
-                          ) : (
-                            <>
-                              <Link2
-                                className="h-3.5 w-3.5 text-[#7C3AED] dark:text-purple-300"
-                                aria-hidden="true"
-                              />
-                              <span>Salin Link</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-
-                      <h1 className="mt-3 text-balance text-xl font-bold tracking-tight text-slate-900 sm:text-2xl md:text-3xl dark:text-white">
-                        {activeGuide.title}
-                      </h1>
-
-                      <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                        {activeGuide.description}
-                      </p>
-
-                      {/* Active Sample Context Strip (only when guide has visual samples) */}
-                      {activeSample && (
-                        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-purple-100/80 bg-[#F6F4FF]/70 px-3 py-2 text-xs dark:border-purple-900/40 dark:bg-[#1E1933]/80">
-                          <span className="font-bold text-[#7C3AED] dark:text-purple-300">
-                            Pratinjau Sampel:
-                          </span>
-                          <span className="font-semibold text-slate-800 dark:text-slate-100">
-                            {activeSample.title}
-                          </span>
-                          {activeSample.subtitle && (
-                            <span className="hidden text-slate-500 sm:inline dark:text-slate-400">
-                              — {activeSample.subtitle}
-                            </span>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Dynamic Tool Stack Flow (syncs with active Pathway) */}
-                      <div className="mt-5 border-t border-purple-100/80 pt-4 sm:pt-5 dark:border-white/10">
-                        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
-                          <span>Alur Tool &amp; Peran</span>
-                          {resolvedWorkflow.activePathway && (
-                            <span className="text-[11px] font-semibold text-[#7C3AED] dark:text-purple-300">
-                              {resolvedWorkflow.activePathway.label}
-                            </span>
-                          )}
-                        </div>
-                        <div
-                          data-testid="tool-stack-flow"
-                          aria-label="Alur kombinasi tool AI"
-                          className="flex flex-wrap items-center gap-2"
-                        >
-                          {resolvedWorkflow.toolStack.map((tool, index) => (
-                            <div
-                              key={`${tool}-${index}`}
-                              className="flex max-w-full items-center gap-1.5 sm:gap-2"
-                            >
-                              <span className="max-w-full break-words rounded-xl border border-purple-100 bg-[#F6F4FF] px-2.5 py-1.5 text-xs font-semibold text-[#523596] sm:px-3 dark:border-purple-900/50 dark:bg-[#1E1933] dark:text-purple-200">
-                                {tool}
+                          <div className="flex flex-wrap items-center justify-between gap-2.5">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
+                              <span className="inline-flex items-center gap-1 font-bold text-[#7C3AED] dark:text-purple-300">
+                                <Signal className="h-3.5 w-3.5" aria-hidden="true" />
+                                {ui.guide.difficultyPrefix}{' '}
+                                {translateDifficulty(activeGuide.difficulty, lang)}
                               </span>
-                              {index <
-                                resolvedWorkflow.toolStack.length - 1 && (
-                                <ArrowRight
-                                  className="h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-400"
+                              <span aria-hidden="true">·</span>
+                              <span className="inline-flex items-center gap-1 tabular-nums">
+                                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                                {ui.guide.estimatePrefix}{' '}
+                                {translateEstimatedTime(
+                                  activeGuide.estimatedTime,
+                                  lang
+                                )}
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span className="inline-flex items-center gap-1 font-semibold text-[#523596] dark:text-purple-200">
+                                <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                                {ui.workflowModes[modeKey].short}
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span className="inline-flex items-center gap-1 tabular-nums">
+                                <Layers
+                                  className="h-3.5 w-3.5 text-[#7C3AED] dark:text-purple-300"
                                   aria-hidden="true"
                                 />
+                                {activeGuide.samples.length > 0
+                                  ? ui.guide.samplesCount(
+                                      activeGuide.samples.length
+                                    )
+                                  : ui.guide.promptsCount(
+                                      resolvedWorkflow.prompts.length
+                                    )}
+                              </span>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={handleCopyShareLink}
+                              aria-label={ui.guide.copyLink}
+                              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-purple-200/80 bg-white/95 px-3 py-1 text-[11px] font-semibold text-[#523596] shadow-xs transition-all hover:border-purple-300 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] dark:border-purple-700/50 dark:bg-[#141026]/85 dark:text-purple-200 dark:hover:border-purple-500 dark:hover:bg-[#1E1838]"
+                            >
+                              {linkCopied ? (
+                                <>
+                                  <Check
+                                    className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
+                                    aria-hidden="true"
+                                  />
+                                  <span>{ui.guide.linkCopied}</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Link2
+                                    className="h-3.5 w-3.5 text-[#7C3AED] dark:text-purple-300"
+                                    aria-hidden="true"
+                                  />
+                                  <span>{ui.guide.copyLink}</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+
+                          <h1 className="mt-3 text-balance text-xl font-bold tracking-tight text-slate-900 sm:text-2xl md:text-3xl dark:text-white">
+                            {guideCopy.title}
+                          </h1>
+
+                          <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                            {guideCopy.description}
+                          </p>
+
+                          {/* Active Sample Context Strip (only when guide has visual samples) */}
+                          {activeSample && (
+                            <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-purple-200/75 bg-white/85 px-3 py-2 text-xs shadow-xs dark:border-purple-700/45 dark:bg-[#141026]/80">
+                              <span className="font-bold text-[#7C3AED] dark:text-purple-300">
+                                {ui.guide.samplePreviewLabel}
+                              </span>
+                              <span className="font-semibold text-slate-800 dark:text-slate-100">
+                                {activeSample.title}
+                              </span>
+                              {activeSample.subtitle && (
+                                <span className="hidden text-slate-500 sm:inline dark:text-slate-400">
+                                  — {activeSample.subtitle}
+                                </span>
                               )}
                             </div>
-                          ))}
-                        </div>
-                      </div>
-                    </section>
+                          )}
+
+                          {/* Dynamic Tool Stack Flow (syncs with active Pathway) */}
+                          <div className="mt-5 border-t border-purple-200/75 pt-4 sm:pt-5 dark:border-purple-700/35">
+                            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
+                              <span>{ui.guide.toolFlowHeading}</span>
+                              {resolvedWorkflow.activePathway && (
+                                <span className="text-[11px] font-semibold text-[#7C3AED] dark:text-purple-300">
+                                  {resolvedWorkflow.activePathway.label}
+                                </span>
+                              )}
+                            </div>
+                            <div
+                              data-testid="tool-stack-flow"
+                              aria-label={ui.guide.toolFlowHeading}
+                              className="flex flex-wrap items-center gap-2"
+                            >
+                              {resolvedWorkflow.toolStack.map((tool, index) => (
+                                <div
+                                  key={`${tool}-${index}`}
+                                  className="flex max-w-full items-center gap-1.5 sm:gap-2"
+                                >
+                                  <span className="max-w-full break-words rounded-xl border border-purple-200/75 bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-[#523596] shadow-xs sm:px-3 dark:border-purple-700/45 dark:bg-[#141026]/80 dark:text-purple-200">
+                                    {tool}
+                                  </span>
+                                  {index <
+                                    resolvedWorkflow.toolStack.length - 1 && (
+                                    <ArrowRight
+                                      className="h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300"
+                                      aria-hidden="true"
+                                    />
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </section>
+                      );
+                    })()}
 
                     {/* Active Tab Panel */}
                     {activeTab === 'workflow' ? (
@@ -1219,6 +1494,7 @@ export default function App() {
                       >
                         <WorkflowTab
                           workflowKey={workflowProgressKey}
+                          workflowMode={activeGuide.workflowMode}
                           steps={resolvedWorkflow.workflowSteps}
                           completedSteps={activeCompletedSteps}
                           onToggleStepComplete={handleToggleStepComplete}
@@ -1226,6 +1502,7 @@ export default function App() {
                           pathways={activeGuide.pathways}
                           activePathwayId={resolvedWorkflow.activePathway?.id}
                           onSelectPathway={handleSelectPathway}
+                          onOpenPromptBuilder={() => setActiveTab('prompt')}
                         />
                       </div>
                     ) : activeTab === 'prompt' ? (
@@ -1236,6 +1513,7 @@ export default function App() {
                       >
                         <PromptBuilderTab
                           key={activeGuide.id}
+                          subCategoryId={activeSubCategory.id}
                           prompts={resolvedWorkflow.prompts}
                           activePrompt={resolvedWorkflow.activePrompt}
                           onSelectPrompt={handleSelectPrompt}
@@ -1270,7 +1548,9 @@ export default function App() {
                         aria-labelledby="tab-cautions"
                       >
                         <CautionsTab
-                          guideTitle={activeGuide.title}
+                          guideTitle={
+                            translateGuideSummary(activeGuide, lang).title
+                          }
                           cautions={activeGuide.cautions}
                         />
                       </div>

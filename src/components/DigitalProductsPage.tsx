@@ -4,6 +4,8 @@ import {
   WorkspaceBreadcrumb,
   type BreadcrumbSegment,
 } from './WorkspaceBreadcrumb';
+import { useLanguage } from '../i18n/LanguageContext';
+import { UI_STRINGS } from '../i18n/uiTranslations';
 
 interface DigitalProductsPageProps {
   breadcrumbSegments: BreadcrumbSegment[];
@@ -12,6 +14,8 @@ interface DigitalProductsPageProps {
 export function DigitalProductsPage({
   breadcrumbSegments,
 }: DigitalProductsPageProps) {
+  const { lang } = useLanguage();
+  const ui = UI_STRINGS[lang];
   const config = DIGITAL_PRODUCTS_CONFIG;
 
   return (
@@ -20,22 +24,25 @@ export function DigitalProductsPage({
         <WorkspaceBreadcrumb segments={breadcrumbSegments} />
 
         <section
-          aria-label="Produk Digital Gratis PolaAI"
+          aria-label={ui.nav.digitalProducts}
           className="rounded-2xl border border-purple-100/80 bg-[#FFFFFF] p-5 shadow-[0_12px_32px_-10px_rgba(82,53,150,0.15)] sm:p-8 dark:border-purple-900/40 dark:bg-[#161229] dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.45)]"
         >
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:border-emerald-700/40 dark:bg-emerald-500/15 dark:text-emerald-300">
               <Gift className="h-3.5 w-3.5" aria-hidden="true" />
-              {config.badgeText}
+              {lang === 'id' ? config.badgeText : ui.digitalProducts.badge}
             </span>
           </div>
 
-          <h1 className="mt-4 text-balance text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-            {config.heading}
+          <h1
+            data-testid="digital-products-heading"
+            className="mt-4 text-balance text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white"
+          >
+            {lang === 'id' ? config.heading : ui.digitalProducts.heading}
           </h1>
 
           <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
-            {config.description}
+            {lang === 'id' ? config.description : ui.digitalProducts.description}
           </p>
 
           <div className="mt-6 rounded-2xl border border-purple-100 bg-[#F6F4FF] p-5 sm:p-6 dark:border-purple-900/40 dark:bg-[#1E1933]">
@@ -46,10 +53,10 @@ export function DigitalProductsPage({
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-slate-900 dark:text-white">
-                    Folder Koleksi Gratis di {config.externalPlatformName}
+                    {ui.digitalProducts.folderTitle}
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                    Akses gratis tanpa perlu registrasi akun di PolaAI.
+                    {ui.digitalProducts.folderSubtitle}
                   </p>
                 </div>
               </div>
@@ -60,7 +67,9 @@ export function DigitalProductsPage({
                 rel="noopener noreferrer"
                 className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-3 text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(124,58,237,0.55)] transition-all hover:bg-[#6D28D9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED]"
               >
-                <span>{config.ctaLabel}</span>
+                <span>
+                  {lang === 'id' ? config.ctaLabel : ui.digitalProducts.ctaLabel}
+                </span>
                 <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
             </div>
@@ -70,7 +79,9 @@ export function DigitalProductsPage({
                 className="mt-0.5 h-4 w-4 shrink-0 text-[#7C3AED] dark:text-purple-300"
                 aria-hidden="true"
               />
-              <p className="leading-relaxed">{config.externalNotice}</p>
+              <p className="leading-relaxed">
+                {lang === 'id' ? config.externalNotice : ui.digitalProducts.notice}
+              </p>
             </div>
           </div>
 

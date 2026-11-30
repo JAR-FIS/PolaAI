@@ -14,6 +14,8 @@ import {
   WorkspaceBreadcrumb,
   type BreadcrumbSegment,
 } from './WorkspaceBreadcrumb';
+import { useLanguage } from '../i18n/LanguageContext';
+import { UI_STRINGS } from '../i18n/uiTranslations';
 
 const SAMPLE_TEXT_ID =
   'Selamat datang di PolaAI. Gunakan alat Text-to-Speech ini untuk mendengarkan tempo baca naskah video promosi, narasi presentasi, atau materi ajar secara langsung di browser Anda.';
@@ -36,6 +38,8 @@ export function TtsUtility({
   rightPanelCollapsed,
   onToggleRightPanel,
 }: TtsUtilityProps) {
+  const { lang } = useLanguage();
+  const ui = UI_STRINGS[lang];
   const [text, setText] = useState(SAMPLE_TEXT_ID);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoiceURI, setSelectedVoiceURI] = useState('');
@@ -72,10 +76,10 @@ export function TtsUtility({
 
       const sorted = [...rawVoices].sort((a, b) => {
         const rank = (v: SpeechSynthesisVoice) => {
-          const lang = v.lang.toLowerCase();
-          if (lang.startsWith('id')) return 0;
-          if (lang === 'en-us') return 1;
-          if (lang.startsWith('en')) return 2;
+          const vLang = v.lang.toLowerCase();
+          if (vLang.startsWith('id')) return 0;
+          if (vLang === 'en-us') return 1;
+          if (vLang.startsWith('en')) return 2;
           return 3;
         };
         const diff = rank(a) - rank(b);
@@ -128,7 +132,7 @@ export function TtsUtility({
     if (status === 'unsupported') return;
     const trimmed = text.trim();
     if (!trimmed) {
-      onNotify('Masukkan teks terlebih dahulu sebelum memutar suara');
+      onNotify(ui.tts.emptyWarning);
       return;
     }
 
@@ -191,7 +195,7 @@ export function TtsUtility({
       <div className="rounded-xl border border-purple-100/80 bg-[#F6F4FF]/80 p-4 dark:border-purple-900/40 dark:bg-[#161229]">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-            Status Pemutaran
+            {ui.tts.statusTitle}
           </span>
           <span
             data-testid="tts-status-label"
@@ -212,21 +216,21 @@ export function TtsUtility({
             )}
             <span>
               {status === 'speaking'
-                ? 'Sedang Membacakan'
+                ? ui.tts.statusSpeaking
                 : status === 'paused'
-                  ? 'Dijeda'
+                  ? ui.tts.statusPaused
                   : status === 'unsupported'
-                    ? 'Tidak Didukung'
-                    : 'Siap Diputar'}
+                    ? ui.tts.statusUnsupported
+                    : ui.tts.statusReady}
             </span>
           </span>
         </div>
         <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
           {status === 'speaking'
-            ? 'Browser sedang melafalkan naskah secara lokal tanpa koneksi API.'
+            ? ui.tts.statusDescSpeaking
             : status === 'paused'
-              ? 'Pemutaran dijeda. Klik Lanjutkan untuk meneruskan suara.'
-              : 'Menggunakan mesin Web Speech API bawaan browser Anda.'}
+              ? ui.tts.statusDescPaused
+              : ui.tts.statusDescReady}
         </p>
       </div>
 
@@ -236,7 +240,7 @@ export function TtsUtility({
           htmlFor="tts-voice-select"
           className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
         >
-          Bahasa &amp; Pilihan Suara
+          {ui.tts.voiceLabel}
         </label>
         <select
           id="tts-voice-select"
@@ -246,7 +250,7 @@ export function TtsUtility({
           className="h-10 w-full rounded-xl border border-purple-100 bg-[#F6F4FF]/70 px-3 text-xs text-slate-800 focus:border-[#7C3AED] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 disabled:opacity-60 dark:border-purple-900/50 dark:bg-[#161229] dark:text-slate-100 dark:focus:border-[#8B5CF6]"
         >
           {voices.length === 0 ? (
-            <option value="">Suara Bawaan Browser (id-ID)</option>
+            <option value="">{ui.tts.defaultVoice}</option>
           ) : (
             voices.map((voice) => (
               <option key={voice.voiceURI} value={voice.voiceURI}>
@@ -256,7 +260,7 @@ export function TtsUtility({
           )}
         </select>
         <p className="text-[11px] text-slate-500 dark:text-slate-400">
-          Memprioritaskan suara Bahasa Indonesia (id-ID) dan Inggris (en-US) yang tersedia di perangkat Anda.
+          {ui.tts.voiceHint}
         </p>
       </div>
 
@@ -267,7 +271,7 @@ export function TtsUtility({
             htmlFor="tts-rate-slider"
             className="font-semibold text-slate-700 dark:text-slate-200"
           >
-            Kecepatan Bicara (Rate)
+            {ui.tts.rateLabel}
           </label>
           <span className="font-mono font-semibold text-[#7C3AED] tabular-nums dark:text-purple-300">
             {rate.toFixed(1)}x
@@ -284,9 +288,9 @@ export function TtsUtility({
           className="h-1.5 w-full cursor-pointer accent-[#7C3AED] dark:accent-[#8B5CF6]"
         />
         <div className="flex justify-between font-mono text-[10px] text-slate-400 tabular-nums">
-          <span>0.5x Lambat</span>
-          <span>1.0x Normal</span>
-          <span>2.0x Cepat</span>
+          <span>{ui.tts.rateSlow}</span>
+          <span>{ui.tts.rateNormal}</span>
+          <span>{ui.tts.rateFast}</span>
         </div>
       </div>
 
@@ -297,7 +301,7 @@ export function TtsUtility({
             htmlFor="tts-pitch-slider"
             className="font-semibold text-slate-700 dark:text-slate-200"
           >
-            Nada Suara (Pitch)
+            {ui.tts.pitchLabel}
           </label>
           <span className="font-mono font-semibold text-[#7C3AED] tabular-nums dark:text-purple-300">
             {pitch.toFixed(1)}
@@ -314,9 +318,9 @@ export function TtsUtility({
           className="h-1.5 w-full cursor-pointer accent-[#7C3AED] dark:accent-[#8B5CF6]"
         />
         <div className="flex justify-between font-mono text-[10px] text-slate-400 tabular-nums">
-          <span>0.5 Rendah</span>
-          <span>1.0 Standar</span>
-          <span>2.0 Tinggi</span>
+          <span>{ui.tts.pitchLow}</span>
+          <span>{ui.tts.pitchStd}</span>
+          <span>{ui.tts.pitchHigh}</span>
         </div>
       </div>
 
@@ -328,7 +332,7 @@ export function TtsUtility({
         }}
         className="w-full rounded-xl border border-purple-100 bg-[#F6F4FF]/70 px-3.5 py-2.5 text-xs font-medium text-[#523596] transition-colors hover:border-purple-300 hover:bg-[#F6F4FF] dark:border-purple-900/50 dark:bg-[#161229] dark:text-purple-200 dark:hover:bg-[#231C42]"
       >
-        Kembalikan Pengaturan Default
+        {ui.tts.resetDefaults}
       </button>
     </div>
   );
@@ -345,10 +349,10 @@ export function TtsUtility({
 
             <div>
               <h1 className="text-2xl font-semibold tracking-tight text-slate-900 md:text-3xl dark:text-white">
-                Text-to-Speech (TTS)
+                {ui.tts.title}
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                Uji baca naskah voiceover, skrip video, atau materi ajar langsung menggunakan mesin suara native browser Anda (100% lokal).
+                {ui.tts.subtitle}
               </p>
             </div>
 
@@ -357,7 +361,7 @@ export function TtsUtility({
               <div className="rounded-2xl border border-purple-100/80 bg-[#FFFFFF] p-4 shadow-sm sm:p-5 dark:border-purple-900/40 dark:bg-[#1E1933]">
                 <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
                   <Sliders className="h-4 w-4 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
-                  <span>Pengaturan Suara</span>
+                  <span>{ui.tts.controlsTitle}</span>
                 </div>
                 {controlsPanel}
               </div>
@@ -370,7 +374,7 @@ export function TtsUtility({
                   htmlFor="tts-input-textarea"
                   className="text-base font-semibold text-slate-900 dark:text-white"
                 >
-                  Naskah Teks
+                  {ui.tts.scriptLabel}
                 </label>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -382,7 +386,7 @@ export function TtsUtility({
                     }}
                     className="rounded-xl border border-purple-100 bg-[#F6F4FF] px-3 py-1.5 text-xs font-medium text-[#523596] transition-colors hover:border-[#7C3AED] whitespace-nowrap shrink-0 dark:border-purple-900/50 dark:bg-[#1E1933] dark:text-purple-200 dark:hover:border-purple-500"
                   >
-                    Contoh Teks (ID)
+                    {ui.tts.sampleId}
                   </button>
                   <button
                     type="button"
@@ -392,7 +396,7 @@ export function TtsUtility({
                     }}
                     className="rounded-xl border border-purple-100 bg-[#F6F4FF] px-3 py-1.5 text-xs font-medium text-[#523596] transition-colors hover:border-[#7C3AED] whitespace-nowrap shrink-0 dark:border-purple-900/50 dark:bg-[#1E1933] dark:text-purple-200 dark:hover:border-purple-500"
                   >
-                    Contoh Teks (EN)
+                    {ui.tts.sampleEn}
                   </button>
                 </div>
               </div>
@@ -402,17 +406,24 @@ export function TtsUtility({
                 rows={9}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder="Ketik atau tempel naskah yang ingin dibacakan di sini..."
+                placeholder={ui.tts.placeholder}
                 className="w-full resize-y rounded-xl border border-purple-100 bg-[#F6F4FF]/65 p-4 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-[#7C3AED] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-purple-900/50 dark:bg-[#0C0A15] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-[#8B5CF6] dark:focus:bg-[#1E1933]"
               />
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 tabular-nums dark:text-slate-400">
-                  <span>{stats.characters} karakter</span>
+                  <span>
+                    {stats.characters} {ui.tts.chars}
+                  </span>
                   <span aria-hidden="true">·</span>
-                  <span>{stats.words} kata</span>
+                  <span>
+                    {stats.words} {ui.tts.words}
+                  </span>
                   <span aria-hidden="true">·</span>
-                  <span>~{Math.max(1, Math.round((stats.words / 130) * 60))} detik</span>
+                  <span>
+                    ~{Math.max(1, Math.round((stats.words / 130) * 60))}{' '}
+                    {ui.tts.seconds}
+                  </span>
                 </div>
 
                 {/* Primary Playback Controls */}
@@ -424,7 +435,7 @@ export function TtsUtility({
                     className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_6px_18px_-4px_rgba(124,58,237,0.5)] transition-all hover:bg-[#6D28D9] disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap shrink-0 dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED]"
                   >
                     <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                    <span>{status === 'paused' ? 'Lanjutkan' : 'Putar Suara'}</span>
+                    <span>{status === 'paused' ? ui.tts.resume : ui.tts.play}</span>
                   </button>
 
                   <button
@@ -434,7 +445,7 @@ export function TtsUtility({
                     className="inline-flex items-center gap-1.5 rounded-xl border border-purple-100 bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-[#F6F4FF] disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap shrink-0 dark:border-purple-900/50 dark:bg-[#1E1933] dark:text-slate-200 dark:hover:bg-[#261E45]"
                   >
                     <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{status === 'paused' ? 'Resume' : 'Jeda'}</span>
+                    <span>{status === 'paused' ? ui.tts.resume : ui.tts.pause}</span>
                   </button>
 
                   <button
@@ -444,7 +455,7 @@ export function TtsUtility({
                     className="inline-flex items-center gap-1.5 rounded-xl border border-purple-100 bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-[#F6F4FF] disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap shrink-0 dark:border-purple-900/50 dark:bg-[#1E1933] dark:text-slate-200 dark:hover:bg-[#261E45]"
                   >
                     <Square className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Berhenti</span>
+                    <span>{ui.tts.stop}</span>
                   </button>
 
                   <button
@@ -454,7 +465,7 @@ export function TtsUtility({
                     className="inline-flex items-center gap-1.5 rounded-xl border border-purple-100 bg-[#FFFFFF] px-3 py-2.5 text-xs font-medium text-slate-600 transition-colors hover:border-rose-300 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap shrink-0 dark:border-purple-900/50 dark:bg-[#1E1933] dark:text-slate-300 dark:hover:border-rose-500/40 dark:hover:text-rose-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Bersihkan</span>
+                    <span>{ui.tts.clear}</span>
                   </button>
                 </div>
               </div>
@@ -465,26 +476,26 @@ export function TtsUtility({
 
       {/* Collapsible Right Column Control Panel (380px / 68px Mini-Rail) */}
       <CollapsibleRightPanel
-        ariaLabel="Panel Kontrol Text-to-Speech"
-        panelTitle="Kontrol Suara"
-        collapsedLabel="KONTROL"
+        ariaLabel={ui.tts.panelTitle}
+        panelTitle={ui.tts.panelTitle}
+        collapsedLabel={ui.tts.collapsedLabel}
         headerIcon={<Sliders className="h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-400" aria-hidden="true" />}
         collapsed={rightPanelCollapsed}
         onToggleCollapse={onToggleRightPanel}
         railItems={[
           {
             id: 'voice-controls',
-            label: 'Kontrol Suara & Tempo',
+            label: ui.tts.controlsTitle,
             icon: <Sliders className="h-[17px] w-[17px]" aria-hidden="true" />,
           },
           {
             id: 'voice-status',
             label:
               status === 'speaking'
-                ? 'Sedang Membacakan'
+                ? ui.tts.statusSpeaking
                 : status === 'paused'
-                  ? 'Dijeda'
-                  : 'Status Pemutaran',
+                  ? ui.tts.statusPaused
+                  : ui.tts.statusTitle,
             active: status === 'speaking',
             icon: <Volume2 className="h-[17px] w-[17px]" aria-hidden="true" />,
           },
@@ -494,7 +505,7 @@ export function TtsUtility({
           <div className="mb-5 flex items-center gap-2 border-b border-purple-100/80 pb-4 dark:border-purple-900/40">
             <Sliders className="h-4 w-4 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-              Kontrol Suara &amp; Tempo
+              {ui.tts.controlsTitle}
             </h2>
           </div>
           {controlsPanel}

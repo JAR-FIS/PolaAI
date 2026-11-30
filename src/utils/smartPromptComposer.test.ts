@@ -1,0 +1,100 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  SMART_PROMPT_CATEGORY_LIST,
+  composeSmartPrompt,
+  evaluateSmartPromptCompleteness,
+  inferSmartPromptCategory,
+  isComplexSubCategory,
+} from './smartPromptComposer';
+
+test('composeSmartPrompt deterministically outputs all 6 inspectable components for the approved example brief', () => {
+  const draft = {
+    category: 'vibe-coding' as const,
+    brief:
+      'Saya ingin membuat aplikasi pencatatan transaksi untuk usaha kecil yang digunakan beberapa karyawan.',
+    targetUsers: 'Pemilik usaha dan 4 karyawan kasir',
+    constraints: 'Mudah dipakai di HP, pisahkan hak akses pemilik dan kasir',
+    desiredOutput: 'Daftar peran, struktur data, dan rencana implementasi bertahap',
+  };
+
+  const out1 = composeSmartPrompt(draft, 'id');
+  const out2 = composeSmartPrompt(draft, 'id');
+
+  // 100% deterministic
+  assert.deepEqual(out1, out2);
+
+  // Exact 6 ordered sections
+  assert.deepEqual(
+    out1.sections.map((s) => s.key),
+    ['ROLE', 'TASK', 'CONTEXT', 'REASONING', 'STOP', 'OUTPUT']
+  );
+
+  // Brief appears verbatim without fabrication
+  assert.ok(out1.compiledPrompt.includes(draft.brief));
+  assert.ok(out1.compiledPrompt.includes('### ROLE'));
+  assert.ok(out1.compiledPrompt.includes('### REASONING'));
+  assert.ok(out1.compiledPrompt.includes('### STOP'));
+  assert.ok(out1.compiledPrompt.includes('### OUTPUT'));
+
+  // REASONING explicitly asks for inspectable rationale, NEVER hidden chain-of-thought
+  const reasoningSection = out1.sections.find((s) => s.key === 'REASONING')!;
+  assert.ok(reasoningSection.content.toLowerCase().includes('bukan pikiran internal'));
+  assert.equal(out1.usedNeutralFallback, false);
+  assert.equal(out1.completeness.passedCount, 6);
+  assert.equal(out1.completeness.percent, 100);
+});
+
+test('composeSmartPrompt safely falls back to neutral & clarification guardrails when brief is empty or ambiguous', () => {
+  const emptyOut = composeSmartPrompt({ category: 'vibe-coding', brief: '   ' }, 'id');
+  assert.equal(emptyOut.usedNeutralFallback, true);
+  assert.equal(emptyOut.effectiveCategory, 'neutral');
+  assert.equal(emptyOut.completeness.isAmbiguous, true);
+  assert.ok(emptyOut.compiledPrompt.includes('JANGAN langsung membuat hasil final'));
+  assert.ok(emptyOut.compiledPrompt.includes('Jangan mengarang'));
+
+  const shortOut = composeSmartPrompt({ category: 'finance', brief: 'buat laporan' }, 'en');
+  assert.equal(shortOut.completeness.isAmbiguous, true);
+  const stopSection = shortOut.sections.find((s) => s.key === 'STOP')!;
+  assert.ok(stopSection.content.includes('clarifying questions'));
+  // Never fabricates user audience/constraints
+  const contextSection = shortOut.sections.find((s) => s.key === 'CONTEXT')!;
+  assert.ok(contextSection.content.includes('Not yet specified'));
+});
+
+test('evaluateSmartPromptCompleteness is strictly rule-based across all 6 form rules', () => {
+  const none = evaluateSmartPromptCompleteness({ category: 'neutral', brief: '' });
+  assert.equal(none.passedCount, 0);
+  assert.equal(none.totalCount, 6);
+  assert.equal(none.percent, 0);
+
+  const partial = evaluateSmartPromptCompleteness({
+    category: 'automation-n8n',
+    brief: 'Otomasi rangkuman pesan pelanggan dari formulir ke spreadsheet',
+  });
+  // brief-present, brief-specific, domain-context = 3/6
+  assert.equal(partial.passedCount, 3);
+  assert.equal(partial.percent, 50);
+  assert.equal(partial.isAmbiguous, false);
+});
+
+test('supports all 6 domain categories in both Indonesian and English plus sub-category inference', () => {
+  assert.equal(SMART_PROMPT_CATEGORY_LIST.length, 6);
+  for (const cat of SMART_PROMPT_CATEGORY_LIST) {
+    const idOut = composeSmartPrompt({ category: cat.id, brief: cat.exampleBriefId }, 'id');
+    const enOut = composeSmartPrompt({ category: cat.id, brief: cat.exampleBriefEn }, 'en');
+    assert.equal(idOut.sections.length, 6);
+    assert.equal(enOut.sections.length, 6);
+    assert.notEqual(idOut.compiledPrompt, enOut.compiledPrompt);
+  }
+
+  assert.equal(inferSmartPromptCategory('vibe-coding-fullstack'), 'vibe-coding');
+  assert.equal(inferSmartPromptCategory('keuangan-akuntansi'), 'finance');
+  assert.equal(inferSmartPromptCategory('video-motion-graphic'), 'video-production');
+  assert.equal(inferSmartPromptCategory('chatbot-telegram'), 'automation-n8n');
+  assert.equal(inferSmartPromptCategory('strategi-bisnis-riset'), 'business-analysis');
+  assert.equal(inferSmartPromptCategory('edit-photo'), 'neutral');
+
+  assert.equal(isComplexSubCategory('vibe-coding-fullstack'), true);
+  assert.equal(isComplexSubCategory('edit-photo'), false);
+});

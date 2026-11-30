@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
+  BookOpen,
   ChevronRight,
   Code2,
+  Command,
   FolderOpen,
   GraduationCap,
   Heart,
@@ -12,10 +14,17 @@ import {
   PanelLeftOpen,
   Presentation,
   Sparkles,
+  Wand2,
   X,
 } from 'lucide-react';
 import { PILLARS, PLAYBOOK_CATEGORIES } from '../data/playbooks';
 import type { CategoryId, PlaybookPillarId } from '../types/playbook';
+import { useLanguage } from '../i18n/LanguageContext';
+import { UI_STRINGS } from '../i18n/uiTranslations';
+import {
+  translatePillar,
+  translateSubCategory,
+} from '../i18n/catalogTranslationsEn';
 
 const PLAYBOOK_PILLARS = PILLARS.filter(
   (p): p is { id: PlaybookPillarId; title: string; description?: string } =>
@@ -45,11 +54,17 @@ function PillarIcon({
 
 interface SidebarProps {
   isHomeActive: boolean;
+  isCheatPointActive: boolean;
+  isSmartPromptActive: boolean;
+  isPustakaActive: boolean;
   isDigitalProductsActive: boolean;
   isDonationActive: boolean;
   activeSubCategoryId: CategoryId | null;
   activePillarId: PlaybookPillarId | null;
   onSelectHome: () => void;
+  onSelectCheatPoint: () => void;
+  onSelectSmartPrompt: () => void;
+  onSelectPustaka: () => void;
   onSelectSubCategory: (subCategoryId: CategoryId) => void;
   onSelectDigitalProducts: () => void;
   onSelectDonation: () => void;
@@ -61,11 +76,17 @@ interface SidebarProps {
 
 export function Sidebar({
   isHomeActive,
+  isCheatPointActive,
+  isSmartPromptActive,
+  isPustakaActive,
   isDigitalProductsActive,
   isDonationActive,
   activeSubCategoryId,
   activePillarId,
   onSelectHome,
+  onSelectCheatPoint,
+  onSelectSmartPrompt,
+  onSelectPustaka,
   onSelectSubCategory,
   onSelectDigitalProducts,
   onSelectDonation,
@@ -74,6 +95,9 @@ export function Sidebar({
   mobileOpen,
   onCloseMobile,
 }: SidebarProps) {
+  const { lang, setLang } = useLanguage();
+  const ui = UI_STRINGS[lang];
+
   const [openPillarId, setOpenPillarId] = useState<PlaybookPillarId | null>(
     () => {
       if (activeSubCategoryId) {
@@ -131,6 +155,21 @@ export function Sidebar({
     onCloseMobile();
   };
 
+  const handleCheatPointClick = () => {
+    onSelectCheatPoint();
+    onCloseMobile();
+  };
+
+  const handleSmartPromptClick = () => {
+    onSelectSmartPrompt();
+    onCloseMobile();
+  };
+
+  const handlePustakaClick = () => {
+    onSelectPustaka();
+    onCloseMobile();
+  };
+
   const handleSubCategoryClick = (subCategoryId: CategoryId) => {
     onSelectSubCategory(subCategoryId);
     onCloseMobile();
@@ -158,11 +197,14 @@ export function Sidebar({
           <button
             type="button"
             onClick={onToggleCollapse}
-            title="Perluas sidebar"
-            aria-label="Perluas sidebar"
+            title={ui.nav.expandSidebar}
+            aria-label={ui.nav.expandSidebar}
             className="group relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-white ring-1 ring-white/20 transition-all hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
           >
-            <Layers className="h-5 w-5 transition-opacity group-hover:opacity-0" aria-hidden="true" />
+            <Layers
+              className="h-5 w-5 transition-opacity group-hover:opacity-0"
+              aria-hidden="true"
+            />
             <PanelLeftOpen
               className="absolute h-5 w-5 opacity-0 transition-opacity group-hover:opacity-100"
               aria-hidden="true"
@@ -183,7 +225,7 @@ export function Sidebar({
                   PolaAI
                 </div>
                 <div className="truncate text-[11px] font-medium text-purple-200/80">
-                  AI Workflow Playbook
+                  {ui.brandSubtitle}
                 </div>
               </div>
             </button>
@@ -192,7 +234,7 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={onCloseMobile}
-                aria-label="Tutup menu navigasi"
+                aria-label={ui.nav.closeNav}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-purple-100 transition-colors hover:bg-white/10 hover:text-white"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -201,31 +243,34 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={onToggleCollapse}
-                title="Ciutkan sidebar"
-                aria-label="Ciutkan sidebar"
+                title={ui.nav.collapseSidebar}
+                aria-label={ui.nav.collapseSidebar}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-purple-200/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
-                <PanelLeftClose className="h-[18px] w-[18px]" aria-hidden="true" />
+                <PanelLeftClose
+                  className="h-[18px] w-[18px]"
+                  aria-hidden="true"
+                />
               </button>
             )}
           </>
         )}
       </div>
 
-      {/* Scrollable Navigation (Ultra-thin translucent white scrollbar) */}
+      {/* Scrollable Navigation */}
       <nav
-        aria-label="Navigasi Playbook AI"
+        aria-label={ui.nav.playbookCategories}
         className={`sidebar-scroll flex-1 overflow-y-auto py-4 ${
           isMiniRail ? 'px-2.5' : 'px-3.5'
         }`}
       >
-        {/* Top Pinned Item: Beranda */}
-        <div className="mb-4">
+        {/* Top Pinned Items: Beranda + Cheat Point GPT */}
+        <div className={isMiniRail ? 'mb-4 space-y-2' : 'mb-4 space-y-1.5'}>
           <button
             type="button"
             onClick={handleHomeClick}
-            title={isMiniRail ? 'Beranda' : undefined}
-            aria-label="Beranda"
+            title={isMiniRail ? ui.nav.home : undefined}
+            aria-label={ui.nav.home}
             aria-current={isHomeActive ? 'page' : undefined}
             data-active={isHomeActive ? 'true' : 'false'}
             className={`relative flex w-full items-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
@@ -245,7 +290,115 @@ export function Sidebar({
               />
             )}
             <Home className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-            {!isMiniRail && <span>Beranda</span>}
+            {!isMiniRail && <span>{ui.nav.home}</span>}
+          </button>
+
+          <button
+            type="button"
+            data-testid="sidebar-cheat-point-btn"
+            onClick={handleCheatPointClick}
+            title={isMiniRail ? ui.nav.cheatPoint : undefined}
+            aria-label={ui.nav.cheatPoint}
+            aria-current={isCheatPointActive ? 'page' : undefined}
+            data-active={isCheatPointActive ? 'true' : 'false'}
+            className={`relative flex w-full items-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+              isMiniRail
+                ? 'h-11 justify-center px-0'
+                : 'gap-3 px-3.5 py-2.5 text-left text-[13.5px] font-bold whitespace-nowrap'
+            } ${
+              isCheatPointActive
+                ? 'bg-[#8B5CF6]/90 text-white shadow-sm ring-1 ring-white/25'
+                : 'text-purple-100/90 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {isCheatPointActive && !isMiniRail && (
+              <span
+                aria-hidden="true"
+                className="absolute -left-3.5 top-2 bottom-2 w-[3.5px] rounded-r-full bg-white"
+              />
+            )}
+            <Command
+              className="h-[18px] w-[18px] shrink-0"
+              aria-hidden="true"
+            />
+            {!isMiniRail && (
+              <>
+                <span>{ui.nav.cheatPoint}</span>
+                <span className="ml-auto rounded-full bg-white/15 px-2 py-0.5 font-mono text-[10px] font-bold text-purple-100">
+                  14
+                </span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            data-testid="sidebar-smart-prompt-btn"
+            onClick={handleSmartPromptClick}
+            title={isMiniRail ? ui.nav.smartPrompt : undefined}
+            aria-label={ui.nav.smartPrompt}
+            aria-current={isSmartPromptActive ? 'page' : undefined}
+            data-active={isSmartPromptActive ? 'true' : 'false'}
+            className={`relative flex w-full items-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+              isMiniRail
+                ? 'h-11 justify-center px-0'
+                : 'gap-3 px-3.5 py-2.5 text-left text-[13.5px] font-bold whitespace-nowrap'
+            } ${
+              isSmartPromptActive
+                ? 'bg-[#8B5CF6]/90 text-white shadow-sm ring-1 ring-white/25'
+                : 'text-purple-100/90 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {isSmartPromptActive && !isMiniRail && (
+              <span
+                aria-hidden="true"
+                className="absolute -left-3.5 top-2 bottom-2 w-[3.5px] rounded-r-full bg-white"
+              />
+            )}
+            <Wand2 className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+            {!isMiniRail && (
+              <>
+                <span>{ui.nav.smartPrompt}</span>
+                <span className="ml-auto rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold text-purple-100">
+                  {ui.nav.smartPromptBadge}
+                </span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            data-testid="sidebar-pustaka-btn"
+            onClick={handlePustakaClick}
+            title={isMiniRail ? ui.nav.pustakaPraktis : undefined}
+            aria-label={ui.nav.pustakaPraktis}
+            aria-current={isPustakaActive ? 'page' : undefined}
+            data-active={isPustakaActive ? 'true' : 'false'}
+            className={`relative flex w-full items-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+              isMiniRail
+                ? 'h-11 justify-center px-0'
+                : 'gap-3 px-3.5 py-2.5 text-left text-[13.5px] font-bold whitespace-nowrap'
+            } ${
+              isPustakaActive
+                ? 'bg-[#8B5CF6]/90 text-white shadow-sm ring-1 ring-white/25'
+                : 'text-purple-100/90 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {isPustakaActive && !isMiniRail && (
+              <span
+                aria-hidden="true"
+                className="absolute -left-3.5 top-2 bottom-2 w-[3.5px] rounded-r-full bg-white"
+              />
+            )}
+            <BookOpen className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+            {!isMiniRail && (
+              <>
+                <span>{ui.nav.pustakaPraktis}</span>
+                <span className="ml-auto rounded-full bg-white/15 px-2 py-0.5 font-mono text-[10px] font-bold text-purple-100">
+                  6+19
+                </span>
+              </>
+            )}
           </button>
         </div>
 
@@ -257,46 +410,49 @@ export function Sidebar({
         {/* Uppercase Section Label (Expanded only) */}
         {!isMiniRail && (
           <div className="mb-2.5 px-2.5 text-[11px] font-bold uppercase tracking-wider text-purple-200/70">
-            Kategori Playbook AI
+            {ui.nav.playbookCategories}
           </div>
         )}
 
         {/* 5 Playbook Pillars — Card-Style Strict Single-Open Accordion */}
         <div className={isMiniRail ? 'space-y-2' : 'space-y-1.5'}>
-          {PLAYBOOK_PILLARS.map((pillar) => {
+          {PLAYBOOK_PILLARS.map((rawPillar) => {
+            const pillar = translatePillar(rawPillar, lang);
             const subCategories = PLAYBOOK_CATEGORIES.filter(
-              (c) => c.pillarId === pillar.id
+              (c) => c.pillarId === rawPillar.id
             );
             const hasActiveChild =
               activeSubCategoryId !== null &&
               subCategories.some((c) => c.id === activeSubCategoryId);
             const isActivePillarOverview =
-              activeSubCategoryId === null && activePillarId === pillar.id;
-            const isExpanded = !isMiniRail && openPillarId === pillar.id;
+              activeSubCategoryId === null && activePillarId === rawPillar.id;
+            const isExpanded = !isMiniRail && openPillarId === rawPillar.id;
 
             if (isMiniRail) {
               return (
                 <button
-                  key={pillar.id}
+                  key={rawPillar.id}
                   type="button"
-                  onClick={() => handleTogglePillar(pillar.id, true)}
+                  onClick={() => handleTogglePillar(rawPillar.id, true)}
                   title={pillar.title}
-                  aria-label={`Buka pilar ${pillar.title}`}
-                  data-active={hasActiveChild || isActivePillarOverview ? 'true' : 'false'}
+                  aria-label={pillar.title}
+                  data-active={
+                    hasActiveChild || isActivePillarOverview ? 'true' : 'false'
+                  }
                   className={`flex h-11 w-full items-center justify-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
                     hasActiveChild || isActivePillarOverview
                       ? 'bg-[#8B5CF6]/90 text-white shadow-sm ring-1 ring-white/25'
                       : 'text-purple-100/85 hover:bg-white/10 hover:text-white'
                   }`}
                 >
-                  <PillarIcon pillarId={pillar.id} />
+                  <PillarIcon pillarId={rawPillar.id} />
                 </button>
               );
             }
 
             return (
               <section
-                key={pillar.id}
+                key={rawPillar.id}
                 aria-label={pillar.title}
                 className={`rounded-2xl border transition-all duration-300 ${
                   isExpanded
@@ -306,7 +462,7 @@ export function Sidebar({
               >
                 <button
                   type="button"
-                  onClick={() => handleTogglePillar(pillar.id, false)}
+                  onClick={() => handleTogglePillar(rawPillar.id, false)}
                   aria-expanded={isExpanded}
                   className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
                     isActivePillarOverview
@@ -318,10 +474,10 @@ export function Sidebar({
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <PillarIcon
-                      pillarId={pillar.id}
+                      pillarId={rawPillar.id}
                       className="h-[17px] w-[17px] shrink-0 text-purple-100"
                     />
-                    <span className="whitespace-nowrap">{pillar.title}</span>
+                    <span className="truncate">{pillar.title}</span>
                   </span>
                   <ChevronRight
                     className={`h-4 w-4 shrink-0 text-purple-200/80 transition-transform duration-300 ${
@@ -341,13 +497,14 @@ export function Sidebar({
                 >
                   <div className="overflow-hidden">
                     <ul className="mt-1.5 space-y-1 px-1 pb-1">
-                      {subCategories.map((subCategory) => {
-                        const isActive = activeSubCategoryId === subCategory.id;
+                      {subCategories.map((rawSub) => {
+                        const subCategory = translateSubCategory(rawSub, lang);
+                        const isActive = activeSubCategoryId === rawSub.id;
                         return (
-                          <li key={subCategory.id}>
+                          <li key={rawSub.id}>
                             <button
                               type="button"
-                              onClick={() => handleSubCategoryClick(subCategory.id)}
+                              onClick={() => handleSubCategoryClick(rawSub.id)}
                               aria-current={isActive ? 'page' : undefined}
                               data-active={isActive ? 'true' : 'false'}
                               className={`flex w-full items-start gap-2 rounded-xl border px-3 py-2 text-left text-[13px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
@@ -365,10 +522,12 @@ export function Sidebar({
                                 •
                               </span>
                               <span className="min-w-0 flex-1 leading-snug">
-                                <span className="block">{subCategory.title}</span>
-                                {subCategory.comingSoon && (
+                                <span className="block">
+                                  {subCategory.title}
+                                </span>
+                                {rawSub.comingSoon && (
                                   <span className="mt-1 inline-block rounded-full bg-white/15 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-purple-100">
-                                    Segera Hadir
+                                    {ui.nav.comingSoon}
                                   </span>
                                 )}
                               </span>
@@ -383,7 +542,8 @@ export function Sidebar({
             );
           })}
         </div>
-        {/* Divider + Static Owner Resources (Produk Digital & Dukung PolaAI) */}
+
+        {/* Divider + Static Owner Resources */}
         <div
           className={`my-4 border-t border-white/10 ${isMiniRail ? 'mx-1.5' : 'mx-1'}`}
           aria-hidden="true"
@@ -391,7 +551,7 @@ export function Sidebar({
 
         {!isMiniRail && (
           <div className="mb-2 px-2.5 text-[11px] font-bold uppercase tracking-wider text-purple-200/70">
-            Sumber &amp; Dukungan
+            {ui.nav.resourcesAndSupport}
           </div>
         )}
 
@@ -399,8 +559,8 @@ export function Sidebar({
           <button
             type="button"
             onClick={handleDigitalProductsClick}
-            title={isMiniRail ? 'Produk Digital' : undefined}
-            aria-label="Produk Digital"
+            title={isMiniRail ? ui.nav.digitalProducts : undefined}
+            aria-label={ui.nav.digitalProducts}
             aria-current={isDigitalProductsActive ? 'page' : undefined}
             data-active={isDigitalProductsActive ? 'true' : 'false'}
             className={`relative flex w-full items-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
@@ -419,12 +579,15 @@ export function Sidebar({
                 className="absolute -left-3.5 top-2 bottom-2 w-[3.5px] rounded-r-full bg-white"
               />
             )}
-            <FolderOpen className="h-[17px] w-[17px] shrink-0" aria-hidden="true" />
+            <FolderOpen
+              className="h-[17px] w-[17px] shrink-0"
+              aria-hidden="true"
+            />
             {!isMiniRail && (
               <>
-                <span>Produk Digital</span>
+                <span>{ui.nav.digitalProducts}</span>
                 <span className="ml-auto rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold text-purple-100">
-                  Gratis
+                  {ui.nav.freeBadge}
                 </span>
               </>
             )}
@@ -433,8 +596,8 @@ export function Sidebar({
           <button
             type="button"
             onClick={handleDonationClick}
-            title={isMiniRail ? 'Dukung PolaAI' : undefined}
-            aria-label="Dukung PolaAI"
+            title={isMiniRail ? ui.nav.supportPolaAi : undefined}
+            aria-label={ui.nav.supportPolaAi}
             aria-current={isDonationActive ? 'page' : undefined}
             data-active={isDonationActive ? 'true' : 'false'}
             className={`relative flex w-full items-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
@@ -454,29 +617,71 @@ export function Sidebar({
               />
             )}
             <Heart className="h-[17px] w-[17px] shrink-0" aria-hidden="true" />
-            {!isMiniRail && <span>Dukung PolaAI</span>}
+            {!isMiniRail && <span>{ui.nav.supportPolaAi}</span>}
           </button>
         </div>
+
+        {/* Mobile Drawer Language Switcher (F11) */}
+        {isMobileDrawer && (
+          <div className="mt-5 rounded-xl border border-white/15 bg-white/10 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold text-purple-100">
+                {ui.nav.languageLabel}
+              </span>
+              <div
+                role="group"
+                aria-label={ui.nav.languageLabel}
+                data-testid="mobile-drawer-lang-switcher"
+                className="inline-flex rounded-full bg-white/15 p-0.5 text-[11px] font-bold"
+              >
+                <button
+                  type="button"
+                  aria-pressed={lang === 'id'}
+                  onClick={() => setLang('id')}
+                  className={`rounded-full px-2.5 py-1 transition-all ${
+                    lang === 'id'
+                      ? 'bg-white text-[#523596] shadow-xs'
+                      : 'text-purple-100 hover:text-white'
+                  }`}
+                >
+                  ID
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={lang === 'en'}
+                  onClick={() => setLang('en')}
+                  className={`rounded-full px-2.5 py-1 transition-all ${
+                    lang === 'en'
+                      ? 'bg-white text-[#523596] shadow-xs'
+                      : 'text-purple-100 hover:text-white'
+                  }`}
+                >
+                  EN
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </nav>
 
       {/* Minimal Text-Only Sidebar Footer */}
       <footer
-        aria-label="Informasi versi PolaAI"
+        aria-label={ui.nav.footerVersion}
         className={`shrink-0 border-t border-white/10 ${
           isMiniRail ? 'px-2 py-3.5' : 'px-4 pt-3.5 pb-4'
         }`}
       >
         {isMiniRail ? (
           <p
-            title="PolaAI v1.2 · 100% Statis"
+            title={ui.nav.footerVersion}
             className="text-center text-[10px] font-medium text-white/50"
           >
-            v1.2
+            v1.4
           </p>
         ) : (
           <div className="space-y-0.5 text-center">
             <p className="text-[11px] font-medium text-white/60">
-              PolaAI v1.2 · 100% Statis
+              {ui.nav.footerVersion}
             </p>
             <p className="text-[10px] font-medium text-white/40">
               © 2026 PolaAI
@@ -510,7 +715,7 @@ export function Sidebar({
         >
           <button
             type="button"
-            aria-label="Tutup latar menu"
+            aria-label={ui.nav.closeNav}
             onClick={onCloseMobile}
             className="animate-backdrop-fade fixed inset-0 bg-slate-950/55 backdrop-blur-[1px]"
           />

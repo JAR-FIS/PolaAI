@@ -1,6 +1,8 @@
 import { AlertTriangle, KeyRound, ShieldAlert } from 'lucide-react';
 import type { CautionCategory, GuideCaution } from '../types/playbook';
 import { parseInlineCodeTokens } from '../utils/workflowUtils';
+import { useLanguage } from '../i18n/LanguageContext';
+import { UI_STRINGS } from '../i18n/uiTranslations';
 
 function renderRichText(text: string) {
   const tokens = parseInlineCodeTokens(text);
@@ -23,38 +25,41 @@ interface CautionsTabProps {
   cautions: GuideCaution[];
 }
 
-function getCautionMeta(category: CautionCategory) {
-  switch (category) {
-    case 'batasan-ai':
-      return {
-        label: 'Batasan AI',
-        badgeClass:
-          'border-amber-200/90 bg-amber-100/80 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200',
-        icon: ShieldAlert,
-      };
-    case 'akun-tool':
-      return {
-        label: 'Kebutuhan Akun & Tool',
-        badgeClass:
-          'border-purple-200/90 bg-[#F6F4FF] text-[#523596] dark:border-purple-700/50 dark:bg-purple-950/60 dark:text-purple-200',
-        icon: KeyRound,
-      };
-    case 'jebakan-umum':
-      return {
-        label: 'Jebakan Umum',
-        badgeClass:
-          'border-orange-200/90 bg-orange-50 text-orange-900 dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-200',
-        icon: AlertTriangle,
-      };
-  }
-}
-
 export function CautionsTab({ guideTitle, cautions }: CautionsTabProps) {
+  const { lang } = useLanguage();
+  const ui = UI_STRINGS[lang];
+
+  const getCautionMeta = (category: CautionCategory) => {
+    switch (category) {
+      case 'batasan-ai':
+        return {
+          label: ui.cautions.categoryLabels['batasan-ai'],
+          badgeClass:
+            'border-amber-200/90 bg-amber-100/80 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200',
+          icon: ShieldAlert,
+        };
+      case 'akun-tool':
+        return {
+          label: ui.cautions.categoryLabels['akun-tool'],
+          badgeClass:
+            'border-purple-200/90 bg-[#F6F4FF] text-[#523596] dark:border-purple-700/50 dark:bg-purple-950/60 dark:text-purple-200',
+          icon: KeyRound,
+        };
+      case 'jebakan-umum':
+        return {
+          label: ui.cautions.categoryLabels['jebakan-umum'],
+          badgeClass:
+            'border-orange-200/90 bg-orange-50 text-orange-900 dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-200',
+          icon: AlertTriangle,
+        };
+    }
+  };
+
   return (
     <div className="space-y-5">
       {/* Subtle Amber Summary Header Card */}
       <section
-        aria-label="Ringkasan Hal yang Perlu Diperhatikan"
+        aria-label={ui.cautions.heading}
         className="rounded-2xl border border-amber-200/85 bg-amber-50/70 p-4 shadow-[0_10px_28px_-12px_rgba(217,119,6,0.16)] sm:p-6 dark:border-amber-500/25 dark:bg-amber-950/20 dark:shadow-[0_12px_30px_-12px_rgba(0,0,0,0.45)]"
       >
         <div className="flex items-start gap-3.5">
@@ -64,15 +69,16 @@ export function CautionsTab({ guideTitle, cautions }: CautionsTabProps) {
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold text-amber-950 dark:text-amber-100">
-                Perlu Diperhatikan Sebelum Eksekusi
+                {ui.cautions.heading}
               </h2>
               <span className="rounded-full border border-amber-300/70 bg-white/80 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 tabular-nums dark:border-amber-500/30 dark:bg-amber-950/50 dark:text-amber-200">
-                {cautions.length} catatan penting
+                {ui.cautions.notesCount(cautions.length)}
               </span>
             </div>
             <p className="mt-1 text-xs leading-relaxed text-amber-900/85 sm:text-[13px] dark:text-amber-200/80">
-              Pahami batasan model AI, kebutuhan akun/tool pendukung, serta jebakan umum pada panduan{' '}
-              <span className="font-semibold">{guideTitle}</span> agar hasil akhir akurat dan siap pakai.
+              {ui.cautions.introPrefix}{' '}
+              <span className="font-semibold">{guideTitle}</span>{' '}
+              {ui.cautions.introSuffix}
             </p>
           </div>
         </div>
@@ -92,7 +98,10 @@ export function CautionsTab({ guideTitle, cautions }: CautionsTabProps) {
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${meta.badgeClass}`}
                 >
-                  <IconComponent className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <IconComponent
+                    className="h-3.5 w-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
                   <span>{meta.label}</span>
                 </span>
                 <span className="font-mono text-[11px] font-semibold text-slate-400 tabular-nums dark:text-slate-500">

@@ -130,7 +130,7 @@ test('pathway switching updates workflow & isolates prompt scope cleanly', () =>
 
   const option1 = resolveGuidePromptContext(guide, undefined, 'opsi-referensi-style');
   assert.equal(option1.activePathway?.id, 'opsi-referensi-style');
-  assert.ok(option1.toolStack.some((t) => t.includes('Referensi Style')));
+  assert.ok(option1.toolStack.some((t) => t.includes('Referensi Gaya')));
   assert.ok(option1.promptTemplate.includes('[Durasi Video]'));
 
   const option2 = resolveGuidePromptContext(guide, undefined, 'opsi-youtube-notebooklm');
@@ -409,3 +409,99 @@ test('searchWorkspace matches prompts, intents, keywords, outcomes, published v1
   );
   assert.equal(noMatches.length, 0);
 });
+
+test('v1.3 searchWorkspace finds Cheat Point GPT shortcuts and getPromptCopyFeedback supports English', () => {
+  const goldenMatches = searchWorkspace(
+    PLAYBOOK_CATEGORIES,
+    UTILITIES,
+    PILLARS,
+    '/GOLDENHOUR'
+  );
+  assert.ok(
+    goldenMatches.some(
+      (item) =>
+        item.type === 'shortcut' &&
+        item.shortcutCode === '/GOLDENHOUR' &&
+        item.promptId === 'mp12-owner-golden'
+    )
+  );
+
+  const blueprintMatches = searchWorkspace(
+    PLAYBOOK_CATEGORIES,
+    UTILITIES,
+    PILLARS,
+    '/BLUEPRINT'
+  );
+  assert.ok(
+    blueprintMatches.some(
+      (item) =>
+        item.type === 'shortcut' &&
+        item.shortcutCode === '/BLUEPRINT' &&
+        item.promptId === 'mp12-owner-blueprint'
+    )
+  );
+
+  const enFilled = getPromptCopyFeedback(['Brand'], { Brand: 'PolaAI' }, 'en');
+  assert.equal(enFilled.tone, 'default');
+  assert.equal(enFilled.message, 'Master Prompt copied to clipboard!');
+
+  const enEmpty = getPromptCopyFeedback(['Brand'], {}, 'en');
+  assert.equal(enEmpty.tone, 'amber');
+  assert.ok(enEmpty.message.includes('still empty'));
+});
+
+test('v1.4 searchWorkspace indexes Smart Prompt Anatomy, 6 tutorials, 19 GitHub repos, and AI skills', () => {
+  const smartMatches = searchWorkspace(
+    PLAYBOOK_CATEGORIES,
+    UTILITIES,
+    PILLARS,
+    'Smart Prompt'
+  );
+  assert.ok(smartMatches.some((item) => item.type === 'smart-prompt'));
+
+  const remotionMatches = searchWorkspace(
+    PLAYBOOK_CATEGORIES,
+    UTILITIES,
+    PILLARS,
+    'Remotion'
+  );
+  assert.ok(
+    remotionMatches.some(
+      (item) =>
+        item.type === 'tutorial' &&
+        item.tutorialId === 'motion-graphics-claude-code-remotion'
+    )
+  );
+  assert.ok(remotionMatches.some((item) => item.type === 'skill'));
+
+  const upscaylMatches = searchWorkspace(
+    PLAYBOOK_CATEGORIES,
+    UTILITIES,
+    PILLARS,
+    'Upscayl'
+  );
+  assert.ok(
+    upscaylMatches.some(
+      (item) =>
+        item.type === 'repository' &&
+        item.externalUrl === 'https://github.com/upscayl/upscayl'
+    )
+  );
+
+  const n8nMatches = searchWorkspace(
+    PLAYBOOK_CATEGORIES,
+    UTILITIES,
+    PILLARS,
+    'n8n-mcp'
+  );
+  assert.ok(
+    n8nMatches.some(
+      (item) =>
+        item.type === 'tutorial' &&
+        item.tutorialId === 'otomasi-workflow-n8n-mcp'
+    )
+  );
+  assert.ok(n8nMatches.some((item) => item.type === 'skill'));
+});
+
+

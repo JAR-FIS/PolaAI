@@ -10,6 +10,8 @@ import {
   WorkspaceBreadcrumb,
   type BreadcrumbSegment,
 } from './WorkspaceBreadcrumb';
+import { useLanguage } from '../i18n/LanguageContext';
+import { UI_STRINGS } from '../i18n/uiTranslations';
 
 const SAMPLE_CONVERTER_TEXT =
   'polaAI membantu tim kreatif   dan developer merapikan teks prompt secara instan.\nubah format judul, nama variabel kode, atau bersihkan spasi ganda dalam satu klik.';
@@ -42,6 +44,8 @@ export function CaseConverterUtility({
   rightPanelCollapsed,
   onToggleRightPanel,
 }: CaseConverterUtilityProps) {
+  const { lang } = useLanguage();
+  const ui = UI_STRINGS[lang];
   const [text, setText] = useState(SAMPLE_CONVERTER_TEXT);
   const [lastMode, setLastMode] = useState<CaseTransformMode | null>(null);
   const [copied, setCopied] = useState(false);
@@ -50,12 +54,12 @@ export function CaseConverterUtility({
 
   const handleTransform = (mode: CaseTransformMode, label: string) => {
     if (!text.trim()) {
-      onNotify('Masukkan teks terlebih dahulu untuk dikonversi');
+      onNotify(ui.caseConverter.emptyWarning);
       return;
     }
     setText((prev) => transformCase(prev, mode));
     setLastMode(mode);
-    onNotify(`Teks diubah ke format ${label}`);
+    onNotify(ui.caseConverter.convertedToast(label));
   };
 
   const isEmpty = text.trim().length === 0;
@@ -91,10 +95,10 @@ export function CaseConverterUtility({
 
     if (copiedOk) {
       setCopied(true);
-      onNotify('Hasil teks berhasil disalin ke clipboard');
+      onNotify(ui.caseConverter.copiedToast);
       window.setTimeout(() => setCopied(false), 1800);
     } else {
-      onNotify('Salin hasil secara manual dari kotak teks');
+      onNotify(ui.caseConverter.manualToast);
     }
   };
 
@@ -103,15 +107,15 @@ export function CaseConverterUtility({
       <div className="mb-4 flex items-center gap-2 border-b border-purple-100/80 pb-3.5 dark:border-purple-900/40">
         <BarChart3 className="h-4 w-4 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
         <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-          Statistik Teks Langsung
+          {ui.caseConverter.statsTitle}
         </h2>
       </div>
       <div data-testid="case-stats-grid" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-2">
         {[
-          { label: 'Karakter', value: stats.characters },
-          { label: 'Kata', value: stats.words },
-          { label: 'Kalimat', value: stats.sentences },
-          { label: 'Baris', value: stats.lines },
+          { label: ui.caseConverter.statChars, value: stats.characters },
+          { label: ui.caseConverter.statWords, value: stats.words },
+          { label: ui.caseConverter.statSentences, value: stats.sentences },
+          { label: ui.caseConverter.statLines, value: stats.lines },
         ].map((item) => (
           <div
             key={item.label}
@@ -134,25 +138,29 @@ export function CaseConverterUtility({
       <div className="mb-4 flex items-center gap-2 border-b border-purple-100/80 pb-3.5 dark:border-purple-900/40">
         <Wand2 className="h-4 w-4 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
         <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-          Transformasi Instan
+          {ui.caseConverter.transformTitle}
         </h2>
       </div>
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-2">
         {TRANSFORM_ACTIONS.map((action) => {
           const isActive = lastMode === action.mode;
+          const displayLabel =
+            action.mode === 'cleanSpaces' && lang === 'en'
+              ? 'Clean Extra Spaces'
+              : action.label;
           return (
             <button
               key={action.mode}
               type="button"
               disabled={isEmpty}
-              onClick={() => handleTransform(action.mode, action.label)}
+              onClick={() => handleTransform(action.mode, displayLabel)}
               className={`flex min-w-0 flex-col rounded-xl border px-3 py-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] disabled:cursor-not-allowed disabled:opacity-45 ${
                 isActive && !isEmpty
                   ? 'border-[#7C3AED] bg-[#7C3AED] text-white shadow-[0_6px_18px_-4px_rgba(124,58,237,0.45)] dark:border-[#8B5CF6] dark:bg-[#8B5CF6]'
                   : 'border-purple-100/80 bg-[#F6F4FF]/65 text-slate-800 hover:border-purple-300 hover:bg-[#F6F4FF] disabled:hover:border-purple-100/80 disabled:hover:bg-[#F6F4FF]/65 dark:border-purple-900/40 dark:bg-[#161229] dark:text-slate-100 dark:hover:border-purple-600 dark:hover:bg-[#231C42] dark:disabled:hover:border-purple-900/40 dark:disabled:hover:bg-[#161229]'
               }`}
             >
-              <span className="truncate text-xs font-semibold">{action.label}</span>
+              <span className="truncate text-xs font-semibold">{displayLabel}</span>
               <span className="mt-0.5 truncate font-mono text-[10px] opacity-75">
                 {action.example}
               </span>
@@ -175,10 +183,10 @@ export function CaseConverterUtility({
 
             <div>
               <h1 className="text-2xl font-semibold tracking-tight text-slate-900 md:text-3xl dark:text-white">
-                Case Converter
+                {ui.caseConverter.title}
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                Ubah gaya penulisan huruf, rapikan spasi ganda, dan pantau jumlah karakter serta kata secara langsung untuk kebutuhan dokumen maupun kode.
+                {ui.caseConverter.subtitle}
               </p>
             </div>
 
@@ -195,7 +203,7 @@ export function CaseConverterUtility({
                   htmlFor="case-converter-textarea"
                   className="text-base font-semibold text-slate-900 dark:text-white"
                 >
-                  Area Teks
+                  {ui.caseConverter.textAreaLabel}
                 </label>
                 <button
                   type="button"
@@ -206,7 +214,7 @@ export function CaseConverterUtility({
                   className="inline-flex items-center gap-1.5 rounded-xl border border-purple-100 bg-[#F6F4FF] px-3 py-1.5 text-xs font-medium text-[#523596] transition-colors hover:border-[#7C3AED] whitespace-nowrap shrink-0 dark:border-purple-900/50 dark:bg-[#1E1933] dark:text-purple-200 dark:hover:border-purple-500"
                 >
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Muat Contoh Teks</span>
+                  <span>{ui.caseConverter.loadSample}</span>
                 </button>
               </div>
 
@@ -218,17 +226,18 @@ export function CaseConverterUtility({
                   setText(e.target.value);
                   setLastMode(null);
                 }}
-                placeholder="Tempel atau ketik teks yang ingin diubah format hurufnya di sini..."
+                placeholder={ui.caseConverter.placeholder}
                 className="w-full resize-y rounded-xl border border-purple-100 bg-[#F6F4FF]/65 p-4 font-mono text-[13px] leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-[#7C3AED] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-purple-900/50 dark:bg-[#0C0A15] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-[#8B5CF6] dark:focus:bg-[#1E1933]"
               />
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <span className="text-xs text-slate-500 dark:text-slate-400">
                   {lastMode
-                    ? `Format terakhir diterapkan: ${
-                        TRANSFORM_ACTIONS.find((a) => a.mode === lastMode)?.label
-                      }`
-                    : 'Pilih salah satu tombol transformasi untuk mengubah teks.'}
+                    ? ui.caseConverter.lastApplied(
+                        TRANSFORM_ACTIONS.find((a) => a.mode === lastMode)
+                          ?.label ?? ''
+                      )
+                    : ui.caseConverter.choosePrompt}
                 </span>
 
                 <div className="flex items-center gap-2">
@@ -242,7 +251,7 @@ export function CaseConverterUtility({
                     className="inline-flex items-center gap-1.5 rounded-xl border border-purple-100 bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-medium text-slate-600 transition-colors hover:border-rose-300 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap shrink-0 dark:border-purple-900/50 dark:bg-[#1E1933] dark:text-slate-300 dark:hover:border-rose-500/40 dark:hover:text-rose-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Bersihkan</span>
+                    <span>{ui.caseConverter.clear}</span>
                   </button>
 
                   <button
@@ -254,12 +263,12 @@ export function CaseConverterUtility({
                     {copied ? (
                       <>
                         <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Tersalin</span>
+                        <span>{ui.caseConverter.copied}</span>
                       </>
                     ) : (
                       <>
                         <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Salin Hasil</span>
+                        <span>{ui.caseConverter.copy}</span>
                       </>
                     )}
                   </button>
@@ -272,21 +281,21 @@ export function CaseConverterUtility({
 
       {/* Collapsible Right Column Panel (380px / 68px Mini-Rail) */}
       <CollapsibleRightPanel
-        ariaLabel="Statistik dan Transformasi Case Converter"
-        panelTitle="Statistik & Aksi"
-        collapsedLabel="STATISTIK"
+        ariaLabel={ui.caseConverter.panelTitle}
+        panelTitle={ui.caseConverter.panelTitle}
+        collapsedLabel={ui.caseConverter.collapsedLabel}
         headerIcon={<BarChart3 className="h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-400" aria-hidden="true" />}
         collapsed={rightPanelCollapsed}
         onToggleCollapse={onToggleRightPanel}
         railItems={[
           {
             id: 'stats',
-            label: `Statistik Teks (${stats.words} kata)`,
+            label: `${ui.caseConverter.statsTitle} (${stats.words})`,
             icon: <BarChart3 className="h-[17px] w-[17px]" aria-hidden="true" />,
           },
           {
             id: 'transform',
-            label: 'Transformasi Instan',
+            label: ui.caseConverter.transformTitle,
             icon: <Wand2 className="h-[17px] w-[17px]" aria-hidden="true" />,
           },
         ]}

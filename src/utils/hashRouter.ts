@@ -3,7 +3,26 @@ import type {
   PillarDefinition,
   PlaybookCategory,
   PlaybookPillarId,
+  PustakaSectionId,
+  SmartPromptCategoryId,
 } from '../types/playbook';
+import { getPustakaTutorialById } from '../data/pustakaPraktis';
+
+const VALID_SMART_CATEGORIES: SmartPromptCategoryId[] = [
+  'vibe-coding',
+  'automation-n8n',
+  'business-analysis',
+  'finance',
+  'video-production',
+  'neutral',
+];
+
+const VALID_PUSTAKA_SECTIONS: PustakaSectionId[] = [
+  'tutorial',
+  'repo',
+  'skills',
+  'cheat-sheet',
+];
 
 export interface ParsedHashResult {
   route: AppRoute;
@@ -25,13 +44,17 @@ export function parseHashRouteWithMeta(
   categories: PlaybookCategory[],
   pillars: PillarDefinition[] = []
 ): ParsedHashResult {
-  const cleaned = rawHash.replace(/^#/, '').trim();
-  if (!cleaned || cleaned === '/') {
+  const cleanedRaw = rawHash.replace(/^#/, '').trim();
+  if (!cleanedRaw || cleanedRaw === '/') {
     return { route: { view: 'home' } };
   }
 
+  const [pathPart, queryPart] = cleanedRaw.split('?');
+  const searchParams = new URLSearchParams(queryPart ?? '');
+  const requestedPromptId = searchParams.get('prompt')?.trim() || undefined;
+
   let malformed = false;
-  const segments = cleaned
+  const segments = (pathPart ?? '')
     .replace(/^\/+|\/+$/g, '')
     .split('/')
     .map((part) => {
@@ -45,6 +68,53 @@ export function parseHashRouteWithMeta(
 
   if (malformed) {
     return { route: { view: 'home' } };
+  }
+
+  // Cheat Point GPT Shortcuts Directory: #/cheat-point or #/shortcuts
+  if (segments[0] === 'cheat-point' || segments[0] === 'shortcuts') {
+    return { route: { view: 'cheat-point' } };
+  }
+
+  // Smart Prompt Anatomy Composer: #/smart-prompt or #/smart-prompt/{category}
+  if (segments[0] === 'smart-prompt') {
+    const requestedCat = segments[1] as SmartPromptCategoryId | undefined;
+    if (requestedCat && VALID_SMART_CATEGORIES.includes(requestedCat)) {
+      return {
+        route: { view: 'smart-prompt', presetCategory: requestedCat },
+      };
+    }
+    return { route: { view: 'smart-prompt' } };
+  }
+
+  // Pustaka Praktis: #/pustaka, #/pustaka/{section}, #/pustaka/tutorial/{tutorialId}
+  if (segments[0] === 'pustaka') {
+    const requestedSection = segments[1] as PustakaSectionId | undefined;
+    if (!requestedSection) {
+      return { route: { view: 'pustaka', section: 'tutorial' } };
+    }
+    if (requestedSection === 'tutorial' && segments[2]) {
+      const matchedTutorial = getPustakaTutorialById(segments[2]);
+      if (matchedTutorial) {
+        return {
+          route: {
+            view: 'pustaka',
+            section: 'tutorial',
+            tutorialId: matchedTutorial.id,
+          },
+        };
+      }
+      return {
+        route: { view: 'pustaka', section: 'tutorial' },
+        notice:
+          'Tutorial tidak ditemukan, menampilkan daftar Pustaka Praktis.',
+      };
+    }
+    if (VALID_PUSTAKA_SECTIONS.includes(requestedSection)) {
+      return {
+        route: { view: 'pustaka', section: requestedSection },
+      };
+    }
+    return { route: { view: 'pustaka', section: 'tutorial' } };
   }
 
   // Static Owner Pages: #/produk-digital and #/donasi
@@ -101,6 +171,7 @@ export function parseHashRouteWithMeta(
   // Playbook Guide Detail Workspace:
   // Canonical: #/panduan/{subCategoryId}/{guideId}
   // Optional sample deep-link: #/panduan/{subCategoryId}/{guideId}/{sampleId}
+  // Optional prompt deep-link: #/panduan/{subCategoryId}/{guideId}?prompt={promptId}
   if (segments[0] === 'panduan' && segments[1]) {
     const matchedSub = categories.find((cat) => cat.id === segments[1]);
     if (!matchedSub) {
@@ -131,6 +202,12 @@ export function parseHashRouteWithMeta(
       };
     }
 
+    const validPromptId =
+      requestedPromptId &&
+      matchedGuide.prompts.some((p) => p.id === requestedPromptId)
+        ? requestedPromptId
+        : undefined;
+
     const requestedSampleId = segments[3];
     if (requestedSampleId) {
       const matchedSample = matchedGuide.samples.find(
@@ -143,6 +220,7 @@ export function parseHashRouteWithMeta(
             subCategoryId: matchedSub.id,
             guideId: matchedGuide.id,
             sampleId: matchedSample.id,
+            ...(validPromptId ? { promptId: validPromptId } : {}),
           },
         };
       }
@@ -152,6 +230,7 @@ export function parseHashRouteWithMeta(
           view: 'guide',
           subCategoryId: matchedSub.id,
           guideId: matchedGuide.id,
+          ...(validPromptId ? { promptId: validPromptId } : {}),
         },
         notice:
           'Sampel pada tautan tidak ditemukan, menampilkan panduan utama tanpa sampel spesifik.',
@@ -163,6 +242,7 @@ export function parseHashRouteWithMeta(
         view: 'guide',
         subCategoryId: matchedSub.id,
         guideId: matchedGuide.id,
+        ...(validPromptId ? { promptId: validPromptId } : {}),
       },
     };
   }
@@ -215,6 +295,19 @@ export function buildHashRoute(
   switch (route.view) {
     case 'home':
       return '#/';
+    case 'cheat-point':
+      return '#/cheat-point';
+    case 'smart-prompt':
+      return route.presetCategory
+        ? `#/smart-prompt/${encodeURIComponent(route.presetCategory)}`
+        : '#/smart-prompt';
+    case 'pustaka': {
+      const section = route.section ?? 'tutorial';
+      if (section === 'tutorial' && route.tutorialId) {
+        return `#/pustaka/tutorial/${encodeURIComponent(route.tutorialId)}`;
+      }
+      return section === 'tutorial' ? '#/pustaka' : `#/pustaka/${encodeURIComponent(section)}`;
+    }
     case 'digital-products':
       return '#/produk-digital';
     case 'donation':
@@ -234,16 +327,26 @@ export function buildHashRoute(
       );
       const resolvedGuideId = matchedGuide?.id ?? route.guideId;
 
+      const validPromptId =
+        route.promptId &&
+        (!matchedGuide ||
+          matchedGuide.prompts.some((p) => p.id === route.promptId))
+          ? route.promptId
+          : undefined;
+      const promptQuery = validPromptId
+        ? `?prompt=${encodeURIComponent(validPromptId)}`
+        : '';
+
       if (route.sampleId) {
         const validSampleId = matchedGuide
           ? matchedGuide.samples.find((s) => s.id === route.sampleId)?.id
           : route.sampleId;
         if (validSampleId) {
-          return `#/panduan/${encodeURIComponent(route.subCategoryId)}/${encodeURIComponent(resolvedGuideId)}/${encodeURIComponent(validSampleId)}`;
+          return `#/panduan/${encodeURIComponent(route.subCategoryId)}/${encodeURIComponent(resolvedGuideId)}/${encodeURIComponent(validSampleId)}${promptQuery}`;
         }
       }
 
-      return `#/panduan/${encodeURIComponent(route.subCategoryId)}/${encodeURIComponent(resolvedGuideId)}`;
+      return `#/panduan/${encodeURIComponent(route.subCategoryId)}/${encodeURIComponent(resolvedGuideId)}${promptQuery}`;
     }
   }
 }

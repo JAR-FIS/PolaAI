@@ -1,10 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { Building2, Check, Coffee, Copy, Heart, ShieldCheck } from 'lucide-react';
+import {
+  Building2,
+  Check,
+  Coffee,
+  Copy,
+  Heart,
+  ShieldCheck,
+} from 'lucide-react';
 import { DONATION_CONFIG } from '../data/staticPages';
 import {
   WorkspaceBreadcrumb,
   type BreadcrumbSegment,
 } from './WorkspaceBreadcrumb';
+import { useLanguage } from '../i18n/LanguageContext';
+import { UI_STRINGS } from '../i18n/uiTranslations';
 
 interface DonationPageProps {
   breadcrumbSegments: BreadcrumbSegment[];
@@ -15,6 +24,9 @@ export function DonationPage({
   breadcrumbSegments,
   onNotify,
 }: DonationPageProps) {
+  const { lang } = useLanguage();
+  const ui = UI_STRINGS[lang];
+
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
 
@@ -55,13 +67,13 @@ export function DonationPage({
 
     if (success) {
       setCopied(true);
-      onNotify(`Nomor rekening ${DONATION_CONFIG.bankName} berhasil disalin!`);
+      onNotify(ui.donation.copiedToast(DONATION_CONFIG.bankName));
       if (timerRef.current) window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => {
         setCopied(false);
       }, 2200);
     } else {
-      onNotify(`Salin nomor rekening secara manual: ${account}`);
+      onNotify(ui.donation.manualToast(account));
     }
   };
 
@@ -71,20 +83,20 @@ export function DonationPage({
         <WorkspaceBreadcrumb segments={breadcrumbSegments} />
 
         <section
-          aria-label="Dukung PolaAI"
+          aria-label={ui.nav.supportPolaAi}
           className="rounded-2xl border border-purple-100/80 bg-[#FFFFFF] p-5 shadow-[0_12px_32px_-10px_rgba(82,53,150,0.15)] sm:p-7 dark:border-purple-900/40 dark:bg-[#161229] dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.45)]"
         >
           <div className="inline-flex items-center gap-1.5 rounded-full border border-purple-200/80 bg-[#F6F4FF] px-3 py-1 text-xs font-bold text-[#7C3AED] dark:border-purple-800/50 dark:bg-[#1E1933] dark:text-purple-300">
             <Heart className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Dukungan Sukarela</span>
+            <span>{ui.donation.badge}</span>
           </div>
 
           <h1 className="mt-4 text-balance text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-            {DONATION_CONFIG.pageTitle}
+            {lang === 'id' ? DONATION_CONFIG.pageTitle : ui.donation.title}
           </h1>
 
           <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
-            {DONATION_CONFIG.subtitle}
+            {lang === 'id' ? DONATION_CONFIG.subtitle : ui.donation.subtitle}
           </p>
 
           {/* Static Bank Transfer Details Card */}
@@ -95,7 +107,7 @@ export function DonationPage({
               </div>
               <div className="min-w-0">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#7C3AED] dark:text-purple-300">
-                  Informasi Rekening Resmi Owner
+                  {ui.donation.officialAccountLabel}
                 </p>
                 <h2 className="mt-0.5 text-base font-extrabold text-slate-900 sm:text-lg dark:text-white">
                   {DONATION_CONFIG.bankName}
@@ -106,7 +118,7 @@ export function DonationPage({
             <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-purple-100/90 bg-white p-4 dark:border-purple-900/40 dark:bg-[#161229]">
                 <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Nomor Rekening
+                  {ui.donation.accountNumberLabel}
                 </dt>
                 <dd
                   data-testid="donation-account-number"
@@ -118,7 +130,7 @@ export function DonationPage({
 
               <div className="rounded-xl border border-purple-100/90 bg-white p-4 dark:border-purple-900/40 dark:bg-[#161229]">
                 <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Atas Nama
+                  {ui.donation.accountHolderLabel}
                 </dt>
                 <dd
                   data-testid="donation-account-holder"
@@ -134,25 +146,27 @@ export function DonationPage({
                 className="mt-0.5 h-4 w-4 shrink-0 text-[#7C3AED] sm:mt-0 dark:text-purple-300"
                 aria-hidden="true"
               />
-              <p className="leading-snug">{DONATION_CONFIG.purpose}</p>
+              <p className="leading-snug">
+                {lang === 'id' ? DONATION_CONFIG.purpose : ui.donation.purpose}
+              </p>
             </div>
 
             <div className="mt-4 border-t border-purple-200/70 pt-4 dark:border-purple-800/40">
               <button
                 type="button"
                 onClick={handleCopyAccountNumber}
-                aria-label="Salin nomor rekening BSI 7307380506"
+                aria-label={`${ui.donation.copyBtn} ${DONATION_CONFIG.accountNumber}`}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-3 text-xs font-bold text-white shadow-[0_8px_20px_-6px_rgba(124,58,237,0.5)] transition-all hover:bg-[#6D28D9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 sm:text-sm dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED]"
               >
                 {copied ? (
                   <>
                     <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Nomor Disalin</span>
+                    <span>{ui.donation.copiedBtn}</span>
                   </>
                 ) : (
                   <>
                     <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Salin Nomor Rekening</span>
+                    <span>{ui.donation.copyBtn}</span>
                   </>
                 )}
               </button>
@@ -164,7 +178,11 @@ export function DonationPage({
               className="mt-0.5 h-4 w-4 shrink-0 text-[#7C3AED] dark:text-purple-300"
               aria-hidden="true"
             />
-            <p className="leading-relaxed">{DONATION_CONFIG.transparencyNote}</p>
+            <p className="leading-relaxed">
+              {lang === 'id'
+                ? DONATION_CONFIG.transparencyNote
+                : ui.donation.transparencyNote}
+            </p>
           </div>
         </section>
       </div>

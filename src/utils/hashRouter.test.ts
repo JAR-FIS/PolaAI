@@ -306,3 +306,122 @@ test('hashRouter resolves all new v1.2 sub-categories, published guides, and pre
   );
 });
 
+test('hashRouter v1.3 supports #/cheat-point and ?prompt={promptId} deep linking', () => {
+  assert.deepEqual(
+    parseHashRoute('#/cheat-point', PLAYBOOK_CATEGORIES, PILLARS),
+    { view: 'cheat-point' }
+  );
+  assert.deepEqual(
+    parseHashRoute('#/shortcuts', PLAYBOOK_CATEGORIES, PILLARS),
+    { view: 'cheat-point' }
+  );
+  assert.equal(buildHashRoute({ view: 'cheat-point' }), '#/cheat-point');
+
+  // Deep link to specific Cheat Point prompt via ?prompt=
+  assert.deepEqual(
+    parseHashRoute(
+      '#/panduan/edit-photo/color-grading-potret-editorial?prompt=mp12-owner-blueprint',
+      PLAYBOOK_CATEGORIES,
+      PILLARS
+    ),
+    {
+      view: 'guide',
+      subCategoryId: 'edit-photo',
+      guideId: 'color-grading-potret-editorial',
+      promptId: 'mp12-owner-blueprint',
+    }
+  );
+
+  // Round-trip buildHashRoute preserves ?prompt= when valid
+  assert.equal(
+    buildHashRoute(
+      {
+        view: 'guide',
+        subCategoryId: 'edit-photo',
+        guideId: 'color-grading-potret-editorial',
+        promptId: 'mp12-owner-blueprint',
+      },
+      PLAYBOOK_CATEGORIES
+    ),
+    '#/panduan/edit-photo/color-grading-potret-editorial?prompt=mp12-owner-blueprint'
+  );
+
+  // Unknown ?prompt= falls back safely to valid guide without promptId
+  assert.deepEqual(
+    parseHashRoute(
+      '#/panduan/edit-photo/color-grading-potret-editorial?prompt=does-not-exist',
+      PLAYBOOK_CATEGORIES,
+      PILLARS
+    ),
+    {
+      view: 'guide',
+      subCategoryId: 'edit-photo',
+      guideId: 'color-grading-potret-editorial',
+    }
+  );
+});
+
+test('hashRouter v1.4 supports #/smart-prompt and #/pustaka sections, tutorial deep links, and safe fallback', () => {
+  assert.deepEqual(
+    parseHashRoute('#/smart-prompt', PLAYBOOK_CATEGORIES, PILLARS),
+    { view: 'smart-prompt' }
+  );
+  assert.deepEqual(
+    parseHashRoute('#/smart-prompt/automation-n8n', PLAYBOOK_CATEGORIES, PILLARS),
+    { view: 'smart-prompt', presetCategory: 'automation-n8n' }
+  );
+  assert.equal(
+    buildHashRoute({ view: 'smart-prompt', presetCategory: 'finance' }),
+    '#/smart-prompt/finance'
+  );
+
+  assert.deepEqual(
+    parseHashRoute('#/pustaka', PLAYBOOK_CATEGORIES, PILLARS),
+    { view: 'pustaka', section: 'tutorial' }
+  );
+  assert.deepEqual(
+    parseHashRoute('#/pustaka/repo', PLAYBOOK_CATEGORIES, PILLARS),
+    { view: 'pustaka', section: 'repo' }
+  );
+  assert.deepEqual(
+    parseHashRoute('#/pustaka/skills', PLAYBOOK_CATEGORIES, PILLARS),
+    { view: 'pustaka', section: 'skills' }
+  );
+  assert.deepEqual(
+    parseHashRoute(
+      '#/pustaka/tutorial/otomasi-workflow-n8n-mcp',
+      PLAYBOOK_CATEGORIES,
+      PILLARS
+    ),
+    {
+      view: 'pustaka',
+      section: 'tutorial',
+      tutorialId: 'otomasi-workflow-n8n-mcp',
+    }
+  );
+
+  // Invalid tutorial ID falls back cleanly to Pustaka Praktis tutorial list with notice
+  const invalidTut = parseHashRouteWithMeta(
+    '#/pustaka/tutorial/tidak-ada-xyz',
+    PLAYBOOK_CATEGORIES,
+    PILLARS
+  );
+  assert.deepEqual(invalidTut.route, { view: 'pustaka', section: 'tutorial' });
+  assert.ok(invalidTut.notice);
+
+  assert.equal(
+    buildHashRoute({
+      view: 'pustaka',
+      section: 'tutorial',
+      tutorialId: 'promaster-hemat-kredit',
+    }),
+    '#/pustaka/tutorial/promaster-hemat-kredit'
+  );
+  assert.equal(
+    buildHashRoute({ view: 'pustaka', section: 'repo' }),
+    '#/pustaka/repo'
+  );
+});
+
+
+

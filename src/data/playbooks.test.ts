@@ -17,7 +17,10 @@ import {
   V12_SUBCATEGORY_ADDITIONS,
 } from './promptCatalogV12';
 import { DIGITAL_PRODUCTS_CONFIG, DONATION_CONFIG } from './staticPages';
-import type { PromptDefinition } from '../types/playbook';
+import { CHEAT_POINT_SHORTCUTS } from './cheatPointShortcuts';
+import { resolveVariablePlaceholder } from './variablePlaceholders';
+import { localizePromptTemplate } from '../i18n/catalogTranslationsEn';
+import type { CategoryId, PromptDefinition } from '../types/playbook';
 import {
   compilePrompt,
   getPromptVariableDefinitions,
@@ -216,7 +219,7 @@ test('All 128 v1.2 canonical prompts and 19 new guides are integrated on exact t
   );
   assert.ok(upgradeSub.guides.length >= 2);
 
-  // Edit Photo preserves legacy IDs/samples while hosting 13 prompts on portrait/style guide
+  // Edit Photo preserves legacy IDs/samples while hosting 19 prompts (13 v1.2 + 6 v1.3 Cheat Point)
   const editProduct = getGuideById('edit-photo', 'retouch-katalog-kopi');
   const editPortrait = getGuideById(
     'edit-photo',
@@ -224,7 +227,7 @@ test('All 128 v1.2 canonical prompts and 19 new guides are integrated on exact t
   );
   assert.ok(editProduct && editProduct.samples.length >= 1);
   assert.ok(editPortrait && editPortrait.samples.length >= 1);
-  assert.equal(editPortrait.prompts.length, 13);
+  assert.equal(editPortrait.prompts.length, 19);
   assert.equal(editPortrait.prompts[0].kind, 'kickoff');
 });
 
@@ -286,10 +289,10 @@ test('Vibe Coding preserves project-agnostic multi-role pattern and attaches v1.
   assert.equal(singleAgentGuide.samples.length, 0);
 });
 
-test('Owner static configurations for Produk Digital and Donasi match exact approved requirements', () => {
+test('Owner static configurations for Produk Digital and Donasi match exact approved v1.3 requirements', () => {
   assert.equal(
     DIGITAL_PRODUCTS_CONFIG.heading,
-    'Ribuan tutorial & template produk digital siap pakai'
+    'Ribuan tutorial & template produk digital siap pakai (999++)'
   );
   assert.equal(
     DIGITAL_PRODUCTS_CONFIG.externalUrl,
@@ -301,4 +304,177 @@ test('Owner static configurations for Produk Digital and Donasi match exact appr
   assert.equal(DONATION_CONFIG.bankName, 'Bank Syariah Indonesia (BSI)');
   assert.equal(DONATION_CONFIG.accountNumber, '7307380506');
   assert.equal(DONATION_CONFIG.maskedAccountHolder, 'F**** **K*R**');
+});
+
+test('PolaAI v1.3 F01-F11 acceptance checks: 174 prompts, 14 Cheat Point shortcuts, honest media, concrete placeholders, operational steps, AI-only photo/video, and bilingual token preservation', () => {
+  // 1. Total prompts === 174 (166 legacy + 8 v1.3 Cheat Point prompts)
+  const allPrompts = PLAYBOOK_CATEGORIES.flatMap((c) =>
+    c.guides.flatMap((g) => g.prompts)
+  );
+  assert.equal(allPrompts.length, 174);
+
+  // 2. All 14 exact Cheat Point GPT shortcuts exist and resolve to valid prompts
+  const expectedCodes = [
+    '/THROUGHOBJECT',
+    '/WORMSVIEW',
+    '/FREEZEACTION',
+    '/CLONEEFFECT',
+    '/GOLDENHOUR',
+    '/SYMMETRICALSHOT',
+    '/24MMWIDE',
+    '/XRAY',
+    '/HANDWRITER',
+    '/BLUEPRINT',
+    '/360VIEW',
+    '/UPSCALE',
+    '/RESTORE',
+    '/COLORIZE',
+  ];
+  assert.equal(CHEAT_POINT_SHORTCUTS.length, 14);
+  assert.deepEqual(
+    CHEAT_POINT_SHORTCUTS.map((s) => s.code),
+    expectedCodes
+  );
+
+  for (const shortcut of CHEAT_POINT_SHORTCUTS) {
+    const targetGuide = getGuideById(shortcut.subcategoryId, shortcut.guideId);
+    assert.ok(targetGuide, `Guide for ${shortcut.code} must exist`);
+    const targetPrompt = targetGuide.prompts.find(
+      (p) => p.id === shortcut.promptId
+    );
+    assert.ok(targetPrompt, `Prompt ${shortcut.promptId} for ${shortcut.code} must exist`);
+    assert.ok(targetPrompt.template.trim().length > 20);
+  }
+
+  // 3. F01 Media honesty checks
+  const reelsGuide = getGuideById('video-motion-graphic', 'reels-promosi-produk');
+  assert.ok(reelsGuide);
+  const reelsPrimaryMedia = reelsGuide.samples[0]?.videoPreview?.media;
+  assert.ok(reelsPrimaryMedia);
+  assert.equal(reelsPrimaryMedia.type, 'youtube');
+  if (reelsPrimaryMedia.type === 'youtube') {
+    assert.equal(reelsPrimaryMedia.videoId, '77e86hLOzbc');
+    assert.equal(reelsPrimaryMedia.provenance, 'external-reference');
+  }
+  const reelsSecondMedia = reelsGuide.samples[1]?.videoPreview?.media;
+  assert.ok(reelsSecondMedia);
+  assert.equal(reelsSecondMedia.type, 'none');
+
+  const explainerGuide = getGuideById('video-motion-graphic', 'explainer-fitur-saas');
+  assert.ok(explainerGuide);
+  assert.equal(explainerGuide.samples[0]?.previewType, 'mockup');
+  assert.equal(explainerGuide.samples[0]?.mockupPreview?.kind, 'motion-ui-explainer');
+  assert.equal(
+    JSON.stringify(explainerGuide.samples).includes('video_motion_sneaker'),
+    false
+  );
+
+  const cinematicAd = getGuideById('video-cinematic', 'iklan-sinematik-produk');
+  assert.ok(cinematicAd);
+  assert.equal(cinematicAd.samples[0]?.videoPreview?.media?.type, 'storyboard');
+
+  const brandStory = getGuideById('video-cinematic', 'film-pendek-brand-story');
+  assert.ok(brandStory);
+  assert.equal(brandStory.samples[0]?.videoPreview?.media?.type, 'none');
+  assert.equal(
+    JSON.stringify(brandStory.samples).includes('video_cinematic_parfum'),
+    false
+  );
+
+  // 4. F05 Concrete variable placeholders for 100% of variables in ID & EN
+  for (const prompt of allPrompts) {
+    const defsId = getPromptVariableDefinitions(prompt.template, prompt.variables, 'id');
+    const defsEn = getPromptVariableDefinitions(prompt.template, prompt.variables, 'en');
+    for (const def of defsId) {
+      assert.ok(def.placeholder && def.placeholder.trim().length > 0);
+      assert.equal(
+        /^masukkan\b/i.test(def.placeholder),
+        false,
+        `Variable [${def.name}] on ${prompt.id} must not use generic "Masukkan..." placeholder (got: ${def.placeholder})`
+      );
+      assert.ok(resolveVariablePlaceholder(def.name, 'id').length > 0);
+    }
+    for (const def of defsEn) {
+      assert.ok(def.placeholder && def.placeholder.trim().length > 0);
+      assert.equal(
+        /^enter\b/i.test(def.placeholder),
+        false,
+        `Variable [${def.name}] on ${prompt.id} must not use generic "Enter..." placeholder (got: ${def.placeholder})`
+      );
+    }
+
+    // 7. F11 Bilingual token preservation
+    const localizedEn = localizePromptTemplate(prompt, 'en');
+    for (const def of defsId) {
+      assert.ok(
+        localizedEn.includes(`[${def.name}]`),
+        `EN localized template for ${prompt.id} must preserve canonical [${def.name}]`
+      );
+    }
+  }
+
+  // 5. F06 Zero boilerplate "Catat keluaran tahap ini" across all 54 guides
+  for (const cat of PLAYBOOK_CATEGORIES) {
+    for (const guide of cat.guides) {
+      const allSteps = [
+        ...guide.workflowSteps,
+        ...(guide.pathways?.flatMap((p) => p.workflowSteps) ?? []),
+      ];
+      for (const step of allSteps) {
+        assert.equal(
+          step.description.includes('Catat keluaran tahap ini'),
+          false,
+          `Guide ${guide.id} step ${step.stepNumber} still contains boilerplate copy`
+        );
+      }
+    }
+  }
+
+  // 6. F09 AI-Only Photo & Video workflows: zero mandatory legacy manual editors
+  const photoVideoSubIds: CategoryId[] = [
+    'video-motion-graphic',
+    'video-cinematic',
+    'edit-photo',
+    'upgrade-photo',
+    'generasi-gambar-ai',
+    'thumbnail-youtube',
+    'video-affiliate',
+  ];
+  const forbiddenLegacyEditors = /\b(canva|figma|capcut|photoshop|lightroom)\b/i;
+
+  for (const subId of photoVideoSubIds) {
+    const sub = getCategoryById(subId);
+    assert.ok(sub, `Sub-category ${subId} must exist`);
+    for (const guide of sub.guides) {
+      const allTools = [
+        ...guide.toolStack,
+        ...(guide.pathways?.flatMap((p) => p.toolStack) ?? []),
+      ];
+      for (const tool of allTools) {
+        assert.equal(
+          forbiddenLegacyEditors.test(tool),
+          false,
+          `Photo/video guide ${guide.id} toolStack must not require legacy manual editor: "${tool}"`
+        );
+      }
+
+      const allSteps = [
+        ...guide.workflowSteps,
+        ...(guide.pathways?.flatMap((p) => p.workflowSteps) ?? []),
+      ];
+      for (const step of allSteps) {
+        assert.equal(
+          forbiddenLegacyEditors.test(step.tool),
+          false,
+          `Photo/video guide ${guide.id} step ${step.stepNumber} tool must not require legacy editor: "${step.tool}"`
+        );
+        assert.equal(
+          forbiddenLegacyEditors.test(step.title) ||
+            forbiddenLegacyEditors.test(step.description),
+          false,
+          `Photo/video guide ${guide.id} step ${step.stepNumber} must stay AI-only (found legacy editor mention)`
+        );
+      }
+    }
+  }
 });

@@ -9,7 +9,7 @@ import type {
  * fabricating unverified listings today.
  */
 export const DIGITAL_PRODUCTS_CONFIG: DigitalProductsConfig = {
-  heading: 'Ribuan tutorial & template produk digital siap pakai',
+  heading: 'Ribuan tutorial & template produk digital siap pakai (999++)',
   badgeText: 'Gratis · Akses Eksternal',
   description:
     'Kumpulan tutorial dan template produk digital dibagikan secara gratis oleh Owner PolaAI sebagai pelengkap belajar dan praktik mandiri. Seluruh berkas tersimpan di folder Google Drive eksternal yang dapat Anda buka langsung melalui tombol di bawah ini.',

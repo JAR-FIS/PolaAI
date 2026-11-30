@@ -37,7 +37,10 @@ import {
 } from './PostCopyNextSteps';
 import { useLanguage } from '../i18n/LanguageContext';
 import { UI_STRINGS } from '../i18n/uiTranslations';
-import { translateWorkflowStep } from '../i18n/catalogTranslationsEn';
+import {
+  translatePathway,
+  translateWorkflowStep,
+} from '../i18n/catalogTranslationsEn';
 
 interface WorkflowTabProps {
   workflowKey: string;
@@ -210,7 +213,8 @@ export function WorkflowTab({
             aria-label={ui.workflow.choosePathway}
             className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"
           >
-            {pathways.map((pathway) => {
+            {pathways.map((rawPathway) => {
+              const pathway = translatePathway(rawPathway, lang);
               const isSelected = pathway.id === currentPathway?.id;
               return (
                 <button
@@ -232,7 +236,7 @@ export function WorkflowTab({
 
           {currentPathway && (
             <p className="mt-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-              {currentPathway.summary}
+              {translatePathway(currentPathway, lang).summary}
             </p>
           )}
         </section>

@@ -3,6 +3,7 @@ import {
   AudioLines,
   BookOpen,
   CaseSensitive,
+  CircleHelp,
   Code2,
   Command,
   FileText,
@@ -25,11 +26,13 @@ import { UI_STRINGS } from '../i18n/uiTranslations';
 interface TopBarProps {
   activeUtilityId: UtilityId | null;
   isDigitalProductsActive: boolean;
+  isFaqActive: boolean;
   isDark: boolean;
   onToggleTheme: () => void;
   onOpenMobileMenu: () => void;
   onOpenUtility: (utilityId: UtilityId) => void;
   onOpenDigitalProducts: () => void;
+  onOpenFaq: () => void;
   onSelectSearchResult: (result: GlobalSearchResult) => void;
 }
 
@@ -55,11 +58,13 @@ const GOAL_SUGGESTIONS = {
 export function TopBar({
   activeUtilityId,
   isDigitalProductsActive,
+  isFaqActive,
   isDark,
   onToggleTheme,
   onOpenMobileMenu,
   onOpenUtility,
   onOpenDigitalProducts,
+  onOpenFaq,
   onSelectSearchResult,
 }: TopBarProps) {
   const { lang, setLang } = useLanguage();
@@ -536,6 +541,24 @@ export function TopBar({
         >
           <CaseSensitive className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Case Converter</span>
+        </button>
+
+        {/* CR-01: Header FAQ Button (Desktop: icon + "FAQ"; Mobile: compact icon-only with aria-label="FAQ") */}
+        <button
+          type="button"
+          data-testid="topbar-faq-btn"
+          onClick={onOpenFaq}
+          title={ui.nav.faq}
+          aria-label={ui.nav.faq}
+          aria-current={isFaqActive ? 'page' : undefined}
+          className={`inline-flex items-center justify-center gap-1.5 rounded-full border px-2 py-1.5 text-xs font-semibold whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] sm:px-3 cursor-pointer ${
+            isFaqActive
+              ? 'border-[#7C3AED] bg-[#7C3AED] text-white shadow-sm dark:border-[#7C3AED] dark:bg-[#7C3AED] dark:text-white'
+              : 'border-purple-100 bg-purple-50 text-purple-700 hover:bg-purple-100 dark:border-purple-800/50 dark:bg-purple-950/50 dark:text-purple-200 dark:hover:bg-purple-900/60'
+          }`}
+        >
+          <CircleHelp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span className="hidden sm:inline">{ui.nav.faq}</span>
         </button>
 
         {/* Compact Bilingual ID | EN Switcher (F11) */}

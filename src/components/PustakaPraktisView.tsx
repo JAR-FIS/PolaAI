@@ -968,7 +968,10 @@ export const PustakaPraktisView: React.FC<PustakaPraktisViewProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#F2EFFA] dark:border-[#241E3D]">
+                    <div
+                      data-testid={`repo-card-footer-${repo.id}`}
+                      className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#F2EFFA] dark:border-[#241E3D]"
+                    >
                       <a
                         href={repo.url}
                         target="_blank"
@@ -979,21 +982,6 @@ export const PustakaPraktisView: React.FC<PustakaPraktisViewProps> = ({
                         <span>{ui.pustaka.openRepoCta}</span>
                         <ExternalLink className="w-3 h-3 opacity-85" />
                       </a>
-
-                      {repo.relatedLinks && repo.relatedLinks.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {repo.relatedLinks.map((link, idx) => (
-                            <button
-                              key={idx}
-                              type="button"
-                              onClick={() => handleCrossLink(link)}
-                              className="inline-flex items-center gap-1 rounded-xl border border-[#DDD6FE] dark:border-[#3E316B] bg-[#F8F5FF] dark:bg-[#1E1838] px-2.5 py-1.5 text-[11px] font-bold text-[#5B21B6] dark:text-[#DDD6FE] hover:bg-[#EFEAFF] cursor-pointer"
-                            >
-                              <span>{link.label[lang]}</span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
                     </div>
                   </article>
                 );

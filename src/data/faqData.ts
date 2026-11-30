@@ -74,8 +74,8 @@ export const FAQ_CATEGORIES: FaqCategoryDefinition[] = [
     id: 'prompt-ai',
     label: { id: 'Menggunakan Prompt dan AI', en: 'Using Prompts & AI' },
     description: {
-      id: 'Cara memakai Master Prompt Builder, Smart Prompt Anatomy, dan Pintasan Visual.',
-      en: 'How to use the Master Prompt Builder, Smart Prompt Anatomy, and Visual Shortcuts.',
+      id: 'Cara memakai Master Prompt Builder, Kompleks Smart Prompt, dan Pintasan Visual.',
+      en: 'How to use the Master Prompt Builder, Complex Smart Prompt, and Visual Shortcuts.',
     },
   },
   {
@@ -193,14 +193,14 @@ export const FAQ_ITEMS: FaqItem[] = [
       id: {
         paragraphs: [
           'PolaAI adalah buku panduan praktis (AI Workflow Playbook) yang membantu Anda menyelesaikan pekerjaan sehari-hari menggunakan AI secara lebih terarah, langkah demi langkah.',
-          'Di dalam PolaAI tersedia 5 pilar pekerjaan, 27 sub-kategori, 54 panduan terstruktur, 174 Master Prompt siap pakai, Smart Prompt Anatomy, Pustaka Praktis, serta 14 Pintasan Visual (Cheat Point GPT).',
+          'Di dalam PolaAI tersedia 5 pilar pekerjaan, 27 sub-kategori, 54 panduan terstruktur, 174 Master Prompt siap pakai, Kompleks Smart Prompt, Pustaka Praktis, serta 14 Pintasan Visual (Cheat Point GPT).',
         ],
         tip: 'Bayangkan PolaAI seperti buku resep kerja AI: Anda memilih hasil yang ingin dibuat, menyiapkan instruksinya, lalu menjalankannya di aplikasi AI pilihan Anda.',
       },
       en: {
         paragraphs: [
           'PolaAI is a practical AI Workflow Playbook designed to help you finish everyday tasks with AI clearly, step by step.',
-          'Inside PolaAI you will find 5 work pillars, 27 sub-categories, 54 structured guides, 174 ready-to-use Master Prompts, Smart Prompt Anatomy, the Practical Library, and 14 Visual Shortcuts (Cheat Point GPT).',
+          'Inside PolaAI you will find 5 work pillars, 27 sub-categories, 54 structured guides, 174 ready-to-use Master Prompts, Complex Smart Prompt, the Practical Library, and 14 Visual Shortcuts (Cheat Point GPT).',
         ],
         tip: 'Think of PolaAI as an AI cookbook: pick what you want to create, prepare your instruction, then run it in your preferred AI app.',
       },
@@ -257,13 +257,13 @@ export const FAQ_ITEMS: FaqItem[] = [
     answer: {
       id: {
         paragraphs: [
-          'Ya, seluruh panduan, Master Prompt, Smart Prompt Anatomy, Pustaka Praktis, Cheat Point GPT, dan utilitas di PolaAI 100% gratis dan bisa langsung digunakan tanpa login atau registrasi akun.',
+          'Ya, seluruh panduan, Master Prompt, Kompleks Smart Prompt, Pustaka Praktis, Cheat Point GPT, dan utilitas di PolaAI 100% gratis dan bisa langsung digunakan tanpa login atau registrasi akun.',
           'Catatan: aplikasi AI eksternal yang Anda gunakan di luar PolaAI (seperti paket berbayar ChatGPT, Claude, atau tool video tertentu) mengikuti kebijakan harga dari penyedia masing-masing.',
         ],
       },
       en: {
         paragraphs: [
-          'Yes, all guides, Master Prompts, Smart Prompt Anatomy, Practical Library tutorials, Cheat Point GPT shortcuts, and utilities in PolaAI are 100% free and open without signing up or logging in.',
+          'Yes, all guides, Master Prompts, Complex Smart Prompt, Practical Library tutorials, Cheat Point GPT shortcuts, and utilities in PolaAI are 100% free and open without signing up or logging in.',
           'Note: external AI tools you choose to run outside PolaAI (such as paid ChatGPT, Claude, or video platforms) follow their own provider pricing and limits.',
         ],
       },
@@ -286,7 +286,7 @@ export const FAQ_ITEMS: FaqItem[] = [
         bullets: [
           'Ketik tujuan sederhana di kotak pencarian atas (misalnya "membuat poster promosi", "edit foto", atau "laporan keuangan").',
           'Buka Pustaka Praktis jika Anda ingin belajar pelan-pelan melalui tutorial bertahap dengan glosarium pemula.',
-          'Buka Smart Prompt Anatomy jika Anda sudah punya ide tugas sendiri tetapi bingung cara menyusun kalimat instruksinya.',
+          'Buka Kompleks Smart Prompt jika Anda sudah punya ide tugas sendiri tetapi bingung cara menyusun kalimat instruksinya.',
         ],
       },
       en: {
@@ -296,7 +296,7 @@ export const FAQ_ITEMS: FaqItem[] = [
         bullets: [
           'Type a plain goal into the top search bar (for example "promo poster", "edit photo", or "financial report").',
           'Open the Practical Library if you prefer beginner-friendly step-by-step tutorials with a glossary.',
-          'Open Smart Prompt Anatomy if you already know your task but are unsure how to phrase the instruction.',
+          'Open Complex Smart Prompt if you already know your task but are unsure how to phrase the instruction.',
         ],
       },
     },
@@ -307,7 +307,7 @@ export const FAQ_ITEMS: FaqItem[] = [
         target: 'pustaka',
       },
       {
-        label: { id: 'Buka Smart Prompt', en: 'Open Smart Prompt' },
+        label: { id: 'Buka Kompleks Smart Prompt', en: 'Open Complex Smart Prompt' },
         target: 'smart-prompt',
       },
     ],
@@ -382,25 +382,27 @@ export const FAQ_ITEMS: FaqItem[] = [
     number: '07',
     category: 'prompt-ai',
     question: {
-      id: 'Kapan saya sebaiknya memakai Smart Prompt Anatomy (6 Komponen)?',
-      en: 'When should I use Smart Prompt Anatomy (6 Components)?',
+      id: 'Kapan saya sebaiknya memakai Kompleks Smart Prompt?',
+      en: 'When should I use Complex Smart Prompt?',
     },
     answer: {
       id: {
         paragraphs: [
-          'Gunakan Smart Prompt Anatomy saat tugas Anda cukup kompleks, tidak ingin AI langsung menebak asumsi sendiri, atau ketika Anda ingin menyusun instruksi dari nol dalam bahasa sederhana.',
-          'Smart Prompt menyusun input Anda secara deterministik ke dalam 6 komponen: ROLE, TASK, CONTEXT, REASONING, STOP, dan OUTPUT. Komponen STOP meminta AI berhenti dan bertanya dulu jika ada informasi penting yang belum lengkap.',
+          'Gunakan Kompleks Smart Prompt saat tugas Anda cukup kompleks, tidak ingin AI langsung menebak asumsi sendiri, atau ketika Anda ingin menyusun instruksi dari nol dalam bahasa sederhana.',
+          'Kompleks Smart Prompt menyusun input Anda secara deterministik ke dalam 6 komponen: ROLE, TASK, CONTEXT, REASONING, STOP, dan OUTPUT. Komponen STOP meminta AI berhenti dan bertanya dulu jika ada informasi penting yang belum lengkap.',
         ],
       },
       en: {
         paragraphs: [
-          'Use Smart Prompt Anatomy when your task is nuanced, when you want to stop the AI from making silent assumptions, or when building an instruction from scratch in plain language.',
-          'Smart Prompt deterministically structures your notes into 6 parts: ROLE, TASK, CONTEXT, REASONING, STOP, and OUTPUT. The STOP gate tells the AI to pause and ask clarifying questions before proceeding if key details are missing.',
+          'Use Complex Smart Prompt when your task is nuanced, when you want to stop the AI from making silent assumptions, or when building an instruction from scratch in plain language.',
+          'Complex Smart Prompt deterministically structures your notes into 6 parts: ROLE, TASK, CONTEXT, REASONING, STOP, and OUTPUT. The STOP gate tells the AI to pause and ask clarifying questions before proceeding if key details are missing.',
         ],
       },
     },
     keywords: [
       'smart prompt',
+      'kompleks smart prompt',
+      'complex smart prompt',
       'anatomy',
       '6 komponen',
       'role',
@@ -412,7 +414,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     ],
     relatedLinks: [
       {
-        label: { id: 'Buka Smart Prompt Anatomy', en: 'Open Smart Prompt Anatomy' },
+        label: { id: 'Buka Kompleks Smart Prompt', en: 'Open Complex Smart Prompt' },
         target: 'smart-prompt',
       },
     ],

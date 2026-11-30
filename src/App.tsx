@@ -68,6 +68,7 @@ import { DigitalProductsPage } from './components/DigitalProductsPage';
 import { DonationPage } from './components/DonationPage';
 import { FaqPage } from './components/FaqPage';
 import { FeedbackPage } from './components/FeedbackPage';
+import { StaticWebToolChoices } from './components/StaticWebToolChoices';
 import type { FaqLinkTarget } from './data/faqData';
 import { Toast } from './components/Toast';
 import { useLanguage } from './i18n/LanguageContext';
@@ -76,9 +77,12 @@ import {
   translateDifficulty,
   translateEstimatedTime,
   translateGuideSummary,
+  translatePathway,
   translatePillar,
   translateProfession,
+  translateSample,
   translateSubCategory,
+  translateToolLabel,
 } from './i18n/catalogTranslationsEn';
 
 type WorkspaceTab = 'workflow' | 'prompt' | 'cautions';
@@ -1164,11 +1168,13 @@ export default function App() {
         <TopBar
           activeUtilityId={activeUtilityId}
           isDigitalProductsActive={route.view === 'digital-products'}
+          isFaqActive={route.view === 'faq'}
           isDark={isDark}
           onToggleTheme={() => setIsDark((prev) => !prev)}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onOpenUtility={handleOpenUtility}
           onOpenDigitalProducts={handleOpenDigitalProducts}
+          onOpenFaq={handleOpenFaq}
           onSelectSearchResult={handleSelectSearchResult}
         />
 
@@ -1580,21 +1586,28 @@ export default function App() {
                           </p>
 
                           {/* Active Sample Context Strip (only when guide has visual samples) */}
-                          {activeSample && (
-                            <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-purple-200/75 bg-white/85 px-3 py-2 text-xs shadow-xs dark:border-purple-700/45 dark:bg-[#141026]/80">
-                              <span className="font-bold text-[#7C3AED] dark:text-purple-300">
-                                {ui.guide.samplePreviewLabel}
-                              </span>
-                              <span className="font-semibold text-slate-800 dark:text-slate-100">
-                                {activeSample.title}
-                              </span>
-                              {activeSample.subtitle && (
-                                <span className="hidden text-slate-500 sm:inline dark:text-slate-400">
-                                  — {activeSample.subtitle}
-                                </span>
-                              )}
-                            </div>
-                          )}
+                          {activeSample &&
+                            (() => {
+                              const localizedSample = translateSample(
+                                activeSample,
+                                lang
+                              );
+                              return (
+                                <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-purple-200/75 bg-white/85 px-3 py-2 text-xs shadow-xs dark:border-purple-700/45 dark:bg-[#141026]/80">
+                                  <span className="font-bold text-[#7C3AED] dark:text-purple-300">
+                                    {ui.guide.samplePreviewLabel}
+                                  </span>
+                                  <span className="font-semibold text-slate-800 dark:text-slate-100">
+                                    {localizedSample.title}
+                                  </span>
+                                  {localizedSample.subtitle && (
+                                    <span className="hidden text-slate-500 sm:inline dark:text-slate-400">
+                                      — {localizedSample.subtitle}
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })()}
 
                           {/* Dynamic Tool Stack Flow (syncs with active Pathway) */}
                           <div className="mt-5 border-t border-purple-200/75 pt-4 sm:pt-5 dark:border-purple-700/35">
@@ -1602,7 +1615,12 @@ export default function App() {
                               <span>{ui.guide.toolFlowHeading}</span>
                               {resolvedWorkflow.activePathway && (
                                 <span className="text-[11px] font-semibold text-[#7C3AED] dark:text-purple-300">
-                                  {resolvedWorkflow.activePathway.label}
+                                  {
+                                    translatePathway(
+                                      resolvedWorkflow.activePathway,
+                                      lang
+                                    ).label
+                                  }
                                 </span>
                               )}
                             </div>
@@ -1617,7 +1635,7 @@ export default function App() {
                                   className="flex max-w-full items-center gap-1.5 sm:gap-2"
                                 >
                                   <span className="max-w-full break-words rounded-xl border border-purple-200/75 bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-[#523596] shadow-xs sm:px-3 dark:border-purple-700/45 dark:bg-[#141026]/80 dark:text-purple-200">
-                                    {tool}
+                                    {translateToolLabel(tool, lang)}
                                   </span>
                                   {index <
                                     resolvedWorkflow.toolStack.length - 1 && (
@@ -1633,6 +1651,11 @@ export default function App() {
                         </section>
                       );
                     })()}
+
+                    {/* CR-04: Platform choices exclusively for static-web-mobile */}
+                    {activeSubCategory.id === 'static-web-mobile' && (
+                      <StaticWebToolChoices lang={lang} compact />
+                    )}
 
                     {/* Active Tab Panel */}
                     {activeTab === 'workflow' ? (
@@ -1674,12 +1697,28 @@ export default function App() {
                           promptTemplate={effectivePromptTemplate}
                           defaultVariables={resolvedWorkflow.defaultVariables}
                           activePathwayLabel={
-                            resolvedWorkflow.activePathway?.label
+                            resolvedWorkflow.activePathway
+                              ? translatePathway(
+                                  resolvedWorkflow.activePathway,
+                                  lang
+                                ).label
+                              : undefined
                           }
                           sampleExampleBanner={
                             activeSampleOverride
                               ? {
-                                  sampleTitle: activeSampleOverride.sampleTitle,
+                                  sampleTitle:
+                                    activeGuide.samples.find(
+                                      (s) => s.id === activeSampleOverride.sampleId
+                                    )
+                                      ? translateSample(
+                                          activeGuide.samples.find(
+                                            (s) =>
+                                              s.id === activeSampleOverride.sampleId
+                                          )!,
+                                          lang
+                                        ).title
+                                      : activeSampleOverride.sampleTitle,
                                   onClear: handleClearSampleOverride,
                                 }
                               : null

@@ -826,7 +826,7 @@ export const CLAUDE_AND_N8N_SKILL_REPOS: ClaudeSkillRepoItem[] = [
       {
         type: 'smart-prompt',
         smartCategory: 'vibe-coding',
-        label: { id: 'Coba Smart Prompt Anatomy', en: 'Try Smart Prompt Anatomy' },
+        label: { id: 'Coba Kompleks Smart Prompt', en: 'Try Complex Smart Prompt' },
       },
     ],
     keywords: ['promaster', 'prompt master', 'hemat kredit', 'claude code', 'prompt'],
@@ -1642,8 +1642,8 @@ export const PUSTAKA_TUTORIALS: PustakaTutorial[] = [
     estimatedTime: { id: '15–20 menit', en: '15–20 mins' },
     sourceDoc: 'panduan-claude-code-skill-dan-otomasi-n8n.pdf',
     expectedOutcome: {
-      id: 'Alur penyusunan instruksi yang lebih rapi menggunakan repositori `nidhinjs/prompt-master` (MIT) atau pola Smart Prompt Anatomy sebelum menjalankan tugas besar di Claude Code.',
-      en: 'A cleaner instruction-refinement workflow using `nidhinjs/prompt-master` (MIT) or Smart Prompt Anatomy before running large tasks in Claude Code.',
+      id: 'Alur penyusunan instruksi yang lebih rapi menggunakan repositori `nidhinjs/prompt-master` (MIT) atau pola Kompleks Smart Prompt sebelum menjalankan tugas besar di Claude Code.',
+      en: 'A cleaner instruction-refinement workflow using `nidhinjs/prompt-master` (MIT) or Complex Smart Prompt before running large tasks in Claude Code.',
     },
     suitableFor: [
       {
@@ -1708,10 +1708,10 @@ export const PUSTAKA_TUTORIALS: PustakaTutorial[] = [
       },
       {
         stepNumber: 2,
-        title: { id: 'Pasang sesuai panduan README atau pakai Smart Prompt Anatomy di PolaAI', en: 'Install per README or compose with PolaAI Smart Prompt Anatomy' },
+        title: { id: 'Pasang sesuai panduan README atau pakai Kompleks Smart Prompt di PolaAI', en: 'Install per README or compose with PolaAI Complex Smart Prompt' },
         explanation: {
-          id: 'Ikuti instruksi pemasangan dari README Promaster untuk sesi Claude Code Anda. Untuk pekerjaan cepat tanpa instalasi, Anda juga bisa langsung menyusun struktur 6 komponen (ROLE, TASK, CONTEXT, REASONING, STOP, OUTPUT) lewat menu Smart Prompt di PolaAI.',
-          en: 'Follow Promaster’s README install steps for Claude Code. For zero-install drafting, you can also structure the 6 components directly in PolaAI’s Smart Prompt tool.',
+          id: 'Ikuti instruksi pemasangan dari README Promaster untuk sesi Claude Code Anda. Untuk pekerjaan cepat tanpa instalasi, Anda juga bisa langsung menyusun struktur 6 komponen (ROLE, TASK, CONTEXT, REASONING, STOP, OUTPUT) lewat menu Kompleks Smart Prompt di PolaAI.',
+          en: 'Follow Promaster’s README install steps for Claude Code. For zero-install drafting, you can also structure the 6 components directly in PolaAI’s Complex Smart Prompt tool.',
         },
         expectedResult: {
           id: 'Instruksi mentah Anda berubah menjadi brief terstruktur yang siap diperiksa.',
@@ -1765,7 +1765,7 @@ export const PUSTAKA_TUTORIALS: PustakaTutorial[] = [
       {
         type: 'smart-prompt',
         smartCategory: 'vibe-coding',
-        label: { id: 'Buka Smart Prompt Anatomy', en: 'Open Smart Prompt Anatomy' },
+        label: { id: 'Buka Kompleks Smart Prompt', en: 'Open Complex Smart Prompt' },
       },
       {
         type: 'subcategory',

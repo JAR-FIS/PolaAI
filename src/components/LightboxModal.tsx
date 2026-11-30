@@ -7,6 +7,7 @@ import { MockupPreviewCard } from './MockupPreviewCard';
 import { resolveSampleProvenance } from './SampleInspector';
 import { useLanguage } from '../i18n/LanguageContext';
 import { UI_STRINGS } from '../i18n/uiTranslations';
+import { translateSample } from '../i18n/catalogTranslationsEn';
 
 interface LightboxModalProps {
   sample: PlaybookSample | null;
@@ -30,13 +31,14 @@ export function LightboxModal({ sample, onClose }: LightboxModalProps) {
 
   if (!sample) return null;
 
+  const localizedSample = translateSample(sample, lang);
   const provenance = resolveSampleProvenance(sample);
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`${ui.inspector.expand}: ${sample.title}`}
+      aria-label={`${ui.inspector.expand}: ${localizedSample.title}`}
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
     >
       {/* Backdrop */}
@@ -55,10 +57,10 @@ export function LightboxModal({ sample, onClose }: LightboxModalProps) {
               {ui.provenance[provenance]}
             </p>
             <h2 className="mt-0.5 truncate text-base font-semibold text-slate-900 dark:text-white">
-              {sample.title}
+              {localizedSample.title}
             </h2>
             <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              {sample.subtitle}
+              {localizedSample.subtitle}
             </p>
           </div>
           <button
@@ -81,7 +83,7 @@ export function LightboxModal({ sample, onClose }: LightboxModalProps) {
           {sample.previewType === 'mockup' && sample.mockupPreview && (
             <MockupPreviewCard
               config={sample.mockupPreview}
-              sampleTitle={sample.title}
+              sampleTitle={localizedSample.title}
               expanded
             />
           )}

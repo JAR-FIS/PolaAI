@@ -13,22 +13,32 @@ import {
 import { useLanguage } from '../i18n/LanguageContext';
 import { UI_STRINGS } from '../i18n/uiTranslations';
 
-const SAMPLE_CONVERTER_TEXT =
-  'polaAI membantu tim kreatif   dan developer merapikan teks prompt secara instan.\nubah format judul, nama variabel kode, atau bersihkan spasi ganda dalam satu klik.';
+const SAMPLE_CONVERTER_TEXT = {
+  id: 'polaAI membantu tim kreatif   dan developer merapikan teks prompt secara instan.\nubah format judul, nama variabel kode, atau bersihkan spasi ganda dalam satu klik.',
+  en: 'polaAI helps creative teams   and developers clean up prompt text in one click.\nformat headings, code variable names, or strip extra spaces effortlessly.',
+};
 
 const TRANSFORM_ACTIONS: {
   mode: CaseTransformMode;
   label: string;
+  labelEn?: string;
   example: string;
+  exampleEn: string;
 }[] = [
-  { mode: 'uppercase', label: 'UPPERCASE', example: 'CONTOH TEKS' },
-  { mode: 'lowercase', label: 'lowercase', example: 'contoh teks' },
-  { mode: 'sentence', label: 'Sentence case', example: 'Contoh teks.' },
-  { mode: 'title', label: 'Title Case', example: 'Contoh Teks' },
-  { mode: 'camel', label: 'camelCase', example: 'contohTeks' },
-  { mode: 'snake', label: 'snake_case', example: 'contoh_teks' },
-  { mode: 'kebab', label: 'kebab-case', example: 'contoh-teks' },
-  { mode: 'cleanSpaces', label: 'Hapus Spasi Ganda', example: 'Rapikan spasi' },
+  { mode: 'uppercase', label: 'UPPERCASE', example: 'CONTOH TEKS', exampleEn: 'SAMPLE TEXT' },
+  { mode: 'lowercase', label: 'lowercase', example: 'contoh teks', exampleEn: 'sample text' },
+  { mode: 'sentence', label: 'Sentence case', example: 'Contoh teks.', exampleEn: 'Sample text.' },
+  { mode: 'title', label: 'Title Case', example: 'Contoh Teks', exampleEn: 'Sample Text' },
+  { mode: 'camel', label: 'camelCase', example: 'contohTeks', exampleEn: 'sampleText' },
+  { mode: 'snake', label: 'snake_case', example: 'contoh_teks', exampleEn: 'sample_text' },
+  { mode: 'kebab', label: 'kebab-case', example: 'contoh-teks', exampleEn: 'sample-text' },
+  {
+    mode: 'cleanSpaces',
+    label: 'Hapus Spasi Ganda',
+    labelEn: 'Clean Extra Spaces',
+    example: 'Rapikan spasi',
+    exampleEn: 'Tidy spaces',
+  },
 ];
 
 interface CaseConverterUtilityProps {
@@ -46,7 +56,7 @@ export function CaseConverterUtility({
 }: CaseConverterUtilityProps) {
   const { lang } = useLanguage();
   const ui = UI_STRINGS[lang];
-  const [text, setText] = useState(SAMPLE_CONVERTER_TEXT);
+  const [text, setText] = useState(SAMPLE_CONVERTER_TEXT[lang]);
   const [lastMode, setLastMode] = useState<CaseTransformMode | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -145,9 +155,8 @@ export function CaseConverterUtility({
         {TRANSFORM_ACTIONS.map((action) => {
           const isActive = lastMode === action.mode;
           const displayLabel =
-            action.mode === 'cleanSpaces' && lang === 'en'
-              ? 'Clean Extra Spaces'
-              : action.label;
+            lang === 'en' && action.labelEn ? action.labelEn : action.label;
+          const displayExample = lang === 'en' ? action.exampleEn : action.example;
           return (
             <button
               key={action.mode}
@@ -162,7 +171,7 @@ export function CaseConverterUtility({
             >
               <span className="truncate text-xs font-semibold">{displayLabel}</span>
               <span className="mt-0.5 truncate font-mono text-[10px] opacity-75">
-                {action.example}
+                {displayExample}
               </span>
             </button>
           );
@@ -208,7 +217,7 @@ export function CaseConverterUtility({
                 <button
                   type="button"
                   onClick={() => {
-                    setText(SAMPLE_CONVERTER_TEXT);
+                    setText(SAMPLE_CONVERTER_TEXT[lang]);
                     setLastMode(null);
                   }}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-purple-100 bg-[#F6F4FF] px-3 py-1.5 text-xs font-medium text-[#523596] transition-colors hover:border-[#7C3AED] whitespace-nowrap shrink-0 dark:border-purple-900/50 dark:bg-[#1E1933] dark:text-purple-200 dark:hover:border-purple-500"
@@ -234,8 +243,15 @@ export function CaseConverterUtility({
                 <span className="text-xs text-slate-500 dark:text-slate-400">
                   {lastMode
                     ? ui.caseConverter.lastApplied(
-                        TRANSFORM_ACTIONS.find((a) => a.mode === lastMode)
-                          ?.label ?? ''
+                        (() => {
+                          const found = TRANSFORM_ACTIONS.find(
+                            (a) => a.mode === lastMode
+                          );
+                          if (!found) return '';
+                          return lang === 'en' && found.labelEn
+                            ? found.labelEn
+                            : found.label;
+                        })()
                       )
                     : ui.caseConverter.choosePrompt}
                 </span>

@@ -22,6 +22,11 @@ import {
 } from './CollapsibleRightPanel';
 import { useLanguage } from '../i18n/LanguageContext';
 import { UI_STRINGS } from '../i18n/uiTranslations';
+import {
+  translateOutcome,
+  translateSample,
+  translateToolLabel,
+} from '../i18n/catalogTranslationsEn';
 
 interface SampleInspectorProps {
   guide: PlaybookGuide;
@@ -128,7 +133,7 @@ export function SampleInspector({
               <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#7C3AED]/15 text-[10px] font-bold text-[#7C3AED] tabular-nums dark:bg-purple-500/20 dark:text-purple-300">
                 {index + 1}
               </span>
-              <span className="leading-snug">{tool}</span>
+              <span className="leading-snug">{translateToolLabel(tool, lang)}</span>
             </li>
           ))}
         </ul>
@@ -163,7 +168,7 @@ export function SampleInspector({
                   className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
                   aria-hidden="true"
                 />
-                <span>{outcome}</span>
+                <span>{translateOutcome(outcome, lang)}</span>
               </li>
             ))}
           </ul>
@@ -172,7 +177,12 @@ export function SampleInspector({
     </div>
   );
 
+  const localizedEffectiveSample = effectiveSample
+    ? translateSample(effectiveSample, lang)
+    : null;
+
   const renderPreview = (sample: GuideSample) => {
+    const localized = translateSample(sample, lang);
     if (sample.previewType === 'before-after' && sample.beforeAfter) {
       return <BeforeAfterSlider config={sample.beforeAfter} />;
     }
@@ -183,7 +193,7 @@ export function SampleInspector({
       return (
         <MockupPreviewCard
           config={sample.mockupPreview}
-          sampleTitle={sample.title}
+          sampleTitle={localized.title}
         />
       );
     }
@@ -216,7 +226,8 @@ export function SampleInspector({
             aria-label={ui.inspector.panelSamples}
             className="space-y-2"
           >
-            {guide.samples.map((sample, index) => {
+            {guide.samples.map((rawSample, index) => {
+              const sample = translateSample(rawSample, lang);
               const isSelected = sample.id === effectiveSample.id;
               return (
                 <button
@@ -273,11 +284,11 @@ export function SampleInspector({
               <span>{ui.provenance[sampleProvenance]}</span>
             </div>
             <h2 className="mt-1 text-sm font-bold leading-snug text-slate-900 sm:text-base dark:text-white">
-              {effectiveSample.title}
+              {localizedEffectiveSample?.title ?? effectiveSample.title}
             </h2>
-            {effectiveSample.contextNote && (
+            {(localizedEffectiveSample?.contextNote ?? effectiveSample.contextNote) && (
               <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                {effectiveSample.contextNote}
+                {localizedEffectiveSample?.contextNote ?? effectiveSample.contextNote}
               </p>
             )}
           </div>
@@ -285,7 +296,7 @@ export function SampleInspector({
             type="button"
             onClick={() => onOpenLightbox(effectiveSample)}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-purple-100 bg-[#F6F4FF] px-2.5 py-2 text-xs font-semibold text-[#523596] transition-colors hover:bg-purple-100/80 whitespace-nowrap sm:px-3 dark:border-purple-800/50 dark:bg-[#161229] dark:text-purple-200 dark:hover:bg-[#261E45]"
-            aria-label={`${ui.inspector.expand} ${effectiveSample.title}`}
+            aria-label={`${ui.inspector.expand} ${localizedEffectiveSample?.title ?? effectiveSample.title}`}
           >
             <Expand className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{ui.inspector.expand}</span>
@@ -325,20 +336,23 @@ export function SampleInspector({
   }
 
   const railItems: RightRailItem[] = hasSamples
-    ? guide.samples.map((sample, index) => ({
-        id: sample.id,
-        label: `${index + 1}: ${sample.title}`,
-        icon: (
-          <span className="text-xs font-bold tabular-nums">{index + 1}</span>
-        ),
-        active: effectiveSample?.id === sample.id,
-        onClick: () => {
-          onSelectSample(sample.id);
-          if (collapsed && onToggleCollapse) {
-            onToggleCollapse();
-          }
-        },
-      }))
+    ? guide.samples.map((rawSample, index) => {
+        const sample = translateSample(rawSample, lang);
+        return {
+          id: sample.id,
+          label: `${index + 1}: ${sample.title}`,
+          icon: (
+            <span className="text-xs font-bold tabular-nums">{index + 1}</span>
+          ),
+          active: effectiveSample?.id === sample.id,
+          onClick: () => {
+            onSelectSample(sample.id);
+            if (collapsed && onToggleCollapse) {
+              onToggleCollapse();
+            }
+          },
+        };
+      })
     : [
         {
           id: 'context-overview',

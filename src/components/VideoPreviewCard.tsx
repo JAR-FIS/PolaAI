@@ -28,9 +28,9 @@ function resolveSampleMedia(config: VideoPreviewConfig): SampleMedia {
       thumbnailUrl: config.thumbnailUrl,
       thumbnailAlt: config.thumbnailAlt,
       aspectRatio: config.aspectRatio,
-      duration: config.duration,
-      fps: config.fps,
-      resolution: config.resolution,
+      duration: config.duration ?? '',
+      fps: config.fps ?? '',
+      resolution: config.resolution ?? '',
       storyboard: config.storyboard,
     };
   }
@@ -167,10 +167,12 @@ export function VideoPreviewCard({
                 <span className="rounded-lg bg-slate-950/75 px-2 py-0.5 font-mono tabular-nums backdrop-blur-xs">
                   {ui.video.ratioPrefix} {config.aspectRatio}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-lg bg-slate-950/75 px-2 py-0.5 font-mono tabular-nums backdrop-blur-xs">
-                  <Clock className="h-3 w-3" aria-hidden="true" />
-                  {config.duration}
-                </span>
+                {config.duration && (
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-slate-950/75 px-2 py-0.5 font-mono tabular-nums backdrop-blur-xs">
+                    <Clock className="h-3 w-3" aria-hidden="true" />
+                    {config.duration}
+                  </span>
+                )}
               </div>
 
               {/* REAL Play button: mounts actual YouTube iframe embed */}
@@ -243,10 +245,12 @@ export function VideoPreviewCard({
             <span className="rounded-lg bg-slate-950/75 px-2.5 py-0.5 font-mono tabular-nums backdrop-blur-xs">
               {ui.video.ratioPrefix} {config.aspectRatio}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-lg bg-slate-950/75 px-2.5 py-0.5 font-mono tabular-nums backdrop-blur-xs">
-              <Clock className="h-3 w-3" aria-hidden="true" />
-              {config.duration}
-            </span>
+            {config.duration && (
+              <span className="inline-flex items-center gap-1 rounded-lg bg-slate-950/75 px-2.5 py-0.5 font-mono tabular-nums backdrop-blur-xs">
+                <Clock className="h-3 w-3" aria-hidden="true" />
+                {config.duration}
+              </span>
+            )}
           </div>
 
           {activeFrame && (
@@ -285,27 +289,35 @@ export function VideoPreviewCard({
       {media.type === 'youtube' && media.note && (
         <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
-          <span>{media.note}</span>
+          <span>
+            {lang === 'en'
+              ? 'External reference video provided by the Owner as a narrative and visual style reference; not generated inside PolaAI.'
+              : media.note}
+          </span>
         </p>
       )}
 
-      {/* Video Metadata + Expand Button */}
-      <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-        <span className="truncate font-mono tabular-nums whitespace-nowrap">
-          {config.resolution.replace(' (4K)', '')} · {config.fps}
-        </span>
-        {onExpand && !expanded && (
-          <button
-            type="button"
-            onClick={onExpand}
-            aria-label={ui.video.expand}
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-purple-200/80 bg-[#F6F4FF] px-2.5 py-1.5 text-[11px] font-medium text-[#523596] transition-colors hover:border-[#7C3AED] hover:bg-purple-100/70 dark:border-purple-800/60 dark:bg-[#161229] dark:text-purple-200 dark:hover:border-purple-500"
-          >
-            <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{ui.video.expand}</span>
-          </button>
-        )}
-      </div>
+      {/* Video Metadata + Expand / YouTube Fallback */}
+      {(config.resolution || config.fps || (onExpand && !expanded)) && (
+        <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <span className="truncate font-mono tabular-nums whitespace-nowrap">
+            {[config.resolution?.replace(' (4K)', ''), config.fps]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+          {onExpand && !expanded && (
+            <button
+              type="button"
+              onClick={onExpand}
+              aria-label={ui.video.expand}
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-purple-200/80 bg-[#F6F4FF] px-2.5 py-1.5 text-[11px] font-medium text-[#523596] transition-colors hover:border-[#7C3AED] hover:bg-purple-100/70 dark:border-purple-800/60 dark:bg-[#161229] dark:text-purple-200 dark:hover:border-purple-500"
+            >
+              <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{ui.video.expand}</span>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Storyboard Scene Notes Selector */}
       {config.storyboard.length > 0 && (

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -32,6 +32,11 @@ import {
   resolveVariableDisplayLabel,
   resolveVariablePlaceholder,
 } from '../data/variablePlaceholders';
+import {
+  getCheckboxValidationState,
+  parseCheckboxSelections,
+  toggleCheckboxSelection,
+} from '../data/smartVariableControls';
 import { findShortcutByPromptId } from '../data/cheatPointShortcuts';
 import { useLanguage } from '../i18n/LanguageContext';
 import { UI_STRINGS } from '../i18n/uiTranslations';
@@ -95,11 +100,35 @@ export function PromptBuilderTab({
   );
   const [hasCopiedOnce, setHasCopiedOnce] = useState(false);
   const [showNextStepsManual, setShowNextStepsManual] = useState(false);
+  const standardTabRef = useRef<HTMLButtonElement>(null);
+  const complexTabRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setHasCopiedOnce(false);
     setShowNextStepsManual(false);
   }, [activePrompt.id]);
+
+  const handleModeTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const nextMode =
+        builderMode === 'standard' ? 'smart-anatomy' : 'standard';
+      setBuilderMode(nextMode);
+      if (nextMode === 'standard') {
+        standardTabRef.current?.focus();
+      } else {
+        complexTabRef.current?.focus();
+      }
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setBuilderMode('standard');
+      standardTabRef.current?.focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setBuilderMode('smart-anatomy');
+      complexTabRef.current?.focus();
+    }
+  };
 
   const isComplexGuide = isComplexSubCategory(subCategoryId);
   const suggestedSmartCategory = inferSmartPromptCategory(subCategoryId);
@@ -212,39 +241,53 @@ export function PromptBuilderTab({
 
   return (
     <div className="space-y-6">
-      {/* Optional Mode Switcher: Standard Variable Prompt Builder (Default) vs Smart Prompt Anatomy (6 Parts) */}
+      {/* CR-06: Accessible Royal Purple Segmented Mode Switcher (Prompt Builder | Kompleks Smart Prompt) */}
       <div
         data-testid="prompt-builder-mode-bar"
-        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-purple-100/90 bg-[#F8F6FF] p-3 dark:border-purple-900/40 dark:bg-[#161229]"
+        className="space-y-2.5 rounded-2xl border border-purple-200/80 bg-[#F8F6FF] p-3 sm:p-3.5 dark:border-purple-900/45 dark:bg-[#161229]"
       >
         <div
-          role="group"
-          aria-label="Mode Prompt Builder"
-          className="grid grid-cols-1 sm:inline-flex gap-1.5 rounded-xl bg-white/90 p-1 border border-purple-100 dark:bg-[#1E1933] dark:border-purple-900/50"
+          role="tablist"
+          aria-label={
+            lang === 'en' ? 'Prompt Builder Mode' : 'Mode Prompt Builder'
+          }
+          className="grid grid-cols-2 gap-1.5 rounded-xl border border-purple-200/80 bg-white/95 p-1 shadow-2xs dark:border-purple-800/60 dark:bg-[#1E1933]"
         >
           <button
+            ref={standardTabRef}
             type="button"
+            role="tab"
+            id="pb-mode-tab-standard"
             data-testid="mode-standard-builder-btn"
-            aria-pressed={builderMode === 'standard'}
+            aria-selected={builderMode === 'standard'}
+            aria-controls="pb-mode-panel-standard"
+            tabIndex={builderMode === 'standard' ? 0 : -1}
             onClick={() => setBuilderMode('standard')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+            onKeyDown={handleModeTabKeyDown}
+            className={`inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] ${
               builderMode === 'standard'
-                ? 'bg-[#7C3AED] text-white shadow-xs dark:bg-[#8B5CF6]'
-                : 'text-slate-600 hover:text-[#523596] dark:text-slate-300 dark:hover:text-white'
+                ? 'bg-[#7C3AED] text-white shadow-[0_6px_16px_-4px_rgba(124,58,237,0.5)] dark:bg-[#8B5CF6]'
+                : 'text-slate-600 hover:bg-[#F6F4FF] hover:text-[#523596] dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white'
             }`}
           >
             <TerminalSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{ui.smartPrompt.modeStandardBuilder}</span>
           </button>
           <button
+            ref={complexTabRef}
             type="button"
+            role="tab"
+            id="pb-mode-tab-complex"
             data-testid="mode-smart-anatomy-btn"
-            aria-pressed={builderMode === 'smart-anatomy'}
+            aria-selected={builderMode === 'smart-anatomy'}
+            aria-controls="pb-mode-panel-complex"
+            tabIndex={builderMode === 'smart-anatomy' ? 0 : -1}
             onClick={() => setBuilderMode('smart-anatomy')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+            onKeyDown={handleModeTabKeyDown}
+            className={`inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] ${
               builderMode === 'smart-anatomy'
-                ? 'bg-[#7C3AED] text-white shadow-xs dark:bg-[#8B5CF6]'
-                : 'text-slate-600 hover:text-[#523596] dark:text-slate-300 dark:hover:text-white'
+                ? 'bg-[#7C3AED] text-white shadow-[0_6px_16px_-4px_rgba(124,58,237,0.5)] dark:bg-[#8B5CF6]'
+                : 'text-slate-600 hover:bg-[#F6F4FF] hover:text-[#523596] dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white'
             }`}
           >
             <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -252,22 +295,39 @@ export function PromptBuilderTab({
           </button>
         </div>
 
-        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-          {isComplexGuide
-            ? ui.smartPrompt.recommendedForComplex
-            : ui.smartPrompt.optionalForLight}
-        </span>
+        {/* CR-06: Show optional/complex notice ONLY when Kompleks Smart Prompt tab is active */}
+        {builderMode === 'smart-anatomy' && (
+          <p
+            data-testid="complex-smart-prompt-note"
+            className="rounded-xl border border-purple-200/70 bg-white/80 px-3 py-2 text-xs font-semibold text-[#523596] dark:border-purple-800/50 dark:bg-[#1E1933]/80 dark:text-purple-200"
+          >
+            {isComplexGuide
+              ? `${ui.smartPrompt.recommendedForComplex}. ${ui.smartPrompt.optionalForLight}`
+              : ui.smartPrompt.optionalForLight}
+          </p>
+        )}
       </div>
 
       {builderMode === 'smart-anatomy' ? (
-        <SmartPromptComposer
-          initialCategory={suggestedSmartCategory}
-          lang={lang}
-          compact
-          onShowToast={(msg, tone) => onCopySuccess(msg, tone ?? 'default')}
-        />
+        <div
+          id="pb-mode-panel-complex"
+          role="tabpanel"
+          aria-labelledby="pb-mode-tab-complex"
+        >
+          <SmartPromptComposer
+            initialCategory={suggestedSmartCategory}
+            lang={lang}
+            compact
+            onShowToast={(msg, tone) => onCopySuccess(msg, tone ?? 'default')}
+          />
+        </div>
       ) : (
-        <>
+        <div
+          id="pb-mode-panel-standard"
+          role="tabpanel"
+          aria-labelledby="pb-mode-tab-standard"
+          className="space-y-6"
+        >
       {/* Prompt Catalog Selector (Kickoff Utama + 0..n Supplementary Prompts) */}
       <div
         data-testid="prompt-catalog-card"
@@ -467,12 +527,21 @@ export function PromptBuilderTab({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {(() => {
+            const isFullWidthControl = (v?: PromptVariableDefinition) =>
+              Boolean(
+                v &&
+                  (v.multiline ||
+                    v.controlType === 'textarea' ||
+                    v.controlType === 'radio' ||
+                    v.controlType === 'checkbox')
+              );
+
             let colParity = 0;
             return variableDefinitions.map((varDef, idx) => {
               const nextVar = variableDefinitions[idx + 1];
-              let spanTwo = Boolean(varDef.multiline);
+              let spanTwo = isFullWidthControl(varDef);
               if (!spanTwo) {
-                if (colParity === 0 && (!nextVar || Boolean(nextVar.multiline))) {
+                if (colParity === 0 && (!nextVar || isFullWidthControl(nextVar))) {
                   spanTwo = true;
                 } else {
                   colParity = (colParity + 1) % 2;
@@ -481,9 +550,11 @@ export function PromptBuilderTab({
                 colParity = 0;
               }
 
-              const inputId = `prompt-var-${activePrompt.id}-${varDef.name
+              const slugName = varDef.name
                 .toLowerCase()
-                .replace(/\s+/g, '-')}`;
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/(^-|-$)/g, '');
+              const inputId = `prompt-var-${activePrompt.id}-${slugName}`;
               const currentValue = values[varDef.name] ?? '';
               const isFilled = currentValue.trim().length > 0;
               const displayLabel = resolveVariableDisplayLabel(
@@ -496,7 +567,241 @@ export function PromptBuilderTab({
                 lang,
                 varDef.placeholder
               );
+              const controlType =
+                varDef.controlType ?? (varDef.multiline ? 'textarea' : 'text');
+              const options = varDef.options ?? [];
+              const resolvedHelperText =
+                typeof varDef.helperText === 'string'
+                  ? varDef.helperText
+                  : varDef.helperText?.[lang];
 
+              // CR-03: Native accessible radio group (zero auto-selection)
+              if (controlType === 'radio' && options.length > 0) {
+                return (
+                  <fieldset
+                    key={varDef.name}
+                    data-testid={`var-control-radio-${slugName}`}
+                    className={`space-y-2 rounded-xl border border-purple-100/90 bg-[#FAF9FF]/70 p-3.5 dark:border-purple-900/45 dark:bg-[#1B1630]/60 ${spanTwo ? 'sm:col-span-2' : ''}`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <legend className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                        {displayLabel}
+                      </legend>
+                      <div className="flex items-center gap-2">
+                        {isFilled && (
+                          <button
+                            type="button"
+                            onClick={() => onChangeVariable(varDef.name, '')}
+                            className="text-[11px] font-semibold text-slate-500 underline hover:text-[#7C3AED] dark:text-slate-400 dark:hover:text-purple-300"
+                          >
+                            {lang === 'en' ? 'Clear' : 'Hapus'}
+                          </button>
+                        )}
+                        {isFilled && (
+                          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                            {ui.promptBuilder.filledBadge}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {options.map((opt) => {
+                        const checked = currentValue === opt.value;
+                        const optId = `${inputId}-${opt.value
+                          .toLowerCase()
+                          .replace(/[^a-z0-9]+/g, '-')}`;
+                        return (
+                          <label
+                            key={opt.value}
+                            htmlFor={optId}
+                            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
+                              checked
+                                ? 'border-[#7C3AED] bg-[#F3EEFF] text-[#523596] shadow-2xs dark:border-purple-400 dark:bg-[#2A2050] dark:text-purple-100'
+                                : 'border-purple-100 bg-white text-slate-700 hover:border-purple-300 dark:border-purple-900/50 dark:bg-[#161229] dark:text-slate-200 dark:hover:border-purple-600'
+                            }`}
+                          >
+                            <input
+                              id={optId}
+                              type="radio"
+                              name={inputId}
+                              value={opt.value}
+                              checked={checked}
+                              onChange={() =>
+                                onChangeVariable(varDef.name, opt.value)
+                              }
+                              className="h-3.5 w-3.5 accent-[#7C3AED]"
+                            />
+                            <span>{opt.label[lang]}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+
+                    {resolvedHelperText && (
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {resolvedHelperText}
+                      </p>
+                    )}
+                  </fieldset>
+                );
+              }
+
+              // CR-03: Native accessible checkbox multi-select group (deterministic order + min/max guard)
+              if (controlType === 'checkbox' && options.length > 0) {
+                const selectedValues = parseCheckboxSelections(
+                  currentValue,
+                  options
+                );
+                const validation = getCheckboxValidationState(
+                  currentValue,
+                  varDef,
+                  lang
+                );
+                return (
+                  <fieldset
+                    key={varDef.name}
+                    data-testid={`var-control-checkbox-${slugName}`}
+                    className={`space-y-2 rounded-xl border border-purple-100/90 bg-[#FAF9FF]/70 p-3.5 dark:border-purple-900/45 dark:bg-[#1B1630]/60 ${spanTwo ? 'sm:col-span-2' : ''}`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <legend className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                        {displayLabel}
+                      </legend>
+                      <div className="flex items-center gap-2">
+                        {typeof varDef.maxSelections === 'number' && (
+                          <span className="rounded-md bg-purple-100/90 px-2 py-0.5 text-[10px] font-bold text-[#523596] tabular-nums dark:bg-purple-500/20 dark:text-purple-200">
+                            {validation.selectedCount}/{varDef.maxSelections}{' '}
+                            {lang === 'en' ? 'selected' : 'dipilih'}
+                          </span>
+                        )}
+                        {isFilled && (
+                          <button
+                            type="button"
+                            onClick={() => onChangeVariable(varDef.name, '')}
+                            className="text-[11px] font-semibold text-slate-500 underline hover:text-[#7C3AED] dark:text-slate-400 dark:hover:text-purple-300"
+                          >
+                            {lang === 'en' ? 'Clear' : 'Hapus'}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {options.map((opt) => {
+                        const checked = selectedValues.includes(opt.value);
+                        const disabled = !checked && validation.atMax;
+                        const optId = `${inputId}-${opt.value
+                          .toLowerCase()
+                          .replace(/[^a-z0-9]+/g, '-')}`;
+                        return (
+                          <label
+                            key={opt.value}
+                            htmlFor={optId}
+                            className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
+                              disabled
+                                ? 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400 opacity-60 dark:border-purple-950 dark:bg-[#141024] dark:text-slate-500'
+                                : checked
+                                  ? 'cursor-pointer border-[#7C3AED] bg-[#F3EEFF] text-[#523596] shadow-2xs dark:border-purple-400 dark:bg-[#2A2050] dark:text-purple-100'
+                                  : 'cursor-pointer border-purple-100 bg-white text-slate-700 hover:border-purple-300 dark:border-purple-900/50 dark:bg-[#161229] dark:text-slate-200 dark:hover:border-purple-600'
+                            }`}
+                          >
+                            <input
+                              id={optId}
+                              type="checkbox"
+                              value={opt.value}
+                              checked={checked}
+                              disabled={disabled}
+                              onChange={() => {
+                                const { nextValue } = toggleCheckboxSelection(
+                                  currentValue,
+                                  opt.value,
+                                  options,
+                                  varDef.maxSelections
+                                );
+                                onChangeVariable(varDef.name, nextValue);
+                              }}
+                              className="h-3.5 w-3.5 rounded accent-[#7C3AED]"
+                            />
+                            <span>{opt.label[lang]}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+
+                    {validation.message ? (
+                      <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                        {validation.message}
+                      </p>
+                    ) : (
+                      resolvedHelperText && (
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {resolvedHelperText}
+                        </p>
+                      )
+                    )}
+                  </fieldset>
+                );
+              }
+
+              // CR-03: Native select dropdown (starts empty with zero auto-selection)
+              if (controlType === 'select' && options.length > 0) {
+                const hasCustomValue =
+                  currentValue.trim().length > 0 &&
+                  !options.some((opt) => opt.value === currentValue);
+                return (
+                  <div
+                    key={varDef.name}
+                    data-testid={`var-control-select-${slugName}`}
+                    className={`space-y-1.5 ${spanTwo ? 'sm:col-span-2' : ''}`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        htmlFor={inputId}
+                        className="block text-xs font-bold text-slate-700 dark:text-slate-200"
+                      >
+                        {displayLabel}
+                      </label>
+                      {isFilled && (
+                        <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                          {ui.promptBuilder.filledBadge}
+                        </span>
+                      )}
+                    </div>
+
+                    <select
+                      id={inputId}
+                      value={currentValue}
+                      onChange={(e) =>
+                        onChangeVariable(varDef.name, e.target.value)
+                      }
+                      className="w-full rounded-xl border border-purple-100 bg-[#FAF9FF] px-3.5 py-2.5 text-sm text-slate-900 transition-all focus:border-[#7C3AED] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-purple-900/40 dark:bg-[#1E1933] dark:text-slate-100 dark:focus:border-purple-400 dark:focus:bg-[#161229]"
+                    >
+                      <option value="">
+                        {lang === 'en'
+                          ? '— Select an option (optional) —'
+                          : '— Pilih salah satu (opsional) —'}
+                      </option>
+                      {hasCustomValue && (
+                        <option value={currentValue}>{currentValue}</option>
+                      )}
+                      {options.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label[lang]}
+                        </option>
+                      ))}
+                    </select>
+
+                    {resolvedHelperText && (
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {resolvedHelperText}
+                      </p>
+                    )}
+                  </div>
+                );
+              }
+
+              // Default free-text or multiline textarea
               return (
                 <div
                   key={varDef.name}
@@ -516,7 +821,7 @@ export function PromptBuilderTab({
                     )}
                   </div>
 
-                  {varDef.multiline ? (
+                  {controlType === 'textarea' || varDef.multiline ? (
                     <textarea
                       id={inputId}
                       rows={2}
@@ -540,9 +845,9 @@ export function PromptBuilderTab({
                     />
                   )}
 
-                  {varDef.helperText && (
+                  {resolvedHelperText && (
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {varDef.helperText}
+                      {resolvedHelperText}
                     </p>
                   )}
                 </div>
@@ -661,7 +966,7 @@ export function PromptBuilderTab({
           </div>
         </div>
       </div>
-        </>
+        </div>
       )}
     </div>
   );

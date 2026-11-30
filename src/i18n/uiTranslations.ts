@@ -316,6 +316,46 @@ export interface UiStrings {
     resetDefaults: string;
     emptyWarning: string;
   };
+  ttsStudio: {
+    modeFastTitle: string;
+    modeFastDesc: string;
+    modeStudioTitle: string;
+    modeStudioDesc: string;
+    fastLangFilterLabel: string;
+    fastFilterAll: string;
+    fastFilterId: string;
+    fastFilterEn: string;
+    fastFilterOther: string;
+    fastHonestNotice: string;
+    fastNoVoices: string;
+    studioBadge: string;
+    studioHonestNotice: string;
+    studioTextLangLabel: string;
+    studioVoiceLabel: string;
+    studioSpeedLabel: string;
+    studioToneLabel: string;
+    studioToneDisclaimer: string;
+    studioGenerateBtn: string;
+    studioGeneratingBtn: string;
+    studioCancelBtn: string;
+    studioDownloadingLabel: (percent: number) => string;
+    studioSynthesizingLabel: string;
+    studioEncodingLabel: string;
+    studioReadyHeading: string;
+    studioDownloadWav: string;
+    studioDownloadMp3: string;
+    studioEncodingMp3: string;
+    studioCachedBadge: string;
+    studioClearCacheBtn: string;
+    studioCacheClearedToast: string;
+    studioExportWavToast: string;
+    studioExportMp3Toast: string;
+    studioRetryBtn: string;
+    studioCharLimitHint: (max: number) => string;
+    studioLicensePrefix: string;
+    studioSizePrefix: string;
+    studioIdVoiceNotice: string;
+  };
   caseConverter: {
     title: string;
     subtitle: string;
@@ -483,6 +523,7 @@ export interface UiStrings {
     privacyNotice: string;
     submitBtn: string;
     submittingBtn: string;
+    loadingNotice: string;
     successTitle: string;
     successBody: string;
     sendAnotherBtn: string;
@@ -490,6 +531,7 @@ export interface UiStrings {
     pendingBody: string;
     errorTitle: string;
     errorBody: string;
+    timeoutBody: string;
     retryBtn: string;
     openEmailAppBtn: string;
     emailAppHint: string;
@@ -507,8 +549,8 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       cheatPoint: 'Cheat Point GPT',
       cheatPointTitle: 'Pintasan Visual',
       cheatPointBadge: '14 Pintasan',
-      smartPrompt: 'Smart Prompt',
-      smartPromptTitle: 'Susun Instruksi AI',
+      smartPrompt: 'Kompleks Smart Prompt',
+      smartPromptTitle: 'Susun Instruksi Kompleks',
       smartPromptBadge: '6 Bagian',
       pustakaPraktis: 'Pustaka Praktis',
       pustakaTitle: 'Tutorial & Referensi',
@@ -527,7 +569,7 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       closeNav: 'Tutup menu navigasi',
       openNav: 'Buka menu navigasi',
       languageLabel: 'Bahasa Tampilan',
-      footerVersion: 'PolaAI v1.5.1 · 100% Statis',
+      footerVersion: 'PolaAI v1.5.2 · 100% Statis',
     },
     topBar: {
       searchPlaceholder: 'Cari tujuan (mis. membuat poster promosi, edit foto, /WORMSVIEW)...',
@@ -744,7 +786,7 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
     provenance: {
       'verified-output': 'Contoh Hasil Terverifikasi',
       'storyboard-concept': 'Storyboard / Ilustrasi Konsep',
-      'external-reference': 'Video Referensi Gaya Eksternal',
+      'external-reference': 'Video Referensi Eksternal',
       unavailable: 'Sample Belum Tersedia',
     },
     workflowModes: {
@@ -875,6 +917,53 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       resetDefaults: 'Kembalikan Pengaturan Default',
       emptyWarning: 'Masukkan teks terlebih dahulu sebelum memutar suara',
     },
+    ttsStudio: {
+      modeFastTitle: 'TTS Cepat',
+      modeFastDesc: 'Instan via suara bawaan perangkat (Web Speech API). Tanpa unduhan model.',
+      modeStudioTitle: 'TTS Studio',
+      modeStudioDesc: 'Suara neural lokal (Piper ONNX di browser) + unduh audio WAV & MP3.',
+      fastLangFilterLabel: 'Filter Bahasa Suara Perangkat',
+      fastFilterAll: 'Semua',
+      fastFilterId: 'Indonesia',
+      fastFilterEn: 'English',
+      fastFilterOther: 'Lainnya',
+      fastHonestNotice:
+        'Suara yang tampil pada TTS Cepat bergantung pada paket suara yang terpasang di sistem operasi & browser Anda. Gunakan TTS Studio bila ingin suara neural yang lebih konsisten dan dapat diunduh sebagai WAV/MP3.',
+      fastNoVoices:
+        'Tidak ada suara perangkat yang cocok dengan filter ini. Pilih "Semua" atau gunakan mode TTS Studio.',
+      studioBadge: 'Neural Lokal di Browser · Piper VITS + ONNX WASM',
+      studioHonestNotice:
+        'Semua sintesis suara dan konversi WAV/MP3 diproses 100% lokal di browser Anda tanpa API berbayar. Pada pemakaian pertama tiap suara, browser akan mengunduh model suara (~63 MB) sekali saja lalu menyimpannya di cache lokal.',
+      studioTextLangLabel: 'Bahasa Teks Naskah',
+      studioVoiceLabel: 'Pilih Suara Neural',
+      studioSpeedLabel: 'Kecepatan Baca (Neural)',
+      studioToneLabel: 'Preset Nada (perkiraan)',
+      studioToneDisclaimer:
+        'Catatan jujur: Preset Nada adalah penyesuaian karakter audio/pitch pasca-sintesis (DSP lokal), bukan perubahan emosi asli dari model suara.',
+      studioGenerateBtn: 'Hasilkan Suara',
+      studioGeneratingBtn: 'Memproses Suara...',
+      studioCancelBtn: 'Batalkan',
+      studioDownloadingLabel: (percent) =>
+        `Mengunduh model suara ke cache browser (${percent}%)...`,
+      studioSynthesizingLabel: 'Menghasilkan audio neural di browser...',
+      studioEncodingLabel: 'Menyiapkan file audio...',
+      studioReadyHeading: 'Hasil Audio Siap Diputar & Diunduh',
+      studioDownloadWav: 'Unduh WAV',
+      studioDownloadMp3: 'Unduh MP3',
+      studioEncodingMp3: 'Mengonversi MP3...',
+      studioCachedBadge: 'Tersimpan di Cache',
+      studioClearCacheBtn: 'Bersihkan Cache Model',
+      studioCacheClearedToast: 'Cache model suara TTS Studio berhasil dibersihkan',
+      studioExportWavToast: 'File WAV berhasil dibuat dan diunduh',
+      studioExportMp3Toast: 'File MP3 berhasil dikonversi dan diunduh',
+      studioRetryBtn: 'Coba Lagi',
+      studioCharLimitHint: (max) =>
+        `Disarankan maksimal ${max.toLocaleString('id-ID')} karakter per sesi agar proses di browser tetap cepat dan stabil.`,
+      studioLicensePrefix: 'Lisensi',
+      studioSizePrefix: 'Ukuran model',
+      studioIdVoiceNotice:
+        'Saat ini tersedia 1 suara neural Bahasa Indonesia open-source terverifikasi (Piper News TTS). Untuk pilihan multi-suara pria & wanita, tersedia 4 suara English terverifikasi.',
+    },
     caseConverter: {
       title: 'Case Converter',
       subtitle:
@@ -909,8 +998,8 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       backToNeutral: 'Kembali ke Kickoff Utama netral',
     },
     smartPrompt: {
-      badge: 'Smart Prompt Anatomy · 100% Statis & Deterministik',
-      title: 'Smart Prompt Anatomy (6 Komponen)',
+      badge: 'Kompleks Smart Prompt · 100% Statis & Deterministik',
+      title: 'Kompleks Smart Prompt',
       subtitle:
         'Ubah kebutuhan kerja dalam bahasa sederhana menjadi prompt terstruktur 6 bagian (ROLE, TASK, CONTEXT, REASONING, STOP, OUTPUT) — cocok untuk Vibe Coding, otomasi n8n, analisis bisnis, keuangan, dan produksi video multi-tahap.',
       transparencyNotice:
@@ -939,15 +1028,15 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       compiledHeading: 'Hasil Smart Prompt Siap Salin',
       copyCompiledBtn: 'Salin Smart Prompt',
       copiedBtn: 'Tersalin!',
-      copiedToast: 'Smart Prompt 6 komponen berhasil disalin!',
-      modeStandardBuilder: 'Prompt Builder (Variabel)',
-      modeSmartAnatomy: 'Smart Prompt Anatomy (6 Bagian)',
+      copiedToast: 'Kompleks Smart Prompt berhasil disalin!',
+      modeStandardBuilder: 'Prompt Builder',
+      modeSmartAnatomy: 'Kompleks Smart Prompt',
       recommendedForComplex: 'Disarankan untuk tugas kompleks multi-tahap',
-      optionalForLight: 'Opsional — untuk tugas ringan, Prompt Builder variabel tetap paling cepat',
-      homeCardTitle: 'Smart Prompt Anatomy',
+      optionalForLight: 'Opsional — untuk tugas ringan, Prompt Builder variabel tetap paling cepat.',
+      homeCardTitle: 'Kompleks Smart Prompt',
       homeCardDesc:
-        'Susun kebutuhan bahasa sehari-hari menjadi prompt terstruktur 6 komponen (ROLE -> OUTPUT) dengan batas STOP agar AI tidak menebak.',
-      homeCardCta: 'Buka Smart Prompt',
+        'Susun kebutuhan bahasa sehari-hari menjadi prompt terstruktur 6 bagian (ROLE -> OUTPUT) dengan batas STOP agar AI tidak menebak.',
+      homeCardCta: 'Buka Kompleks Smart Prompt',
     },
     pustaka: {
       badge: 'Pustaka Praktis · Referensi Terverifikasi Owner',
@@ -1066,6 +1155,8 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
         'Masukan Anda akan diproses melalui layanan pengiriman formulir pihak ketiga dan diteruskan kepada pengelola PolaAI. Jangan memasukkan password atau informasi rahasia.',
       submitBtn: 'Kirim Masukan',
       submittingBtn: 'Mengirim masukan...',
+      loadingNotice:
+        'Harap tunggu, masukan Anda sedang dikirim. Jangan menutup atau meninggalkan halaman ini hingga proses selesai.',
       successTitle: 'Masukan Diterima Layanan Pengiriman',
       successBody:
         'Terima kasih! Masukan Anda telah diterima oleh layanan pengiriman. Kami menghargai waktu dan perhatian Anda.',
@@ -1076,6 +1167,8 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       errorTitle: 'Masukan Belum Berhasil Dikirim',
       errorBody:
         'Maaf, masukan belum berhasil dikirim. Silakan coba lagi atau gunakan aplikasi email Anda.',
+      timeoutBody:
+        'Pengiriman memakan waktu terlalu lama (timeout 20 detik). Periksa koneksi internet Anda lalu coba kirim lagi, atau gunakan tombol aplikasi email di bawah ini.',
       retryBtn: 'Coba Kirim Lagi',
       openEmailAppBtn: 'Buka Aplikasi Email',
       emailAppHint:
@@ -1092,8 +1185,8 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       cheatPoint: 'Cheat Point GPT',
       cheatPointTitle: 'Visual Shortcuts',
       cheatPointBadge: '14 Shortcuts',
-      smartPrompt: 'Smart Prompt',
-      smartPromptTitle: 'Build AI Instructions',
+      smartPrompt: 'Complex Smart Prompt',
+      smartPromptTitle: 'Build Complex Instructions',
       smartPromptBadge: '6 Parts',
       pustakaPraktis: 'Practical Library',
       pustakaTitle: 'Tutorials & References',
@@ -1112,7 +1205,7 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       closeNav: 'Close navigation menu',
       openNav: 'Open navigation menu',
       languageLabel: 'Display Language',
-      footerVersion: 'PolaAI v1.5.1 · 100% Static',
+      footerVersion: 'PolaAI v1.5.2 · 100% Static',
     },
     topBar: {
       searchPlaceholder: 'Search goals (e.g. promo poster, edit photo, /WORMSVIEW)...',
@@ -1329,7 +1422,7 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
     provenance: {
       'verified-output': 'Verified Output Example',
       'storyboard-concept': 'Storyboard / Concept Illustration',
-      'external-reference': 'External Style Reference Video',
+      'external-reference': 'External Reference Video',
       unavailable: 'Sample Unavailable',
     },
     workflowModes: {
@@ -1458,6 +1551,53 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       resetDefaults: 'Reset to Defaults',
       emptyWarning: 'Please enter text first before playing audio',
     },
+    ttsStudio: {
+      modeFastTitle: 'Quick TTS',
+      modeFastDesc: 'Instant playback via built-in browser voices (Web Speech API). No downloads.',
+      modeStudioTitle: 'TTS Studio',
+      modeStudioDesc: 'Local neural voices (Piper ONNX in-browser) + WAV & MP3 export.',
+      fastLangFilterLabel: 'Filter Device Voices by Language',
+      fastFilterAll: 'All',
+      fastFilterId: 'Indonesian',
+      fastFilterEn: 'English',
+      fastFilterOther: 'Other',
+      fastHonestNotice:
+        'Voices shown in Quick TTS depend strictly on the speech packs installed in your OS and browser. Switch to TTS Studio for consistent local neural voices with real WAV and MP3 downloads.',
+      fastNoVoices:
+        'No browser voices matched this language filter. Choose "All" or switch to TTS Studio.',
+      studioBadge: 'Local Browser Neural TTS · Piper VITS + ONNX WASM',
+      studioHonestNotice:
+        'All speech synthesis and WAV/MP3 encoding run 100% locally in your browser with zero paid APIs. The first time you pick a voice, your browser downloads its neural model (~63 MB) once and caches it locally.',
+      studioTextLangLabel: 'Script Language',
+      studioVoiceLabel: 'Choose Neural Voice',
+      studioSpeedLabel: 'Speech Speed (Neural)',
+      studioToneLabel: 'Tone Preset (estimated)',
+      studioToneDisclaimer:
+        'Honest note: Tone Presets apply lightweight local post-synthesis DSP shaping (pitch/EQ), not native emotional speech synthesis from the neural model.',
+      studioGenerateBtn: 'Generate Voice',
+      studioGeneratingBtn: 'Synthesizing Audio...',
+      studioCancelBtn: 'Cancel',
+      studioDownloadingLabel: (percent) =>
+        `Downloading voice model to browser cache (${percent}%)...`,
+      studioSynthesizingLabel: 'Synthesizing neural audio locally...',
+      studioEncodingLabel: 'Preparing audio file...',
+      studioReadyHeading: 'Generated Audio Ready to Play & Export',
+      studioDownloadWav: 'Download WAV',
+      studioDownloadMp3: 'Download MP3',
+      studioEncodingMp3: 'Encoding MP3...',
+      studioCachedBadge: 'Cached Locally',
+      studioClearCacheBtn: 'Clear Model Cache',
+      studioCacheClearedToast: 'TTS Studio voice model cache cleared',
+      studioExportWavToast: 'WAV file generated and downloaded',
+      studioExportMp3Toast: 'MP3 file encoded and downloaded',
+      studioRetryBtn: 'Try Again',
+      studioCharLimitHint: (max) =>
+        `Recommended limit is ${max.toLocaleString('en-US')} characters per run to keep in-browser synthesis fast and responsive.`,
+      studioLicensePrefix: 'License',
+      studioSizePrefix: 'Model size',
+      studioIdVoiceNotice:
+        '1 verified open-source Indonesian neural voice (Piper News TTS) is currently available. For multiple distinct male & female voices, 4 verified English voices are included.',
+    },
     caseConverter: {
       title: 'Case Converter',
       subtitle:
@@ -1491,8 +1631,8 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       backToNeutral: 'Returned to neutral Primary Kickoff',
     },
     smartPrompt: {
-      badge: 'Smart Prompt Anatomy · 100% Static & Deterministic',
-      title: 'Smart Prompt Anatomy (6 Components)',
+      badge: 'Complex Smart Prompt · 100% Static & Deterministic',
+      title: 'Complex Smart Prompt',
       subtitle:
         'Turn a plain-language goal into a structured 6-part prompt (ROLE, TASK, CONTEXT, REASONING, STOP, OUTPUT) — ideal for Vibe Coding, n8n automation, business analysis, finance, and multi-stage video production.',
       transparencyNotice:
@@ -1521,15 +1661,15 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       compiledHeading: 'Copy-Ready Smart Prompt',
       copyCompiledBtn: 'Copy Smart Prompt',
       copiedBtn: 'Copied!',
-      copiedToast: '6-component Smart Prompt copied to clipboard!',
-      modeStandardBuilder: 'Prompt Builder (Variables)',
-      modeSmartAnatomy: 'Smart Prompt Anatomy (6 Parts)',
+      copiedToast: 'Complex Smart Prompt copied to clipboard!',
+      modeStandardBuilder: 'Prompt Builder',
+      modeSmartAnatomy: 'Complex Smart Prompt',
       recommendedForComplex: 'Recommended for complex multi-stage tasks',
-      optionalForLight: 'Optional — for quick tasks, the standard Variable Prompt Builder remains fastest',
-      homeCardTitle: 'Smart Prompt Anatomy',
+      optionalForLight: 'Optional — for quick tasks, the variable Prompt Builder remains fastest.',
+      homeCardTitle: 'Complex Smart Prompt',
       homeCardDesc:
-        'Transform plain goals into an inspectable 6-component prompt (ROLE -> OUTPUT) with a STOP gate so AI asks before guessing.',
-      homeCardCta: 'Open Smart Prompt',
+        'Transform plain goals into an inspectable 6-part prompt (ROLE -> OUTPUT) with a STOP gate so AI asks before guessing.',
+      homeCardCta: 'Open Complex Smart Prompt',
     },
     pustaka: {
       badge: 'Practical Library · Verified Owner References',
@@ -1648,6 +1788,8 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
         'Your feedback will be processed by a third-party form delivery service and forwarded to the PolaAI maintainer. Do not enter passwords or confidential information.',
       submitBtn: 'Send Feedback',
       submittingBtn: 'Sending feedback...',
+      loadingNotice:
+        'Please wait while your feedback is being submitted. Do not close or leave this page until the process is complete.',
       successTitle: 'Feedback Accepted by Delivery Service',
       successBody:
         'Thank you! Your feedback has been accepted by the delivery service. We appreciate your time and input.',
@@ -1658,6 +1800,8 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       errorTitle: 'Could Not Send Feedback',
       errorBody:
         'Sorry, your feedback could not be sent right now. Please try again or use your email app.',
+      timeoutBody:
+        'Submission timed out after 20 seconds. Check your internet connection and try again, or use the email app button below.',
       retryBtn: 'Try Sending Again',
       openEmailAppBtn: 'Open Email App',
       emailAppHint:

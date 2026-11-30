@@ -129,13 +129,29 @@ export interface WorkflowPathway {
   defaultVariables?: Record<string, string>;
 }
 
+export type PromptVariableControlType =
+  | 'text'
+  | 'textarea'
+  | 'radio'
+  | 'checkbox'
+  | 'select';
+
+export interface PromptVariableOption {
+  value: string;
+  label: { id: string; en: string };
+}
+
 export interface PromptVariableDefinition {
   name: string;
   label?: string;
   placeholder?: string;
-  helperText?: string;
+  helperText?: string | { id: string; en: string };
   required?: boolean;
   multiline?: boolean;
+  controlType?: PromptVariableControlType;
+  options?: PromptVariableOption[];
+  minSelections?: number;
+  maxSelections?: number;
 }
 
 export interface PromptDefinition {
@@ -241,9 +257,9 @@ export interface VideoPreviewConfig {
   thumbnailUrl: string;
   thumbnailAlt: string;
   aspectRatio: '9:16' | '16:9';
-  duration: string;
-  fps: string;
-  resolution: string;
+  duration?: string;
+  fps?: string;
+  resolution?: string;
   storyboard: VideoStoryboardFrame[];
   /** Explicit v1.3 media discriminator; defaults to storyboard when omitted */
   media?: SampleMedia;

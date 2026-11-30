@@ -14,6 +14,7 @@ import type {
   WorkflowStep,
 } from '../types/playbook';
 import { resolveVariablePlaceholder } from '../data/variablePlaceholders';
+import { applyCuratedVariableControl } from '../data/smartVariableControls';
 import { CHEAT_POINT_SHORTCUTS } from '../data/cheatPointShortcuts';
 import {
   CLAUDE_AND_N8N_SKILL_REPOS,
@@ -95,24 +96,34 @@ export function getPromptVariableDefinitions(
       const normalized = def.name.trim();
       if (normalized && !seen.has(normalized)) {
         seen.add(normalized);
-        deduped.push({
-          ...def,
-          name: normalized,
-          placeholder: resolveVariablePlaceholder(
-            normalized,
-            lang,
-            def.placeholder
-          ),
-        });
+        deduped.push(
+          applyCuratedVariableControl(
+            {
+              ...def,
+              name: normalized,
+              placeholder: resolveVariablePlaceholder(
+                normalized,
+                lang,
+                def.placeholder
+              ),
+            },
+            lang
+          )
+        );
       }
     }
     return deduped;
   }
 
-  return extractVariables(template).map((name) => ({
-    name,
-    placeholder: resolveVariablePlaceholder(name, lang),
-  }));
+  return extractVariables(template).map((name) =>
+    applyCuratedVariableControl(
+      {
+        name,
+        placeholder: resolveVariablePlaceholder(name, lang),
+      },
+      lang
+    )
+  );
 }
 
 /**
@@ -640,18 +651,18 @@ export function searchWorkspace(
     }
   }
 
-  // Smart Prompt Anatomy entry
+  // Kompleks Smart Prompt entry (keeps both "kompleks smart prompt" and "smart prompt anatomy" searchable)
   const smartPromptHaystack =
-    'smart prompt anatomy 6 komponen role task context reasoning stop output composer susun instruksi kompleks'.toLowerCase();
+    'kompleks smart prompt complex smart prompt anatomy 6 komponen role task context reasoning stop output composer susun instruksi kompleks'.toLowerCase();
   if (matchesSearchTokens(smartPromptHaystack, tokens, allowSynonyms)) {
     results.push({
       type: 'smart-prompt',
       id: 'smart-prompt:composer',
-      title: 'Smart Prompt Anatomy (6 Komponen)',
+      title: 'Kompleks Smart Prompt',
       subtitle:
-        'Ubah kebutuhan sederhana menjadi prompt terstruktur ROLE, TASK, CONTEXT, REASONING, STOP, OUTPUT.',
-      categoryTitle: 'Smart Prompt',
-      pillarTitle: 'Smart Prompt Anatomy',
+        'Ubah kebutuhan sederhana menjadi prompt terstruktur 6 bagian: ROLE, TASK, CONTEXT, REASONING, STOP, OUTPUT.',
+      categoryTitle: 'Kompleks Smart Prompt',
+      pillarTitle: 'Kompleks Smart Prompt',
       smartCategory: 'vibe-coding',
     });
   }

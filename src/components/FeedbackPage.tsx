@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -44,6 +44,8 @@ type SubmissionState =
   | 'activation-pending'
   | 'failed';
 
+const FEEDBACK_SUBMIT_TIMEOUT_MS = 20000;
+
 export function FeedbackPage({
   breadcrumbSegments,
   onOpenFaq,
@@ -55,9 +57,31 @@ export function FeedbackPage({
   const [draft, setDraft] = useState<FeedbackDraft>(createEmptyFeedbackDraft);
   const [errors, setErrors] = useState<FeedbackValidationErrors>({});
   const [status, setStatus] = useState<SubmissionState>('idle');
+  const [timedOut, setTimedOut] = useState(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const trimmedMessageLength = draft.message.trim().length;
   const mailtoHref = buildFeedbackMailtoUrl(draft, lang);
+
+  // CR-05: Warn user against accidentally closing/leaving ONLY while actively submitting.
+  useEffect(() => {
+    if (status !== 'submitting') return;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [status]);
+
+  // Abort any in-flight request cleanly on unmount.
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
 
   const updateField = <K extends keyof FeedbackDraft>(
     key: K,
@@ -73,6 +97,7 @@ export function FeedbackPage({
     }
     if (status === 'failed' || status === 'activation-pending') {
       setStatus('idle');
+      setTimedOut(false);
     }
   };
 
@@ -87,7 +112,16 @@ export function FeedbackPage({
     }
 
     setErrors({});
+    setTimedOut(false);
     setStatus('submitting');
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    let didTimeout = false;
+    const timeoutId = window.setTimeout(() => {
+      didTimeout = true;
+      controller.abort();
+    }, FEEDBACK_SUBMIT_TIMEOUT_MS);
 
     try {
       const payload = buildFormSubmitPayload(draft, lang);
@@ -98,6 +132,7 @@ export function FeedbackPage({
           Accept: 'application/json',
         },
         body: JSON.stringify(payload),
+        signal: controller.signal,
       });
 
       let responseBody: unknown = null;
@@ -110,7 +145,15 @@ export function FeedbackPage({
       const outcome = classifyFormSubmitResponse(response.ok, responseBody);
       setStatus(outcome);
     } catch {
+      if (didTimeout) {
+        setTimedOut(true);
+      }
       setStatus('failed');
+    } finally {
+      window.clearTimeout(timeoutId);
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
     }
   };
 
@@ -475,7 +518,7 @@ export function FeedbackPage({
                         {ui.feedback.errorTitle}
                       </h2>
                       <p className="mt-1 text-xs leading-relaxed text-rose-900 sm:text-[13px] dark:text-rose-200">
-                        {ui.feedback.errorBody}
+                        {timedOut ? ui.feedback.timeoutBody : ui.feedback.errorBody}
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2.5">
@@ -496,12 +539,29 @@ export function FeedbackPage({
               </div>
             )}
 
+            {/* CR-05: Explicit Loading / Waiting Notice Directly Above Submit */}
+            {status === 'submitting' && (
+              <div
+                role="status"
+                aria-live="polite"
+                data-testid="feedback-loading-notice"
+                className="flex items-start gap-3 rounded-2xl border border-purple-300/90 bg-[#F6F4FF] p-4 text-xs leading-relaxed text-[#4C1D95] shadow-xs sm:text-[13px] dark:border-purple-500/45 dark:bg-[#231B42] dark:text-purple-100"
+              >
+                <Loader2
+                  className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-[#7C3AED] dark:text-purple-300"
+                  aria-hidden="true"
+                />
+                <p className="font-bold">{ui.feedback.loadingNotice}</p>
+              </div>
+            )}
+
             {/* Submit Button */}
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <button
                 type="submit"
                 data-testid="feedback-submit-btn"
                 disabled={status === 'submitting'}
+                aria-busy={status === 'submitting'}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-6 py-3 text-sm font-extrabold text-white shadow-[0_10px_24px_-8px_rgba(124,58,237,0.55)] transition-all hover:bg-[#6D28D9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED]"
               >
                 {status === 'submitting' ? (

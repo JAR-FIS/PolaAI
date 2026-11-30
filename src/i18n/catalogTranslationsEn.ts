@@ -604,8 +604,23 @@ import {
   translateMasterPromptToEn,
   translatePromptMeta,
 } from './promptTranslationsEn';
+import {
+  CAUTION_TITLE_EN,
+  translateBeforeAfterLabel,
+  translateOutcome,
+  translatePathway,
+  translateSample,
+  translateToolLabel,
+} from './catalogEntitiesEn';
 
-export { translatePromptMeta };
+export {
+  translateBeforeAfterLabel,
+  translateOutcome,
+  translatePathway,
+  translatePromptMeta,
+  translateSample,
+  translateToolLabel,
+};
 
 export function translateDifficulty(
   difficulty: PlaybookGuide['difficulty'],
@@ -699,7 +714,7 @@ export function translateWorkflowStep(
   return {
     ...step,
     title: translateIndonesianProseToEn(step.title),
-    tool: translateIndonesianProseToEn(step.tool),
+    tool: translateToolLabel(step.tool, lang),
     description: translateIndonesianProseToEn(step.description),
     proTip: step.proTip ? translateIndonesianProseToEn(step.proTip) : '',
   };
@@ -712,7 +727,9 @@ export function translateCaution(
   if (lang === 'id') return caution;
   return {
     ...caution,
-    title: translateIndonesianProseToEn(caution.title),
+    title:
+      CAUTION_TITLE_EN[caution.title.trim()] ??
+      translateIndonesianProseToEn(caution.title),
     detail: translateIndonesianProseToEn(caution.detail),
   };
 }

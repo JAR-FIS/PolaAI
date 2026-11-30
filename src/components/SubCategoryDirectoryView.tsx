@@ -26,6 +26,7 @@ import {
   type BreadcrumbSegment,
 } from './WorkspaceBreadcrumb';
 import { HomeInspectorContent } from './HomeMasterMenu';
+import { StaticWebToolChoices } from './StaticWebToolChoices';
 import { useLanguage } from '../i18n/LanguageContext';
 import { UI_STRINGS } from '../i18n/uiTranslations';
 import {
@@ -36,6 +37,7 @@ import {
   translatePillar,
   translatePromptMeta,
   translateSubCategory,
+  translateToolLabel,
 } from '../i18n/catalogTranslationsEn';
 
 interface SubCategoryDirectoryViewProps {
@@ -200,6 +202,11 @@ export function SubCategoryDirectoryView({
             </div>
           </div>
         </section>
+
+        {/* CR-04: AI platform choices exclusively for static-web-mobile */}
+        {subCategory.id === 'static-web-mobile' && (
+          <StaticWebToolChoices lang={lang} />
+        )}
 
         {/* Visible Content Discovery Switcher: Guides vs All Master Prompts (F02) */}
         {!isComingSoon && (
@@ -399,7 +406,7 @@ export function SubCategoryDirectoryView({
                             key={`${tool}-${toolIdx}`}
                             className="rounded-lg border border-purple-100 bg-[#F6F4FF] px-2.5 py-1 text-[11px] font-semibold text-[#523596] dark:border-purple-900/50 dark:bg-[#1E1933] dark:text-purple-200"
                           >
-                            {tool}
+                            {translateToolLabel(tool, lang)}
                           </span>
                         ))}
                       </div>

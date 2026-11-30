@@ -375,7 +375,18 @@ test('PolaAI v1.3 F01-F11 acceptance checks: 174 prompts, 14 Cheat Point shortcu
 
   const brandStory = getGuideById('video-cinematic', 'film-pendek-brand-story');
   assert.ok(brandStory);
-  assert.equal(brandStory.samples[0]?.videoPreview?.media?.type, 'none');
+  const brandStoryMedia = brandStory.samples[0]?.videoPreview?.media;
+  assert.ok(brandStoryMedia);
+  assert.equal(brandStoryMedia.type, 'youtube');
+  if (brandStoryMedia.type === 'youtube') {
+    assert.equal(brandStoryMedia.videoId, 'JcpIolOH52Q');
+    assert.equal(brandStoryMedia.url, 'https://youtu.be/JcpIolOH52Q');
+    assert.equal(brandStoryMedia.provenance, 'external-reference');
+  }
+  assert.equal(brandStory.samples[0]?.videoPreview?.duration, undefined);
+  assert.equal(brandStory.samples[0]?.videoPreview?.fps, undefined);
+  assert.equal(brandStory.samples[0]?.videoPreview?.resolution, undefined);
+  assert.equal(brandStory.samples[1]?.videoPreview?.media?.type, 'none');
   assert.equal(
     JSON.stringify(brandStory.samples).includes('video_cinematic_parfum'),
     false

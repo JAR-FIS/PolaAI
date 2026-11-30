@@ -3,6 +3,7 @@ import type { CautionCategory, GuideCaution } from '../types/playbook';
 import { parseInlineCodeTokens } from '../utils/workflowUtils';
 import { useLanguage } from '../i18n/LanguageContext';
 import { UI_STRINGS } from '../i18n/uiTranslations';
+import { translateCaution } from '../i18n/catalogTranslationsEn';
 
 function renderRichText(text: string) {
   const tokens = parseInlineCodeTokens(text);
@@ -87,6 +88,7 @@ export function CautionsTab({ guideTitle, cautions }: CautionsTabProps) {
       {/* Caution Cards */}
       <div className="space-y-3.5" data-testid="cautions-list">
         {cautions.map((item, idx) => {
+          const localized = translateCaution(item, lang);
           const meta = getCautionMeta(item.category);
           const IconComponent = meta.icon;
           return (
@@ -110,11 +112,11 @@ export function CautionsTab({ guideTitle, cautions }: CautionsTabProps) {
               </div>
 
               <h3 className="mt-3 text-[15px] font-bold leading-snug text-slate-900 dark:text-white">
-                {renderRichText(item.title)}
+                {renderRichText(localized.title)}
               </h3>
 
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                {renderRichText(item.detail)}
+                {renderRichText(localized.detail)}
               </p>
             </article>
           );

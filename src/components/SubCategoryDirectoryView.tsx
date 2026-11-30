@@ -29,10 +29,12 @@ import { HomeInspectorContent } from './HomeMasterMenu';
 import { useLanguage } from '../i18n/LanguageContext';
 import { UI_STRINGS } from '../i18n/uiTranslations';
 import {
+  translateCaution,
   translateDifficulty,
   translateEstimatedTime,
   translateGuideSummary,
   translatePillar,
+  translatePromptMeta,
   translateSubCategory,
 } from '../i18n/catalogTranslationsEn';
 
@@ -88,10 +90,13 @@ export function SubCategoryDirectoryView({
       const gSummary = translateGuideSummary(guide, lang);
       return guide.prompts.map((prompt) => {
         const shortcut = findShortcutByPromptId(prompt.id);
+        const locMeta = translatePromptMeta(prompt, lang);
         return {
           guide,
           guideTitle: gSummary.title,
           prompt,
+          localizedTitle: locMeta.title,
+          localizedIntent: locMeta.intent,
           shortcut,
         };
       });
@@ -111,6 +116,8 @@ export function SubCategoryDirectoryView({
       const haystack = [
         entry.prompt.title,
         entry.prompt.intent,
+        entry.localizedTitle,
+        entry.localizedIntent,
         entry.guideTitle,
         entry.shortcut?.code ?? '',
         ...(entry.prompt.keywords ?? []),
@@ -281,19 +288,22 @@ export function SubCategoryDirectoryView({
                   <span>{ui.subCategory.principlesHeading}</span>
                 </div>
                 <ul className="mt-3.5 space-y-3">
-                  {subCautions.map((caution, i) => (
-                    <li
-                      key={i}
-                      className="rounded-xl border border-amber-200/70 bg-white/90 p-3.5 dark:border-amber-500/20 dark:bg-[#161229]"
-                    >
-                      <p className="text-xs font-bold text-slate-900 dark:text-white">
-                        {caution.title}
-                      </p>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                        {caution.detail}
-                      </p>
-                    </li>
-                  ))}
+                  {subCautions.map((caution, i) => {
+                    const locCaution = translateCaution(caution, lang);
+                    return (
+                      <li
+                        key={i}
+                        className="rounded-xl border border-amber-200/70 bg-white/90 p-3.5 dark:border-amber-500/20 dark:bg-[#161229]"
+                      >
+                        <p className="text-xs font-bold text-slate-900 dark:text-white">
+                          {locCaution.title}
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                          {locCaution.detail}
+                        </p>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             )}
@@ -481,39 +491,47 @@ export function SubCategoryDirectoryView({
             </div>
 
             <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-              {filteredPrompts.map(({ guide, guideTitle, prompt, shortcut }) => (
-                <article
-                  key={`${guide.id}-${prompt.id}`}
-                  data-testid={`subdir-prompt-card-${prompt.id}`}
-                  className="flex flex-col justify-between rounded-2xl border border-purple-100/90 bg-[#FFFFFF] p-4 shadow-[0_10px_28px_-12px_rgba(82,53,150,0.14)] transition-all hover:border-[#7C3AED]/50 sm:p-5 dark:border-purple-900/45 dark:bg-[#161229]"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
-                          prompt.kind === 'kickoff'
-                            ? 'bg-[#7C3AED] text-white dark:bg-[#8B5CF6]'
-                            : 'bg-[#F6F4FF] text-[#523596] dark:bg-[#231B3E] dark:text-purple-200'
-                        }`}
-                      >
-                        {prompt.kind === 'kickoff'
-                          ? ui.subCategory.kickoffBadge
-                          : ui.subCategory.supplementaryBadge}
-                      </span>
-                      {shortcut && (
-                        <span className="rounded-md bg-[#523596] px-2 py-0.5 font-mono text-[10px] font-bold text-white dark:bg-[#7C3AED]">
-                          {shortcut.code}
+              {filteredPrompts.map(
+                ({
+                  guide,
+                  guideTitle,
+                  prompt,
+                  localizedTitle,
+                  localizedIntent,
+                  shortcut,
+                }) => (
+                  <article
+                    key={`${guide.id}-${prompt.id}`}
+                    data-testid={`subdir-prompt-card-${prompt.id}`}
+                    className="flex flex-col justify-between rounded-2xl border border-purple-100/90 bg-[#FFFFFF] p-4 shadow-[0_10px_28px_-12px_rgba(82,53,150,0.14)] transition-all hover:border-[#7C3AED]/50 sm:p-5 dark:border-purple-900/45 dark:bg-[#161229]"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                            prompt.kind === 'kickoff'
+                              ? 'bg-[#7C3AED] text-white dark:bg-[#8B5CF6]'
+                              : 'bg-[#F6F4FF] text-[#523596] dark:bg-[#231B3E] dark:text-purple-200'
+                          }`}
+                        >
+                          {prompt.kind === 'kickoff'
+                            ? ui.subCategory.kickoffBadge
+                            : ui.subCategory.supplementaryBadge}
                         </span>
-                      )}
-                    </div>
+                        {shortcut && (
+                          <span className="rounded-md bg-[#523596] px-2 py-0.5 font-mono text-[10px] font-bold text-white dark:bg-[#7C3AED]">
+                            {shortcut.code}
+                          </span>
+                        )}
+                      </div>
 
-                    <h3 className="mt-2.5 text-sm font-bold leading-snug text-slate-900 dark:text-white">
-                      {prompt.title}
-                    </h3>
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                      {prompt.intent}
-                    </p>
-                  </div>
+                      <h3 className="mt-2.5 text-sm font-bold leading-snug text-slate-900 dark:text-white">
+                        {localizedTitle}
+                      </h3>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                        {localizedIntent}
+                      </p>
+                    </div>
 
                   <div className="mt-4 flex items-center justify-between gap-2 border-t border-purple-100/80 pt-3 dark:border-purple-900/40">
                     <span className="min-w-0 truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
+  AudioLines,
   BookOpen,
+  CaseSensitive,
   ChevronRight,
   Code2,
   Command,
@@ -18,7 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { PILLARS, PLAYBOOK_CATEGORIES } from '../data/playbooks';
-import type { CategoryId, PlaybookPillarId } from '../types/playbook';
+import type { CategoryId, PlaybookPillarId, UtilityId } from '../types/playbook';
 import { useLanguage } from '../i18n/LanguageContext';
 import { UI_STRINGS } from '../i18n/uiTranslations';
 import {
@@ -59,6 +61,7 @@ interface SidebarProps {
   isPustakaActive: boolean;
   isDigitalProductsActive: boolean;
   isDonationActive: boolean;
+  activeUtilityId: UtilityId | null;
   activeSubCategoryId: CategoryId | null;
   activePillarId: PlaybookPillarId | null;
   onSelectHome: () => void;
@@ -66,6 +69,7 @@ interface SidebarProps {
   onSelectSmartPrompt: () => void;
   onSelectPustaka: () => void;
   onSelectSubCategory: (subCategoryId: CategoryId) => void;
+  onSelectUtility: (utilityId: UtilityId) => void;
   onSelectDigitalProducts: () => void;
   onSelectDonation: () => void;
   collapsed: boolean;
@@ -81,6 +85,7 @@ export function Sidebar({
   isPustakaActive,
   isDigitalProductsActive,
   isDonationActive,
+  activeUtilityId,
   activeSubCategoryId,
   activePillarId,
   onSelectHome,
@@ -88,6 +93,7 @@ export function Sidebar({
   onSelectSmartPrompt,
   onSelectPustaka,
   onSelectSubCategory,
+  onSelectUtility,
   onSelectDigitalProducts,
   onSelectDonation,
   collapsed,
@@ -172,6 +178,11 @@ export function Sidebar({
 
   const handleSubCategoryClick = (subCategoryId: CategoryId) => {
     onSelectSubCategory(subCategoryId);
+    onCloseMobile();
+  };
+
+  const handleUtilityClick = (utilityId: UtilityId) => {
+    onSelectUtility(utilityId);
     onCloseMobile();
   };
 
@@ -264,8 +275,8 @@ export function Sidebar({
           isMiniRail ? 'px-2.5' : 'px-3.5'
         }`}
       >
-        {/* Top Pinned Items: Beranda + Cheat Point GPT */}
-        <div className={isMiniRail ? 'mb-4 space-y-2' : 'mb-4 space-y-1.5'}>
+        {/* 1. Beranda */}
+        <div className={isMiniRail ? 'mb-3 space-y-2' : 'mb-3.5 space-y-1'}>
           <button
             type="button"
             onClick={handleHomeClick}
@@ -292,129 +303,15 @@ export function Sidebar({
             <Home className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
             {!isMiniRail && <span>{ui.nav.home}</span>}
           </button>
-
-          <button
-            type="button"
-            data-testid="sidebar-cheat-point-btn"
-            onClick={handleCheatPointClick}
-            title={isMiniRail ? ui.nav.cheatPoint : undefined}
-            aria-label={ui.nav.cheatPoint}
-            aria-current={isCheatPointActive ? 'page' : undefined}
-            data-active={isCheatPointActive ? 'true' : 'false'}
-            className={`relative flex w-full items-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
-              isMiniRail
-                ? 'h-11 justify-center px-0'
-                : 'gap-3 px-3.5 py-2.5 text-left text-[13.5px] font-bold whitespace-nowrap'
-            } ${
-              isCheatPointActive
-                ? 'bg-[#8B5CF6]/90 text-white shadow-sm ring-1 ring-white/25'
-                : 'text-purple-100/90 hover:bg-white/10 hover:text-white'
-            }`}
-          >
-            {isCheatPointActive && !isMiniRail && (
-              <span
-                aria-hidden="true"
-                className="absolute -left-3.5 top-2 bottom-2 w-[3.5px] rounded-r-full bg-white"
-              />
-            )}
-            <Command
-              className="h-[18px] w-[18px] shrink-0"
-              aria-hidden="true"
-            />
-            {!isMiniRail && (
-              <>
-                <span>{ui.nav.cheatPoint}</span>
-                <span className="ml-auto rounded-full bg-white/15 px-2 py-0.5 font-mono text-[10px] font-bold text-purple-100">
-                  14
-                </span>
-              </>
-            )}
-          </button>
-
-          <button
-            type="button"
-            data-testid="sidebar-smart-prompt-btn"
-            onClick={handleSmartPromptClick}
-            title={isMiniRail ? ui.nav.smartPrompt : undefined}
-            aria-label={ui.nav.smartPrompt}
-            aria-current={isSmartPromptActive ? 'page' : undefined}
-            data-active={isSmartPromptActive ? 'true' : 'false'}
-            className={`relative flex w-full items-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
-              isMiniRail
-                ? 'h-11 justify-center px-0'
-                : 'gap-3 px-3.5 py-2.5 text-left text-[13.5px] font-bold whitespace-nowrap'
-            } ${
-              isSmartPromptActive
-                ? 'bg-[#8B5CF6]/90 text-white shadow-sm ring-1 ring-white/25'
-                : 'text-purple-100/90 hover:bg-white/10 hover:text-white'
-            }`}
-          >
-            {isSmartPromptActive && !isMiniRail && (
-              <span
-                aria-hidden="true"
-                className="absolute -left-3.5 top-2 bottom-2 w-[3.5px] rounded-r-full bg-white"
-              />
-            )}
-            <Wand2 className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-            {!isMiniRail && (
-              <>
-                <span>{ui.nav.smartPrompt}</span>
-                <span className="ml-auto rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold text-purple-100">
-                  {ui.nav.smartPromptBadge}
-                </span>
-              </>
-            )}
-          </button>
-
-          <button
-            type="button"
-            data-testid="sidebar-pustaka-btn"
-            onClick={handlePustakaClick}
-            title={isMiniRail ? ui.nav.pustakaPraktis : undefined}
-            aria-label={ui.nav.pustakaPraktis}
-            aria-current={isPustakaActive ? 'page' : undefined}
-            data-active={isPustakaActive ? 'true' : 'false'}
-            className={`relative flex w-full items-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
-              isMiniRail
-                ? 'h-11 justify-center px-0'
-                : 'gap-3 px-3.5 py-2.5 text-left text-[13.5px] font-bold whitespace-nowrap'
-            } ${
-              isPustakaActive
-                ? 'bg-[#8B5CF6]/90 text-white shadow-sm ring-1 ring-white/25'
-                : 'text-purple-100/90 hover:bg-white/10 hover:text-white'
-            }`}
-          >
-            {isPustakaActive && !isMiniRail && (
-              <span
-                aria-hidden="true"
-                className="absolute -left-3.5 top-2 bottom-2 w-[3.5px] rounded-r-full bg-white"
-              />
-            )}
-            <BookOpen className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-            {!isMiniRail && (
-              <>
-                <span>{ui.nav.pustakaPraktis}</span>
-                <span className="ml-auto rounded-full bg-white/15 px-2 py-0.5 font-mono text-[10px] font-bold text-purple-100">
-                  6+19
-                </span>
-              </>
-            )}
-          </button>
         </div>
 
-        <div
-          className={`mb-4 border-t border-white/10 ${isMiniRail ? 'mx-1.5' : 'mx-1'}`}
-          aria-hidden="true"
-        />
-
-        {/* Uppercase Section Label (Expanded only) */}
+        {/* 2. Jelajahi Panduan (5 Pilar) */}
         {!isMiniRail && (
-          <div className="mb-2.5 px-2.5 text-[11px] font-bold uppercase tracking-wider text-purple-200/70">
+          <div className="mb-2 px-2.5 text-[11px] font-bold uppercase tracking-wider text-purple-200/75">
             {ui.nav.playbookCategories}
           </div>
         )}
 
-        {/* 5 Playbook Pillars — Card-Style Strict Single-Open Accordion */}
         <div className={isMiniRail ? 'space-y-2' : 'space-y-1.5'}>
           {PLAYBOOK_PILLARS.map((rawPillar) => {
             const pillar = translatePillar(rawPillar, lang);
@@ -543,7 +440,200 @@ export function Sidebar({
           })}
         </div>
 
-        {/* Divider + Static Owner Resources */}
+        {/* 3. Plain-Language Core Tools (Susun Instruksi AI, Tutorial & Referensi, Pintasan Visual) */}
+        <div
+          className={`my-4 border-t border-white/10 ${isMiniRail ? 'mx-1.5' : 'mx-1'}`}
+          aria-hidden="true"
+        />
+
+        <div className={isMiniRail ? 'space-y-2' : 'space-y-1.5'}>
+          <button
+            type="button"
+            data-testid="sidebar-smart-prompt-btn"
+            onClick={handleSmartPromptClick}
+            title={
+              isMiniRail
+                ? `${ui.nav.smartPromptTitle} (${ui.nav.smartPrompt})`
+                : undefined
+            }
+            aria-label={`${ui.nav.smartPromptTitle} — ${ui.nav.smartPrompt}`}
+            aria-current={isSmartPromptActive ? 'page' : undefined}
+            data-active={isSmartPromptActive ? 'true' : 'false'}
+            className={`relative flex w-full items-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+              isMiniRail
+                ? 'h-11 justify-center px-0'
+                : 'gap-3 px-3 py-2 text-left'
+            } ${
+              isSmartPromptActive
+                ? 'bg-[#8B5CF6]/90 text-white shadow-sm ring-1 ring-white/25'
+                : 'text-purple-100/90 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {isSmartPromptActive && !isMiniRail && (
+              <span
+                aria-hidden="true"
+                className="absolute -left-3.5 top-2 bottom-2 w-[3.5px] rounded-r-full bg-white"
+              />
+            )}
+            <Wand2 className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+            {!isMiniRail && (
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[13.5px] font-bold leading-tight">
+                  {ui.nav.smartPromptTitle}
+                </div>
+                <div className="truncate text-[11px] font-medium text-purple-200/80">
+                  {ui.nav.smartPrompt} · {ui.nav.smartPromptBadge}
+                </div>
+              </div>
+            )}
+          </button>
+
+          <button
+            type="button"
+            data-testid="sidebar-pustaka-btn"
+            onClick={handlePustakaClick}
+            title={
+              isMiniRail
+                ? `${ui.nav.pustakaTitle} (${ui.nav.pustakaPraktis})`
+                : undefined
+            }
+            aria-label={`${ui.nav.pustakaTitle} — ${ui.nav.pustakaPraktis}`}
+            aria-current={isPustakaActive ? 'page' : undefined}
+            data-active={isPustakaActive ? 'true' : 'false'}
+            className={`relative flex w-full items-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+              isMiniRail
+                ? 'h-11 justify-center px-0'
+                : 'gap-3 px-3 py-2 text-left'
+            } ${
+              isPustakaActive
+                ? 'bg-[#8B5CF6]/90 text-white shadow-sm ring-1 ring-white/25'
+                : 'text-purple-100/90 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {isPustakaActive && !isMiniRail && (
+              <span
+                aria-hidden="true"
+                className="absolute -left-3.5 top-2 bottom-2 w-[3.5px] rounded-r-full bg-white"
+              />
+            )}
+            <BookOpen className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+            {!isMiniRail && (
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[13.5px] font-bold leading-tight">
+                  {ui.nav.pustakaTitle}
+                </div>
+                <div className="truncate text-[11px] font-medium text-purple-200/80">
+                  {ui.nav.pustakaPraktis} · 6+19
+                </div>
+              </div>
+            )}
+          </button>
+
+          <button
+            type="button"
+            data-testid="sidebar-cheat-point-btn"
+            onClick={handleCheatPointClick}
+            title={
+              isMiniRail
+                ? `${ui.nav.cheatPointTitle} (${ui.nav.cheatPoint})`
+                : undefined
+            }
+            aria-label={`${ui.nav.cheatPointTitle} — ${ui.nav.cheatPoint}`}
+            aria-current={isCheatPointActive ? 'page' : undefined}
+            data-active={isCheatPointActive ? 'true' : 'false'}
+            className={`relative flex w-full items-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+              isMiniRail
+                ? 'h-11 justify-center px-0'
+                : 'gap-3 px-3 py-2 text-left'
+            } ${
+              isCheatPointActive
+                ? 'bg-[#8B5CF6]/90 text-white shadow-sm ring-1 ring-white/25'
+                : 'text-purple-100/90 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {isCheatPointActive && !isMiniRail && (
+              <span
+                aria-hidden="true"
+                className="absolute -left-3.5 top-2 bottom-2 w-[3.5px] rounded-r-full bg-white"
+              />
+            )}
+            <Command
+              className="h-[18px] w-[18px] shrink-0"
+              aria-hidden="true"
+            />
+            {!isMiniRail && (
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[13.5px] font-bold leading-tight">
+                  {ui.nav.cheatPointTitle}
+                </div>
+                <div className="truncate text-[11px] font-medium text-purple-200/80">
+                  {ui.nav.cheatPoint} · 14
+                </div>
+              </div>
+            )}
+          </button>
+        </div>
+
+        {/* 4. Utilitas (TTS & Case Converter) */}
+        <div
+          className={`my-4 border-t border-white/10 ${isMiniRail ? 'mx-1.5' : 'mx-1'}`}
+          aria-hidden="true"
+        />
+
+        {!isMiniRail && (
+          <div className="mb-2 px-2.5 text-[11px] font-bold uppercase tracking-wider text-purple-200/70">
+            {ui.nav.utilitiesGroup}
+          </div>
+        )}
+
+        <div className={isMiniRail ? 'space-y-2' : 'space-y-1'}>
+          <button
+            type="button"
+            onClick={() => handleUtilityClick('tts')}
+            title={isMiniRail ? 'Text-to-Speech (TTS)' : undefined}
+            aria-label="Text-to-Speech (TTS)"
+            aria-current={activeUtilityId === 'tts' ? 'page' : undefined}
+            className={`relative flex w-full items-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+              isMiniRail
+                ? 'h-11 justify-center px-0'
+                : 'gap-2.5 px-3 py-2 text-left text-[13px] font-bold whitespace-nowrap'
+            } ${
+              activeUtilityId === 'tts'
+                ? 'bg-white/15 text-white shadow-sm ring-1 ring-white/20'
+                : 'text-purple-100/85 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            <AudioLines className="h-[16px] w-[16px] shrink-0" aria-hidden="true" />
+            {!isMiniRail && <span>Text-to-Speech (TTS)</span>}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleUtilityClick('case-converter')}
+            title={isMiniRail ? 'Case Converter' : undefined}
+            aria-label="Case Converter"
+            aria-current={
+              activeUtilityId === 'case-converter' ? 'page' : undefined
+            }
+            className={`relative flex w-full items-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+              isMiniRail
+                ? 'h-11 justify-center px-0'
+                : 'gap-2.5 px-3 py-2 text-left text-[13px] font-bold whitespace-nowrap'
+            } ${
+              activeUtilityId === 'case-converter'
+                ? 'bg-white/15 text-white shadow-sm ring-1 ring-white/20'
+                : 'text-purple-100/85 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            <CaseSensitive
+              className="h-[16px] w-[16px] shrink-0"
+              aria-hidden="true"
+            />
+            {!isMiniRail && <span>Case Converter</span>}
+          </button>
+        </div>
+
+        {/* 5. Sumber & Dukungan (Produk Digital & Donasi) */}
         <div
           className={`my-4 border-t border-white/10 ${isMiniRail ? 'mx-1.5' : 'mx-1'}`}
           aria-hidden="true"
@@ -676,7 +766,7 @@ export function Sidebar({
             title={ui.nav.footerVersion}
             className="text-center text-[10px] font-medium text-white/50"
           >
-            v1.4
+            v1.5
           </p>
         ) : (
           <div className="space-y-0.5 text-center">

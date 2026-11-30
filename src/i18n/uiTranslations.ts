@@ -4,12 +4,17 @@ export interface UiStrings {
   brandSubtitle: string;
   nav: {
     home: string;
+    exploreGuides: string;
     cheatPoint: string;
+    cheatPointTitle: string;
     cheatPointBadge: string;
     smartPrompt: string;
+    smartPromptTitle: string;
     smartPromptBadge: string;
     pustakaPraktis: string;
+    pustakaTitle: string;
     pustakaBadge: string;
+    utilitiesGroup: string;
     playbookCategories: string;
     resourcesAndSupport: string;
     digitalProducts: string;
@@ -36,11 +41,41 @@ export interface UiStrings {
     lightMode: string;
     darkMode: string;
     shortcutBadge: string;
+    suggestedGoalsLabel: string;
+    groupGuides: string;
+    groupPrompts: string;
+    groupTutorials: string;
+    groupRepos: string;
+    groupShortcuts: string;
+    groupUtilities: string;
   };
   home: {
     kicker: (subs: number, guides: number, prompts: number) => string;
     heroTitle: string;
     heroSubtitle: string;
+    heroClarifier: string;
+    heroPrimaryCta: string;
+    heroSecondaryCta: string;
+    howItWorksTitle: string;
+    howItWorksStep1Title: string;
+    howItWorksStep1Desc: string;
+    howItWorksStep2Title: string;
+    howItWorksStep2Desc: string;
+    howItWorksStep3Title: string;
+    howItWorksStep3Desc: string;
+    startWhereTitle: string;
+    startPath1Title: string;
+    startPath1Desc: string;
+    startPath1Cta: string;
+    startPath2Title: string;
+    startPath2Desc: string;
+    startPath2Cta: string;
+    startPath3Title: string;
+    startPath3Desc: string;
+    startPath3Cta: string;
+    quickGoalsLabel: string;
+    pillarsHeading: string;
+    secondaryToolsHeading: string;
     cheatBannerBadge: string;
     cheatBannerTitle: string;
     cheatBannerDesc: string;
@@ -204,11 +239,17 @@ export interface UiStrings {
     photoReqLabel: string;
     exampleInputLabel: string;
     cautionLabel: string;
+    shortPromptLabel: string;
+    howToUseLabel: string;
+    copyShortPromptBtn: string;
+    shortPromptCopiedBtn: string;
     previewPromptBtn: string;
     hidePromptBtn: string;
     usePromptBtn: string;
     noResults: (q: string) => string;
     countLabel: (shown: number, total: number) => string;
+    quickGuideTitle: string;
+    quickGuideSteps: string[];
   };
   digitalProducts: {
     badge: string;
@@ -384,6 +425,14 @@ export interface UiStrings {
     homeCardTitle: string;
     homeCardDesc: string;
     homeCardCta: string;
+    part1Badge: string;
+    part1Heading: string;
+    part2Badge: string;
+    part2Heading: string;
+    showTechDetails: string;
+    hideTechDetails: string;
+    practiceStepsLabel: (count: number) => string;
+    finalChecklistLabel: (count: number) => string;
   };
 }
 
@@ -392,30 +441,35 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
     brandSubtitle: 'AI Workflow Playbook',
     nav: {
       home: 'Beranda',
+      exploreGuides: 'Jelajahi Panduan',
       cheatPoint: 'Cheat Point GPT',
+      cheatPointTitle: 'Pintasan Visual',
       cheatPointBadge: '14 Pintasan',
       smartPrompt: 'Smart Prompt',
+      smartPromptTitle: 'Susun Instruksi AI',
       smartPromptBadge: '6 Bagian',
       pustakaPraktis: 'Pustaka Praktis',
+      pustakaTitle: 'Tutorial & Referensi',
       pustakaBadge: '6 Tutorial · 19 Repo',
-      playbookCategories: 'Kategori Playbook AI',
+      utilitiesGroup: 'Utilitas',
+      playbookCategories: 'Jelajahi Panduan (5 Pilar)',
       resourcesAndSupport: 'Sumber & Dukungan',
       digitalProducts: 'Produk Digital',
       freeBadge: 'Gratis',
-      supportPolaAi: 'Dukung PolaAI',
+      supportPolaAi: 'Donasi',
       comingSoon: 'Segera Hadir',
       expandSidebar: 'Perluas sidebar',
       collapseSidebar: 'Ciutkan sidebar',
       closeNav: 'Tutup menu navigasi',
       openNav: 'Buka menu navigasi',
       languageLabel: 'Bahasa Tampilan',
-      footerVersion: 'PolaAI v1.4 · 100% Statis',
+      footerVersion: 'PolaAI v1.5 · 100% Statis',
     },
     topBar: {
-      searchPlaceholder: 'Cari panduan, tutorial, repo GitHub, atau /BLUEPRINT...',
+      searchPlaceholder: 'Cari tujuan (mis. membuat poster promosi, edit foto, /WORMSVIEW)...',
       noResults: (q) => `Tidak ada hasil untuk "${q}"`,
       searchHint:
-        'Coba kata kunci seperti Remotion, n8n, Upscayl, LocalSend, Promaster, /GOLDENHOUR, atau Excel.',
+        'Coba ketik tujuan kerja seperti "membuat poster promosi", "mengedit foto", "membuat aplikasi", "laporan keuangan", "video animasi", atau /GOLDENHOUR.',
       resultsFound: (count) => `Ditemukan ${count} hasil`,
       clearSearch: 'Hapus kata pencarian',
       closeSearch: 'Tutup',
@@ -424,20 +478,51 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       switchToDark: 'Ubah ke Dark Mode',
       lightMode: 'Mode Terang',
       darkMode: 'Dark Mode',
-      shortcutBadge: 'Cheat Point',
+      shortcutBadge: 'Pintasan Visual',
+      suggestedGoalsLabel: 'Cari cepat berdasarkan tujuan:',
+      groupGuides: 'Panduan Langkah demi Langkah',
+      groupPrompts: 'Master Prompt',
+      groupTutorials: 'Tutorial Praktis',
+      groupRepos: 'Tools & Repository GitHub',
+      groupShortcuts: 'Pintasan Visual (Cheat Point GPT)',
+      groupUtilities: 'Utilitas & Fitur PolaAI',
     },
     home: {
       kicker: (subs, guides, prompts) =>
         `${subs} Sub-Kategori · ${guides} Panduan · ${prompts} Master Prompt AI`,
-      heroTitle: 'Pilih Alur Kerja AI Sesuai Kebutuhanmu',
+      heroTitle: 'Belajar bekerja dengan AI, langkah demi langkah.',
       heroSubtitle:
-        'Ikuti langkah kerja pemula yang jelas, pakai Master Prompt siap salin dengan contoh isian nyata, dan jelajahi koleksi prompt tanpa perlu menebak dari nol.',
-      cheatBannerBadge: 'Baru · 14 Label Pintasan Foto AI',
-      cheatBannerTitle: 'Cheat Point GPT — 14 Pintasan Gaya & Restorasi Foto',
+        'Temukan panduan sesuai kebutuhanmu, ikuti alurnya, siapkan instruksi, lalu jalankan menggunakan AI pilihanmu.',
+      heroClarifier:
+        'PolaAI membantu menyiapkan dan memahami pekerjaan. Proses AI dijalankan di aplikasi eksternal.',
+      heroPrimaryCta: 'Cari Panduan',
+      heroSecondaryCta: 'Bagaimana Cara Kerjanya?',
+      howItWorksTitle: 'Cara Kerja PolaAI dalam 3 Langkah Sederhana',
+      howItWorksStep1Title: '1. Pilih tujuan pekerjaan',
+      howItWorksStep1Desc: 'Cari panduan yang sesuai kebutuhanmu, mulai dari poster, edit foto, laporan Excel, video animasi, hingga membuat aplikasi.',
+      howItWorksStep2Title: '2. Ikuti alur & isi instruksi',
+      howItWorksStep2Desc: 'Lengkapi beberapa kolom singkat sesuai konteks proyekmu, lalu salin instruksi (prompt) siap pakai dari PolaAI.',
+      howItWorksStep3Title: '3. Tempel di AI eksternal & periksa hasil',
+      howItWorksStep3Desc: 'Buka ChatGPT, Gemini, Claude, atau tool AI sesuai panduan, tempel instruksinya, lalu periksa hasilnya sebelum dipakai.',
+      startWhereTitle: 'Mulai dari mana?',
+      startPath1Title: 'Saya baru belajar AI.',
+      startPath1Desc: 'Mulai dari tutorial pemula bertahap yang menjelaskan istilah, persiapan, hingga praktik pertama dengan tenang.',
+      startPath1Cta: 'Lihat Tutorial Pemula',
+      startPath2Title: 'Saya ingin menyelesaikan pekerjaan.',
+      startPath2Desc: 'Pilih langsung 1 dari 5 bidang kerja (Visual, Marketing, Presentasi, Aplikasi, atau Kantor & Keuangan).',
+      startPath2Cta: 'Jelajahi 5 Bidang Panduan',
+      startPath3Title: 'Saya ingin menyusun instruksi untuk AI.',
+      startPath3Desc: 'Ubah kebutuhan bahasa sehari-hari menjadi instruksi terstruktur 6 bagian agar AI tidak asal menebak.',
+      startPath3Cta: 'Buka Penyusun Instruksi',
+      quickGoalsLabel: 'Atau pilih tujuan cepat:',
+      pillarsHeading: 'Jelajahi 5 Bidang Panduan AI',
+      secondaryToolsHeading: 'Alat & Koleksi Tambahan PolaAI',
+      cheatBannerBadge: '14 Pintasan Visual Foto AI',
+      cheatBannerTitle: 'Pintasan Visual (Cheat Point GPT)',
       cheatBannerDesc:
-        'Akses cepat /GOLDENHOUR, /BLUEPRINT, /XRAY, /360VIEW, /UPSCALE, /RESTORE, /COLORIZE, dan 7 sudut kamera lain lengkap dengan prompt penuh siap salin.',
-      cheatBannerCta: 'Buka Cheat Point',
-      roleFilterLabel: 'Filter Profesi',
+        '14 instruksi singkat siap salin untuk sudut kamera (/WORMSVIEW, /24MMWIDE), gaya visual (/GOLDENHOUR, /BLUEPRINT), hingga restorasi foto (/UPSCALE, /RESTORE).',
+      cheatBannerCta: 'Buka Pintasan Visual',
+      roleFilterLabel: 'Saring Sesuai Pekerjaan / Profesi',
       roleShowing: (shown, total) =>
         `Menampilkan ${shown} dari ${total} sub-kategori`,
       showLess: 'Tampilkan Sedikit',
@@ -634,11 +719,24 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       photoReqLabel: 'Syarat Foto',
       exampleInputLabel: 'Contoh Input',
       cautionLabel: 'Perlu Diperhatikan',
-      previewPromptBtn: 'Lihat Prompt Penuh',
-      hidePromptBtn: 'Sembunyikan Prompt',
-      usePromptBtn: 'Gunakan Prompt',
+      shortPromptLabel: 'Instruksi Singkat Siap Pakai',
+      howToUseLabel: 'Cara Cepat',
+      copyShortPromptBtn: 'Salin Instruksi Singkat',
+      shortPromptCopiedBtn: 'Instruksi Disalin!',
+      previewPromptBtn: 'Pratinjau Prompt Lengkap',
+      hidePromptBtn: 'Tutup Pratinjau',
+      usePromptBtn: 'Lihat Instruksi Lengkap',
       noResults: (q) => `Tidak ada pintasan yang cocok dengan "${q}".`,
       countLabel: (shown, total) => `Menampilkan ${shown} dari ${total} pintasan`,
+      quickGuideTitle: 'Cara Pakai Pintasan Visual (6 Langkah Mudah)',
+      quickGuideSteps: [
+        'Pilih efek foto yang diinginkan di bawah ini',
+        'Klik "Salin Instruksi Singkat" (atau "Lihat Instruksi Lengkap" untuk kontrol detail)',
+        'Buka ChatGPT, Gemini, atau tool edit foto AI eksternal pilihanmu',
+        'Unggah foto asli yang ingin diolah (kecuali /HANDWRITER yang cukup memakai teks)',
+        'Tempel instruksi yang baru disalin lalu sesuaikan sedikit detail bila perlu',
+        'Kirim ke AI eksternal dan periksa wajah, tulisan, serta proporsi hasilnya',
+      ],
     },
     digitalProducts: {
       badge: '100% Gratis · Koleksi Resmi PolaAI',
@@ -838,36 +936,49 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       homeCardDesc:
         '6 tutorial praktis (Motion Graphics AI, Promaster, Claude Skills, n8n-MCP), 19 repo GitHub terverifikasi, dan klasifikasi 11 komponen Remotion.',
       homeCardCta: 'Buka Pustaka Praktis',
+      part1Badge: 'Bagian 1',
+      part1Heading: 'Ringkasan Pemula (Pahami Dulu Sebelum Mulai)',
+      part2Badge: 'Bagian 2',
+      part2Heading: 'Panduan Praktik Bertahap',
+      showTechDetails: 'Lihat Perintah / Detail Teknis',
+      hideTechDetails: 'Sembunyikan Detail Teknis',
+      practiceStepsLabel: (count) => `Tahap Praktik (${count} langkah)`,
+      finalChecklistLabel: (count) => `Checklist Pemeriksaan Akhir (${count} item)`,
     },
   },
   en: {
     brandSubtitle: 'AI Workflow Playbook',
     nav: {
       home: 'Home',
+      exploreGuides: 'Browse Guides',
       cheatPoint: 'Cheat Point GPT',
+      cheatPointTitle: 'Visual Shortcuts',
       cheatPointBadge: '14 Shortcuts',
       smartPrompt: 'Smart Prompt',
+      smartPromptTitle: 'Build AI Instructions',
       smartPromptBadge: '6 Parts',
       pustakaPraktis: 'Practical Library',
+      pustakaTitle: 'Tutorials & References',
       pustakaBadge: '6 Guides · 19 Repos',
-      playbookCategories: 'AI Playbook Categories',
+      utilitiesGroup: 'Utilities',
+      playbookCategories: 'Browse Guides (5 Pillars)',
       resourcesAndSupport: 'Resources & Support',
       digitalProducts: 'Digital Products',
       freeBadge: 'Free',
-      supportPolaAi: 'Support PolaAI',
+      supportPolaAi: 'Donate',
       comingSoon: 'Coming Soon',
       expandSidebar: 'Expand sidebar',
       collapseSidebar: 'Collapse sidebar',
       closeNav: 'Close navigation menu',
       openNav: 'Open navigation menu',
       languageLabel: 'Display Language',
-      footerVersion: 'PolaAI v1.4 · 100% Static',
+      footerVersion: 'PolaAI v1.5 · 100% Static',
     },
     topBar: {
-      searchPlaceholder: 'Search playbooks, tutorials, GitHub repos, or /BLUEPRINT...',
+      searchPlaceholder: 'Search goals (e.g. promo poster, edit photo, /WORMSVIEW)...',
       noResults: (q) => `No results found for "${q}"`,
       searchHint:
-        'Try keywords like Remotion, n8n, Upscayl, LocalSend, Promaster, /GOLDENHOUR, or Excel.',
+        'Try goal phrases like "promo poster", "edit photo", "build app", "financial report", "animated video", or /GOLDENHOUR.',
       resultsFound: (count) => `Found ${count} results`,
       clearSearch: 'Clear search query',
       closeSearch: 'Close',
@@ -876,20 +987,51 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       switchToDark: 'Switch to Dark Mode',
       lightMode: 'Light Mode',
       darkMode: 'Dark Mode',
-      shortcutBadge: 'Cheat Point',
+      shortcutBadge: 'Visual Shortcut',
+      suggestedGoalsLabel: 'Quick goal searches:',
+      groupGuides: 'Step-by-Step Guides',
+      groupPrompts: 'Master Prompts',
+      groupTutorials: 'Practical Tutorials',
+      groupRepos: 'Tools & GitHub Repos',
+      groupShortcuts: 'Visual Shortcuts (Cheat Point GPT)',
+      groupUtilities: 'Utilities & PolaAI Tools',
     },
     home: {
       kicker: (subs, guides, prompts) =>
         `${subs} Sub-Categories · ${guides} Guides · ${prompts} AI Master Prompts`,
-      heroTitle: 'Choose an AI Workflow That Fits Your Goal',
+      heroTitle: 'Learn to work with AI, step by step.',
       heroSubtitle:
-        'Follow clear step-by-step beginner workflows, customize ready-to-copy Master Prompts with concrete hints, and browse every prompt directly.',
-      cheatBannerBadge: 'New · 14 AI Photo Shortcut Labels',
-      cheatBannerTitle: 'Cheat Point GPT — 14 Photo Style & Restoration Shortcuts',
+        'Find a guide for your goal, follow the workflow, prepare your instruction, then run it in your chosen AI tool.',
+      heroClarifier:
+        'PolaAI helps you prepare and understand the work. AI execution runs in external AI apps.',
+      heroPrimaryCta: 'Find a Guide',
+      heroSecondaryCta: 'How Does It Work?',
+      howItWorksTitle: 'How PolaAI Works in 3 Simple Steps',
+      howItWorksStep1Title: '1. Choose your goal',
+      howItWorksStep1Desc: 'Pick a practical workflow for posters, photo edits, Excel sheets, animated videos, or building apps.',
+      howItWorksStep2Title: '2. Follow the flow & fill details',
+      howItWorksStep2Desc: 'Fill a few short fields with your own project context, then copy the structured prompt from PolaAI.',
+      howItWorksStep3Title: '3. Paste in external AI & review',
+      howItWorksStep3Desc: 'Open ChatGPT, Gemini, Claude, or the recommended AI tool, paste your prompt, and inspect the result.',
+      startWhereTitle: 'Where would you like to start?',
+      startPath1Title: 'I am new to AI.',
+      startPath1Desc: 'Start with beginner-friendly tutorials that explain terms, setup, and your first practice step clearly.',
+      startPath1Cta: 'Browse Beginner Tutorials',
+      startPath2Title: 'I want to finish a real task.',
+      startPath2Desc: 'Jump straight into 1 of 5 work pillars (Visuals, Marketing, Decks, Apps, or Office & Finance).',
+      startPath2Cta: 'Explore 5 Playbook Pillars',
+      startPath3Title: 'I want to write better AI instructions.',
+      startPath3Desc: 'Turn plain-language goals into a structured 6-part prompt so AI asks instead of guessing.',
+      startPath3Cta: 'Open Instruction Builder',
+      quickGoalsLabel: 'Or jump straight to a goal:',
+      pillarsHeading: 'Explore 5 AI Playbook Pillars',
+      secondaryToolsHeading: 'Additional PolaAI Tools & Collections',
+      cheatBannerBadge: '14 AI Photo Visual Shortcuts',
+      cheatBannerTitle: 'Visual Shortcuts (Cheat Point GPT)',
       cheatBannerDesc:
-        'Jump straight into /GOLDENHOUR, /BLUEPRINT, /XRAY, /360VIEW, /UPSCALE, /RESTORE, /COLORIZE, and 7 camera angles with full copy-ready prompts.',
-      cheatBannerCta: 'Open Cheat Point',
-      roleFilterLabel: 'Filter by Role',
+        '14 copy-ready short instructions for camera angles (/WORMSVIEW, /24MMWIDE), visual styles (/GOLDENHOUR, /BLUEPRINT), and photo restoration (/UPSCALE, /RESTORE).',
+      cheatBannerCta: 'Open Visual Shortcuts',
+      roleFilterLabel: 'Filter by Role / Profession',
       roleShowing: (shown, total) =>
         `Showing ${shown} of ${total} sub-categories`,
       showLess: 'Show Fewer',
@@ -1086,11 +1228,24 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       photoReqLabel: 'Photo Requirement',
       exampleInputLabel: 'Example Input',
       cautionLabel: 'Things to Watch',
+      shortPromptLabel: 'Ready-to-Use Short Instruction',
+      howToUseLabel: 'Quick Steps',
+      copyShortPromptBtn: 'Copy Short Instruction',
+      shortPromptCopiedBtn: 'Copied!',
       previewPromptBtn: 'Preview Full Prompt',
-      hidePromptBtn: 'Hide Prompt',
-      usePromptBtn: 'Use Prompt',
+      hidePromptBtn: 'Hide Preview',
+      usePromptBtn: 'Open Full Instruction',
       noResults: (q) => `No shortcuts matched "${q}".`,
       countLabel: (shown, total) => `Showing ${shown} of ${total} shortcuts`,
+      quickGuideTitle: 'How to Use Visual Shortcuts (6 Simple Steps)',
+      quickGuideSteps: [
+        'Pick the photo effect you want from the cards below',
+        'Click "Copy Short Instruction" (or "Open Full Instruction" for custom variables)',
+        'Open ChatGPT, Gemini, or your preferred external AI photo tool',
+        'Upload your original photo (except /HANDWRITER which only needs text)',
+        'Paste the copied instruction and tweak any small detail if needed',
+        'Run in your external AI tool and check faces, text, and proportions',
+      ],
     },
     digitalProducts: {
       badge: '100% Free · Official PolaAI Collection',
@@ -1287,6 +1442,14 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       homeCardDesc:
         '6 step-by-step tutorials (AI Motion Graphics, Promaster, Claude Skills, n8n-MCP), 19 verified GitHub repos, and 11 classified Remotion components.',
       homeCardCta: 'Open Practical Library',
+      part1Badge: 'Part 1',
+      part1Heading: 'Beginner Summary (Understand Before Starting)',
+      part2Badge: 'Part 2',
+      part2Heading: 'Step-by-Step Practical Guide',
+      showTechDetails: 'Show Command / Technical Details',
+      hideTechDetails: 'Hide Technical Details',
+      practiceStepsLabel: (count) => `Practice Stages (${count} steps)`,
+      finalChecklistLabel: (count) => `Final Verification Checklist (${count} items)`,
     },
   },
 };

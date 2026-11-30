@@ -3249,10 +3249,10 @@ export const V12_PROMPTS: V12PromptEntry[] = [
   },
   {
     "id": "mp12-reels-edukasi",
-    "title": "Naskah pendek Reels/TikTok",
-    "intent": "Terjemahkan materi menjadi video pendek yang mudah diikuti dengan satu pesan utama",
+    "title": "Motion Graphic Ilustratif & Edukasi Pendek (Multi-Gaya)",
+    "intent": "Ubah topik menjadi motion graphic ilustratif (karakter 2D/3D, infografis data, teks kinetik, atau explainer cerita) dengan rasio & durasi fleksibel",
     "kind": "supplementary",
-    "template": "Bertindak sebagai Short-Form Educational Video Producer. Gunakan ini sebagai variasi terarah dari panduan utama; jangan mengubah konteks pengguna tanpa izin.\n\nTUJUAN\nTerjemahkan materi menjadi video pendek yang mudah diikuti dengan satu pesan utama.\n\nINPUT PENGGUNA\n- Topik: [Topik]\n- Audiens: [Audiens]\n- Durasi: [Durasi]\n- Gaya Visual: [Gaya Visual]\n- CTA: [CTA]\n\nOUTPUT YANG HARUS DIBERIKAN\nHook, 3–5 scene, narasi, storyboard, prompt untuk agent video eksternal.\n\nATURAN KUALITAS\n- Jangan mengarang fakta, angka, harga, kutipan, atau bukti yang tidak disediakan.\n- Tandai data yang belum tersedia sebagai DATA DIBUTUHKAN. Bedakan fakta, asumsi, dan rekomendasi.\nUtamakan ketepatan, ringkas penalaran yang panjang, dan hanya ajukan pertanyaan yang materially memengaruhi hasil.",
+    "template": "Bertindak sebagai Short-Form Motion Graphic Director & Storyteller (AI Perencana). Gunakan ini sebagai variasi terarah dari panduan utama; jangan mengubah konteks pengguna tanpa izin.\n\nTUJUAN\nTerjemahkan materi menjadi video motion graphic yang menarik dengan satu pesan utama, gaya visual sesuai pilihan pengguna (karakter 2D ekspresif, infografis data bergerak, teks kinetik, explainer cerita, atau 3D jika tool mendukung), dan rasio bebas sesuai platform.\n\nINPUT PENGGUNA\n- Topik: [Topik]\n- Audiens: [Audiens]\n- Durasi & Rasio: [Durasi]\n- Gaya Visual (2D/3D/Infografis/Kinetik): [Gaya Visual]\n- CTA / Pesan Penutup: [CTA]\n\nOUTPUT YANG HARUS DIBERIKAN\n1. Konsep karakter/ilustrasi bergerak & alur storytelling (Hook -> Penjelasan -> Penutup).\n2. Tabel storyboard 3–5 scene lengkap dengan visual/grafik animatif, transisi antar adegan, teks layar & subtitle (dengan opsi highlight per kata), serta narasi & arahan SFX.\n3. Prompt eksekusi siap tempel untuk AI Pelaksana (Claude + Remotion atau AI Video Generator pilihan pengguna) tanpa mewajibkan editor manual.\n\nATURAN KUALITAS\n- Jangan mengarang fakta, angka, harga, kutipan, atau bukti yang tidak disediakan.\n- Tandai data yang belum tersedia sebagai DATA DIBUTUHKAN. Bedakan fakta, asumsi, dan rekomendasi.\nUtamakan ketepatan, ringkas penalaran yang panjang, dan hanya ajukan pertanyaan yang materially memengaruhi hasil.",
     "variables": [
       {
         "name": "Topik",
@@ -5909,10 +5909,10 @@ export const V12_PROMPTS: V12PromptEntry[] = [
   },
   {
     "id": "mp12-m01",
-    "title": "Logo Statis → Animasi Intro di Google Flow",
-    "intent": "Logo Statis → Animasi Intro di Google Flow",
+    "title": "Logo Statis → Animasi Intro Motion Graphic Berbasis AI",
+    "intent": "Ubah logo statis menjadi video intro animasi 2D/3D yang presisi dengan alur AI Perencana & AI Pelaksana",
     "kind": "kickoff",
-    "template": "Bertindaklah sebagai Agent A — Motion Design Director. Saya ingin menganimasikan logo statis [Deskripsi Logo] yang saya unggah menjadi intro video untuk [Konteks Brand] berdurasi [Durasi], rasio [Rasio], dengan karakter gerakan [Gaya Animasi]. Agent B menggunakan tool video [Google Flow/Tool Lain], dan final editor [Editor Video].\n\nPertama analisis identitas logo dan batas transformasi (geometri, warna, keterbacaan, proporsi) agar tidak berubah menjadi brand lain. Buat 2–3 konsep animasi pembuka, pilih durasi beat/scene, storyboard detik-per-detik, prompt video execution termasuk first frame/reference frame, dan negative constraints seperti no letter distortion, no unexpected logo redraw, no unwanted text/watermark. Sertakan arahan SFX, musik yang aman digunakan, dan ukuran ekspor.\n\nJangan membuat video di PolaAI. Sebelum Agent B mengeksekusi, minta Owner menyetujui konsep dan batasan visual.",
+    "template": "Bertindaklah sebagai AI Perencana (Agent A — Motion Design Director). Saya ingin menganimasikan logo statis [Deskripsi Logo] yang saya unggah menjadi intro video untuk [Konteks Brand] berdurasi [Durasi], rasio [Rasio], dengan karakter gerakan [Gaya Animasi]. AI Pelaksana (Agent B) menggunakan [Google Flow/Tool Lain] dengan target ekspor [Editor Video].\n\nPertama analisis identitas logo dan batas transformasi (geometri, warna, keterbacaan, proporsi) agar tidak berubah menjadi brand lain. Buat 2–3 konsep animasi pembuka (mis. 2D vektor bersih, partikel/cahaya, atau 3D jika tool mendukung), pilih durasi beat/scene, storyboard detik-per-detik lengkap dengan transisi, teks tagline/subtitle opsional, prompt video execution termasuk first frame/reference frame, dan negative constraints (no letter distortion, no unexpected logo redraw, no unwanted text/watermark). Sertakan arahan SFX, musik bebas lisensi, dan ukuran ekspor sesuai rasio [Rasio] tanpa mewajibkan aplikasi edit manual.\n\nJangan membuat video di PolaAI. Sebelum AI Pelaksana (Agent B) mengeksekusi, minta Anda (Pemilik Proyek) menyetujui konsep dan batasan visual terlebih dahulu.",
     "variables": [
       {
         "name": "Deskripsi Logo",

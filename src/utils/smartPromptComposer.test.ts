@@ -4,6 +4,7 @@ import {
   SMART_PROMPT_CATEGORY_LIST,
   composeSmartPrompt,
   evaluateSmartPromptCompleteness,
+  getSmartPromptPlaceholders,
   inferSmartPromptCategory,
   isComplexSubCategory,
 } from './smartPromptComposer';
@@ -97,4 +98,33 @@ test('supports all 6 domain categories in both Indonesian and English plus sub-c
 
   assert.equal(isComplexSubCategory('vibe-coding-fullstack'), true);
   assert.equal(isComplexSubCategory('edit-photo'), false);
+});
+
+test('getSmartPromptPlaceholders returns distinct, domain-relevant placeholders per category and language', () => {
+  const seenBriefId = new Set<string>();
+  const seenBriefEn = new Set<string>();
+
+  for (const cat of SMART_PROMPT_CATEGORY_LIST) {
+    const idPh = getSmartPromptPlaceholders(cat.id, 'id');
+    const enPh = getSmartPromptPlaceholders(cat.id, 'en');
+
+    assert.ok(idPh.brief.trim().length > 15, `${cat.id} ID brief placeholder too short`);
+    assert.ok(enPh.brief.trim().length > 15, `${cat.id} EN brief placeholder too short`);
+    assert.ok(idPh.targetUsers.trim().length > 5);
+    assert.ok(enPh.targetUsers.trim().length > 5);
+    assert.ok(idPh.constraints.trim().length > 5);
+    assert.ok(enPh.constraints.trim().length > 5);
+    assert.ok(idPh.desiredOutput.trim().length > 5);
+    assert.ok(enPh.desiredOutput.trim().length > 5);
+
+    assert.notEqual(idPh.brief, enPh.brief, `${cat.id} brief placeholder should differ between ID and EN`);
+    assert.notEqual(idPh.desiredOutput, enPh.desiredOutput, `${cat.id} output placeholder should differ between ID and EN`);
+
+    seenBriefId.add(idPh.brief);
+    seenBriefEn.add(enPh.brief);
+  }
+
+  // All 6 categories must have distinct brief placeholders
+  assert.equal(seenBriefId.size, 6);
+  assert.equal(seenBriefEn.size, 6);
 });

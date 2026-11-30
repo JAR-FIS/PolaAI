@@ -121,7 +121,7 @@ export const FEATURED_RECOMMENDATIONS: FeaturedRecommendation[] = [
   {
     subCategoryId: 'video-motion-graphic',
     guideId: 'reels-promosi-produk',
-    tag: '2 Opsi Jalur',
+    tag: '3 Opsi Jalur',
   },
   {
     subCategoryId: 'tugas-harian-excel',
@@ -206,17 +206,17 @@ const RAW_SUBCATEGORIES: RawSubCategorySpec[] = [
     samples: [
       {
         id: 'reels-promosi-produk',
-        title: 'Motion Graphic Teks Kinetik & Infografis Produk (9:16)',
+        title: 'Motion Graphic Ilustratif, Infografis & Teks Kinetik',
         subtitle:
-          'Animasi teks kinetik, infografis bergerak & karakter 2D dengan 2 opsi jalur AI',
+          'Animasi karakter 2D ekspresif, infografis data, teks kinetik, explainer cerita, 3D & intro (rasio fleksibel)',
         description:
-          'Buat animasi grafis (bukan sekadar video mentah): pilih jalur referensi gaya visual agar ritme tipografi konsisten, atau ubah video materi panjang dari YouTube menjadi seri motion graphic edukatif via NotebookLM.',
+          'Susun video motion graphic lengkap berbasis AI tanpa terkunci satu format: pilih gaya karakter 2D ekspresif, infografis data bergerak, teks kinetik, explainer berbasis cerita, animasi 3D (jika tool mendukung), atau adaptasi referensi gaya & ringkasan YouTube/NotebookLM sesuai rasio dan durasi pilihan Anda.',
         difficulty: 'Pemula',
         estimatedTime: '25 menit',
         toolStack: [
-          'Anda (Referensi Gaya & Tujuan)',
-          'AI Perencana (Storyboard Kinetik)',
-          'AI Eksekutor (Claude Remotion / Gemini Task Neon)',
+          'Anda (Tujuan, Rasio & Gaya)',
+          'AI Perencana (Storyboard, Narasi & SFX)',
+          'AI Pelaksana (Claude + Remotion / AI Video Generator)',
         ],
         previewType: 'video',
         videoPreview: {
@@ -239,34 +239,34 @@ const RAW_SUBCATEGORIES: RawSubCategorySpec[] = [
             thumbnailUrl: 'https://i.ytimg.com/vi/77e86hLOzbc/hq2.jpg',
             aspectRatio: '9:16',
             provenance: 'external-reference',
-            note: 'Video referensi gaya eksternal dari YouTube (bukan output generatif PolaAI). Gunakan untuk mempelajari ritme animasi teks & transisi grafis.',
+            note: 'Video referensi gaya eksternal dari YouTube (bukan output generatif PolaAI). Gunakan untuk mempelajari ritme animasi teks, karakter & transisi grafis.',
           },
           storyboard: [
             {
               timecode: '00:00 – 00:03',
-              label: 'Hook Teks Kinetik',
-              cameraNote: 'Kemunculan judul besar kontras tinggi dengan transisi tegas',
+              label: 'Hook Visual & Karakter',
+              cameraNote: 'Kemunculan karakter/judul besar kontras tinggi dengan transisi tegas',
               filterStyle: 'contrast(1.06) saturate(1.06)',
               objectPosition: '50% 42%',
             },
             {
               timecode: '00:03 – 00:09',
-              label: 'Poin Infografis',
-              cameraNote: 'Animasi ikon & angka bergerak yang menekankan 3 pesan inti',
+              label: 'Poin Infografis & Grafik',
+              cameraNote: 'Animasi ikon, karakter bergerak & angka/grafik yang menekankan 3 pesan inti',
               filterStyle: 'brightness(1.03) contrast(1.02)',
               objectPosition: '45% 50%',
             },
             {
               timecode: '00:09 – 00:14',
-              label: 'Transisi Visual',
-              cameraNote: 'Perpindahan panel bersih dengan ritme narasi yang tenang',
+              label: 'Transisi Cerita & Subtitle',
+              cameraNote: 'Perpindahan adegan mulus dengan teks layar ringkas & opsi highlight per kata',
               filterStyle: 'contrast(1.08) saturate(1.08)',
               objectPosition: '55% 50%',
             },
             {
-              timecode: '00:14 – 00:18',
+              timecode: '00:14 – selesai',
               label: 'Penutup & Ajakan',
-              cameraNote: 'Kartu penutup rapi berisi ringkasan & ajakan bertindak',
+              cameraNote: 'Kartu penutup rapi berisi ringkasan, SFX penutup & ajakan bertindak',
               filterStyle: 'brightness(1.0) contrast(1.04)',
               objectPosition: '50% 50%',
             },
@@ -274,14 +274,93 @@ const RAW_SUBCATEGORIES: RawSubCategorySpec[] = [
         },
         pathways: [
           {
+            id: 'opsi-ilustratif-storytelling',
+            label: 'Opsi 1: Motion Graphic Ilustratif, Karakter & Infografis',
+            summary:
+              'Jalur utama untuk membuat animasi 2D ekspresif, infografis data bergerak, teks kinetik, explainer cerita, atau gaya 3D (jika tool mendukung) dengan rasio & durasi bebas sesuai kebutuhan.',
+            toolStack: [
+              'Anda (Tujuan, Rasio & Gaya)',
+              'AI Perencana (ChatGPT / Gemini / Claude)',
+              'AI Pelaksana (Claude + Remotion / AI Video Generator)',
+            ],
+            workflowSteps: [
+              {
+                stepNumber: 1,
+                title: 'Tentukan Tujuan, Gaya Motion Graphic, Rasio & Durasi',
+                tool: 'Anda → PolaAI Prompt Builder',
+                description:
+                  'Pilih gaya yang cocok: animasi karakter 2D ekspresif, infografis & grafik data, teks kinetik, explainer berbasis cerita, animasi 3D (jika tool mendukung), atau intro visual. Tentukan sendiri rasio (mis. 9:16, 16:9, atau 1:1) dan durasi video.',
+                proTip:
+                  'Satu video sebaiknya fokus pada 1 pesan inti agar alur cerita, grafik animatif, dan subtitle terasa lega serta mudah diikuti.',
+              },
+              {
+                stepNumber: 2,
+                title: 'Susun Storyboard Lengkap, Subtitle & SFX di AI Perencana',
+                tool: 'AI Perencana (ChatGPT / Gemini / Claude)',
+                description:
+                  'Tempel Master Prompt ke AI Perencana untuk menghasilkan alur cerita, deskripsi karakter/visual bergerak, transisi antar adegan, grafik animatif, teks layar & subtitle (dengan opsi highlight per kata), serta arahan narasi & efek suara (SFX).',
+                proTip:
+                  'Periksa ulang storyboard dan naskah terlebih dahulu — setujui rencana sebelum lanjut ke tahap render agar tidak membuang waktu.',
+              },
+              {
+                stepNumber: 3,
+                title: 'Eksekusi Render Animasi di AI Pelaksana',
+                tool: 'AI Pelaksana (Claude + Remotion / AI Video Generator)',
+                description:
+                  'Salin spesifikasi storyboard dan prompt eksekusi dari AI Perencana lalu jalankan di Claude + Remotion (untuk animasi vektor/grafik/subtitle presisi) atau AI Video Generator pilihan Anda.',
+                proTip:
+                  'Uji render 1 scene pembuka lebih dulu untuk memastikan gaya ilustrasi, ukuran teks layar, dan kehalusan transisi sudah pas.',
+              },
+              {
+                stepNumber: 4,
+                title: 'Periksa Ejaan Teks, Ritme Narasi & Zona Aman Sebelum Simpan',
+                tool: 'Anda (Periksa & Simpan)',
+                description:
+                  'Tonton hasil render di perangkat target: cek ejaan subtitle & highlight kata, akurasi angka grafik, keseimbangan narasi/SFX, serta pastikan teks tidak terpotong di tepi layar sebelum diekspor.',
+                proTip:
+                  'Gunakan utilitas Text-to-Speech (TTS) di PolaAI untuk mengecek kecocokan tempo baca naskah dengan durasi tiap adegan.',
+              },
+            ],
+            promptTemplate: `Bertindaklah sebagai Senior Motion Graphic Director & Visual Storyteller (AI Perencana).
+
+Saya ingin merancang video motion graphic berbasis AI yang rapi, menarik, dan siap dieksekusi oleh AI Pelaksana (seperti Claude + Remotion atau AI Video Generator yang sesuai).
+
+SPESIFIKASI PROYEK PENGGUNA:
+- Topik / Produk / Pesan Utama: [Nama Produk]
+- Tujuan Video & Target Audiens: [Target Audiens]
+- Gaya Motion Graphic Pilihan: [Gaya Visual] (pilih salah satu atau kombinasikan: Animasi Karakter 2D Ekspresif / Infografis & Grafik Data Bergerak / Teks Kinetik / Explainer Berbasis Cerita / Animasi 3D jika tool mendukung / Animasi Intro Logo)
+- Rasio Layar & Durasi Target: [Rasio] · [Durasi Video]
+- Palet Warna & Identitas Visual: [Warna Brand]
+- Pesan Penutup / Ajakan (CTA): [Pesan Utama]
+
+HASILKAN PAKET PERENCANAAN LENGKAP:
+1. Konsep Visual & Karakter Bergerak: deskripsikan gaya ilustrasi 2D/3D, karakter atau ikon utama, palet warna, dan aturan konsistensi visual di seluruh adegan.
+2. Alur Storytelling & Struktur Adegan: susun alur Hook → Penjelasan/Cerita → Solusi/Puncak → Penutup lengkap dengan gaya transisi antar adegan yang halus.
+3. Tabel Storyboard Terstruktur per Scene:
+   (No Scene | Timecode | Visual Karakter & Grafik Animatif | Arah Gerak & Transisi | Teks Layar & Subtitle dengan Opsi Highlight per Kata | Narasi Voiceover & Arahan SFX/Musik).
+4. Instruksi Eksekusi Siap Tempel untuk AI Pelaksana:
+   - Sertakan spesifikasi ukuran kanvas sesuai rasio [Rasio], zona aman teks (safe area), ritme easing, serta opsi subtitle aktif dengan penekanan kata kunci (word-by-word highlight).
+   - Pastikan alur 100% berbasis AI tanpa mewajibkan aplikasi edit manual.
+   - Tandai jika ada klaim angka/fakta yang perlu diverifikasi pengguna sebelum render final.`,
+            defaultVariables: {
+              'Nama Produk': 'Edukasi Mengatur Arus Kas Usaha Harian',
+              'Target Audiens': 'Pemilik usaha pemula & pekerja muda usia 22–38 tahun',
+              'Gaya Visual': 'Animasi karakter 2D ekspresif + infografis grafik batang bergerak + teks kinetik bersih',
+              Rasio: '9:16 (atau ubah ke 16:9 / 1:1 sesuai platform Anda)',
+              'Durasi Video': '30 detik',
+              'Warna Brand': 'Ungu Royal #7C3AED, Putih Bersih, dan Aksen Kuning Hangat',
+              'Pesan Utama': 'Pisahkan kas usaha hari ini agar arus kas sehat dan mudah dipantau',
+            },
+          },
+          {
             id: 'opsi-referensi-style',
-            label: 'Opsi 1: Dari Referensi Style Video',
+            label: 'Opsi 2: Dari Referensi Style Video',
             summary:
               'Cocok jika Anda sudah punya contoh gaya animasi grafis/tipografi (seperti referensi YouTube di panel kanan) yang pola gerak dan ritmenya ingin diadaptasi.',
             toolStack: [
               'Anda (Referensi Gaya)',
               'AI Perencana (Storyboard Kinetik)',
-              'AI Eksekutor (Claude Remotion / Gemini Task Neon)',
+              'AI Pelaksana (Claude + Remotion / AI Video Generator)',
             ],
             workflowSteps: [
               {
@@ -289,7 +368,7 @@ const RAW_SUBCATEGORIES: RawSubCategorySpec[] = [
                 title: 'Siapkan Video Referensi Gaya & Tujuan Konten',
                 tool: 'Anda → AI Perencana (Gemini / Claude)',
                 description:
-                  'Pilih 1 video referensi gaya motion graphic (atau tangkap 4–6 frame kuncinya), catat produk/topik serta warna brand Anda. Lalu klik tombol "Buat & Salin Prompt" di PolaAI dan unggah referensi ke AI Perencana.',
+                  'Pilih 1 video referensi gaya motion graphic (atau tangkap 4–6 frame kuncinya), catat produk/topik, rasio target, serta warna brand Anda. Lalu klik tombol "Buat & Salin Prompt" di PolaAI dan unggah referensi ke AI Perencana.',
                 proTip:
                   'Sebutkan secara spesifik bagian yang ingin diadaptasi (mis. tempo muncul teks & pola transisi) dan bagian yang wajib diganti sesuai brand Anda.',
               },
@@ -298,16 +377,16 @@ const RAW_SUBCATEGORIES: RawSubCategorySpec[] = [
                 title: 'Susun Storyboard Detik-per-Detik & Cek Keterbacaan',
                 tool: 'AI Perencana (Gemini / Claude)',
                 description:
-                  'Tempel Master Prompt dari PolaAI agar AI Perencana memecah durasi menjadi tabel adegan berisi teks layar (maks 5 kata), arah gerak animasi, dan narasi. Baca ulang storyboard dan pastikan tidak ada klaim salah sebelum dieksekusi.',
+                  'Tempel Master Prompt dari PolaAI agar AI Perencana memecah durasi menjadi tabel adegan berisi visual/karakter, teks layar (maks 5 kata) + subtitle, arah gerak animasi, narasi, dan SFX. Baca ulang storyboard sebelum dieksekusi.',
                 proTip:
-                  'Kunci rasio 9:16 dan zona aman (safe area) atas/bawah agar teks kinetik tidak tertutup tombol layar saat diputar di HP.',
+                  'Sesuaikan zona aman (safe area) atas/bawah dengan rasio pilihan Anda agar teks kinetik tidak tertutup antarmuka platform.',
               },
               {
                 stepNumber: 3,
-                title: 'Jalankan Render Motion Graphic di AI Eksekutor',
-                tool: 'Claude Remotion / Gemini Task Neon / AI Video Generator',
+                title: 'Jalankan Render Motion Graphic di AI Pelaksana',
+                tool: 'Claude + Remotion / AI Video Generator',
                 description:
-                  'Salin spesifikasi storyboard yang sudah Anda setujui lalu tempel ke AI Eksekutor seperti Claude Remotion (kode video React) atau AI Video Generator pilihan Anda untuk merender animasi grafis & tipografi.',
+                  'Salin spesifikasi storyboard yang sudah Anda setujui lalu tempel ke AI Pelaksana seperti Claude + Remotion (kode video React) atau AI Video Generator pilihan Anda untuk merender animasi grafis & tipografi.',
                 proTip:
                   'Uji render 1 adegan pembuka terlebih dahulu untuk mengecek ukuran huruf, warna, dan kehalusan animasi sebelum merender seluruh durasi.',
               },
@@ -316,43 +395,44 @@ const RAW_SUBCATEGORIES: RawSubCategorySpec[] = [
                 title: 'Review Ejaan Teks, Resolusi & Ritme Audio Sebelum Simpan',
                 tool: 'Anda (Periksa & Simpan)',
                 description:
-                  'Putar ulang hasil render di layar ponsel: cek apakah ada teks/subtitle yang salah eja, huruf terpotong, atau gerakan terlalu cepat. Jika sudah bersih dan terbaca jelas, unduh hasil final 1080p.',
+                  'Putar ulang hasil render: cek apakah ada teks/subtitle yang salah eja, huruf terpotong, atau gerakan terlalu cepat. Jika sudah bersih dan terbaca jelas, unduh hasil final 1080p.',
                 proTip:
                   'Uji tempo naskah voiceover terlebih dahulu lewat alat Text-to-Speech (TTS) bawaan PolaAI agar durasi adegan pas dengan kecepatan baca.',
               },
             ],
-            promptTemplate: `Bertindaklah sebagai Senior Motion Graphic Director.
+            promptTemplate: `Bertindaklah sebagai Senior Motion Graphic Director (AI Perencana).
 
-Saya melampirkan referensi style video untuk membuat motion graphic vertikal 9:16 berdurasi [Durasi Video] bagi produk/topik [Nama Produk] dengan target [Target Audiens].
+Saya melampirkan referensi style video untuk membuat motion graphic rasio [Rasio] berdurasi [Durasi Video] bagi produk/topik [Nama Produk] dengan target [Target Audiens].
 
-Spesifikasi Brand:
+Spesifikasi Visual & Brand:
 - Gaya Visual Referensi: [Gaya Visual]
 - Warna Dominan Brand: [Warna Brand]
-- Pesan Utama / Promo: [Pesan Utama]
+- Pesan Utama / Ajakan: [Pesan Utama]
 
-Susun output terstruktur agar siap dieksekusi langsung oleh AI Eksekutor (Claude Remotion / Gemini Task Neon / AI Video Generator):
-1. Dekonstruksi style referensi (tempo cut, tipografi kinetik, kurva easing, transisi grafis).
-2. Tabel Storyboard per scene (Timecode | Teks Layar maks 5 kata | Arah Gerak & Infografis | Narasi Bahasa Indonesia).
-3. Prompt spesifikasi teknis siap tempel untuk AI Eksekutor lengkap dengan ukuran kanvas 1080x1920, zona aman teks, dan arahan audio tanpa perlu editor manual.`,
+Susun output terstruktur agar siap dieksekusi langsung oleh AI Pelaksana (Claude + Remotion / AI Video Generator):
+1. Dekonstruksi style referensi (tempo cut, karakter/grafik animatif, tipografi kinetik, kurva easing, transisi grafis, dan SFX).
+2. Tabel Storyboard per scene (Timecode | Visual & Grafik Bergerak | Teks Layar & Subtitle opsi highlight per kata | Arah Gerak & Transisi | Narasi & SFX).
+3. Prompt spesifikasi teknis siap tempel untuk AI Pelaksana lengkap dengan dimensi sesuai rasio [Rasio], zona aman teks, dan arahan audio tanpa perlu editor manual.`,
             defaultVariables: {
-              'Durasi Video': '18 detik',
+              Rasio: '9:16 (atau 16:9 / 1:1 sesuai kebutuhan)',
+              'Durasi Video': '20 detik',
               'Nama Produk': 'Sepatu Lari Urban Pace V2',
               'Target Audiens': 'Pekerja muda usia 22–34 tahun di kota besar',
-              'Gaya Visual': 'Minimalis modern dengan tipografi kinetik tegas dan ikon grafis',
+              'Gaya Visual': 'Minimalis modern dengan tipografi kinetik tegas dan ikon grafis bergerak',
               'Warna Brand': 'Ungu Royal #7C3AED & Putih Bersih',
               'Pesan Utama': 'Ringan dipakai seharian, promo peluncuran terbatas',
             },
           },
           {
             id: 'opsi-youtube-notebooklm',
-            label: 'Opsi 2: Dari Video YouTube + NotebookLM',
+            label: 'Opsi 3: Dari Video YouTube + NotebookLM',
             summary:
               'Cocok untuk mengubah video materi/podcast YouTube berdurasi panjang menjadi seri motion graphic edukatif atau infografis bergerak.',
             toolStack: [
               'Video YouTube',
               'NotebookLM (Ringkasan)',
               'AI Perencana (Pecah Part & Storyboard)',
-              'Claude Remotion / Gemini Task Neon',
+              'AI Pelaksana (Claude + Remotion / AI Video Generator)',
             ],
             workflowSteps: [
               {
@@ -369,26 +449,26 @@ Susun output terstruktur agar siap dieksekusi langsung oleh AI Eksekutor (Claude
                 title: 'Salin Prompt PolaAI & Pecah Materi Menjadi Beberapa Part',
                 tool: 'PolaAI → AI Perencana (Gemini / Claude)',
                 description:
-                  'Buka Master Prompt Builder di PolaAI, tempel ringkasan NotebookLM ke kolom variabel, lalu salin prompt ke AI Perencana untuk memecah materi panjang menjadi Part 1, 2, dan 3 dengan hook dan storyboard rapi.',
+                  'Buka Master Prompt Builder di PolaAI, tempel ringkasan NotebookLM ke kolom variabel, lalu salin prompt ke AI Perencana untuk memecah materi panjang menjadi beberapa part dengan hook, grafik animatif, subtitle, dan storyboard rapi.',
                 proTip:
                   'Jaga durasi tiap part 20–35 detik agar pesan grafis tetap padat dan mudah diikuti penonton pemula.',
               },
               {
                 stepNumber: 3,
-                title: 'Render Visual Motion Graphic di AI Eksekutor & Review',
-                tool: 'Claude Remotion / Gemini Task Neon',
+                title: 'Render Visual Motion Graphic di AI Pelaksana & Review',
+                tool: 'Claude + Remotion / AI Video Generator',
                 description:
-                  'Kirim spesifikasi storyboard per part ke Claude Remotion atau AI Video Generator untuk menghasilkan animasi grafik data, sorotan kata kunci, dan transisi antar poin. Periksa akurasi angka & ejaan sebelum disimpan.',
+                  'Kirim spesifikasi storyboard per part ke Claude + Remotion atau AI Video Generator untuk menghasilkan animasi grafik data, sorotan kata kunci (word highlight), dan transisi antar poin. Periksa akurasi angka & ejaan sebelum disimpan.',
                 proTip:
                   'Gunakan palet warna dan ukuran font yang sama untuk seluruh part agar seri konten terlihat seragam.',
               },
             ],
-            promptTemplate: `Bertindaklah sebagai Content Strategist & Motion Graphic Scriptwriter.
+            promptTemplate: `Bertindaklah sebagai Content Strategist & Motion Graphic Scriptwriter (AI Perencana).
 
 Saya menempelkan ringkasan materi dari NotebookLM yang bersumber dari video YouTube tentang topik [Topik Video YouTube] untuk audiens [Target Audiens].
 
 Ketentuan Pemecahan & Gaya:
-- Jumlah Part yang Diinginkan: [Jumlah Part]
+- Jumlah Part & Rasio Target: [Jumlah Part] · Rasio [Rasio]
 - Gaya Visual Motion Graphic: [Gaya Visual]
 - Warna & Font Brand: [Identitas Visual]
 
@@ -396,15 +476,16 @@ Ringkasan Materi dari NotebookLM:
 [Tempel Ringkasan NotebookLM]
 
 Buatkan paket produksi lengkap:
-1. Pembagian materi menjadi [Jumlah Part] (masing-masing berdurasi 25–30 detik) lengkap dengan Hook pembuka dan jembatan (cliffhanger) ke part berikutnya.
-2. Storyboard detail per part (Timecode | Visual Animasi/Grafik | Teks Sorotan | Narasi Bahasa Indonesia natural).
-3. Prompt eksekusi siap tempel untuk Claude Remotion / Gemini Task model Neon per part.`,
+1. Pembagian materi menjadi [Jumlah Part] lengkap dengan Hook pembuka dan jembatan (cliffhanger) ke part berikutnya.
+2. Storyboard detail per part (Timecode | Visual Karakter/Grafik Data | Teks Layar & Subtitle dengan opsi highlight per kata | Narasi & SFX).
+3. Prompt eksekusi siap tempel untuk AI Pelaksana (Claude + Remotion / AI Video Generator) per part.`,
             defaultVariables: {
               'Topik Video YouTube': 'Strategi Manajemen Arus Kas UMKM Tahun Pertama',
               'Target Audiens': 'Pemilik usaha rintisan & UMKM Indonesia',
               'Jumlah Part': '3 Part berseri (masing-masing 25 detik)',
+              Rasio: '9:16 (atau 16:9 sesuai platform)',
               'Gaya Visual': 'Clean kinetic typography dengan ikon vektor & grafik batang animasi',
-              'Identitas Visual': 'Latar putih bersih, aksen ungu #7C3AED, font Poppins Bold',
+              'Identitas Visual': 'Latar putih bersih, aksen ungu #7C3AED, font Nunito/Poppins Bold',
               'Tempel Ringkasan NotebookLM':
                 '1) Pisahkan rekening pribadi & usaha; 2) Sisihkan dana cadangan minimal 3 bulan biaya tetap; 3) Pantau margin bersih mingguan.',
             },
@@ -413,69 +494,71 @@ Buatkan paket produksi lengkap:
         workflowSteps: [
           {
             stepNumber: 1,
-            title: 'Lampirkan Referensi Style Video ke AI Perencana',
-            tool: 'Gemini / Claude (AI Perencana)',
+            title: 'Tentukan Tujuan, Gaya Ilustrasi & Rasio Video',
+            tool: 'Anda → AI Perencana (ChatGPT / Gemini / Claude)',
             description:
-              'Unggah klip referensi untuk menganalisis tempo cut, tipografi kinetik, dan palet warnanya.',
+              'Pilih salah satu gaya motion graphic (karakter 2D ekspresif, infografis data, teks kinetik, explainer cerita, atau 3D) serta rasio dan durasi sesuai platform Anda.',
             proTip:
-              'Sebutkan secara jelas elemen gaya yang diadaptasi dan elemen brand yang diganti.',
+              'Tentukan 1 pesan utama dan gaya subtitle (dengan atau tanpa highlight per kata) sebelum mulai merender.',
           },
         ],
-        promptTemplate: `Buat storyboard motion graphic vertikal 9:16 untuk [Nama Produk] bagi [Target Audiens] dengan gaya [Gaya Visual].`,
+        promptTemplate: `Bertindaklah sebagai Senior Motion Graphic Director & Visual Storyteller (AI Perencana).
+
+Buat konsep & storyboard motion graphic untuk [Nama Produk] bagi [Target Audiens] dengan rasio [Rasio], durasi [Durasi Video], gaya [Gaya Visual], warna [Warna Brand], dan pesan utama [Pesan Utama]. Sertakan karakter/visual bergerak, alur storytelling, grafik animatif, teks layar & subtitle (dengan opsi highlight per kata), arahan narasi & SFX, serta instruksi eksekusi siap tempel untuk AI Pelaksana (Claude + Remotion / AI Video Generator).`,
       },
       {
         id: 'explainer-fitur-saas',
         title: 'Animasi Penjelasan Fitur Aplikasi & Alur Produk (Motion UI)',
         subtitle:
-          'Animasi antarmuka aplikasi, diagram alur & highlight fitur 16:9 berbasis AI',
+          'Animasi antarmuka aplikasi, diagram alur & highlight fitur berbasis AI (rasio fleksibel)',
         description:
-          'Ubah daftar fitur aplikasi atau layanan digital menjadi video penjelasan motion UI berdurasi 45 detik dengan alur Masalah → Animasi Antarmuka → Manfaat Terukur tanpa perlu editor video manual.',
+          'Ubah daftar fitur aplikasi atau layanan digital menjadi video penjelasan motion UI dengan alur Masalah → Animasi Antarmuka → Manfaat Terukur sesuai rasio dan durasi pilihan Anda tanpa perlu editor video manual.',
         difficulty: 'Menengah',
         estimatedTime: '35 menit',
         workflowMode: 'multi-tool',
         toolStack: [
           'Anda (Daftar Fitur & Tangkapan UI)',
           'AI Perencana (Claude / Gemini)',
-          'AI Motion UI Executor (Claude Remotion / AI Video Generator)',
+          'AI Pelaksana (Claude + Remotion / AI Video Generator)',
         ],
         previewType: 'mockup',
         mockupPreview: {
           kind: 'motion-ui-explainer',
           provenance: 'storyboard-concept',
           caption:
-            'Storyboard & ilustrasi konsep alur 4 adegan animasi antarmuka aplikasi (16:9) — bukan hasil render video otomatis PolaAI.',
-          resolutionLabel: 'Storyboard Konsep UI 16:9',
+            'Storyboard & ilustrasi konsep alur 4 adegan animasi antarmuka aplikasi — bukan hasil render video otomatis PolaAI.',
+          resolutionLabel: 'Storyboard Konsep UI',
           highlights: [
-            'Adegan 01 (00:00–00:08): Ilustrasi masalah pencatatan manual berubah rapi',
-            'Adegan 02 (00:08–00:25): Animasi fokus kursor & sorotan 3 fitur inti UI',
-            'Adegan 03–04 (00:25–00:45): Grafik dampak terukur + logo penutup bersih',
+            'Adegan 01: Ilustrasi masalah pencatatan manual berubah rapi',
+            'Adegan 02: Animasi fokus kursor & sorotan 3 fitur inti UI',
+            'Adegan 03–04: Grafik dampak terukur + logo penutup bersih',
           ],
         },
         workflowSteps: [
           {
             stepNumber: 1,
-            title: 'Siapkan Masalah Pengguna, 3 Fitur Inti & Tangkapan Layar UI',
+            title: 'Siapkan Masalah Pengguna, 3 Fitur Inti, Rasio & Tangkapan Layar UI',
             tool: 'Anda (Persiapan Bahan)',
             description:
-              'Catat 1 masalah utama yang diselesaikan aplikasi Anda, 3 fitur paling penting, dan siapkan 2–3 tangkapan layar antarmuka (tanpa data pribadi nyata). Lalu klik tombol "Buat & Salin Prompt" di PolaAI.',
+              'Catat 1 masalah utama yang diselesaikan aplikasi Anda, 3 fitur paling penting, rasio target (mis. 16:9 untuk web atau 9:16 untuk Reels), dan siapkan 2–3 tangkapan layar antarmuka (tanpa data pribadi nyata).',
             proTip:
-              'Fokus pada maksimal 3 fitur utama agar durasi 45 detik tetap lega dan mudah dipahami penonton baru.',
+              'Fokus pada maksimal 3 fitur utama agar durasi video tetap lega dan mudah dipahami penonton baru.',
           },
           {
             stepNumber: 2,
-            title: 'Susun Naskah Narasi & Storyboard Motion UI di AI Perencana',
+            title: 'Susun Naskah Narasi, Subtitle & Storyboard Motion UI di AI Perencana',
             tool: 'AI Perencana (Claude / Gemini)',
             description:
-              'Tempel Master Prompt dari PolaAI ke Claude atau Gemini. Tunggu keluaran berupa naskah voiceover (120–130 kata/menit), rincian adegan gerak komponen UI, dan prompt spesifikasi untuk AI Eksekutor.',
+              'Tempel Master Prompt dari PolaAI ke Claude atau Gemini. Tunggu keluaran berupa naskah voiceover, arahan SFX, rincian adegan gerak komponen UI, subtitle (opsi highlight per kata), dan prompt spesifikasi untuk AI Pelaksana.',
             proTip:
-              'Uji baca naskah narasi memakai fitur Text-to-Speech (TTS) di PolaAI untuk memastikan durasi bicara benar-benar pas 40–45 detik.',
+              'Uji baca naskah narasi memakai fitur Text-to-Speech (TTS) di PolaAI untuk memastikan durasi bicara pas dengan target durasi Anda.',
           },
           {
             stepNumber: 3,
-            title: 'Render Animasi UI & Transisi di AI Eksekutor',
-            tool: 'Claude Remotion / AI Video Generator',
+            title: 'Render Animasi UI & Transisi di AI Pelaksana',
+            tool: 'Claude + Remotion / AI Video Generator',
             description:
-              'Salin spesifikasi storyboard dari langkah 2 lalu tempel ke Claude Remotion (untuk animasi UI vektor/React tajam) atau AI Video Generator yang mendukung gambar referensi layar aplikasi.',
+              'Salin spesifikasi storyboard dari langkah 2 lalu tempel ke Claude + Remotion (untuk animasi UI vektor/React tajam) atau AI Video Generator yang mendukung gambar referensi layar aplikasi.',
             proTip:
               'Minta animasi gerak halus ("subtle push-in & clean card reveal") supaya tulisan di layar aplikasi tetap tajam dan tidak buram.',
           },
@@ -486,26 +569,27 @@ Buatkan paket produksi lengkap:
             description:
               'Putar pratinjau hasil render di layar laptop dan ponsel: pastikan ejaan label tombol UI tidak berubah, angka statistik jujur, dan teks penjelas terbaca jelas sebelum disimpan untuk situs atau presentasi.',
             proTip:
-              'Jika video AI mengubah teks kecil pada antarmuka, gunakan Claude Remotion berbasis komponen UI bersih agar setiap huruf 100% akurat.',
+              'Jika video AI mengubah teks kecil pada antarmuka, gunakan Claude + Remotion berbasis komponen UI bersih agar setiap huruf 100% akurat.',
           },
         ],
-        promptTemplate: `Saya membutuhkan konsep video animasi penjelasan fitur aplikasi (Motion UI) 16:9 untuk [Nama Aplikasi].
+        promptTemplate: `Bertindaklah sebagai Senior Motion UI Director (AI Perencana). Saya membutuhkan konsep & spesifikasi video animasi penjelasan fitur aplikasi (Motion UI) untuk [Nama Aplikasi].
 
-Detail Produk:
+Detail Produk & Format:
 - Masalah Utama Pengguna: [Masalah Pengguna]
 - 3 Fitur Unggulan: [Daftar Fitur]
-- Gaya Narasi: [Gaya Bahasa]
-- Durasi Target: [Durasi]
+- Gaya Narasi & Visual: [Gaya Bahasa]
+- Rasio Layar & Durasi Target: [Rasio] · [Durasi]
 
 Susun keluaran lengkap dalam Bahasa Indonesia:
-1. Naskah Voiceover siap baca (tandai jeda napas dengan tanda koma/titik yang jelas).
-2. Rincian storyboard Motion UI per adegan: komponen antarmuka apa yang tampil, titik sorotan kursor/zoom, dan teks ringkas di layar (maks 6 kata).
-3. Prompt spesifikasi animasi siap tempel untuk Claude Remotion atau AI Video Generator (Bahasa Inggris) tanpa editor manual wajib.`,
+1. Naskah Voiceover siap baca (tandai jeda napas dengan jelas) + rekomendasi efek suara (SFX) lembut untuk interaksi klik/transisi UI.
+2. Rincian storyboard Motion UI per adegan: komponen antarmuka & grafik animatif apa yang tampil, titik sorotan kursor/zoom, transisi antar adegan, dan teks layar/subtitle (sertakan opsi highlight per kata).
+3. Prompt spesifikasi animasi siap tempel untuk AI Pelaksana (Claude + Remotion atau AI Video Generator) sesuai rasio [Rasio] tanpa editor manual wajib.`,
         defaultVariables: {
           'Nama Aplikasi': 'KasirKilat Cloud',
           'Masalah Pengguna': 'Rekap penjualan harian antar cabang masih manual dan rawan selisih',
           'Daftar Fitur': 'Sinkronisasi stok real-time, laporan laba otomatis, notifikasi stok menipis',
           'Gaya Bahasa': 'Profesional hangat dan langsung pada solusi',
+          Rasio: '16:9 (atau 9:16 untuk video vertikal)',
           Durasi: '45 detik',
         },
       },

@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Check,
   Copy,
+  HelpCircle,
   Layers,
   RotateCcw,
   Search,
@@ -15,6 +16,7 @@ import type {
   PromptDefinition,
   PromptVariableDefinition,
   ToastTone,
+  WorkflowMode,
 } from '../types/playbook';
 import {
   compilePrompt,
@@ -33,8 +35,15 @@ import {
 import { findShortcutByPromptId } from '../data/cheatPointShortcuts';
 import { useLanguage } from '../i18n/LanguageContext';
 import { UI_STRINGS } from '../i18n/uiTranslations';
-import { localizePromptTemplate } from '../i18n/catalogTranslationsEn';
+import {
+  localizePromptTemplate,
+  translatePromptMeta,
+} from '../i18n/catalogTranslationsEn';
 import { SmartPromptComposer } from './SmartPromptComposer';
+import {
+  PostCopyNextSteps,
+  inferExternalAiDomain,
+} from './PostCopyNextSteps';
 
 interface SampleExampleBanner {
   sampleTitle: string;
@@ -43,6 +52,7 @@ interface SampleExampleBanner {
 
 interface PromptBuilderTabProps {
   subCategoryId?: CategoryId;
+  workflowMode?: WorkflowMode;
   prompts: PromptDefinition[];
   activePrompt: PromptDefinition;
   onSelectPrompt: (promptId: string) => void;
@@ -61,6 +71,7 @@ interface PromptBuilderTabProps {
 
 export function PromptBuilderTab({
   subCategoryId,
+  workflowMode,
   prompts,
   activePrompt,
   onSelectPrompt,
@@ -82,8 +93,22 @@ export function PromptBuilderTab({
   const [builderMode, setBuilderMode] = useState<'standard' | 'smart-anatomy'>(
     'standard'
   );
+  const [hasCopiedOnce, setHasCopiedOnce] = useState(false);
+  const [showNextStepsManual, setShowNextStepsManual] = useState(false);
+
+  useEffect(() => {
+    setHasCopiedOnce(false);
+    setShowNextStepsManual(false);
+  }, [activePrompt.id]);
+
   const isComplexGuide = isComplexSubCategory(subCategoryId);
   const suggestedSmartCategory = inferSmartPromptCategory(subCategoryId);
+  const externalAiDomain = inferExternalAiDomain(subCategoryId);
+
+  const activePromptMeta = useMemo(
+    () => translatePromptMeta(activePrompt, lang),
+    [activePrompt, lang]
+  );
 
   const activeShortcut = useMemo(
     () => findShortcutByPromptId(activePrompt.id),
@@ -178,6 +203,7 @@ export function PromptBuilderTab({
     }
 
     if (copied) {
+      setHasCopiedOnce(true);
       onCopySuccess(feedback.message, feedback.tone);
     } else {
       onCopySuccess(ui.promptBuilder.clipboardError, 'amber');
@@ -278,10 +304,10 @@ export function PromptBuilderTab({
             </div>
 
             <h2 className="mt-2 text-base font-bold text-slate-900 dark:text-white">
-              {activePrompt.title}
+              {activePromptMeta.title}
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-              {activePrompt.intent}
+            <p className="mt-1 text-xs sm:text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
+              {activePromptMeta.intent}
             </p>
           </div>
         </div>
@@ -321,6 +347,7 @@ export function PromptBuilderTab({
               {filteredPrompts.map((promptItem) => {
                 const isSelected = promptItem.id === activePrompt.id;
                 const sc = findShortcutByPromptId(promptItem.id);
+                const locItem = translatePromptMeta(promptItem, lang);
                 return (
                   <button
                     key={promptItem.id}
@@ -360,10 +387,10 @@ export function PromptBuilderTab({
                       )}
                     </div>
                     <span className="mt-1.5 text-xs font-bold leading-snug text-slate-900 dark:text-white">
-                      {promptItem.title}
+                      {locItem.title}
                     </span>
                     <span className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-                      {promptItem.intent}
+                      {locItem.intent}
                     </span>
                   </button>
                 );
@@ -603,6 +630,35 @@ export function PromptBuilderTab({
               );
             })}
           </pre>
+
+          {!hasCopiedOnce && !showNextStepsManual && (
+            <div className="mt-4 border-t border-purple-100/80 pt-3.5 dark:border-purple-900/40">
+              <button
+                type="button"
+                onClick={() => setShowNextStepsManual(true)}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6D28D9] hover:underline cursor-pointer dark:text-purple-300"
+              >
+                <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>
+                  {lang === 'en'
+                    ? 'Where do I paste this prompt after copying?'
+                    : 'Ke mana prompt ini ditempel setelah disalin?'}
+                </span>
+              </button>
+            </div>
+          )}
+
+          <div className="mt-4">
+            <PostCopyNextSteps
+              lang={lang}
+              visible={hasCopiedOnce || showNextStepsManual}
+              domain={externalAiDomain}
+              workflowMode={workflowMode}
+              needsPhotoUpload={Boolean(
+                activeShortcut && activeShortcut.code !== '/HANDWRITER'
+              )}
+            />
+          </div>
         </div>
       </div>
         </>

@@ -57,7 +57,7 @@ Aturan Wajib:
       intent:
         'Mengubah perspektif foto unggahan menjadi sudut rendah dramatis (worm-eye view) agar subjek atau bangunan terlihat megah dan menonjol.',
       kind: 'supplementary',
-      keywords: ['/WORMSVIEW', 'wormsview', 'low angle', 'sudut bawah', 'cheat point'],
+      keywords: ['/WORMSVIEW', '/WORMVIEW', 'wormsview', 'wormview', 'worm eye', 'low angle', 'sudut bawah', 'cheat point'],
       variables: [
         { name: 'Foto Unggahan' },
         { name: 'Latar Tempat' },
@@ -291,6 +291,14 @@ export const CHEAT_POINT_SHORTCUTS: CheatShortcutDefinition[] = [
       'Membuat efek kamera memotret menembus kaca, dedaunan, atau bingkai objek di depan lensa dengan blur alami sehingga fokus mengarah tajam ke subjek.',
     summaryEn:
       'Frames your subject as if photographed through a foreground object (glass, foliage, window frame) with natural lens blur directing attention to the subject.',
+    shortPrompt:
+      'Edit foto yang saya unggah agar terlihat seperti difoto menembus objek foreground (seperti kaca jendela atau dedaunan lembut) dengan blur lensa alami di tepi frame. Pertahankan 100% wajah, ekspresi, dan bentuk subjek asli, samakan arah cahaya serta bayangan agar tampak realistis.',
+    shortPromptEn:
+      'Edit my uploaded photo so it looks photographed through a foreground object (such as a window frame or soft foliage) with natural shallow depth-of-field blur near the edges. Preserve 100% of the subject’s original face, expression, and shape, matching light direction and shadows naturally.',
+    howToUse:
+      'Unggah 1 foto subjek → tempel instruksi singkat ini → ganti contoh objek foreground sesuai keinginan Anda.',
+    howToUseEn:
+      'Upload 1 subject photo → paste this short instruction → swap the foreground object example to match your scene.',
     photoRequirements:
       '1 foto subjek/produk jelas dengan pencahayaan merata dan ruang kosong sedikit di pinggir frame.',
     photoRequirementsEn:
@@ -318,6 +326,14 @@ export const CHEAT_POINT_SHORTCUTS: CheatShortcutDefinition[] = [
       'Mengubah sudut pandang seolah kamera diletakkan sangat rendah di dekat lantai/tanah menghadap ke atas agar subjek atau gedung tampak gagah dan dramatis.',
     summaryEn:
       'Reframes your shot from near ground level looking upward to give subjects, fashion outfits, or buildings dramatic height and presence.',
+    shortPrompt:
+      'Ubah sudut pengambilan foto unggahan saya menjadi sudut sangat rendah dari dekat permukaan tanah menghadap ke atas (dramatic worm’s-eye view, lensa 24mm). Jaga kemiripan wajah, pakaian, dan proporsi tubuh subjek tetap natural tanpa distorsi aneh.',
+    shortPromptEn:
+      'Reframe my uploaded photo into a dramatic ultra low-angle worm’s-eye perspective taken near ground level looking upward (24mm lens look). Preserve facial likeness, outfit details, and realistic human/object proportions without weird distortion.',
+    howToUse:
+      'Unggah 1 foto seluruh badan atau produk tegak → tempel instruksi singkat ini → tambahkan latar tempat jika ingin diganti.',
+    howToUseEn:
+      'Upload 1 full-body or upright product photo → paste this short instruction → optionally specify your preferred background.',
     photoRequirements:
       '1 foto seluruh badan atau produk berdiri tegak agar proporsi tubuh/objek tidak terpotong aneh.',
     photoRequirementsEn:
@@ -333,7 +349,17 @@ export const CHEAT_POINT_SHORTCUTS: CheatShortcutDefinition[] = [
     subcategoryId: 'edit-photo',
     guideId: 'color-grading-potret-editorial',
     promptId: 'mp13-cheat-wormsview',
-    keywords: ['/WORMSVIEW', 'wormsview', 'low angle', 'sudut bawah', 'dramatis'],
+    keywords: [
+      '/WORMSVIEW',
+      '/WORMVIEW',
+      'wormsview',
+      'wormview',
+      'worm eye',
+      "worm's-eye",
+      'low angle',
+      'sudut bawah',
+      'dramatis',
+    ],
   },
   {
     code: '/FREEZEACTION',
@@ -345,6 +371,14 @@ export const CHEAT_POINT_SHORTCUTS: CheatShortcutDefinition[] = [
       'Menangkap momen gerak cepat seperti cipratan minuman, bubuk kopi, atau lompatan dengan ketajaman tinggi tanpa blur mengganggu.',
     summaryEn:
       'Captures fast-moving moments—beverage splashes, coffee dust, or dynamic leaps—with crisp high-speed shutter freeze.',
+    shortPrompt:
+      'Olah foto unggahan saya menjadi jepretan high-speed shutter (1/4000s) yang membekukan gerakan cepat atau percikan dinamis secara tajam dan realistis. Jaga bentuk asli subjek/produk dan teks label tetap utuh tanpa meleleh.',
+    shortPromptEn:
+      'Transform my uploaded photo into a crisp high-speed shutter shot (1/4000s) freezing fast motion or dynamic splashes with realistic physics and lighting. Keep the original subject, product shape, and label text 100% intact.',
+    howToUse:
+      'Unggah foto produk/subjek yang tajam → tempel instruksi singkat ini → sebutkan elemen gerak (mis. cipratan kopi, bubuk, atau kain berkibar).',
+    howToUseEn:
+      'Upload a sharp product or subject photo → paste this short instruction → mention the frozen motion element (e.g. coffee splash, powder, flowing fabric).',
     photoRequirements:
       '1 foto produk atau subjek tajam (tidak terlalu goyang) sebagai jangkar bentuk asli.',
     photoRequirementsEn:
@@ -372,6 +406,14 @@ export const CHEAT_POINT_SHORTCUTS: CheatShortcutDefinition[] = [
       'Menampilkan satu orang yang sama dalam 2–4 pose berbeda di satu ruangan seolah difoto berurutan memakai tripod statis.',
     summaryEn:
       'Places the same person in 2–4 different poses within one consistent scene, as if shot on a locked tripod.',
+    shortPrompt:
+      'Buat efek multi-klon dari subjek di foto unggahan saya sehingga orang yang sama muncul dalam 3 pose berbeda dalam satu ruangan yang sama seperti difoto dengan tripod statis. Pastikan wajah, pakaian, skala ukuran, dan arah bayangan semua klon konsisten.',
+    shortPromptEn:
+      'Create a multi-clone composite of the person in my uploaded photo appearing in 3 different natural poses inside one locked-tripod scene. Keep the face, outfit, perspective scale, lighting, and floor shadows consistent across every clone.',
+    howToUse:
+      'Unggah 1 foto subjek jelas → tempel instruksi singkat ini → tuliskan 2–3 aktivitas berbeda yang Anda inginkan di ruangan tersebut.',
+    howToUseEn:
+      'Upload 1 clear subject photo → paste this short instruction → specify the 2–3 activities you want each clone doing in the scene.',
     photoRequirements:
       '1 foto subjek jelas dengan pencahayaan rata serta deskripsi lokasi ruang yang cukup luas.',
     photoRequirementsEn:
@@ -399,6 +441,14 @@ export const CHEAT_POINT_SHORTCUTS: CheatShortcutDefinition[] = [
       'Mengubah pencahayaan foto biasa menjadi hangat keemasan ala matahari menjelang terbenam lengkap dengan rim light lembut.',
     summaryEn:
       'Transforms flat lighting into warm late-afternoon golden hour sunlight with soft rim highlights.',
+    shortPrompt:
+      'Ubah pencahayaan foto unggahan saya menjadi sinar sore golden hour yang hangat keemasan dengan rim light lembut di tepi subjek dan bayangan natural. Pertahankan warna kulit alami, identitas wajah, serta warna asli produk/pakaian agar tidak terlalu oranye.',
+    shortPromptEn:
+      'Relight my uploaded photo with warm late-afternoon golden hour sunlight, soft golden rim light, and natural elongated shadows. Keep original facial identity, natural skin tones, and true product/clothing colors without over-saturating orange.',
+    howToUse:
+      'Unggah 1 foto asli → tempel instruksi singkat ini → sebutkan arah datangnya cahaya (mis. dari kanan belakang) jika perlu.',
+    howToUseEn:
+      'Upload 1 original photo → paste this short instruction → optionally specify sunlight direction (e.g. from back-right).',
     photoRequirements:
       '1 foto asli (potret atau produk) tanpa overexposure parah agar highlight emas tetap natural.',
     photoRequirementsEn:
@@ -426,6 +476,14 @@ export const CHEAT_POINT_SHORTCUTS: CheatShortcutDefinition[] = [
       'Menempatkan subjek tepat di tengah dengan keseimbangan garis kiri-kanan yang rapi dan estetik untuk kesan profesional & sinematik.',
     summaryEn:
       'Centers your subject on an exact symmetrical axis with balanced left-and-right architecture for a crisp cinematic look.',
+    shortPrompt:
+      'Tata ulang framing foto unggahan saya menjadi komposisi simetris tepat di tengah (dead-center symmetry) dengan garis latar kiri-kanan seimbang, bersih, dan sinematik. Pertahankan subjek asli tanpa distorsi wajah atau bentuk.',
+    shortPromptEn:
+      'Recompose my uploaded photo into a crisp dead-center symmetrical shot with balanced left-and-right architectural lines and clean cinematic color harmony. Preserve the original subject without distorting face or geometry.',
+    howToUse:
+      'Unggah foto subjek menghadap depan → tempel instruksi singkat ini → sebutkan gaya latar simetris yang diinginkan.',
+    howToUseEn:
+      'Upload a straight-on subject photo → paste this short instruction → optionally describe your desired symmetrical backdrop.',
     photoRequirements:
       '1 foto subjek menghadap lurus ke depan atau produk tampak depan yang sejajar.',
     photoRequirementsEn:
@@ -453,6 +511,14 @@ export const CHEAT_POINT_SHORTCUTS: CheatShortcutDefinition[] = [
       'Memperluas bingkai foto agar subjek dan cerita lingkungan sekitarnya tampil utuh layaknya jepretan lensa dokumenter 24mm.',
     summaryEn:
       'Expands the field of view to show both your subject and rich surrounding environment like a 24mm documentary lens.',
+    shortPrompt:
+      'Perluas bidang pandang foto unggahan saya seperti dipotret menggunakan lensa wide 24mm dokumenter sehingga subjek dan lingkungan sekitarnya terlihat utuh. Tempatkan wajah subjek di zona aman tengah agar tidak tertarik distorsi pinggir.',
+    shortPromptEn:
+      'Expand my uploaded photo into a 24mm full-frame documentary wide-angle environmental shot showing both the subject and surrounding space seamlessly. Keep the subject’s face in the center safe zone to prevent wide-angle edge distortion.',
+    howToUse:
+      'Unggah 1 foto subjek jelas → tempel instruksi singkat ini → jelaskan suasana ruang sekitar yang ingin diperluas.',
+    howToUseEn:
+      'Upload 1 clear subject photo → paste this short instruction → describe the surrounding environment you want extended.',
     photoRequirements:
       '1 foto subjek jelas dengan pencahayaan alami yang konsisten agar perluasan latar terlihat menyatu.',
     photoRequirementsEn:
@@ -480,6 +546,14 @@ export const CHEAT_POINT_SHORTCUTS: CheatShortcutDefinition[] = [
       'Mengolah foto objek, gadget, bunga, atau konsep kreatif menjadi tampilan tembus pandang bergaya X-Ray artistik futuristis.',
     summaryEn:
       'Transforms an object, gadget, floral subject, or creative concept into a translucent artistic X-ray visualization.',
+    shortPrompt:
+      'Ubah foto objek yang saya unggah menjadi karya seni visual X-Ray transparan futuristis dengan garis struktur bercahaya cyan-biru tajam di atas latar gelap bersih. Pertahankan siluet asli objek; ini efek artistik konseptual (bukan medis).',
+    shortPromptEn:
+      'Transform my uploaded object photo into a futuristic translucent X-ray art piece with crisp glowing cyan-blue internal contours on a clean dark backdrop. Preserve the exact outer silhouette; keep it strictly artistic (not a medical scan).',
+    howToUse:
+      'Unggah 1 foto objek bersiluet jelas (gadget, sepatu, bunga) → tempel instruksi singkat ini → sesuaikan warna cahaya bila perlu.',
+    howToUseEn:
+      'Upload 1 object photo with a crisp silhouette (gadget, sneaker, flower) → paste this short instruction → optionally adjust glow color.',
     photoRequirements:
       '1 foto objek dengan siluet tegas dan kontras jelas terhadap latar belakang.',
     photoRequirementsEn:
@@ -507,6 +581,14 @@ export const CHEAT_POINT_SHORTCUTS: CheatShortcutDefinition[] = [
       'Menghasilkan gambar catatan tulisan tangan alami di atas kertas bertekstur atau buku jurnal untuk konten kutipan, surat, dan edukasi.',
     summaryEn:
       'Generates realistic handwritten notes on textured paper or journals for quotes, personal letters, and educational visuals.',
+    shortPrompt:
+      'Buatkan foto close-up catatan tulisan tangan natural menggunakan tinta pulpen biru rapi di atas kertas krem bertekstur dengan cahaya pagi lembut. Tulis teks persis tanpa salah eja: "[Tulis teks singkat Anda di sini]".',
+    shortPromptEn:
+      'Create a realistic close-up photo of neat natural handwriting in blue ink on textured warm cream paper with soft morning light. Render this exact text with 100% accurate spelling: "[Write your short text here]".',
+    howToUse:
+      'Tidak wajib unggah foto → salin instruksi singkat ini → ganti bagian dalam tanda kutip dengan kalimat singkat (maks 15 kata).',
+    howToUseEn:
+      'No photo needed → copy this short instruction → replace the quoted text with your short sentence (under 15 words).',
     photoRequirements:
       'Tidak wajib unggah foto; cukup siapkan teks singkat yang ejaannya sudah final.',
     photoRequirementsEn:
@@ -534,6 +616,14 @@ export const CHEAT_POINT_SHORTCUTS: CheatShortcutDefinition[] = [
       'Mengubah foto produk, mesin, atau bangunan menjadi gambar garis teknis bergaya cetak biru (blueprint) lengkap dengan garis ukur konseptual.',
     summaryEn:
       'Converts a product, machine, or building photo into a crisp white-line architectural or industrial blueprint.',
+    shortPrompt:
+      'Ubah foto objek/bangunan yang saya unggah menjadi ilustrasi teknis cetak biru (blueprint) bergaya garis putih tajam di atas grid biru tua klasik, lengkap dengan garis proyeksi rapi dan proporsi setia pada foto asli.',
+    shortPromptEn:
+      'Convert my uploaded object or building photo into a crisp white-line technical blueprint illustration on a classic navy engineering grid, keeping proportions faithful to the original photo.',
+    howToUse:
+      'Unggah 1 foto objek/bangunan bertepi tegas → tempel instruksi singkat ini → cek proporsi garis hasil akhirnya.',
+    howToUseEn:
+      'Upload 1 sharp photo of an object or building → paste this short instruction → inspect the rendered technical lines.',
     photoRequirements:
       '1 foto objek atau bangunan dengan bentuk garis yang jelas (tidak buram atau terlalu gelap).',
     photoRequirementsEn:
@@ -561,6 +651,14 @@ export const CHEAT_POINT_SHORTCUTS: CheatShortcutDefinition[] = [
       'Menghasilkan tampilan depan, serong 45°, samping, dan belakang secara konsisten dari satu foto produk atau karakter untuk katalog dan desain.',
     summaryEn:
       'Generates consistent front, 3/4, side, and back views from a single product or character reference.',
+    shortPrompt:
+      'Dari foto referensi yang saya unggah, buatkan lembar turnaround 4 sudut sejajar (depan 0°, serong 45°, samping 90°, belakang 180°) di latar studio netral bersih. Jaga warna, bentuk, dan material tetap konsisten tanpa mengarang logo baru di sisi belakang.',
+    shortPromptEn:
+      'From my uploaded reference photo, generate a clean 4-angle turnaround sheet (front 0°, 3/4 view 45°, side 90°, back 180°) on a neutral studio backdrop. Keep shape, color, and material identical across angles without inventing fake back labels.',
+    howToUse:
+      'Unggah 1 foto produk/karakter utuh → tempel instruksi singkat ini → periksa konsistensi warna dan sisi belakang.',
+    howToUseEn:
+      'Upload 1 full uncropped product or character photo → paste this short instruction → verify color consistency and rear details.',
     photoRequirements:
       '1 foto objek/produk utuh tanpa terpotong di latar belakang polos atau kontras jelas.',
     photoRequirementsEn:
@@ -588,6 +686,14 @@ export const CHEAT_POINT_SHORTCUTS: CheatShortcutDefinition[] = [
       'Mempertajam foto buram, pecah, atau resolusi rendah menjadi bersih dan siap cetak/katalog sambil menjaga tekstur dan bentuk asli.',
     summaryEn:
       'Enhances blurry or low-resolution photos into sharp HD/4K quality while preserving original geometry and textures.',
+    shortPrompt:
+      'Tingkatkan resolusi dan ketajaman foto unggahan saya ke kualitas HD/4K yang bersih, hilangkan noise dan artefak kompresi, namun pertahankan 100% bentuk wajah, teks kemasan, dan tekstur bahan asli tanpa kesan kulit plastik.',
+    shortPromptEn:
+      'Upscale and sharpen my uploaded photo to crisp HD/4K quality, removing blur and compression artifacts while preserving 100% of original facial features, label text, and natural material textures without plastic smoothing.',
+    howToUse:
+      'Unggah foto buram/kecil Anda → tempel instruksi singkat ini → bandingkan detail wajah & tulisan dengan foto asli.',
+    howToUseEn:
+      'Upload your low-res or slightly blurry photo → paste this short instruction → compare fine details against the original.',
     photoRequirements:
       '1 foto asli (walaupun buram atau resolusi kecil); simpan salinan asli sebelum diolah.',
     photoRequirementsEn:
@@ -615,6 +721,14 @@ export const CHEAT_POINT_SHORTCUTS: CheatShortcutDefinition[] = [
       'Menghilangkan lipatan, goresan, bercak pudar, dan sobekan pada foto lama secara hati-hati tanpa mengubah wajah atau sejarah foto.',
     summaryEn:
       'Carefully removes creases, scratches, stains, and tears from old photos without altering faces or historical details.',
+    shortPrompt:
+      'Restorasi foto lama yang saya unggah secara konservatif: hilangkan lipatan, goresan, noda kekuningan, dan pudar tanpa mengubah identitas wajah, ekspresi, pakaian, atau latar sejarah aslinya.',
+    shortPromptEn:
+      'Conservatively restore my uploaded vintage photo: remove creases, scratches, stains, and fading while strictly preserving original facial likeness, expressions, clothing, and historical background.',
+    howToUse:
+      'Unggah hasil scan/foto datar foto lama → tempel instruksi singkat ini → simpan file asli sebagai arsip terpisah.',
+    howToUseEn:
+      'Upload a flat scan or glare-free photo of the old print → paste this short instruction → keep your original file archived.',
     photoRequirements:
       '1 hasil scan atau foto datar dari foto lama (hindari pantulan lampu flash saat memotret ulang).',
     photoRequirementsEn:
@@ -642,6 +756,14 @@ export const CHEAT_POINT_SHORTCUTS: CheatShortcutDefinition[] = [
       'Memberi warna natural yang sopan dan sesuai era pada foto hitam-putih atau sepia tanpa kesan warna mencolok berlebihan.',
     summaryEn:
       'Adds natural, period-appropriate color to black-and-white or sepia photographs without oversaturated neon tones.',
+    shortPrompt:
+      'Warnai foto hitam-putih/sepia unggahan saya secara natural dan konservatif sesuai era fotonya, dengan warna kulit realistis dan tone pakaian lembut tidak mencolok. Jaga 100% detail wajah dan struktur asli foto.',
+    shortPromptEn:
+      'Colorize my uploaded black-and-white or sepia photograph with natural, conservative period-accurate tones, realistic skin shades, and muted fabric colors while preserving 100% of original facial detail.',
+    howToUse:
+      'Unggah foto hitam-putih Anda → tempel instruksi singkat ini → sebutkan warna asli benda/seragam jika Anda mengetahuinya.',
+    howToUseEn:
+      'Upload your monochrome photo → paste this short instruction → mention any known real colors (e.g. uniform or car) if available.',
     photoRequirements:
       '1 foto hitam-putih atau sepia yang jelas; catat warna asli bila Anda tahu (mis. seragam, kendaraan).',
     photoRequirementsEn:

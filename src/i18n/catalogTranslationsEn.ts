@@ -252,20 +252,28 @@ export const GUIDE_TITLE_EN: Record<
   string,
   { title: string; subtitle?: string; description?: string }
 > = {
+  // Pillar 1: Visual, Video & Audio
   'reels-promosi-produk': {
-    title: 'Kinetic Text & Product Infographic Motion Graphic (9:16)',
-    subtitle: 'Beat-synced animated typography & product feature callouts',
+    title: 'Illustrative Motion Graphics, Infographics & Kinetic Text',
+    subtitle:
+      'Expressive 2D characters, animated data charts, kinetic text, story explainers & 3D (flexible ratio)',
     description:
-      'Build a punchy 9:16 motion graphic with kinetic headlines, animated spec callouts, and clear CTA directly with AI motion tools.',
+      'Plan complete AI-driven motion graphics across 6 visual styles—2D character animation, animated infographics, kinetic typography, story explainers, 3D (if supported), or reference/NotebookLM adaptations—at any aspect ratio and duration you choose.',
   },
   'explainer-fitur-saas': {
     title: 'App Feature & Product Flow Animation (Motion UI)',
-    subtitle: '2D/Motion UI scenes explaining app workflow in 30–45 seconds',
+    subtitle: 'AI-driven interface animation, flow diagrams & feature highlights (flexible ratio)',
     description:
-      'Turn complex app or SaaS features into clear 4-scene Motion UI animations from problem hook to measurable impact.',
+      'Turn app or SaaS feature lists into crisp Motion UI explainers following Problem → UI Animation → Measurable Impact without mandatory manual video editors.',
+  },
+  'intro-logo-dari-gambar-statis': {
+    title: 'Static Logo to Animated Intro Video',
+    subtitle: 'Multi-Role storyboard planning (AI Planner) & AI video execution (AI Executor)',
+    description:
+      'Animate an existing brand logo into a clean 2D or 3D intro video with strict logo-preservation guardrails and Owner approval before rendering.',
   },
   'iklan-sinematik-produk': {
-    title: 'Cinematic Product Commercial',
+    title: 'Realistic Cinematic Product Commercial',
     subtitle: 'Macro lighting, smooth camera push-in, and studio mood',
     description:
       'Plan shot-by-shot cinematic product visuals with consistent lighting, lens depth, and slow-motion highlights using AI video tools.',
@@ -289,13 +297,13 @@ export const GUIDE_TITLE_EN: Record<
       'Generate seamless instrumental beds for podcasts, YouTube explainers, and narration videos.',
   },
   'retouch-katalog-kopi': {
-    title: 'E-Commerce Product Catalog Retouch',
+    title: 'Studio Product Retouch & Commercial Catalog',
     subtitle: 'Clean studio backdrop, controlled reflections, and sharp labels',
     description:
       'Turn casual phone product shots into clean studio-grade e-commerce catalog visuals using AI photo editing only.',
   },
   'color-grading-potret-editorial': {
-    title: 'Editorial Portrait Grading & Cheat Point Visual Styles',
+    title: 'Portrait Retouch, Backdrop & Cheat Point Visual Styles',
     subtitle: 'Natural skin tones + 14 Cheat Point GPT camera & style prompts',
     description:
       'Apply consistent editorial portrait grading and jump directly into /GOLDENHOUR, /BLUEPRINT, /XRAY, /360VIEW, and other AI visual styles.',
@@ -307,7 +315,7 @@ export const GUIDE_TITLE_EN: Record<
       'Upgrade compressed property or interior shots into crisp 4K marketing visuals without distorting room geometry.',
   },
   'upgrade-foto-kuliner-umkm': {
-    title: 'Culinary & SMB Menu Photo Upgrade',
+    title: 'Culinary & SMB Menu Photo Restoration & Upgrade',
     subtitle: 'Appetizing texture enhancement for delivery apps & menus',
     description:
       'Enhance dim phone food photos into bright, appetizing menu visuals while keeping real portion honesty.',
@@ -318,35 +326,265 @@ export const GUIDE_TITLE_EN: Record<
     description:
       'Restore damaged vintage photos, sharpen low-res shots, and add realistic historical color using AI-only workflows.',
   },
-  'foto-produk-studio-ai': {
-    title: 'AI Studio Product Photography',
-    subtitle: 'Generate clean studio lighting & packaging concepts from scratch',
+  'potret-dan-karakter': {
+    title: 'AI Portraits, Characters & Composites',
+    subtitle: 'Structure prompts for original portraits, consistent characters, and reference composites',
     description:
-      'Direct studio-grade product visuals with exact lighting angles, surfaces, and brand-safe negative space.',
+      'Build repeatable prompts for original imagery, conceptual portraits, brand characters, and reference-based composites.',
   },
-  'karakter-konsisten-dan-storyboard': {
-    title: 'Consistent Character & Visual Storyboard',
-    subtitle: 'Lock facial traits, outfits, and lighting across multiple scenes',
+  'foto-produk-dan-komersial': {
+    title: 'AI Product Photography, Studio & Mockups',
+    subtitle: 'Commercial product staging and mockups without altering real product facts',
     description:
-      'Keep the same character identity across comics, brand mascots, or video storyboards using reference anchors.',
+      'Create studio lighting, lifestyle scenes, and realistic mockups from your product references while keeping labels and geometry faithful.',
   },
-  'infografis-isometrik-dan-stiker': {
-    title: 'Isometric Infographics, Icons & Sticker Packs',
-    subtitle: 'Clean 3D/2D isometric diagrams and cohesive sticker sets',
+  'identitas-visual-dan-ilustrasi': {
+    title: 'Logo Concepts, Mascots & Illustrations',
+    subtitle: 'Explore visual identity concepts, mascots, and editorial illustrations',
     description:
-      'Produce visual diagrams, miniature isometric scenes, and clean brand sticker sets ready for decks or social posts.',
+      'Direct clean logo concepts, brand mascots, and bespoke illustration styles with explicit composition and color constraints.',
   },
+  'lingkungan-dan-concept-art': {
+    title: 'Landscapes, Interiors & Concept Art',
+    subtitle: 'Architectural scenes, environments, and world-building visuals',
+    description:
+      'Generate atmospheric landscapes, interior design explorations, and environmental concept art with coherent lighting.',
+  },
+
+  // Pillar 2: Marketing & Content
+  'poster-hard-selling-promo': {
+    title: 'Hard-Selling Flash Sale & Promo Poster',
+    subtitle: 'Clear visual hierarchy: Headline → Offer → Urgency CTA',
+    description:
+      'Build high-converting promotional posters with clear price callouts, clean negative space, and mobile-readable typography.',
+  },
+  'poster-soft-selling-edukasi': {
+    title: 'Educational & Storytelling Soft-Selling Poster',
+    subtitle: 'Audience-first insight poster that builds trust before pitching',
+    description:
+      'Design saveable educational and storytelling posters that connect with audience pain points before introducing your offer.',
+  },
+  'carousel-edukasi-7-slide': {
+    title: '7-Slide Educational Carousel (Hook → Action)',
+    subtitle: 'Curiosity bridge on every slide edge to boost swipe-through rate',
+    description:
+      'Turn complex ideas or articles into 7 structured Instagram/LinkedIn carousel slides from bold opening hook to saveable CTA.',
+  },
+  'carousel-studi-kasus-klien': {
+    title: 'Client Case Study & Transformation Carousel',
+    subtitle: 'Data-backed STAR narrative: Before → Process → Real Result',
+    description:
+      'Present client results and project breakdowns transparently as a compelling swipeable portfolio carousel.',
+  },
+  'kalender-konten-30-hari': {
+    title: '30-Day Editorial Calendar & Idea Bank',
+    subtitle: 'Balanced 4-pillar content matrix across Reels, Carousels & Stories',
+    description:
+      'Generate a structured 30-day content schedule with hooks, angles, formats, and CTAs tailored to your target audience.',
+  },
+  'repurposing-1-jadi-10': {
+    title: 'Content Repurposing System: 1 Asset to 10 Posts',
+    subtitle: 'Multiply one webinar, article, or podcast into multi-platform formats',
+    description:
+      'Systematically break down one long-form source into short videos, carousels, threads, email notes, and quote cards.',
+  },
+  'thumbnail-youtube-berbasis-tujuan': {
+    title: 'Goal-Driven YouTube Thumbnails',
+    subtitle: 'High-CTR composition, clear focal subject & 3-word curiosity text',
+    description:
+      'Design click-worthy yet honest YouTube thumbnail concepts aligned to your video’s topic, emotion, and mobile readability.',
+  },
+  'video-affiliate-berbasis-produk': {
+    title: 'Affiliate Video: Planner → Generator → Final Review',
+    subtitle: 'Multi-Role product review script, scene storyboard & AI execution prompts',
+    description:
+      'Plan honest, high-retention affiliate review videos separating product facts, scene planning (AI Planner), and AI video execution (AI Executor).',
+  },
+  'riset-kompetitor-dan-audiens': {
+    title: 'Competitor, Pricing & Audience Research',
+    subtitle: 'Map audience pain points, public pricing tiers & positioning gaps',
+    description:
+      'Structure evidence-based competitor and audience research without fabricated market figures.',
+  },
+  'tren-pasar-dan-peluang': {
+    title: 'Market Trends & Product Opportunities',
+    subtitle: 'Evaluate demand signals, seasonal patterns & underserved niches',
+    description:
+      'Analyze market opportunities and test hypotheses systematically using clearly separated facts and assumptions.',
+  },
+  'strategi-peluncuran-dan-pertumbuhan': {
+    title: 'Launch & Growth Strategy',
+    subtitle: 'Go-to-market roadmap, channel mix & conversion milestones',
+    description:
+      'Build a practical product launch plan with staged pre-launch, launch-week, and retention actions.',
+  },
+  'copywriting-marketing': {
+    title: 'Marketing Copywriting, Captions & Product Descriptions',
+    subtitle: 'Clear value propositions, ad angles & persuasive copy frameworks',
+    description:
+      'Draft landing page sections, social captions, ad variations, and honest product descriptions matched to your brand tone.',
+  },
+  'layanan-pelanggan-dan-email': {
+    title: 'Customer Replies, Emails & Follow-Ups',
+    subtitle: 'Polite, fast response templates for WhatsApp, email & sales follow-ups',
+    description:
+      'Create empathetic customer support scripts, objection handling replies, and structured follow-up sequences.',
+  },
+
+  // Pillar 3: Presentations & Decks
+  'pitch-deck-investor-10-slide': {
+    title: '10-Slide Investor & Client Pitch Deck',
+    subtitle: 'Problem, Solution, Traction, Business Model & Ask with speaker notes',
+    description:
+      'Structure a persuasive 10-slide pitch deck with concise slide headlines, visual cues, and timed speaker notes.',
+  },
+  'proposal-tender-klien-b2b': {
+    title: 'B2B Client Proposal & Tender Deck',
+    subtitle: 'Client challenges, 3-month roadmap, KPIs & tiered pricing options',
+    description:
+      'Prepare polished B2B project proposals covering scope, deliverables, timeline, and transparent investment tiers.',
+  },
+  'deck-peluncuran-produk-baru': {
+    title: 'New Product Launch & Demo Deck',
+    subtitle: 'Hero feature highlights, value comparison & live demo flow',
+    description:
+      'Craft an engaging launch presentation that leads smoothly into a live demo and clear pre-order/adoption CTA.',
+  },
+  'company-profile-sales-deck': {
+    title: 'Modern Company Profile & Service Catalog Deck',
+    subtitle: 'Capabilities, portfolio proof, workflow & core service packages',
+    description:
+      'Present your company story, credentials, and services clearly for corporate prospects and partners.',
+  },
+  'slide-mengajar-interaktif-kurmer': {
+    title: 'Interactive Teaching Slides (Kurikulum Merdeka)',
+    subtitle: 'Projector-friendly lessons with sparking questions & reflection quizzes',
+    description:
+      'Create engaging classroom slide decks structured with warm-up hooks, visual concept breakdowns, and mini-assessments.',
+  },
+  'deck-pelatihan-workshop-sop': {
+    title: 'Internal Training & SOP Workshop Deck',
+    subtitle: 'Escalation flows, role-play scenarios & quality checklists',
+    description:
+      'Turn operational SOPs into interactive onboarding and staff workshop decks with practical exercises.',
+  },
+
+  // Pillar 4: Web, Apps & UI/UX
   'arsitektur-multi-role-vibe-coding': {
-    title: 'Multi-Role Vibe Coding Architecture (Agent A + Agent B)',
-    subtitle: 'Project-agnostic planning & execution workflow with Owner Approval Gate',
+    title: 'Multi-Role Vibe Coding Architecture (AI Planner + AI Executor)',
+    subtitle: 'Project-agnostic discovery, PRD, Owner approval gate & scoped build handoff',
     description:
-      'Build reliable fullstack web apps by separating discovery/planning (Agent A), Owner approval, and scoped code execution (Agent B).',
+      'Build reliable fullstack web apps by separating discovery and planning (AI Planner / Agent A), your approval gate, and scoped code execution (AI Executor / Agent B).',
   },
   'vibe-coding-prototipe-cepat': {
-    title: 'Fast Single-Agent Vibe Coding Prototype',
+    title: 'Single-Agent Vibe Coding for Fast Prototypes & Utilities',
     subtitle: 'Rapid MVP iteration in one AI coding tool without heavy handoffs',
     description:
-      'Go from idea to working interactive web prototype quickly using a single focused AI coding tool.',
+      'Go from idea to working interactive web prototype or personal utility rapidly using a single focused AI coding tool.',
+  },
+  'website-portofolio-cv-interaktif': {
+    title: 'Interactive Portfolio & CV Website',
+    subtitle: 'Bold hero, case study gallery, experience timeline & contact section',
+    description:
+      'Design and ship a clean personal portfolio or interactive resume ready for static hosting.',
+  },
+  'katalog-mobile-whatsapp': {
+    title: 'Mobile-First Product Catalog & WhatsApp Order Web App',
+    subtitle: 'Category filters, local cart & auto-formatted WhatsApp order checkout',
+    description:
+      'Build a lightweight mobile catalog tailored for Instagram/TikTok bio traffic with direct WhatsApp order summaries.',
+  },
+  'redesign-dashboard-saas': {
+    title: 'Modern SaaS Dashboard Redesign',
+    subtitle: 'Cleaner KPI hierarchy, reduced visual clutter & clear primary actions',
+    description:
+      'Audit and upgrade dense B2B or SaaS dashboards into scannable, well-structured layouts.',
+  },
+  'audit-upgrade-checkout': {
+    title: 'E-Commerce Checkout Audit & UX Upgrade',
+    subtitle: 'Frictionless mobile checkout flow reducing cart abandonment',
+    description:
+      'Identify UX friction in checkout forms and redesign a faster, clearer payment and shipping flow.',
+  },
+  'chatbot-telegram-pengembangan': {
+    title: 'Building a Telegram Bot with Multi-Role Workflow',
+    subtitle: 'Command design, webhook/sheet architecture & safe credential handoff',
+    description:
+      'Plan bot commands, state flows, and error handling with AI Planner before implementing code with AI Executor.',
+  },
+  'apps-script-dan-dashboard': {
+    title: 'Google Apps Script & Sheets-Based Dashboard',
+    subtitle: 'Turn Google Sheets into automated web dashboards, PDFs & alerts',
+    description:
+      'Architect Apps Script triggers, data validation, and browser dashboards with clear Multi-Role planning and execution.',
+  },
+  'hosting-web-statis': {
+    title: 'Deploy Static Web Apps on Vercel or Netlify',
+    subtitle: 'Build verification, environment checks & custom domain checklist',
+    description:
+      'Prepare clean production builds, routing fallbacks, and deployment verification steps without downtime.',
+  },
+  'draft-privacy-policy': {
+    title: 'Privacy Policy & Terms of Use Draft',
+    subtitle: 'Structured legal policy outline ready for compliance review',
+    description:
+      'Draft clear, plain-language Privacy Policy and Terms of Use frameworks tailored to your app’s actual data handling.',
+  },
+
+  // Pillar 5: Work, Finance & Education
+  'master-excel-surat-masuk-keluar': {
+    title: 'Master Excel Incoming & Outgoing Correspondence Log',
+    subtitle: 'Automated document numbering, disposition tracking & dynamic formulas',
+    description:
+      'Build a structured office correspondence register with automatic numbering formulas, dropdown validations, and status filters.',
+  },
+  'kalkulator-hpp-margin-bisnis': {
+    title: 'COGS (HPP) & Business Margin Calculator',
+    subtitle: 'Unit cost breakdown, marketplace fee simulation & target pricing',
+    description:
+      'Calculate accurate product unit costs, platform commissions, and net profit margins using transparent spreadsheet formulas.',
+  },
+  'pencatatan-kas-sederhana': {
+    title: 'Simple Daily Cash Book',
+    subtitle: 'Track cash/QRIS sales, daily expenses & end-of-shift drawer checks',
+    description:
+      'Set up an easy daily cashflow sheet for shops, cafes, and small teams with running balance verification.',
+  },
+  'laporan-laba-rugi-analisis-kas': {
+    title: 'Profit & Loss Statement & Cash Analysis Dashboard',
+    subtitle: 'Structured chart of accounts, expense ratios & cash runway visibility',
+    description:
+      'Organize monthly income statements and cash diagnostics while keeping all financial numbers auditable.',
+  },
+  'proyeksi-arus-kas-bep': {
+    title: '12-Month Cashflow Forecast & Break-Even (BEP)',
+    subtitle: 'Conservative vs optimistic scenarios with cash buffer thresholds',
+    description:
+      'Model 12-month revenue projections, fixed/variable costs, and break-even timelines before expanding.',
+  },
+  'modul-ajar-bank-soal-hots': {
+    title: 'Teaching Module & HOTS Question Bank',
+    subtitle: 'Curriculum-aligned lesson plans & C4–C6 assessment blueprints',
+    description:
+      'Draft structured teaching modules, learning activities, and higher-order thinking (HOTS) questions grounded in official references.',
+  },
+  'rubrik-penilaian-proyek-umpan-balik': {
+    title: 'Project Grading Rubric & Student Feedback',
+    subtitle: '4-level scoring matrix, weighted criteria & constructive feedback notes',
+    description:
+      'Create transparent project assessment rubrics and personalized, growth-oriented student feedback comments.',
+  },
+  'operasional-sop-dan-hr': {
+    title: 'SOPs, HR & Operational Documentation',
+    subtitle: 'Clear standard operating procedures, onboarding & role checklists',
+    description:
+      'Document repeatable team SOPs, hiring scorecards, and daily operational checklists ready for real teams.',
+  },
+  'produktivitas-dan-kegiatan': {
+    title: 'Productivity, Meeting Minutes & Prompt Optimization',
+    subtitle: 'Actionable meeting summaries, task breakdowns & workflow clarity',
+    description:
+      'Convert messy meeting notes into crisp action items, weekly updates, and well-structured work plans.',
   },
 };
 
@@ -361,21 +599,13 @@ const TIME_REPLACEMENTS: Array<[RegExp, string]> = [
   [/jam/gi, 'hr'],
 ];
 
-const PHRASE_REPLACEMENTS_EN: Array<[RegExp, string]> = [
-  [/^Langkah\s+(\d+)/i, 'Step $1'],
-  [/Panduan/gi, 'Guide'],
-  [/Salin Master Prompt/gi, 'Copy the Master Prompt'],
-  [/Salin Prompt/gi, 'Copy Prompt'],
-  [/Tempel/gi, 'Paste'],
-  [/Buka tab Master Prompt Builder/gi, 'Open the Master Prompt Builder tab'],
-  [/Periksa hasil/gi, 'Review the output'],
-  [/Simpan hasil/gi, 'Save the final output'],
-  [/Unduh hasil/gi, 'Download the output'],
-  [/Unggah foto/gi, 'Upload your photo'],
-  [/Tentukan/gi, 'Define'],
-  [/Siapkan/gi, 'Prepare'],
-  [/Lanjutkan/gi, 'Continue'],
-];
+import {
+  translateIndonesianProseToEn,
+  translateMasterPromptToEn,
+  translatePromptMeta,
+} from './promptTranslationsEn';
+
+export { translatePromptMeta };
 
 export function translateDifficulty(
   difficulty: PlaybookGuide['difficulty'],
@@ -449,14 +679,15 @@ export function translateGuideSummary(
   if (explicit) {
     return {
       title: explicit.title,
-      subtitle: explicit.subtitle ?? guide.subtitle,
-      description: explicit.description ?? guide.description,
+      subtitle: explicit.subtitle ?? translateIndonesianProseToEn(guide.subtitle),
+      description:
+        explicit.description ?? translateIndonesianProseToEn(guide.description),
     };
   }
   return {
-    title: guide.title,
-    subtitle: guide.subtitle,
-    description: guide.description,
+    title: translateIndonesianProseToEn(guide.title),
+    subtitle: translateIndonesianProseToEn(guide.subtitle),
+    description: translateIndonesianProseToEn(guide.description),
   };
 }
 
@@ -465,16 +696,12 @@ export function translateWorkflowStep(
   lang: AppLanguage
 ): WorkflowStep {
   if (lang === 'id') return step;
-  const applyQuick = (text: string) => {
-    let out = text;
-    for (const [pattern, replacement] of PHRASE_REPLACEMENTS_EN) {
-      out = out.replace(pattern, replacement);
-    }
-    return out;
-  };
   return {
     ...step,
-    title: applyQuick(step.title),
+    title: translateIndonesianProseToEn(step.title),
+    tool: translateIndonesianProseToEn(step.tool),
+    description: translateIndonesianProseToEn(step.description),
+    proTip: step.proTip ? translateIndonesianProseToEn(step.proTip) : '',
   };
 }
 
@@ -483,25 +710,22 @@ export function translateCaution(
   lang: AppLanguage
 ): GuideCaution {
   if (lang === 'id') return caution;
-  return caution;
+  return {
+    ...caution,
+    title: translateIndonesianProseToEn(caution.title),
+    detail: translateIndonesianProseToEn(caution.detail),
+  };
 }
 
 /**
- * Provides clean English framing for Master Prompt display while strictly
- * preserving every canonical `[Variable Name]` token verbatim so user values
- * never reset when toggling ID <-> EN.
+ * Provides genuine static English Master Prompt text while strictly preserving
+ * every canonical `[Variable Name]` token verbatim so user values never reset
+ * when toggling ID <-> EN.
  */
 export function localizePromptTemplate(
   prompt: PromptDefinition,
   lang: AppLanguage
 ): string {
   if (lang === 'id') return prompt.template;
-  // Preserve every canonical `[Variable]` key verbatim while adding a concise English instruction header
-  // if the template body is written in Indonesian.
-  const looksIndonesian =
-    /\b(buatkan|bertindaklah|kamu adalah|anda adalah|gunakan|tuliskan|rancang|susun|hasilkan|perbaiki)\b/i.test(
-      prompt.template
-    );
-  if (!looksIndonesian) return prompt.template;
-  return `Language preference: Respond in clear English while following every requirement and constraint below.\n\n${prompt.template}`;
+  return translateMasterPromptToEn(prompt.template);
 }

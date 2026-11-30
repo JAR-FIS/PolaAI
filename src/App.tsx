@@ -1023,6 +1023,7 @@ export default function App() {
         isDonationActive={route.view === 'donation'}
         activeSubCategoryId={sidebarActiveSubCategoryId}
         activePillarId={sidebarActivePillarId}
+        activeUtilityId={activeUtilityId}
         onSelectHome={() => handleGoHome(true)}
         onSelectCheatPoint={handleOpenCheatPoint}
         onSelectSmartPrompt={() => handleOpenSmartPrompt()}
@@ -1030,6 +1031,7 @@ export default function App() {
         onSelectSubCategory={(subId) =>
           handleOpenSubCategoryDirect(subId, false)
         }
+        onSelectUtility={handleOpenUtility}
         onSelectDigitalProducts={handleOpenDigitalProducts}
         onSelectDonation={handleOpenDonation}
         collapsed={sidebarCollapsed}
@@ -1058,6 +1060,7 @@ export default function App() {
               <HomeMasterMenuCenter
                 selectedRole={selectedRole}
                 onSelectRole={setSelectedRole}
+                onOpenPillar={handleOpenPillar}
                 onOpenSubCategory={handleOpenSubCategoryFromHome}
                 onOpenGuide={(subId, guideId, sampleId) =>
                   handleOpenGuide(subId, guideId, sampleId, false)
@@ -1065,6 +1068,7 @@ export default function App() {
                 onOpenCheatPoint={handleOpenCheatPoint}
                 onOpenSmartPrompt={() => handleOpenSmartPrompt()}
                 onOpenPustaka={() => handleOpenPustaka('tutorial')}
+                onOpenDigitalProducts={handleOpenDigitalProducts}
                 onOpenUtility={handleOpenUtility}
               />
               <HomeRightInspector
@@ -1079,117 +1083,57 @@ export default function App() {
               />
             </>
           ) : route.view === 'smart-prompt' ? (
-            <>
-              <main className="column-scroll min-w-0 flex-1 overflow-y-auto bg-[#FFFFFF] px-3.5 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7 dark:bg-[#0C0A15]">
-                <div className="mx-auto max-w-4xl space-y-5">
-                  <WorkspaceBreadcrumb segments={breadcrumbSegments} />
-                  <SmartPromptPage
-                    presetCategory={route.presetCategory}
-                    lang={lang}
-                    onShowToast={showToast}
-                    onOpenPustaka={handleOpenPustaka}
-                  />
-                </div>
-              </main>
-              <HomeRightInspector
-                onOpenGuide={(subId, guideId, sampleId) =>
-                  handleOpenGuide(subId, guideId, sampleId, false)
-                }
-                onOpenUtility={handleOpenUtility}
-                collapsed={rightPanelCollapsed}
-                onToggleCollapse={() =>
-                  setRightPanelCollapsed((prev) => !prev)
-                }
-              />
-            </>
+            <main className="column-scroll min-w-0 flex-1 overflow-y-auto bg-[#FFFFFF] px-3.5 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7 dark:bg-[#0C0A15]">
+              <div className="mx-auto max-w-5xl space-y-5">
+                <WorkspaceBreadcrumb segments={breadcrumbSegments} />
+                <SmartPromptPage
+                  presetCategory={route.presetCategory}
+                  lang={lang}
+                  onShowToast={showToast}
+                  onOpenPustaka={handleOpenPustaka}
+                />
+              </div>
+            </main>
           ) : route.view === 'pustaka' ? (
-            <>
-              <main className="column-scroll min-w-0 flex-1 overflow-y-auto bg-[#FFFFFF] px-3.5 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7 dark:bg-[#0C0A15]">
-                <div className="mx-auto max-w-4xl space-y-5">
-                  <WorkspaceBreadcrumb segments={breadcrumbSegments} />
-                  <PustakaPraktisView
-                    activeSection={route.section ?? 'tutorial'}
-                    activeTutorialId={route.tutorialId}
-                    lang={lang}
-                    onChangeSection={handleOpenPustaka}
-                    onOpenCheatPoint={handleOpenCheatPoint}
-                    onOpenSmartPrompt={handleOpenSmartPrompt}
-                    onSelectPillar={handleOpenPillar}
-                    onSelectSubCategory={(subId) =>
-                      handleOpenSubCategoryDirect(subId, false)
-                    }
-                    onSelectGuide={(subId, guideId) =>
-                      handleOpenGuide(subId, guideId, undefined, false)
-                    }
-                    onShowToast={showToast}
-                  />
-                </div>
-              </main>
-              <HomeRightInspector
-                onOpenGuide={(subId, guideId, sampleId) =>
-                  handleOpenGuide(subId, guideId, sampleId, false)
-                }
-                onOpenUtility={handleOpenUtility}
-                collapsed={rightPanelCollapsed}
-                onToggleCollapse={() =>
-                  setRightPanelCollapsed((prev) => !prev)
-                }
-              />
-            </>
+            <main className="column-scroll min-w-0 flex-1 overflow-y-auto bg-[#FFFFFF] px-3.5 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7 dark:bg-[#0C0A15]">
+              <div className="mx-auto max-w-5xl space-y-5">
+                <WorkspaceBreadcrumb segments={breadcrumbSegments} />
+                <PustakaPraktisView
+                  activeSection={route.section ?? 'tutorial'}
+                  activeTutorialId={route.tutorialId}
+                  lang={lang}
+                  onChangeSection={handleOpenPustaka}
+                  onOpenCheatPoint={handleOpenCheatPoint}
+                  onOpenSmartPrompt={handleOpenSmartPrompt}
+                  onSelectPillar={handleOpenPillar}
+                  onSelectSubCategory={(subId) =>
+                    handleOpenSubCategoryDirect(subId, false)
+                  }
+                  onSelectGuide={(subId, guideId) =>
+                    handleOpenGuide(subId, guideId, undefined, false)
+                  }
+                  onShowToast={showToast}
+                />
+              </div>
+            </main>
           ) : route.view === 'cheat-point' ? (
-            <>
-              <CheatPointView
-                breadcrumbSegments={breadcrumbSegments}
-                onOpenPrompt={(subId, guideId, promptId) =>
-                  handleOpenGuide(subId, guideId, undefined, false, promptId)
-                }
-                onOpenGuide={(subId, guideId, sampleId) =>
-                  handleOpenGuide(subId, guideId, sampleId, false)
-                }
-                onOpenUtility={handleOpenUtility}
-              />
-              <HomeRightInspector
-                onOpenGuide={(subId, guideId, sampleId) =>
-                  handleOpenGuide(subId, guideId, sampleId, false)
-                }
-                onOpenUtility={handleOpenUtility}
-                collapsed={rightPanelCollapsed}
-                onToggleCollapse={() =>
-                  setRightPanelCollapsed((prev) => !prev)
-                }
-              />
-            </>
+            <CheatPointView
+              breadcrumbSegments={breadcrumbSegments}
+              onOpenPrompt={(subId, guideId, promptId) =>
+                handleOpenGuide(subId, guideId, undefined, false, promptId)
+              }
+              onOpenGuide={(subId, guideId, sampleId) =>
+                handleOpenGuide(subId, guideId, sampleId, false)
+              }
+              onOpenUtility={handleOpenUtility}
+            />
           ) : route.view === 'digital-products' ? (
-            <>
-              <DigitalProductsPage breadcrumbSegments={breadcrumbSegments} />
-              <HomeRightInspector
-                onOpenGuide={(subId, guideId, sampleId) =>
-                  handleOpenGuide(subId, guideId, sampleId, false)
-                }
-                onOpenUtility={handleOpenUtility}
-                collapsed={rightPanelCollapsed}
-                onToggleCollapse={() =>
-                  setRightPanelCollapsed((prev) => !prev)
-                }
-              />
-            </>
+            <DigitalProductsPage breadcrumbSegments={breadcrumbSegments} />
           ) : route.view === 'donation' ? (
-            <>
-              <DonationPage
-                breadcrumbSegments={breadcrumbSegments}
-                onNotify={(msg) => showToast(msg)}
-              />
-              <HomeRightInspector
-                onOpenGuide={(subId, guideId, sampleId) =>
-                  handleOpenGuide(subId, guideId, sampleId, false)
-                }
-                onOpenUtility={handleOpenUtility}
-                collapsed={rightPanelCollapsed}
-                onToggleCollapse={() =>
-                  setRightPanelCollapsed((prev) => !prev)
-                }
-              />
-            </>
+            <DonationPage
+              breadcrumbSegments={breadcrumbSegments}
+              onNotify={(msg) => showToast(msg)}
+            />
           ) : route.view === 'category' ? (
             <>
               <CategoryOverviewView
@@ -1337,6 +1281,80 @@ export default function App() {
                           />
                           <span>{ui.guide.tabCautions}</span>
                         </button>
+                      </div>
+
+                      {/* 7-Stage Progressive Guide Orientation Strip (v1.5) */}
+                      <div
+                        data-testid="guide-7-stage-strip"
+                        aria-label={
+                          lang === 'id'
+                            ? 'Tahap penggunaan panduan'
+                            : 'Guide journey stages'
+                        }
+                        className="mt-2 flex flex-wrap items-center justify-center gap-1.5 border-t border-purple-100/80 px-1 pt-2 dark:border-purple-900/40"
+                      >
+                        {(
+                          [
+                            {
+                              num: 1,
+                              label: lang === 'id' ? 'Tujuan' : 'Goal',
+                              tab: 'workflow' as WorkspaceTab,
+                            },
+                            {
+                              num: 2,
+                              label: lang === 'id' ? 'Persiapan' : 'Setup',
+                              tab: 'workflow' as WorkspaceTab,
+                            },
+                            {
+                              num: 3,
+                              label: lang === 'id' ? 'Alur' : 'Flow',
+                              tab: 'workflow' as WorkspaceTab,
+                            },
+                            {
+                              num: 4,
+                              label: lang === 'id' ? 'Langkah' : 'Steps',
+                              tab: 'workflow' as WorkspaceTab,
+                            },
+                            {
+                              num: 5,
+                              label:
+                                lang === 'id' ? 'Isi & Salin' : 'Fill & Copy',
+                              tab: 'prompt' as WorkspaceTab,
+                            },
+                            {
+                              num: 6,
+                              label:
+                                lang === 'id' ? 'Jalankan AI' : 'Run in AI',
+                              tab: 'prompt' as WorkspaceTab,
+                            },
+                            {
+                              num: 7,
+                              label: lang === 'id' ? 'Periksa' : 'Verify',
+                              tab: 'cautions' as WorkspaceTab,
+                            },
+                          ] as const
+                        ).map((stage) => {
+                          const isStageActive = activeTab === stage.tab;
+                          return (
+                            <button
+                              key={stage.num}
+                              type="button"
+                              onClick={() => setActiveTab(stage.tab)}
+                              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${
+                                isStageActive
+                                  ? stage.tab === 'cautions'
+                                    ? 'bg-amber-100/90 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200'
+                                    : 'bg-[#F6F4FF] text-[#523596] dark:bg-[#241C42] dark:text-purple-200'
+                                  : 'text-slate-500 hover:bg-purple-50/70 hover:text-[#523596] dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-purple-200'
+                              }`}
+                            >
+                              <span className="font-mono text-[10px] font-bold opacity-75">
+                                {stage.num}.
+                              </span>
+                              <span>{stage.label}</span>
+                            </button>
+                          );
+                        })}
                       </div>
                     </section>
 
@@ -1494,6 +1512,7 @@ export default function App() {
                       >
                         <WorkflowTab
                           workflowKey={workflowProgressKey}
+                          subCategoryId={activeSubCategory.id}
                           workflowMode={activeGuide.workflowMode}
                           steps={resolvedWorkflow.workflowSteps}
                           completedSteps={activeCompletedSteps}
@@ -1514,6 +1533,7 @@ export default function App() {
                         <PromptBuilderTab
                           key={activeGuide.id}
                           subCategoryId={activeSubCategory.id}
+                          workflowMode={activeGuide.workflowMode}
                           prompts={resolvedWorkflow.prompts}
                           activePrompt={resolvedWorkflow.activePrompt}
                           onSelectPrompt={handleSelectPrompt}

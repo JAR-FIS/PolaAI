@@ -7,6 +7,8 @@ import {
   Check,
   CheckCircle2,
   CheckSquare,
+  ChevronDown,
+  ChevronUp,
   ClipboardCopy,
   Code2,
   ExternalLink,
@@ -120,6 +122,7 @@ export const PustakaPraktisView: React.FC<PustakaPraktisViewProps> = ({
   const [tutorialTrack, setTutorialTrack] = useState<'all' | PustakaTutorialTrack>('all');
   const [repoCategory, setRepoCategory] = useState<'all' | PustakaRepoCategory>('all');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [expandedTechSteps, setExpandedTechSteps] = useState<Record<string, boolean>>({});
   const [checklists, setChecklists] = useState<Record<string, number[]>>(() =>
     loadChecklists()
   );
@@ -334,132 +337,155 @@ export const PustakaPraktisView: React.FC<PustakaPraktisViewProps> = ({
           </div>
         )}
 
-        {/* Overview Grid: Expected Outcome + Suitable For */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-[#EAE6F8] dark:border-[#2A2347] bg-white dark:bg-[#120F21] p-5 shadow-[0_8px_24px_-12px_rgba(82,53,150,0.12)]">
-            <h2 className="text-sm font-extrabold text-[#5B21B6] dark:text-[#C4B5FD] flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4" />
-              {ui.pustaka.expectedOutcomeHeading}
+        {/* PART 1: BEGINNER SUMMARY */}
+        <div
+          data-testid="tutorial-part-1"
+          className="space-y-4 rounded-3xl border border-[#EAE6F8] dark:border-[#2A2347] bg-[#FAF8FF]/70 dark:bg-[#141026]/80 p-4 sm:p-6"
+        >
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="rounded-lg bg-[#523596] dark:bg-[#7C3AED] px-2.5 py-1 text-xs font-extrabold text-white">
+              {ui.pustaka.part1Badge}
+            </span>
+            <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+              {ui.pustaka.part1Heading}
             </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
-              {activeTutorial.expectedOutcome[lang]}
-            </p>
           </div>
 
-          <div className="rounded-2xl border border-[#EAE6F8] dark:border-[#2A2347] bg-white dark:bg-[#120F21] p-5 shadow-[0_8px_24px_-12px_rgba(82,53,150,0.12)]">
-            <h2 className="text-sm font-extrabold text-[#5B21B6] dark:text-[#C4B5FD] flex items-center gap-2">
-              <Sparkles className="w-4 h-4" />
-              {ui.pustaka.suitableForHeading}
-            </h2>
-            <ul className="mt-2.5 space-y-2 text-sm text-slate-700 dark:text-slate-200">
-              {activeTutorial.suitableFor.map((item, i) => (
-                <li key={i} className="flex items-start gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#7C3AED] shrink-0" />
-                  <span className="leading-relaxed">{item[lang]}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+          {/* Overview Grid: Expected Outcome + Suitable For */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-2xl border border-[#EAE6F8] dark:border-[#2A2347] bg-white dark:bg-[#120F21] p-5 shadow-[0_8px_24px_-12px_rgba(82,53,150,0.12)]">
+              <h3 className="text-sm font-extrabold text-[#5B21B6] dark:text-[#C4B5FD] flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4" />
+                {ui.pustaka.expectedOutcomeHeading}
+              </h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                {activeTutorial.expectedOutcome[lang]}
+              </p>
+            </div>
 
-        {/* Tools & Accounts + Prerequisites */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-[#EAE6F8] dark:border-[#2A2347] bg-white dark:bg-[#120F21] p-5 space-y-3">
-            <h2 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-              <Wrench className="w-4 h-4 text-[#7C3AED] dark:text-[#A78BFA]" />
-              {ui.pustaka.toolsNeededHeading}
-            </h2>
-            <div className="space-y-2.5">
-              {activeTutorial.requiredToolsAndAccounts.map((tool, i) => {
-                const badgeClass =
-                  tool.costStatus === 'free-open-source'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60'
-                    : tool.costStatus === 'paid-account-needed'
-                      ? 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60'
-                      : 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-[#1E1936] dark:text-slate-300 dark:border-[#352C59]';
-                const badgeText =
-                  tool.costStatus === 'free-open-source'
-                    ? ui.pustaka.costFree
-                    : tool.costStatus === 'paid-account-needed'
-                      ? ui.pustaka.costPaid
-                      : ui.pustaka.costCheck;
-                return (
-                  <div
-                    key={i}
-                    className="rounded-xl border border-[#F0ECFA] dark:border-[#262042] bg-[#FAF8FF] dark:bg-[#17122B] p-3"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
-                        {tool.name}
-                      </span>
-                      <span
-                        className={`rounded-md border px-2 py-0.5 text-[10.5px] font-bold ${badgeClass}`}
-                      >
-                        {badgeText}
-                      </span>
+            <div className="rounded-2xl border border-[#EAE6F8] dark:border-[#2A2347] bg-white dark:bg-[#120F21] p-5 shadow-[0_8px_24px_-12px_rgba(82,53,150,0.12)]">
+              <h3 className="text-sm font-extrabold text-[#5B21B6] dark:text-[#C4B5FD] flex items-center gap-2">
+                <Sparkles className="w-4 h-4" />
+                {ui.pustaka.suitableForHeading}
+              </h3>
+              <ul className="mt-2.5 space-y-2 text-sm text-slate-700 dark:text-slate-200">
+                {activeTutorial.suitableFor.map((item, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#7C3AED] shrink-0" />
+                    <span className="leading-relaxed">{item[lang]}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Tools & Accounts + Prerequisites */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-2xl border border-[#EAE6F8] dark:border-[#2A2347] bg-white dark:bg-[#120F21] p-5 space-y-3">
+              <h3 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <Wrench className="w-4 h-4 text-[#7C3AED] dark:text-[#A78BFA]" />
+                {ui.pustaka.toolsNeededHeading}
+              </h3>
+              <div className="space-y-2.5">
+                {activeTutorial.requiredToolsAndAccounts.map((tool, i) => {
+                  const badgeClass =
+                    tool.costStatus === 'free-open-source'
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60'
+                      : tool.costStatus === 'paid-account-needed'
+                        ? 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60'
+                        : 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-[#1E1936] dark:text-slate-300 dark:border-[#352C59]';
+                  const badgeText =
+                    tool.costStatus === 'free-open-source'
+                      ? ui.pustaka.costFree
+                      : tool.costStatus === 'paid-account-needed'
+                        ? ui.pustaka.costPaid
+                        : ui.pustaka.costCheck;
+                  return (
+                    <div
+                      key={i}
+                      className="rounded-xl border border-[#F0ECFA] dark:border-[#262042] bg-[#FAF8FF] dark:bg-[#17122B] p-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-sm font-extrabold text-slate-900 dark:text-white">
+                          {tool.name}
+                        </span>
+                        <span
+                          className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${badgeClass}`}
+                        >
+                          {badgeText}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs sm:text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
+                        {tool.note[lang]}
+                      </p>
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                      {tool.note[lang]}
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[#EAE6F8] dark:border-[#2A2347] bg-white dark:bg-[#120F21] p-5 space-y-3">
+              <h3 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <Info className="w-4 h-4 text-[#7C3AED] dark:text-[#A78BFA]" />
+                {ui.pustaka.prerequisitesHeading}
+              </h3>
+              <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-200">
+                {activeTutorial.prerequisites.map((req, i) => (
+                  <li key={i} className="flex items-start gap-2.5">
+                    <span className="mt-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#EDE7FF] dark:bg-[#2A204C] text-[11px] font-extrabold text-[#5B21B6] dark:text-[#DDD6FE] shrink-0">
+                      {i + 1}
+                    </span>
+                    <span className="leading-relaxed">{req[lang]}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Beginner Glossary */}
+          {activeTutorial.glossary.length > 0 && (
+            <div className="rounded-2xl border border-[#E5DDFB] dark:border-[#322857] bg-white dark:bg-[#120F21] p-5 space-y-3">
+              <h3 className="text-sm font-extrabold text-[#5B21B6] dark:text-[#DDD6FE] flex items-center gap-2">
+                <HelpCircle className="w-4 h-4" />
+                {ui.pustaka.glossaryHeading}
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                {activeTutorial.glossary.map((g) => (
+                  <div
+                    key={g.term}
+                    className="rounded-xl border border-[#EAE4FA] dark:border-[#2B234A] bg-[#FAF8FF] dark:bg-[#17122B] p-3"
+                  >
+                    <p className="text-xs font-extrabold text-[#6D28D9] dark:text-[#C4B5FD]">
+                      {g.term}
+                    </p>
+                    <p className="mt-1 text-xs sm:text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
+                      {g.meaning[lang]}
                     </p>
                   </div>
-                );
-              })}
+                ))}
+              </div>
             </div>
-          </div>
-
-          <div className="rounded-2xl border border-[#EAE6F8] dark:border-[#2A2347] bg-white dark:bg-[#120F21] p-5 space-y-3">
-            <h2 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-              <Info className="w-4 h-4 text-[#7C3AED] dark:text-[#A78BFA]" />
-              {ui.pustaka.prerequisitesHeading}
-            </h2>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-              {activeTutorial.prerequisites.map((req, i) => (
-                <li key={i} className="flex items-start gap-2.5">
-                  <span className="mt-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#EDE7FF] dark:bg-[#2A204C] text-[10px] font-extrabold text-[#5B21B6] dark:text-[#DDD6FE] shrink-0">
-                    {i + 1}
-                  </span>
-                  <span className="leading-relaxed">{req[lang]}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          )}
         </div>
 
-        {/* Beginner Glossary */}
-        {activeTutorial.glossary.length > 0 && (
-          <div className="rounded-2xl border border-[#E5DDFB] dark:border-[#322857] bg-[#FAF8FF] dark:bg-[#16112B] p-5 space-y-3">
-            <h2 className="text-sm font-extrabold text-[#5B21B6] dark:text-[#DDD6FE] flex items-center gap-2">
-              <HelpCircle className="w-4 h-4" />
-              {ui.pustaka.glossaryHeading}
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {activeTutorial.glossary.map((g) => (
-                <div
-                  key={g.term}
-                  className="rounded-xl border border-[#EAE4FA] dark:border-[#2B234A] bg-white dark:bg-[#120F21] p-3"
-                >
-                  <p className="text-xs font-extrabold text-[#6D28D9] dark:text-[#C4B5FD]">
-                    {g.term}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                    {g.meaning[lang]}
-                  </p>
-                </div>
-              ))}
+        {/* PART 2: STEP-BY-STEP PRACTICE GUIDE */}
+        <section data-testid="tutorial-part-2" className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="rounded-lg bg-[#7C3AED] px-2.5 py-1 text-xs font-extrabold text-white">
+                {ui.pustaka.part2Badge}
+              </span>
+              <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <Terminal className="w-5 h-5 text-[#7C3AED] dark:text-[#A78BFA]" />
+                <span>{ui.pustaka.practiceStepsLabel(activeTutorial.steps.length)}</span>
+              </h2>
             </div>
           </div>
-        )}
-
-        {/* Ordered Steps */}
-        <section className="space-y-4">
-          <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-            <Terminal className="w-5 h-5 text-[#7C3AED] dark:text-[#A78BFA]" />
-            {ui.pustaka.stepsHeading}
-          </h2>
 
           <div className="space-y-3.5">
             {activeTutorial.steps.map((step) => {
               const snippetKey = `${activeTutorial.id}-step-${step.stepNumber}`;
+              const isTechOpen = Boolean(expandedTechSteps[snippetKey]);
               return (
                 <div
                   key={step.stepNumber}
@@ -470,10 +496,10 @@ export const PustakaPraktisView: React.FC<PustakaPraktisViewProps> = ({
                       {step.stepNumber}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white leading-snug">
+                      <h3 className="text-[15px] sm:text-base font-extrabold text-slate-900 dark:text-white leading-snug">
                         {step.title[lang]}
                       </h3>
-                      <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                      <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                         {step.explanation[lang]}
                       </p>
                     </div>
@@ -481,16 +507,37 @@ export const PustakaPraktisView: React.FC<PustakaPraktisViewProps> = ({
 
                   {step.commandOrPrompt && (
                     <div className="rounded-xl border border-[#E4DEF7] dark:border-[#2E2552] bg-[#F7F4FF] dark:bg-[#0D0A18] overflow-hidden">
-                      <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-[#EAE5FA] dark:border-[#251E42] bg-[#EFEAFF]/70 dark:bg-[#16112B]">
-                        <span className="text-[11px] font-extrabold text-[#5B21B6] dark:text-[#C4B5FD]">
-                          {step.commandLabel?.[lang] ?? 'Snippet'}
-                        </span>
+                      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[#EFEAFF]/70 dark:bg-[#16112B]">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedTechSteps((prev) => ({
+                              ...prev,
+                              [snippetKey]: !prev[snippetKey],
+                            }))
+                          }
+                          aria-expanded={isTechOpen}
+                          data-testid={`toggle-tech-${step.stepNumber}`}
+                          className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#5B21B6] dark:text-[#C4B5FD] hover:underline cursor-pointer"
+                        >
+                          {isTechOpen ? (
+                            <ChevronUp className="w-3.5 h-3.5" />
+                          ) : (
+                            <ChevronDown className="w-3.5 h-3.5" />
+                          )}
+                          <span>
+                            {step.commandLabel?.[lang] ?? 'Snippet'} ·{' '}
+                            {isTechOpen
+                              ? ui.pustaka.hideTechDetails
+                              : ui.pustaka.showTechDetails}
+                          </span>
+                        </button>
                         <button
                           type="button"
                           onClick={() =>
                             handleCopySnippet(snippetKey, step.commandOrPrompt!)
                           }
-                          className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-[#231B42] border border-[#DDD6FE] dark:border-[#3E316B] px-2.5 py-1 text-[11px] font-bold text-[#6D28D9] dark:text-[#DDD6FE] hover:bg-[#F5F2FF] cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-[#231B42] border border-[#DDD6FE] dark:border-[#3E316B] px-2.5 py-1 text-xs font-bold text-[#6D28D9] dark:text-[#DDD6FE] hover:bg-[#F5F2FF] cursor-pointer"
                         >
                           {copiedKey === snippetKey ? (
                             <>
@@ -505,14 +552,16 @@ export const PustakaPraktisView: React.FC<PustakaPraktisViewProps> = ({
                           )}
                         </button>
                       </div>
-                      <pre className="p-3.5 font-mono text-xs leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-wrap break-words overflow-x-auto">
-                        {step.commandOrPrompt}
-                      </pre>
+                      {isTechOpen && (
+                        <pre className="p-3.5 border-t border-[#EAE5FA] dark:border-[#251E42] font-mono text-xs leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-wrap break-words overflow-x-auto">
+                          {step.commandOrPrompt}
+                        </pre>
+                      )}
                     </div>
                   )}
 
                   {step.securityNote && (
-                    <div className="flex items-start gap-2 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 px-3.5 py-2.5 text-xs text-rose-800 dark:text-rose-200">
+                    <div className="flex items-start gap-2 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 px-3.5 py-2.5 text-xs sm:text-[13px] text-rose-800 dark:text-rose-200">
                       <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                       <p className="leading-relaxed font-semibold">
                         {step.securityNote[lang]}
@@ -520,7 +569,7 @@ export const PustakaPraktisView: React.FC<PustakaPraktisViewProps> = ({
                     </div>
                   )}
 
-                  <div className="flex items-start gap-2 rounded-xl bg-emerald-50/75 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-900/50 px-3.5 py-2.5 text-xs text-emerald-900 dark:text-emerald-200">
+                  <div className="flex items-start gap-2 rounded-xl bg-emerald-50/75 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-900/50 px-3.5 py-2.5 text-xs sm:text-[13px] text-emerald-900 dark:text-emerald-200">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                     <p className="leading-relaxed">
                       <span className="font-extrabold">
@@ -547,10 +596,10 @@ export const PustakaPraktisView: React.FC<PustakaPraktisViewProps> = ({
                 key={idx}
                 className="rounded-xl border border-amber-200/75 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/20 p-3.5 space-y-1"
               >
-                <p className="text-xs sm:text-sm font-extrabold text-amber-900 dark:text-amber-200">
+                <p className="text-sm font-extrabold text-amber-900 dark:text-amber-200">
                   {item.symptom[lang]}
                 </p>
-                <p className="text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                   {item.solution[lang]}
                 </p>
               </div>
@@ -558,12 +607,15 @@ export const PustakaPraktisView: React.FC<PustakaPraktisViewProps> = ({
           </div>
         </section>
 
-        {/* Interactive Completion Checklist */}
-        <section className="rounded-2xl border border-[#E5DDFB] dark:border-[#322857] bg-[#FAF8FF] dark:bg-[#16112B] p-5 sm:p-6 space-y-3.5">
+        {/* Interactive Final Verification Checklist (explicitly distinguished from Practice Steps) */}
+        <section
+          data-testid="tutorial-final-checklist"
+          className="rounded-2xl border border-[#E5DDFB] dark:border-[#322857] bg-[#FAF8FF] dark:bg-[#16112B] p-5 sm:p-6 space-y-3.5"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
               <CheckSquare className="w-4 h-4 text-[#7C3AED] dark:text-[#A78BFA]" />
-              {ui.pustaka.checklistHeading}
+              {ui.pustaka.finalChecklistLabel(activeTutorial.checklist.length)}
             </h2>
             <span className="rounded-lg bg-[#EDE7FF] dark:bg-[#2A204C] px-2.5 py-1 text-xs font-extrabold text-[#5B21B6] dark:text-[#DDD6FE]">
               {ui.pustaka.checklistProgress(

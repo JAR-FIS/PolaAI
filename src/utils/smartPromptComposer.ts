@@ -100,19 +100,17 @@ export const SMART_PROMPT_TEMPLATES: Record<
     shortDescEn:
       'For planning web/mobile apps, multi-role flows, data structure, and step-by-step implementation.',
     exampleBriefId:
-      'Saya ingin membuat aplikasi pencatatan transaksi untuk usaha kecil yang digunakan beberapa karyawan.',
+      'Saya ingin membuat aplikasi pengelolaan transaksi dan stok untuk usaha kecil.',
     exampleBriefEn:
-      'I want to build a transaction recording app for a small business used by several staff members.',
-    exampleUsersId: 'Pemilik usaha (admin) dan 3–5 karyawan kasir/operasional',
-    exampleUsersEn: 'Business owner (admin) and 3–5 cashier/operations staff',
-    exampleConstraintsId:
-      'Harus mudah dipakai di HP, ada pemisahan hak akses kasir vs pemilik, tanpa mengarang aturan pajak/akuntansi',
-    exampleConstraintsEn:
-      'Mobile-friendly, separate staff vs owner permissions, do not invent tax or accounting rules',
+      'I want to build a transaction and inventory management app for a small business.',
+    exampleUsersId: 'Pemilik usaha dan lima karyawan.',
+    exampleUsersEn: 'Business owner and five staff members.',
+    exampleConstraintsId: 'Harus mudah digunakan dari HP dan komputer.',
+    exampleConstraintsEn: 'Must be easy to use on both mobile phones and computers.',
     exampleOutputId:
-      'Ringkasan ruang lingkup, daftar peran & izin, struktur data inti, alur layar utama, dan rencana pengerjaan bertahap',
+      'Dokumen kebutuhan aplikasi, alur pengguna, dan rencana pembuatan.',
     exampleOutputEn:
-      'Scope summary, roles & permissions list, core data model, key screen flow, and phased build plan',
+      'Application requirements document, user flow, and phased build plan.',
     roleId:
       'Bertindaklah sebagai Arsitek Produk & Senior Software Engineer yang berpengalaman membangun aplikasi praktis dan aman untuk pengguna non-teknis maupun tim kecil.',
     roleEn:
@@ -359,6 +357,33 @@ export const SMART_PROMPT_CATEGORY_LIST: SmartPromptCategoryTemplate[] = [
   SMART_PROMPT_TEMPLATES['video-production'],
   SMART_PROMPT_TEMPLATES['neutral'],
 ];
+
+export interface SmartPromptFieldPlaceholders {
+  brief: string;
+  targetUsers: string;
+  constraints: string;
+  desiredOutput: string;
+}
+
+/**
+ * Returns dynamic, category- and language-specific placeholder hints for all 4
+ * Smart Prompt Anatomy input fields. Hints are NEVER auto-inserted as values.
+ */
+export function getSmartPromptPlaceholders(
+  category: SmartPromptCategoryId,
+  lang: AppLanguage = 'id'
+): SmartPromptFieldPlaceholders {
+  const template =
+    SMART_PROMPT_TEMPLATES[category] ?? SMART_PROMPT_TEMPLATES.neutral;
+  const prefix = lang === 'en' ? 'Example: ' : 'Contoh: ';
+
+  return {
+    brief: `${prefix}${lang === 'en' ? template.exampleBriefEn : template.exampleBriefId}`,
+    targetUsers: `${prefix}${lang === 'en' ? template.exampleUsersEn : template.exampleUsersId}`,
+    constraints: `${prefix}${lang === 'en' ? template.exampleConstraintsEn : template.exampleConstraintsId}`,
+    desiredOutput: `${prefix}${lang === 'en' ? template.exampleOutputEn : template.exampleOutputId}`,
+  };
+}
 
 /**
  * Maps an existing Playbook sub-category to the most relevant Smart Prompt Anatomy

@@ -126,7 +126,12 @@ test('pathway switching updates workflow & isolates prompt scope cleanly', () =>
   const motionSub = getCategoryById('video-motion-graphic');
   assert.ok(motionSub);
   const guide = motionSub.guides[0];
-  assert.ok(guide.pathways && guide.pathways.length === 2);
+  assert.ok(guide.pathways && guide.pathways.length === 3);
+
+  const option0 = resolveGuidePromptContext(guide, undefined, 'opsi-ilustratif-storytelling');
+  assert.equal(option0.activePathway?.id, 'opsi-ilustratif-storytelling');
+  assert.ok(option0.promptTemplate.includes('[Rasio]'));
+  assert.ok(option0.promptTemplate.includes('[Durasi Video]'));
 
   const option1 = resolveGuidePromptContext(guide, undefined, 'opsi-referensi-style');
   assert.equal(option1.activePathway?.id, 'opsi-referensi-style');
@@ -138,6 +143,7 @@ test('pathway switching updates workflow & isolates prompt scope cleanly', () =>
   assert.ok(option2.toolStack.some((t) => t.includes('NotebookLM')));
   assert.ok(option2.promptTemplate.includes('[Topik Video YouTube]'));
 
+  assert.notEqual(option0.workflowProgressKey, option1.workflowProgressKey);
   assert.notEqual(option1.workflowProgressKey, option2.workflowProgressKey);
   assert.notEqual(option1.promptScopeKey, option2.promptScopeKey);
 });

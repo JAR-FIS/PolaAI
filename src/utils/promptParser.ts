@@ -364,10 +364,77 @@ export function filterCategoriesByRole(
   return categories.filter((category) => category.roles.includes(role));
 }
 
+const SEARCH_INTENT_STOPWORDS = new Set([
+  'membuat',
+  'buat',
+  'buatkan',
+  'bikin',
+  'mengedit',
+  'editkan',
+  'menyusun',
+  'susun',
+  'cara',
+  'ingin',
+  'mau',
+  'untuk',
+  'yang',
+  'dan',
+  'dengan',
+  'di',
+  'ke',
+  'dari',
+  'how',
+  'to',
+  'make',
+  'create',
+  'build',
+  'write',
+  'a',
+  'an',
+  'the',
+  'for',
+]);
+
+const GOAL_SYNONYMS: Record<string, string[]> = {
+  poster: ['poster', 'flyer', 'banner', 'carousel', 'promosi', 'iklan', 'desain'],
+  promosi: ['promosi', 'promo', 'iklan', 'marketing', 'campaign', 'jualan', 'poster'],
+  promo: ['promo', 'promosi', 'iklan', 'marketing', 'poster'],
+  edit: ['edit', 'retouch', 'restorasi', 'ubah', 'upscale', 'restore', 'foto', 'photo'],
+  foto: ['foto', 'photo', 'gambar', 'image', 'potret', 'produk'],
+  photo: ['photo', 'foto', 'image', 'gambar', 'portrait', 'product'],
+  aplikasi: ['aplikasi', 'app', 'web', 'website', 'saas', 'vibe', 'coding', 'software'],
+  app: ['app', 'aplikasi', 'web', 'website', 'saas', 'vibe', 'coding'],
+  keuangan: ['keuangan', 'finance', 'kas', 'budget', 'akuntansi', 'neraca', 'laporan', 'excel', 'hpp'],
+  financial: ['financial', 'finance', 'keuangan', 'kas', 'budget', 'excel', 'laporan'],
+  laporan: ['laporan', 'report', 'rekap', 'ringkasan', 'excel', 'dashboard', 'keuangan'],
+  report: ['report', 'laporan', 'rekap', 'summary', 'excel', 'dashboard'],
+  animasi: ['animasi', 'animation', 'motion', 'remotion', 'reels', 'video', 'explainer', 'intro'],
+  animated: ['animated', 'animation', 'animasi', 'motion', 'remotion', 'video'],
+  soal: ['soal', 'kuis', 'quiz', 'ujian', 'latihan', 'asesmen', 'evaluasi', 'belajar'],
+  quiz: ['quiz', 'kuis', 'soal', 'ujian', 'exam', 'latihan', 'sekolah'],
+  sekolah: ['sekolah', 'school', 'guru', 'siswa', 'murid', 'kelas', 'pendidikan', 'pelajaran', 'kurikulum', 'modul'],
+  school: ['school', 'sekolah', 'guru', 'teacher', 'student', 'pendidikan', 'kelas', 'belajar'],
+};
+
+function matchesSearchTokens(
+  haystack: string,
+  tokens: string[],
+  allowSynonyms: boolean
+): boolean {
+  return tokens.every((token) => {
+    if (haystack.includes(token)) return true;
+    if (!allowSynonyms || token.startsWith('/')) return false;
+    const synonyms = GOAL_SYNONYMS[token];
+    if (!synonyms) return false;
+    return synonyms.some((syn) => haystack.includes(syn));
+  });
+}
+
 /**
- * Performs case-insensitive search across all pillars, sub-categories (including
- * comingSoon topics), guides, prompts (titles, intents, keywords), 14 Cheat Point
- * GPT shortcuts, outcomes, samples, tools, pathways, professions, and daily utilities.
+ * Performs case-insensitive & goal-aware search across all pillars, sub-categories
+ * (including comingSoon topics), guides, prompts (titles, intents, keywords),
+ * 14 Cheat Point GPT shortcuts, outcomes, samples, tools, pathways, professions,
+ * Pustaka Praktis tutorials/repos/skills, and daily utilities.
  */
 export function searchWorkspace(
   categories: PlaybookCategory[],
@@ -380,7 +447,14 @@ export function searchWorkspace(
     return [];
   }
 
-  const tokens = query.split(/\s+/).filter(Boolean);
+  const rawTokens = query.split(/\s+/).filter(Boolean);
+  const meaningfulTokens = rawTokens.filter(
+    (t) => !SEARCH_INTENT_STOPWORDS.has(t)
+  );
+  const tokens = meaningfulTokens.length > 0 ? meaningfulTokens : rawTokens;
+  const allowSynonyms =
+    rawTokens.length > 1 || meaningfulTokens.length < rawTokens.length || Boolean(GOAL_SYNONYMS[tokens[0] ?? '']);
+
   const pillarMap = new Map(pillars.map((p) => [p.id, p.title]));
   const categoryMap = new Map(categories.map((c) => [c.id, c]));
   const results: GlobalSearchResult[] = [];
@@ -394,13 +468,13 @@ export function searchWorkspace(
       shortcut.titleEn,
       shortcut.summary,
       shortcut.summaryEn,
-      'cheat point gpt shortcut pintasan',
+      'cheat point gpt shortcut pintasan edit foto photo',
       ...shortcut.keywords,
     ]
       .join(' ')
       .toLowerCase();
 
-    if (tokens.every((token) => shortcutHaystack.includes(token))) {
+    if (matchesSearchTokens(shortcutHaystack, tokens, allowSynonyms)) {
       const targetCat = categoryMap.get(shortcut.subcategoryId);
       results.push({
         type: 'shortcut',
@@ -431,7 +505,7 @@ export function searchWorkspace(
 
     // Support searching comingSoon or 0-guide sub-categories directly
     if (category.guides.length === 0) {
-      if (tokens.every((token) => categoryHaystack.includes(token))) {
+      if (matchesSearchTokens(categoryHaystack, tokens, allowSynonyms)) {
         results.push({
           type: 'subcategory',
           id: `sub:${category.id}`,
@@ -473,13 +547,13 @@ export function searchWorkspace(
         ]
           .join(' ')
           .toLowerCase();
-        return tokens.every((token) => promptText.includes(token));
+        return matchesSearchTokens(promptText, tokens, allowSynonyms);
       });
 
       const matchedSample = guide.samples.find((sample) => {
         const sampleText =
           `${sample.title} ${sample.subtitle} ${sample.contextNote ?? ''}`.toLowerCase();
-        return tokens.every((token) => sampleText.includes(token));
+        return matchesSearchTokens(sampleText, tokens, allowSynonyms);
       });
 
       const guideHaystack = [
@@ -506,8 +580,10 @@ export function searchWorkspace(
         .join(' ')
         .toLowerCase();
 
-      const guideMatches = tokens.every((token) =>
-        guideHaystack.includes(token)
+      const guideMatches = matchesSearchTokens(
+        guideHaystack,
+        tokens,
+        allowSynonyms
       );
 
       if (guideMatches) {
@@ -551,7 +627,7 @@ export function searchWorkspace(
       .join(' ')
       .toLowerCase();
 
-    if (tokens.every((token) => utilHaystack.includes(token))) {
+    if (matchesSearchTokens(utilHaystack, tokens, allowSynonyms)) {
       results.push({
         type: 'utility',
         id: `utility:${util.id}`,
@@ -567,7 +643,7 @@ export function searchWorkspace(
   // Smart Prompt Anatomy entry
   const smartPromptHaystack =
     'smart prompt anatomy 6 komponen role task context reasoning stop output composer susun instruksi kompleks'.toLowerCase();
-  if (tokens.every((token) => smartPromptHaystack.includes(token))) {
+  if (matchesSearchTokens(smartPromptHaystack, tokens, allowSynonyms)) {
     results.push({
       type: 'smart-prompt',
       id: 'smart-prompt:composer',
@@ -595,7 +671,7 @@ export function searchWorkspace(
       .join(' ')
       .toLowerCase();
 
-    if (tokens.every((token) => haystack.includes(token))) {
+    if (matchesSearchTokens(haystack, tokens, allowSynonyms)) {
       results.push({
         type: 'tutorial',
         id: `tutorial:${tutorial.id}`,
@@ -627,7 +703,7 @@ export function searchWorkspace(
       .join(' ')
       .toLowerCase();
 
-    if (tokens.every((token) => haystack.includes(token))) {
+    if (matchesSearchTokens(haystack, tokens, allowSynonyms)) {
       results.push({
         type: 'repository',
         id: `repo:${repo.id}`,
@@ -653,7 +729,7 @@ export function searchWorkspace(
       .join(' ')
       .toLowerCase();
 
-    if (tokens.every((token) => haystack.includes(token))) {
+    if (matchesSearchTokens(haystack, tokens, allowSynonyms)) {
       results.push({
         type: 'skill',
         id: `remotion-comp:${comp.id}`,
@@ -681,7 +757,7 @@ export function searchWorkspace(
       .join(' ')
       .toLowerCase();
 
-    if (tokens.every((token) => haystack.includes(token))) {
+    if (matchesSearchTokens(haystack, tokens, allowSynonyms)) {
       results.push({
         type: 'skill',
         id: `skill-repo:${skillRepo.id}`,
@@ -695,5 +771,51 @@ export function searchWorkspace(
     }
   }
 
-  return results;
+  // Rank results so exact token hits on title/category always surface above synonym-only hits
+  const scoreResult = (item: GlobalSearchResult): number => {
+    const titleLower = item.title.toLowerCase();
+    const catLower = item.categoryTitle.toLowerCase();
+    const subLower = item.subtitle.toLowerCase();
+    let score = 0;
+
+    if (item.shortcutCode && item.shortcutCode.toLowerCase() === query) {
+      score += 200;
+    }
+    if (titleLower.includes(query)) score += 90;
+    if (catLower.includes(query)) score += 70;
+
+    let directTitleHits = 0;
+    let directAnyHits = 0;
+    for (const token of tokens) {
+      if (titleLower.includes(token)) {
+        score += 45;
+        directTitleHits += 1;
+      }
+      if (catLower.includes(token)) {
+        score += 35;
+      }
+      if (subLower.includes(token)) {
+        score += 15;
+      }
+      if (
+        titleLower.includes(token) ||
+        catLower.includes(token) ||
+        subLower.includes(token)
+      ) {
+        directAnyHits += 1;
+      }
+    }
+
+    if (directTitleHits === tokens.length) score += 60;
+    if (directAnyHits === tokens.length) score += 40;
+    if (item.type === 'subcategory' && directTitleHits > 0) score += 20;
+    if (item.type === 'guide' && directTitleHits > 0) score += 15;
+
+    return score;
+  };
+
+  return results
+    .map((item, idx) => ({ item, idx, score: scoreResult(item) }))
+    .sort((a, b) => (b.score !== a.score ? b.score - a.score : a.idx - b.idx))
+    .map((entry) => entry.item);
 }

@@ -377,6 +377,11 @@ export interface CheatShortcutDefinition {
   titleEn: string;
   summary: string;
   summaryEn: string;
+  /** Concise ready-to-paste instruction for immediate use without filling long forms */
+  shortPrompt: string;
+  shortPromptEn: string;
+  howToUse: string;
+  howToUseEn: string;
   photoRequirements: string;
   photoRequirementsEn: string;
   exampleInput: string;

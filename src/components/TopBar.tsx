@@ -33,6 +33,25 @@ interface TopBarProps {
   onSelectSearchResult: (result: GlobalSearchResult) => void;
 }
 
+const GOAL_SUGGESTIONS = {
+  id: [
+    'Membuat poster promosi',
+    'Mengedit foto',
+    'Membuat aplikasi',
+    'Menyusun laporan keuangan',
+    'Membuat video animasi',
+    'Membuat soal sekolah',
+  ],
+  en: [
+    'Promo poster',
+    'Edit photo',
+    'Build an app',
+    'Financial report',
+    'Animated video',
+    'School quiz',
+  ],
+};
+
 export function TopBar({
   activeUtilityId,
   isDigitalProductsActive,
@@ -59,7 +78,53 @@ export function TopBar({
     [query]
   );
 
+  const groupedResults = useMemo(() => {
+    const groups: Array<{
+      id: string;
+      label: string;
+      items: GlobalSearchResult[];
+    }> = [
+      { id: 'shortcuts', label: ui.topBar.groupShortcuts, items: [] },
+      { id: 'guides', label: ui.topBar.groupGuides, items: [] },
+      { id: 'prompts', label: ui.topBar.groupPrompts, items: [] },
+      { id: 'tutorials', label: ui.topBar.groupTutorials, items: [] },
+      { id: 'repos', label: ui.topBar.groupRepos, items: [] },
+      { id: 'utilities', label: ui.topBar.groupUtilities, items: [] },
+    ];
+    for (const item of results) {
+      if (item.type === 'shortcut') groups[0].items.push(item);
+      else if (item.type === 'guide' || item.type === 'subcategory')
+        groups[1].items.push(item);
+      else if (item.type === 'prompt') groups[2].items.push(item);
+      else if (item.type === 'tutorial') groups[3].items.push(item);
+      else if (item.type === 'repository' || item.type === 'skill')
+        groups[4].items.push(item);
+      else groups[5].items.push(item);
+    }
+    return groups.filter((g) => g.items.length > 0);
+  }, [results, ui.topBar]);
+
   useEffect(() => {
+    const handleExternalFocus = (event: Event) => {
+      const detail = (event as CustomEvent<{ query?: string }>).detail;
+      if (detail && typeof detail.query === 'string') {
+        setQuery(detail.query);
+      }
+      const isDesktopBar = window.innerWidth >= 640;
+      if (isDesktopBar) {
+        setIsOpen(true);
+        window.setTimeout(() => {
+          searchInputRef.current?.focus();
+        }, 20);
+      } else {
+        setMobileSearchOpen(true);
+        setIsOpen(true);
+        window.setTimeout(() => {
+          mobileSearchInputRef.current?.focus();
+        }, 30);
+      }
+    };
+
     const handleOutside = (event: MouseEvent) => {
       const target = event.target as Node;
       const inDesktopSearch = containerRef.current?.contains(target) ?? false;
@@ -98,9 +163,11 @@ export function TopBar({
         }
       }
     };
+    window.addEventListener('polaai:focus-search', handleExternalFocus);
     document.addEventListener('mousedown', handleOutside);
     document.addEventListener('keydown', handleKey);
     return () => {
+      window.removeEventListener('polaai:focus-search', handleExternalFocus);
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleKey);
     };
@@ -111,6 +178,16 @@ export function TopBar({
     setQuery('');
     setIsOpen(false);
     setMobileSearchOpen(false);
+  };
+
+  const handleApplyGoalChip = (goalText: string) => {
+    setQuery(goalText);
+    setIsOpen(true);
+    if (window.innerWidth >= 640) {
+      searchInputRef.current?.focus();
+    } else {
+      mobileSearchInputRef.current?.focus();
+    }
   };
 
   const handleOpenMobileSearch = () => {
@@ -124,8 +201,30 @@ export function TopBar({
   const isTtsActive = activeUtilityId === 'tts';
   const isCaseActive = activeUtilityId === 'case-converter';
 
+  const renderEmptySuggestions = () => (
+    <div className="p-2.5 space-y-2.5" data-testid="search-goal-suggestions">
+      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        {ui.topBar.suggestedGoalsLabel}
+      </p>
+      <div className="flex flex-wrap gap-1.5">
+        {GOAL_SUGGESTIONS[lang].map((goal) => (
+          <button
+            key={goal}
+            type="button"
+            onClick={() => handleApplyGoalChip(goal)}
+            className="rounded-xl border border-purple-200/80 bg-[#F6F4FF] px-3 py-1.5 text-xs font-bold text-[#523596] transition-colors hover:border-[#7C3AED] hover:bg-purple-100/80 dark:border-purple-800/60 dark:bg-[#17122B] dark:text-purple-200 dark:hover:bg-[#231B40]"
+          >
+            {goal}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
   const renderResultsList = () =>
-    results.length === 0 ? (
+    query.trim().length === 0 ? (
+      renderEmptySuggestions()
+    ) : results.length === 0 ? (
       <div className="px-4 py-6 text-center">
         <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
           {ui.topBar.noResults(query)}
@@ -135,85 +234,92 @@ export function TopBar({
         </p>
       </div>
     ) : (
-      <div className="space-y-1">
-        <div className="px-2.5 py-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500 tabular-nums">
+      <div className="space-y-3" data-testid="search-grouped-results">
+        <div className="px-2.5 pt-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500 tabular-nums">
           {ui.topBar.resultsFound(results.length)}
         </div>
-        {results.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="option"
-            aria-selected={false}
-            onClick={() => handleChoose(item)}
-            className="flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2.5 text-left transition-colors hover:bg-[#F6F4FF] dark:hover:bg-purple-950/60"
-          >
-            <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F6F4FF] text-[#7C3AED] dark:bg-purple-950/80 dark:text-purple-300">
-              {item.type === 'utility' ? (
-                <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : item.type === 'shortcut' ? (
-                <Command className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : item.type === 'tutorial' ? (
-                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : item.type === 'repository' ? (
-                <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : item.type === 'skill' ? (
-                <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : item.type === 'smart-prompt' ? (
-                <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
+        {groupedResults.map((group) => (
+          <div key={group.id} className="space-y-1">
+            <div className="px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-wider text-[#6D28D9] dark:text-purple-300 bg-[#F8F6FF] dark:bg-[#17122B] rounded-lg">
+              {group.label} ({group.items.length})
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <span className="truncate text-[13px] font-bold text-slate-900 dark:text-white">
-                  {item.title}
-                </span>
-                {item.type === 'shortcut' && (
-                  <span className="shrink-0 rounded-full bg-[#523596] px-1.5 py-0.5 text-[10px] font-bold text-white dark:bg-[#7C3AED]">
-                    {ui.topBar.shortcutBadge}
-                  </span>
-                )}
-                {item.type === 'tutorial' && (
-                  <span className="shrink-0 rounded-full bg-[#7C3AED]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#5B21B6] dark:bg-purple-500/25 dark:text-purple-200">
-                    Tutorial
-                  </span>
-                )}
-                {item.type === 'repository' && (
-                  <span className="shrink-0 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200">
-                    GitHub
-                  </span>
-                )}
-                {item.type === 'skill' && (
-                  <span className="shrink-0 rounded-full bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-800 dark:bg-sky-500/20 dark:text-sky-200">
-                    Skill
-                  </span>
-                )}
-                {item.type === 'smart-prompt' && (
-                  <span className="shrink-0 rounded-full bg-[#523596] px-1.5 py-0.5 text-[10px] font-bold text-white dark:bg-[#7C3AED]">
-                    6 Bagian
-                  </span>
-                )}
-                {item.comingSoon && (
-                  <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300">
-                    {ui.nav.comingSoon}
-                  </span>
-                )}
-              </div>
-              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                <span>{item.categoryTitle}</span>
-                {item.matchedTools && item.matchedTools.length > 0 && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span className="truncate">
-                      {item.matchedTools.slice(0, 2).join(' → ')}
+            {group.items.slice(0, 8).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="option"
+                aria-selected={false}
+                onClick={() => handleChoose(item)}
+                className="flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2.5 text-left transition-colors hover:bg-[#F6F4FF] dark:hover:bg-purple-950/60"
+              >
+                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F6F4FF] text-[#7C3AED] dark:bg-purple-950/80 dark:text-purple-300">
+                  {item.type === 'utility' ? (
+                    <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : item.type === 'shortcut' ? (
+                    <Command className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : item.type === 'tutorial' ? (
+                    <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : item.type === 'repository' ? (
+                    <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : item.type === 'skill' ? (
+                    <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : item.type === 'smart-prompt' ? (
+                    <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="truncate text-[13px] font-bold text-slate-900 dark:text-white">
+                      {item.title}
                     </span>
-                  </>
-                )}
-              </div>
-            </div>
-          </button>
+                    {item.type === 'shortcut' && (
+                      <span className="shrink-0 rounded-full bg-[#523596] px-1.5 py-0.5 text-[10px] font-bold text-white dark:bg-[#7C3AED]">
+                        {ui.topBar.shortcutBadge}
+                      </span>
+                    )}
+                    {item.type === 'tutorial' && (
+                      <span className="shrink-0 rounded-full bg-[#7C3AED]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#5B21B6] dark:bg-purple-500/25 dark:text-purple-200">
+                        Tutorial
+                      </span>
+                    )}
+                    {item.type === 'repository' && (
+                      <span className="shrink-0 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200">
+                        GitHub
+                      </span>
+                    )}
+                    {item.type === 'skill' && (
+                      <span className="shrink-0 rounded-full bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-800 dark:bg-sky-500/20 dark:text-sky-200">
+                        Skill
+                      </span>
+                    )}
+                    {item.type === 'smart-prompt' && (
+                      <span className="shrink-0 rounded-full bg-[#523596] px-1.5 py-0.5 text-[10px] font-bold text-white dark:bg-[#7C3AED]">
+                        {ui.nav.smartPromptBadge}
+                      </span>
+                    )}
+                    {item.comingSoon && (
+                      <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300">
+                        {ui.nav.comingSoon}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    <span>{item.categoryTitle}</span>
+                    {item.matchedTools && item.matchedTools.length > 0 && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="truncate">
+                          {item.matchedTools.slice(0, 2).join(' → ')}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
         ))}
       </div>
     );
@@ -282,7 +388,7 @@ export function TopBar({
             {ui.topBar.closeSearch}
           </button>
 
-          {isOpen && query.trim().length > 0 && (
+          {isOpen && (
             <div
               role="listbox"
               aria-label="Global search results"
@@ -368,11 +474,11 @@ export function TopBar({
             </button>
           )}
 
-          {!mobileSearchOpen && isOpen && query.trim().length > 0 && (
+          {!mobileSearchOpen && isOpen && (
             <div
               role="listbox"
               aria-label="Global search results"
-              className="animate-modal-bounce origin-top-left absolute left-0 top-full z-40 mt-2 max-h-80 w-full min-w-[300px] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-purple-100 bg-[#FFFFFF] p-2 shadow-[0_18px_40px_-12px_rgba(82,53,150,0.24)] dark:border-purple-900/50 dark:bg-[#1E1933] dark:shadow-2xl"
+              className="animate-modal-bounce origin-top-left absolute left-0 top-full z-40 mt-2 max-h-96 w-full min-w-[320px] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-purple-100 bg-[#FFFFFF] p-2 shadow-[0_18px_40px_-12px_rgba(82,53,150,0.24)] dark:border-purple-900/50 dark:bg-[#1E1933] dark:shadow-2xl"
             >
               {renderResultsList()}
             </div>

@@ -3,11 +3,13 @@ import {
   AlertTriangle,
   ArrowRight,
   Check,
+  CircleHelp,
   Clock,
   Compass,
   Layers,
   Link2,
   ListChecks,
+  MessageSquareHeart,
   Signal,
   TerminalSquare,
 } from 'lucide-react';
@@ -64,6 +66,9 @@ import { TtsUtility } from './components/TtsUtility';
 import { CaseConverterUtility } from './components/CaseConverterUtility';
 import { DigitalProductsPage } from './components/DigitalProductsPage';
 import { DonationPage } from './components/DonationPage';
+import { FaqPage } from './components/FaqPage';
+import { FeedbackPage } from './components/FeedbackPage';
+import type { FaqLinkTarget } from './data/faqData';
 import { Toast } from './components/Toast';
 import { useLanguage } from './i18n/LanguageContext';
 import { UI_STRINGS } from './i18n/uiTranslations';
@@ -300,7 +305,9 @@ export default function App() {
         parsed.view === 'pustaka' ||
         parsed.view === 'utility' ||
         parsed.view === 'digital-products' ||
-        parsed.view === 'donation'
+        parsed.view === 'donation' ||
+        parsed.view === 'faq' ||
+        parsed.view === 'feedback'
       ) {
         setBreadcrumbProfession(null);
       }
@@ -395,6 +402,33 @@ export default function App() {
       window.location.hash = targetHash;
     }
   }, [route]);
+
+  // Keep document.title synchronized with active route & language
+  useEffect(() => {
+    let pageTitle = 'PolaAI — AI Workflow Playbook';
+    if (route.view === 'faq') {
+      pageTitle = `PolaAI — ${ui.faq.title}`;
+    } else if (route.view === 'feedback') {
+      pageTitle = `PolaAI — ${ui.nav.feedback}`;
+    } else if (route.view === 'smart-prompt') {
+      pageTitle = `PolaAI — ${ui.nav.smartPrompt}`;
+    } else if (route.view === 'pustaka') {
+      pageTitle = `PolaAI — ${ui.nav.pustakaPraktis}`;
+    } else if (route.view === 'cheat-point') {
+      pageTitle = `PolaAI — ${ui.nav.cheatPoint}`;
+    } else if (route.view === 'digital-products') {
+      pageTitle = `PolaAI — ${ui.nav.digitalProducts}`;
+    } else if (route.view === 'donation') {
+      pageTitle = `PolaAI — ${ui.nav.supportPolaAi}`;
+    } else if (route.view === 'utility' && activeUtility) {
+      pageTitle = `PolaAI — ${activeUtility.title}`;
+    } else if (route.view === 'guide' && activeGuide) {
+      pageTitle = `PolaAI — ${translateGuideSummary(activeGuide, lang).title}`;
+    } else if (route.view === 'subcategory' && activeSubCategory) {
+      pageTitle = `PolaAI — ${translateSubCategory(activeSubCategory, lang).title}`;
+    }
+    document.title = pageTitle;
+  }, [route, lang, ui, activeUtility, activeGuide, activeSubCategory]);
 
   // Navigation handlers
   const handleGoHome = useCallback((resetProfession = true) => {
@@ -582,6 +616,69 @@ export default function App() {
     setCopiedRecently(false);
     setLinkCopied(false);
   }, []);
+
+  const handleOpenFaq = useCallback(() => {
+    setBreadcrumbProfession(null);
+    setRoute({ view: 'faq' });
+    setSamplePromptOverride(null);
+    setMobileMenuOpen(false);
+    setCopiedRecently(false);
+    setLinkCopied(false);
+  }, []);
+
+  const handleOpenFeedback = useCallback(() => {
+    setBreadcrumbProfession(null);
+    setRoute({ view: 'feedback' });
+    setSamplePromptOverride(null);
+    setMobileMenuOpen(false);
+    setCopiedRecently(false);
+    setLinkCopied(false);
+  }, []);
+
+  const handleFaqTargetNavigate = useCallback(
+    (target: FaqLinkTarget) => {
+      switch (target) {
+        case 'home':
+          handleGoHome(true);
+          return;
+        case 'smart-prompt':
+          handleOpenSmartPrompt();
+          return;
+        case 'pustaka':
+          handleOpenPustaka('tutorial');
+          return;
+        case 'cheat-point':
+          handleOpenCheatPoint();
+          return;
+        case 'feedback':
+          handleOpenFeedback();
+          return;
+        case 'guide-vibe-coding':
+          handleOpenGuide(
+            'vibe-coding-fullstack',
+            'arsitektur-multi-role-vibe-coding',
+            undefined,
+            false
+          );
+          return;
+        case 'tts':
+          handleOpenUtility('tts');
+          return;
+        case 'case-converter':
+          handleOpenUtility('case-converter');
+          return;
+      }
+    },
+    [
+      handleGoHome,
+      handleOpenSmartPrompt,
+      handleOpenPustaka,
+      handleOpenCheatPoint,
+      handleOpenFeedback,
+      handleOpenGuide,
+      handleOpenUtility,
+    ]
+  );
 
   // Selecting a sample updates ONLY the visual sample preview/hash;
   // it NEVER silently changes kickoff template or fills prompt inputs.
@@ -800,6 +897,22 @@ export default function App() {
       return segments;
     }
 
+    if (route.view === 'faq') {
+      segments.push({
+        id: 'faq',
+        label: ui.nav.faq,
+      });
+      return segments;
+    }
+
+    if (route.view === 'feedback') {
+      segments.push({
+        id: 'feedback',
+        label: ui.nav.feedback,
+      });
+      return segments;
+    }
+
     if (route.view === 'utility' && activeUtility) {
       segments.push({
         id: `utility-${activeUtility.id}`,
@@ -869,6 +982,8 @@ export default function App() {
     ui.nav.pustakaPraktis,
     ui.nav.digitalProducts,
     ui.nav.supportPolaAi,
+    ui.nav.faq,
+    ui.nav.feedback,
     activeUtility,
     breadcrumbProfession,
     activeSubCategory,
@@ -1020,6 +1135,8 @@ export default function App() {
         isSmartPromptActive={route.view === 'smart-prompt'}
         isPustakaActive={route.view === 'pustaka'}
         isDigitalProductsActive={route.view === 'digital-products'}
+        isFaqActive={route.view === 'faq'}
+        isFeedbackActive={route.view === 'feedback'}
         isDonationActive={route.view === 'donation'}
         activeSubCategoryId={sidebarActiveSubCategoryId}
         activePillarId={sidebarActivePillarId}
@@ -1033,6 +1150,8 @@ export default function App() {
         }
         onSelectUtility={handleOpenUtility}
         onSelectDigitalProducts={handleOpenDigitalProducts}
+        onSelectFaq={handleOpenFaq}
+        onSelectFeedback={handleOpenFeedback}
         onSelectDonation={handleOpenDonation}
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
@@ -1069,6 +1188,8 @@ export default function App() {
                 onOpenSmartPrompt={() => handleOpenSmartPrompt()}
                 onOpenPustaka={() => handleOpenPustaka('tutorial')}
                 onOpenDigitalProducts={handleOpenDigitalProducts}
+                onOpenFaq={handleOpenFaq}
+                onOpenFeedback={handleOpenFeedback}
                 onOpenUtility={handleOpenUtility}
               />
               <HomeRightInspector
@@ -1133,6 +1254,16 @@ export default function App() {
             <DonationPage
               breadcrumbSegments={breadcrumbSegments}
               onNotify={(msg) => showToast(msg)}
+            />
+          ) : route.view === 'faq' ? (
+            <FaqPage
+              breadcrumbSegments={breadcrumbSegments}
+              onNavigateTarget={handleFaqTargetNavigate}
+            />
+          ) : route.view === 'feedback' ? (
+            <FeedbackPage
+              breadcrumbSegments={breadcrumbSegments}
+              onOpenFaq={handleOpenFaq}
             />
           ) : route.view === 'category' ? (
             <>
@@ -1575,6 +1706,38 @@ export default function App() {
                         />
                       </div>
                     )}
+
+                    {/* Subtle Contextual Help Footer on Guide Detail */}
+                    <section
+                      aria-label={ui.faq.guideFooterPrompt}
+                      data-testid="guide-help-strip"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-purple-100/90 bg-[#FAF8FF] px-4 py-3.5 sm:px-5 dark:border-purple-900/45 dark:bg-[#151127]"
+                    >
+                      <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        {ui.faq.guideFooterPrompt}
+                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleOpenFaq}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-purple-200 bg-white px-3 py-1.5 text-xs font-bold text-[#523596] transition-colors hover:border-[#7C3AED] hover:bg-[#F4F0FF] cursor-pointer dark:border-purple-700/60 dark:bg-[#1E173B] dark:text-purple-200"
+                        >
+                          <CircleHelp className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{ui.faq.homeStripFaqLink}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleOpenFeedback}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-purple-200 bg-white px-3 py-1.5 text-xs font-bold text-[#523596] transition-colors hover:border-[#7C3AED] hover:bg-[#F4F0FF] cursor-pointer dark:border-purple-700/60 dark:bg-[#1E173B] dark:text-purple-200"
+                        >
+                          <MessageSquareHeart
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
+                          <span>{ui.faq.homeStripFeedbackLink}</span>
+                        </button>
+                      </div>
+                    </section>
                   </div>
                 </main>
 

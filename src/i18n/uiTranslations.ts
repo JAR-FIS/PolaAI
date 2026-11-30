@@ -19,6 +19,8 @@ export interface UiStrings {
     resourcesAndSupport: string;
     digitalProducts: string;
     freeBadge: string;
+    faq: string;
+    feedback: string;
     supportPolaAi: string;
     comingSoon: string;
     expandSidebar: string;
@@ -434,6 +436,66 @@ export interface UiStrings {
     practiceStepsLabel: (count: number) => string;
     finalChecklistLabel: (count: number) => string;
   };
+  faq: {
+    badge: string;
+    title: string;
+    subtitle: string;
+    searchPlaceholder: string;
+    clearSearch: string;
+    resultsCount: (shown: number, total: number) => string;
+    expandAll: string;
+    collapseAll: string;
+    diagramBadge: string;
+    diagramTitle: string;
+    diagramSubtitle: string;
+    diagramActorUser: string;
+    diagramActorPlanner: string;
+    diagramActorExecutor: string;
+    diagramLoopLabel: string;
+    tipLabel: string;
+    emptyTitle: (q: string) => string;
+    emptyDesc: string;
+    resetSearchBtn: string;
+    ctaTitle: string;
+    ctaDesc: string;
+    ctaButton: string;
+    homeStripText: string;
+    homeStripFaqLink: string;
+    homeStripFeedbackLink: string;
+    guideFooterPrompt: string;
+  };
+  feedback: {
+    badge: string;
+    title: string;
+    subtitle: string;
+    typeLabel: string;
+    requiredTag: string;
+    optionalTag: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    emailLabel: string;
+    emailPlaceholder: string;
+    emailHelper: string;
+    messageLabel: string;
+    messagePlaceholder: string;
+    charCounter: (current: number, max: number) => string;
+    consentText: string;
+    privacyNotice: string;
+    submitBtn: string;
+    submittingBtn: string;
+    successTitle: string;
+    successBody: string;
+    sendAnotherBtn: string;
+    pendingTitle: string;
+    pendingBody: string;
+    errorTitle: string;
+    errorBody: string;
+    retryBtn: string;
+    openEmailAppBtn: string;
+    emailAppHint: string;
+    faqHelperText: string;
+    faqHelperLink: string;
+  };
 }
 
 export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
@@ -453,9 +515,11 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       pustakaBadge: '6 Tutorial · 19 Repo',
       utilitiesGroup: 'Utilitas',
       playbookCategories: 'Jelajahi Panduan (5 Pilar)',
-      resourcesAndSupport: 'Sumber & Dukungan',
+      resourcesAndSupport: 'Bantuan & Dukungan',
       digitalProducts: 'Produk Digital',
       freeBadge: 'Gratis',
+      faq: 'FAQ',
+      feedback: 'Kritik & Saran',
       supportPolaAi: 'Donasi',
       comingSoon: 'Segera Hadir',
       expandSidebar: 'Perluas sidebar',
@@ -463,7 +527,7 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       closeNav: 'Tutup menu navigasi',
       openNav: 'Buka menu navigasi',
       languageLabel: 'Bahasa Tampilan',
-      footerVersion: 'PolaAI v1.5 · 100% Statis',
+      footerVersion: 'PolaAI v1.5.1 · 100% Statis',
     },
     topBar: {
       searchPlaceholder: 'Cari tujuan (mis. membuat poster promosi, edit foto, /WORMSVIEW)...',
@@ -945,6 +1009,80 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       practiceStepsLabel: (count) => `Tahap Praktik (${count} langkah)`,
       finalChecklistLabel: (count) => `Checklist Pemeriksaan Akhir (${count} item)`,
     },
+    faq: {
+      badge: 'Pusat Bantuan Pemula · 18 Pertanyaan Utama',
+      title: 'Pertanyaan yang Sering Diajukan',
+      subtitle:
+        'Baru mengenal PolaAI atau masih bingung menggunakan AI? Temukan penjelasan sederhana dan panduan praktisnya di sini.',
+      searchPlaceholder: 'Cari pertanyaan (mis. Prompt Builder, Agent A, privasi, gratis)...',
+      clearSearch: 'Hapus pencarian FAQ',
+      resultsCount: (shown, total) => `Menampilkan ${shown} dari ${total} pertanyaan`,
+      expandAll: 'Buka Semua',
+      collapseAll: 'Tutup Semua',
+      diagramBadge: 'Alur Visual Pekerjaan Kompleks',
+      diagramTitle: 'Cara Kerja AI Perencana & AI Pelaksana dengan Persetujuan Anda',
+      diagramSubtitle:
+        'Untuk pekerjaan besar (seperti membuat aplikasi, otomasi, atau video panjang), pisahkan tahap perencanaan dan eksekusi agar Anda tetap memegang kendali penuh.',
+      diagramActorUser: 'Anda (Pengguna)',
+      diagramActorPlanner: 'AI Perencana (Agent A)',
+      diagramActorExecutor: 'AI Pelaksana (Agent B)',
+      diagramLoopLabel:
+        'Jika rencana belum disetujui di Langkah 3, kembali ke Langkah 2 (AI Perencana) untuk revisi sebelum eksekusi dimulai.',
+      tipLabel: 'Tips Praktis',
+      emptyTitle: (q) => `Belum ada pertanyaan yang cocok dengan "${q}"`,
+      emptyDesc:
+        'Coba kata kunci lain yang lebih singkat, atau kirimkan pertanyaan Anda langsung lewat halaman Kritik & Saran.',
+      resetSearchBtn: 'Tampilkan Semua FAQ',
+      ctaTitle: 'Masih ada pertanyaan atau saran untuk PolaAI?',
+      ctaDesc:
+        'Kirim kritik, saran panduan baru, laporan masalah, atau pertanyaan lanjutan langsung kepada pengelola PolaAI tanpa perlu login.',
+      ctaButton: 'Buka Halaman Kritik & Saran',
+      homeStripText: 'Masih bingung cara kerja PolaAI atau punya masukan?',
+      homeStripFaqLink: 'Baca FAQ',
+      homeStripFeedbackLink: 'Kirim Kritik & Saran',
+      guideFooterPrompt: 'Ada istilah yang belum jelas atau menemukan kendala di panduan ini?',
+    },
+    feedback: {
+      badge: 'Masukan Pengguna · Tanpa Login',
+      title: 'Bantu PolaAI Jadi Lebih Baik',
+      subtitle:
+        'Punya ide, menemukan kendala, atau ingin memberikan masukan? Ceritakan kepada kami agar PolaAI semakin mudah digunakan dan bermanfaat.',
+      typeLabel: 'Jenis Masukan',
+      requiredTag: 'Wajib',
+      optionalTag: 'Opsional',
+      nameLabel: 'Nama',
+      namePlaceholder: 'Nama panggilan atau nama Anda (boleh dikosongkan)',
+      emailLabel: 'Email',
+      emailPlaceholder: 'nama@email.com (hanya jika ingin mendapat balasan)',
+      emailHelper: 'Opsional — diisi hanya jika Anda ingin pengelola PolaAI membalas masukan Anda.',
+      messageLabel: 'Pesan',
+      messagePlaceholder:
+        'Tuliskan kritik, saran, laporan masalah, atau pertanyaan Anda dengan jelas (minimal 10 karakter)...',
+      charCounter: (current, max) =>
+        `${current.toLocaleString('id-ID')} / ${max.toLocaleString('id-ID')} karakter`,
+      consentText:
+        'Saya memahami bahwa masukan ini akan dikirim melalui layanan pihak ketiga kepada pengelola PolaAI.',
+      privacyNotice:
+        'Masukan Anda akan diproses melalui layanan pengiriman formulir pihak ketiga dan diteruskan kepada pengelola PolaAI. Jangan memasukkan password atau informasi rahasia.',
+      submitBtn: 'Kirim Masukan',
+      submittingBtn: 'Mengirim masukan...',
+      successTitle: 'Masukan Diterima Layanan Pengiriman',
+      successBody:
+        'Terima kasih! Masukan Anda telah diterima oleh layanan pengiriman. Kami menghargai waktu dan perhatian Anda.',
+      sendAnotherBtn: 'Kirim Masukan Lain',
+      pendingTitle: 'Aktivasi Email Penerima Masih Menunggu Konfirmasi Pengelola',
+      pendingBody:
+        'Layanan pengiriman melaporkan alamat email penerima masih menunggu aktivasi dari pengelola PolaAI, sehingga masukan belum dapat dinyatakan terkirim ke kotak masuk. Anda tetap dapat mengirimkannya langsung lewat aplikasi email Anda di bawah ini.',
+      errorTitle: 'Masukan Belum Berhasil Dikirim',
+      errorBody:
+        'Maaf, masukan belum berhasil dikirim. Silakan coba lagi atau gunakan aplikasi email Anda.',
+      retryBtn: 'Coba Kirim Lagi',
+      openEmailAppBtn: 'Buka Aplikasi Email',
+      emailAppHint:
+        'Tombol ini hanya membuka draf pesan di aplikasi email perangkat Anda — pastikan Anda menekan tombol Kirim (Send) di aplikasi email tersebut.',
+      faqHelperText: 'Mencari jawaban cepat tentang cara kerja PolaAI?',
+      faqHelperLink: 'Lihat Halaman FAQ',
+    },
   },
   en: {
     brandSubtitle: 'AI Workflow Playbook',
@@ -962,9 +1100,11 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       pustakaBadge: '6 Guides · 19 Repos',
       utilitiesGroup: 'Utilities',
       playbookCategories: 'Browse Guides (5 Pillars)',
-      resourcesAndSupport: 'Resources & Support',
+      resourcesAndSupport: 'Help & Support',
       digitalProducts: 'Digital Products',
       freeBadge: 'Free',
+      faq: 'FAQ',
+      feedback: 'Feedback',
       supportPolaAi: 'Donate',
       comingSoon: 'Coming Soon',
       expandSidebar: 'Expand sidebar',
@@ -972,7 +1112,7 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       closeNav: 'Close navigation menu',
       openNav: 'Open navigation menu',
       languageLabel: 'Display Language',
-      footerVersion: 'PolaAI v1.5 · 100% Static',
+      footerVersion: 'PolaAI v1.5.1 · 100% Static',
     },
     topBar: {
       searchPlaceholder: 'Search goals (e.g. promo poster, edit photo, /WORMSVIEW)...',
@@ -1450,6 +1590,80 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       hideTechDetails: 'Hide Technical Details',
       practiceStepsLabel: (count) => `Practice Stages (${count} steps)`,
       finalChecklistLabel: (count) => `Final Verification Checklist (${count} items)`,
+    },
+    faq: {
+      badge: 'Beginner Help Center · 18 Key Questions',
+      title: 'Frequently Asked Questions',
+      subtitle:
+        'New to PolaAI or still unsure how to work with AI? Find plain-language answers and practical guidance here.',
+      searchPlaceholder: 'Search questions (e.g. Prompt Builder, Agent A, privacy, free)...',
+      clearSearch: 'Clear FAQ search',
+      resultsCount: (shown, total) => `Showing ${shown} of ${total} questions`,
+      expandAll: 'Expand All',
+      collapseAll: 'Collapse All',
+      diagramBadge: 'Complex Workflow Visual',
+      diagramTitle: 'How Planner AI & Executor AI Work With Your Approval',
+      diagramSubtitle:
+        'For complex work (such as building apps, automations, or multi-scene videos), separate planning from execution so you always stay in control.',
+      diagramActorUser: 'You (User)',
+      diagramActorPlanner: 'Planner AI (Agent A)',
+      diagramActorExecutor: 'Executor AI (Agent B)',
+      diagramLoopLabel:
+        'If the plan is not approved at Step 3, loop back to Step 2 (Planner AI) to refine the plan before execution begins.',
+      tipLabel: 'Practical Tip',
+      emptyTitle: (q) => `No questions matched "${q}"`,
+      emptyDesc:
+        'Try a shorter keyword, or send your question directly through the Feedback & Suggestions page.',
+      resetSearchBtn: 'Show All FAQs',
+      ctaTitle: 'Still have a question or suggestion for PolaAI?',
+      ctaDesc:
+        'Share a critique, suggest a new guide, report a bug, or ask a follow-up question directly—no login required.',
+      ctaButton: 'Open Feedback & Suggestions',
+      homeStripText: 'Still unsure how PolaAI works or have feedback?',
+      homeStripFaqLink: 'Read FAQ',
+      homeStripFeedbackLink: 'Send Feedback',
+      guideFooterPrompt: 'Unsure about an AI term or spotted an issue in this guide?',
+    },
+    feedback: {
+      badge: 'User Feedback · No Login Required',
+      title: 'Help Make PolaAI Better',
+      subtitle:
+        'Have an idea, spotted an issue, or want to share feedback? Tell us so we can make PolaAI clearer and more useful.',
+      typeLabel: 'Feedback Type',
+      requiredTag: 'Required',
+      optionalTag: 'Optional',
+      nameLabel: 'Name',
+      namePlaceholder: 'Your name or nickname (optional)',
+      emailLabel: 'Email',
+      emailPlaceholder: 'you@example.com (only if you want a reply)',
+      emailHelper: 'Optional — provide only if you would like the PolaAI maintainer to reply.',
+      messageLabel: 'Message',
+      messagePlaceholder:
+        'Describe your critique, suggestion, bug report, or question clearly (minimum 10 characters)...',
+      charCounter: (current, max) =>
+        `${current.toLocaleString('en-US')} / ${max.toLocaleString('en-US')} characters`,
+      consentText:
+        'I understand that this feedback will be sent through a third-party form delivery service to the PolaAI maintainer.',
+      privacyNotice:
+        'Your feedback will be processed by a third-party form delivery service and forwarded to the PolaAI maintainer. Do not enter passwords or confidential information.',
+      submitBtn: 'Send Feedback',
+      submittingBtn: 'Sending feedback...',
+      successTitle: 'Feedback Accepted by Delivery Service',
+      successBody:
+        'Thank you! Your feedback has been accepted by the delivery service. We appreciate your time and input.',
+      sendAnotherBtn: 'Send Another Message',
+      pendingTitle: 'Recipient Email Activation Still Pending',
+      pendingBody:
+        'The form delivery service reported that the recipient email still awaits owner activation, so inbox delivery cannot be confirmed yet. You can still send your message directly using your email app below.',
+      errorTitle: 'Could Not Send Feedback',
+      errorBody:
+        'Sorry, your feedback could not be sent right now. Please try again or use your email app.',
+      retryBtn: 'Try Sending Again',
+      openEmailAppBtn: 'Open Email App',
+      emailAppHint:
+        'This button only opens a pre-filled draft in your email app — be sure to click Send inside your email app to deliver it.',
+      faqHelperText: 'Looking for a quick answer about how PolaAI works?',
+      faqHelperLink: 'Browse the FAQ',
     },
   },
 };

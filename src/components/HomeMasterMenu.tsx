@@ -15,6 +15,7 @@ import {
   HelpCircle,
   Info,
   Megaphone,
+  MessageSquareHeart,
   Presentation,
   Search,
   SlidersHorizontal,
@@ -111,6 +112,8 @@ interface HomeMasterMenuCenterProps {
   onOpenSmartPrompt: () => void;
   onOpenPustaka: () => void;
   onOpenDigitalProducts: () => void;
+  onOpenFaq: () => void;
+  onOpenFeedback: () => void;
 }
 
 interface HomeInspectorProps {
@@ -167,6 +170,8 @@ export function HomeMasterMenuCenter({
   onOpenSmartPrompt,
   onOpenPustaka,
   onOpenDigitalProducts,
+  onOpenFaq,
+  onOpenFeedback,
 }: HomeMasterMenuCenterProps) {
   const { lang } = useLanguage();
   const ui = UI_STRINGS[lang];
@@ -658,6 +663,39 @@ export function HomeMasterMenuCenter({
                   />
                 </span>
               </div>
+            </button>
+          </div>
+        </section>
+
+        {/* Subtle Contextual Help Strip (FAQ & Kritik & Saran) */}
+        <section
+          aria-label={ui.faq.homeStripText}
+          data-testid="home-help-strip"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-purple-100/90 bg-[#FAF8FF] px-4 py-3.5 sm:px-5 dark:border-purple-900/45 dark:bg-[#151127]"
+        >
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 sm:text-[13px] dark:text-slate-300">
+            <HelpCircle
+              className="h-4 w-4 shrink-0 text-[#7C3AED] dark:text-purple-300"
+              aria-hidden="true"
+            />
+            <span>{ui.faq.homeStripText}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenFaq}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-purple-200 bg-white px-3 py-1.5 text-xs font-bold text-[#523596] transition-colors hover:border-[#7C3AED] hover:bg-[#F4F0FF] cursor-pointer dark:border-purple-700/60 dark:bg-[#1E173B] dark:text-purple-200"
+            >
+              <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{ui.faq.homeStripFaqLink}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenFeedback}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-purple-200 bg-white px-3 py-1.5 text-xs font-bold text-[#523596] transition-colors hover:border-[#7C3AED] hover:bg-[#F4F0FF] cursor-pointer dark:border-purple-700/60 dark:bg-[#1E173B] dark:text-purple-200"
+            >
+              <MessageSquareHeart className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{ui.faq.homeStripFeedbackLink}</span>
             </button>
           </div>
         </section>

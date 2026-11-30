@@ -4,6 +4,7 @@ import {
   BookOpen,
   CaseSensitive,
   ChevronRight,
+  CircleHelp,
   Code2,
   Command,
   FolderOpen,
@@ -12,6 +13,7 @@ import {
   Home,
   Layers,
   Megaphone,
+  MessageSquareHeart,
   PanelLeftClose,
   PanelLeftOpen,
   Presentation,
@@ -60,6 +62,8 @@ interface SidebarProps {
   isSmartPromptActive: boolean;
   isPustakaActive: boolean;
   isDigitalProductsActive: boolean;
+  isFaqActive: boolean;
+  isFeedbackActive: boolean;
   isDonationActive: boolean;
   activeUtilityId: UtilityId | null;
   activeSubCategoryId: CategoryId | null;
@@ -71,6 +75,8 @@ interface SidebarProps {
   onSelectSubCategory: (subCategoryId: CategoryId) => void;
   onSelectUtility: (utilityId: UtilityId) => void;
   onSelectDigitalProducts: () => void;
+  onSelectFaq: () => void;
+  onSelectFeedback: () => void;
   onSelectDonation: () => void;
   collapsed: boolean;
   onToggleCollapse: () => void;
@@ -84,6 +90,8 @@ export function Sidebar({
   isSmartPromptActive,
   isPustakaActive,
   isDigitalProductsActive,
+  isFaqActive,
+  isFeedbackActive,
   isDonationActive,
   activeUtilityId,
   activeSubCategoryId,
@@ -95,6 +103,8 @@ export function Sidebar({
   onSelectSubCategory,
   onSelectUtility,
   onSelectDigitalProducts,
+  onSelectFaq,
+  onSelectFeedback,
   onSelectDonation,
   collapsed,
   onToggleCollapse,
@@ -188,6 +198,16 @@ export function Sidebar({
 
   const handleDigitalProductsClick = () => {
     onSelectDigitalProducts();
+    onCloseMobile();
+  };
+
+  const handleFaqClick = () => {
+    onSelectFaq();
+    onCloseMobile();
+  };
+
+  const handleFeedbackClick = () => {
+    onSelectFeedback();
     onCloseMobile();
   };
 
@@ -685,6 +705,68 @@ export function Sidebar({
 
           <button
             type="button"
+            data-testid="sidebar-faq-btn"
+            onClick={handleFaqClick}
+            title={isMiniRail ? ui.nav.faq : undefined}
+            aria-label={ui.nav.faq}
+            aria-current={isFaqActive ? 'page' : undefined}
+            data-active={isFaqActive ? 'true' : 'false'}
+            className={`relative flex w-full items-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+              isMiniRail
+                ? 'h-11 justify-center px-0'
+                : 'gap-2.5 px-3 py-2.5 text-left text-[13.5px] font-bold whitespace-nowrap'
+            } ${
+              isFaqActive
+                ? 'bg-white/15 text-white shadow-sm ring-1 ring-white/20'
+                : 'text-purple-100/85 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {isFaqActive && !isMiniRail && (
+              <span
+                aria-hidden="true"
+                className="absolute -left-3.5 top-2 bottom-2 w-[3.5px] rounded-r-full bg-white"
+              />
+            )}
+            <CircleHelp
+              className="h-[17px] w-[17px] shrink-0"
+              aria-hidden="true"
+            />
+            {!isMiniRail && <span>{ui.nav.faq}</span>}
+          </button>
+
+          <button
+            type="button"
+            data-testid="sidebar-feedback-btn"
+            onClick={handleFeedbackClick}
+            title={isMiniRail ? ui.nav.feedback : undefined}
+            aria-label={ui.nav.feedback}
+            aria-current={isFeedbackActive ? 'page' : undefined}
+            data-active={isFeedbackActive ? 'true' : 'false'}
+            className={`relative flex w-full items-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+              isMiniRail
+                ? 'h-11 justify-center px-0'
+                : 'gap-2.5 px-3 py-2.5 text-left text-[13.5px] font-bold whitespace-nowrap'
+            } ${
+              isFeedbackActive
+                ? 'bg-white/15 text-white shadow-sm ring-1 ring-white/20'
+                : 'text-purple-100/85 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {isFeedbackActive && !isMiniRail && (
+              <span
+                aria-hidden="true"
+                className="absolute -left-3.5 top-2 bottom-2 w-[3.5px] rounded-r-full bg-white"
+              />
+            )}
+            <MessageSquareHeart
+              className="h-[17px] w-[17px] shrink-0"
+              aria-hidden="true"
+            />
+            {!isMiniRail && <span>{ui.nav.feedback}</span>}
+          </button>
+
+          <button
+            type="button"
             onClick={handleDonationClick}
             title={isMiniRail ? ui.nav.supportPolaAi : undefined}
             aria-label={ui.nav.supportPolaAi}
@@ -766,7 +848,7 @@ export function Sidebar({
             title={ui.nav.footerVersion}
             className="text-center text-[10px] font-medium text-white/50"
           >
-            v1.5
+            v1.5.1
           </p>
         ) : (
           <div className="space-y-0.5 text-center">

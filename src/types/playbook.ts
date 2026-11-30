@@ -591,7 +591,9 @@ export type AppRoute =
   | { view: 'pustaka'; section?: PustakaSectionId; tutorialId?: string }
   | { view: 'utility'; utilityId: UtilityId }
   | { view: 'digital-products' }
-  | { view: 'donation' };
+  | { view: 'donation' }
+  | { view: 'faq' }
+  | { view: 'feedback' };
 
 export interface GlobalSearchResult {
   type:

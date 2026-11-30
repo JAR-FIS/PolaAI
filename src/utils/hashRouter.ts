@@ -126,6 +126,14 @@ export function parseHashRouteWithMeta(
     return { route: { view: 'donation' } };
   }
 
+  if (segments[0] === 'faq') {
+    return { route: { view: 'faq' } };
+  }
+
+  if (segments[0] === 'kritik-saran' || segments[0] === 'feedback') {
+    return { route: { view: 'feedback' } };
+  }
+
   // Utilities: #/tools/{utilityId}
   if (segments[0] === 'tools') {
     if (segments[1] === 'tts') {
@@ -312,6 +320,10 @@ export function buildHashRoute(
       return '#/produk-digital';
     case 'donation':
       return '#/donasi';
+    case 'faq':
+      return '#/faq';
+    case 'feedback':
+      return '#/kritik-saran';
     case 'utility':
       return `#/tools/${encodeURIComponent(route.utilityId)}`;
     case 'category':

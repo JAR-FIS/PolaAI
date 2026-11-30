@@ -423,5 +423,23 @@ test('hashRouter v1.4 supports #/smart-prompt and #/pustaka sections, tutorial d
   );
 });
 
+test('hashRouter v1.5.1 supports canonical #/faq and #/kritik-saran routes', () => {
+  assert.deepEqual(
+    parseHashRoute('#/faq', PLAYBOOK_CATEGORIES, PILLARS),
+    { view: 'faq' }
+  );
+  assert.deepEqual(
+    parseHashRoute('#/kritik-saran', PLAYBOOK_CATEGORIES, PILLARS),
+    { view: 'feedback' }
+  );
+  assert.deepEqual(
+    parseHashRoute('#/feedback', PLAYBOOK_CATEGORIES, PILLARS),
+    { view: 'feedback' }
+  );
+  assert.equal(buildHashRoute({ view: 'faq' }), '#/faq');
+  assert.equal(buildHashRoute({ view: 'feedback' }), '#/kritik-saran');
+});
+
+
 
 

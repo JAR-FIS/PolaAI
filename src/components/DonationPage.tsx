@@ -66,13 +66,13 @@ export function DonationPage({
   };
 
   return (
-    <main className="column-scroll min-w-0 flex-1 overflow-y-auto bg-[#FFFFFF] px-3.5 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7 dark:bg-[#0C0A15]">
-      <div className="mx-auto max-w-3xl space-y-6">
+    <main className="column-scroll min-w-0 flex-1 overflow-y-auto bg-[#FFFFFF] px-3.5 py-5 sm:px-6 sm:py-6 lg:px-7 lg:py-7 dark:bg-[#0C0A15]">
+      <div className="mx-auto max-w-4xl space-y-6">
         <WorkspaceBreadcrumb segments={breadcrumbSegments} />
 
         <section
           aria-label="Dukung PolaAI"
-          className="rounded-2xl border border-purple-100/80 bg-[#FFFFFF] p-5 shadow-[0_12px_32px_-10px_rgba(82,53,150,0.15)] sm:p-8 dark:border-purple-900/40 dark:bg-[#161229] dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.45)]"
+          className="rounded-2xl border border-purple-100/80 bg-[#FFFFFF] p-5 shadow-[0_12px_32px_-10px_rgba(82,53,150,0.15)] sm:p-7 dark:border-purple-900/40 dark:bg-[#161229] dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.45)]"
         >
           <div className="inline-flex items-center gap-1.5 rounded-full border border-purple-200/80 bg-[#F6F4FF] px-3 py-1 text-xs font-bold text-[#7C3AED] dark:border-purple-800/50 dark:bg-[#1E1933] dark:text-purple-300">
             <Heart className="h-3.5 w-3.5" aria-hidden="true" />
@@ -88,7 +88,7 @@ export function DonationPage({
           </p>
 
           {/* Static Bank Transfer Details Card */}
-          <div className="mt-6 rounded-2xl border border-purple-100 bg-[#F6F4FF] p-5 sm:p-6 dark:border-purple-900/40 dark:bg-[#1E1933]">
+          <div className="mt-6 rounded-2xl border border-purple-100 bg-[#F6F4FF] p-4 sm:p-5 dark:border-purple-900/40 dark:bg-[#1E1933]">
             <div className="flex items-start gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#7C3AED]/15 text-[#7C3AED] dark:bg-purple-500/20 dark:text-purple-300">
                 <Building2 className="h-5 w-5" aria-hidden="true" />
@@ -129,20 +129,20 @@ export function DonationPage({
               </div>
             </dl>
 
-            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
-                <Coffee
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#7C3AED] dark:text-purple-300"
-                  aria-hidden="true"
-                />
-                <p className="leading-relaxed">{DONATION_CONFIG.purpose}</p>
-              </div>
+            <div className="mt-4 flex items-start gap-2 text-[11.5px] text-slate-600 sm:items-center sm:justify-center sm:text-xs dark:text-slate-300">
+              <Coffee
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#7C3AED] sm:mt-0 dark:text-purple-300"
+                aria-hidden="true"
+              />
+              <p className="leading-snug">{DONATION_CONFIG.purpose}</p>
+            </div>
 
+            <div className="mt-4 border-t border-purple-200/70 pt-4 dark:border-purple-800/40">
               <button
                 type="button"
                 onClick={handleCopyAccountNumber}
                 aria-label="Salin nomor rekening BSI 7307380506"
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-xs font-bold text-white shadow-[0_8px_20px_-6px_rgba(124,58,237,0.5)] transition-all hover:bg-[#6D28D9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-3 text-xs font-bold text-white shadow-[0_8px_20px_-6px_rgba(124,58,237,0.5)] transition-all hover:bg-[#6D28D9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 sm:text-sm dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED]"
               >
                 {copied ? (
                   <>

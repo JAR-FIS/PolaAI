@@ -237,3 +237,72 @@ test('buildHashRoute and buildShareableUrl construct canonical shareable URLs', 
     'https://polaai.example.com/#/panduan/vibe-coding-fullstack/vibe-coding-prototipe-cepat'
   );
 });
+
+test('hashRouter resolves all new v1.2 sub-categories, published guides, and preserved legacy Edit Photo routes', () => {
+  assert.deepEqual(
+    parseHashRoute('#/sub/generasi-gambar-ai', PLAYBOOK_CATEGORIES, PILLARS),
+    { view: 'subcategory', subCategoryId: 'generasi-gambar-ai' }
+  );
+  assert.deepEqual(
+    parseHashRoute(
+      '#/panduan/generasi-gambar-ai/foto-produk-dan-komersial',
+      PLAYBOOK_CATEGORIES,
+      PILLARS
+    ),
+    {
+      view: 'guide',
+      subCategoryId: 'generasi-gambar-ai',
+      guideId: 'foto-produk-dan-komersial',
+    }
+  );
+  assert.deepEqual(
+    parseHashRoute(
+      '#/panduan/chatbot-telegram/chatbot-telegram-pengembangan',
+      PLAYBOOK_CATEGORIES,
+      PILLARS
+    ),
+    {
+      view: 'guide',
+      subCategoryId: 'chatbot-telegram',
+      guideId: 'chatbot-telegram-pengembangan',
+    }
+  );
+  assert.deepEqual(
+    parseHashRoute(
+      '#/panduan/upgrade-photo/restorasi-dan-colorize-foto',
+      PLAYBOOK_CATEGORIES,
+      PILLARS
+    ),
+    {
+      view: 'guide',
+      subCategoryId: 'upgrade-photo',
+      guideId: 'restorasi-dan-colorize-foto',
+    }
+  );
+  // Preserved legacy Edit Photo routes
+  assert.deepEqual(
+    parseHashRoute(
+      '#/panduan/edit-photo/retouch-katalog-kopi',
+      PLAYBOOK_CATEGORIES,
+      PILLARS
+    ),
+    {
+      view: 'guide',
+      subCategoryId: 'edit-photo',
+      guideId: 'retouch-katalog-kopi',
+    }
+  );
+  assert.deepEqual(
+    parseHashRoute(
+      '#/panduan/edit-photo/color-grading-potret-editorial',
+      PLAYBOOK_CATEGORIES,
+      PILLARS
+    ),
+    {
+      view: 'guide',
+      subCategoryId: 'edit-photo',
+      guideId: 'color-grading-potret-editorial',
+    }
+  );
+});
+

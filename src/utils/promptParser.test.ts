@@ -273,9 +273,9 @@ test('Prompt Catalog scalability fixture: 1 primary kickoff + 11 supplementary E
   );
 });
 
-test('filterCategoriesByRole returns all 23 categories for Semua Profesi and valid subsets per role', () => {
+test('filterCategoriesByRole returns all 27 categories for Semua Profesi and valid subsets per role', () => {
   const all = filterCategoriesByRole(PLAYBOOK_CATEGORIES, 'Semua Profesi');
-  assert.equal(all.length, 23);
+  assert.equal(all.length, 27);
 
   for (const role of PROFESSIONS) {
     const filtered = filterCategoriesByRole(PLAYBOOK_CATEGORIES, role);
@@ -290,7 +290,7 @@ test('filterCategoriesByRole returns all 23 categories for Semua Profesi and val
   assert.ok(guruCats.some((c) => c.id === 'presentasi-bahan-ajar'));
 });
 
-test('searchWorkspace matches prompts, intents, keywords, outcomes, comingSoon sub-categories, guides, samples, tools, professions, and utilities', () => {
+test('searchWorkspace matches prompts, intents, keywords, outcomes, published v1.2 sub-categories, guides, samples, tools, professions, and utilities', () => {
   // Match by prompt title / keyword
   const agentAMatches = searchWorkspace(
     PLAYBOOK_CATEGORIES,
@@ -306,7 +306,7 @@ test('searchWorkspace matches prompts, intents, keywords, outcomes, comingSoon s
     )
   );
 
-  // Match comingSoon new sub-categories
+  // Match newly published v1.2 guides (previously comingSoon)
   const telegramMatches = searchWorkspace(
     PLAYBOOK_CATEGORIES,
     UTILITIES,
@@ -316,9 +316,8 @@ test('searchWorkspace matches prompts, intents, keywords, outcomes, comingSoon s
   assert.ok(
     telegramMatches.some(
       (item) =>
-        item.type === 'subcategory' &&
         item.subCategoryId === 'chatbot-telegram' &&
-        item.comingSoon === true
+        item.guideId === 'chatbot-telegram-pengembangan'
     )
   );
 
@@ -331,8 +330,38 @@ test('searchWorkspace matches prompts, intents, keywords, outcomes, comingSoon s
   assert.ok(
     legalMatches.some(
       (item) =>
-        item.type === 'subcategory' &&
-        item.subCategoryId === 'dokumen-legal-kebijakan'
+        item.subCategoryId === 'dokumen-legal-kebijakan' &&
+        item.guideId === 'draft-privacy-policy'
+    )
+  );
+
+  // Match new v1.2 sub-category & specific v1.2 prompt names
+  const genImageMatches = searchWorkspace(
+    PLAYBOOK_CATEGORIES,
+    UTILITIES,
+    PILLARS,
+    'Generate Gambar AI'
+  );
+  assert.ok(
+    genImageMatches.some(
+      (item) =>
+        item.subCategoryId === 'generasi-gambar-ai' &&
+        item.guideId === 'foto-produk-dan-komersial'
+    )
+  );
+
+  const rekonsiliasiMatches = searchWorkspace(
+    PLAYBOOK_CATEGORIES,
+    UTILITIES,
+    PILLARS,
+    'Rekonsiliasi Bank'
+  );
+  assert.ok(
+    rekonsiliasiMatches.some(
+      (item) =>
+        item.subCategoryId === 'keuangan-akuntansi' &&
+        item.guideId === 'laporan-laba-rugi-analisis-kas' &&
+        item.promptId === 'mp12-f03'
     )
   );
 

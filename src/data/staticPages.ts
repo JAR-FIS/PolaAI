@@ -36,7 +36,7 @@ export const DONATION_CONFIG: DonationConfig = {
   accountNumber: '7307380506',
   maskedAccountHolder: 'F**** **K*R**',
   purpose:
-    'Dukungan biaya ngopi developer serta pemeliharaan dan pengembangan konten PolaAI agar tetap gratis dan terawat.',
+    'Dukungan biaya ngopi developer & pemeliharaan konten agar PolaAI tetap gratis dan terawat.',
   transparencyNote:
     'Halaman ini hanya menampilkan informasi rekening statis dari Owner PolaAI. Tidak ada gerbang pembayaran, formulir konfirmasi, ataupun pemrosesan transaksi di dalam situs ini.',
 };

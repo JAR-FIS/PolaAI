@@ -11,29 +11,48 @@ import {
   getSubCategoryCautions,
   getSubCategoriesByPillar,
 } from './playbooks';
+import {
+  V12_NEW_GUIDE_SPECS,
+  V12_PROMPTS,
+  V12_SUBCATEGORY_ADDITIONS,
+} from './promptCatalogV12';
 import { DIGITAL_PRODUCTS_CONFIG, DONATION_CONFIG } from './staticPages';
+import type { PromptDefinition } from '../types/playbook';
 import {
   compilePrompt,
+  getPromptVariableDefinitions,
   resolveGuidePromptContext,
 } from '../utils/promptParser';
 
-test('PolaAI v1.1 dataset maintains 5 playbook pillars and 23 sub-categories with valid cautions and prompt catalogs', () => {
+test('PolaAI v1.2 dataset maintains 5 playbook pillars, 27 published sub-categories, and 54 published guides', () => {
   const playbookPillars = PILLARS.filter((p) => p.id !== 'quick-utilities');
   assert.equal(playbookPillars.length, 5);
   assert.equal(PILLARS.length, 6);
-  assert.equal(PLAYBOOK_CATEGORIES.length, 23);
+  assert.equal(PLAYBOOK_CATEGORIES.length, 27);
   assert.equal(UTILITIES.length, 2);
-  // 1 "Semua Profesi" + 20 specific professions -> Lainnya (+10) when 11 shown initially
   assert.equal(PROFESSIONS.length, 21);
 
-  // Verify exact sub-category counts per pillar per PRD v1.1
-  assert.equal(getSubCategoriesByPillar('visual-video-audio').length, 5);
-  assert.equal(getSubCategoriesByPillar('marketing-konten').length, 5);
+  // Exact sub-category counts per pillar (23 v1.1 baseline + 4 v1.2 approved additions)
+  assert.equal(getSubCategoriesByPillar('visual-video-audio').length, 6);
+  assert.equal(getSubCategoriesByPillar('marketing-konten').length, 7);
   assert.equal(getSubCategoriesByPillar('presentasi-deck').length, 3);
   assert.equal(getSubCategoriesByPillar('dev-uiux').length, 7);
-  assert.equal(getSubCategoriesByPillar('work-finance-edu').length, 3);
+  assert.equal(getSubCategoriesByPillar('work-finance-edu').length, 4);
 
-  const expectedNewComingSoon = [
+  // All 4 v1.2 approved taxonomy additions exist and are published
+  for (const added of V12_SUBCATEGORY_ADDITIONS) {
+    const sub = getCategoryById(added.id);
+    assert.ok(sub, `New sub-category ${added.id} must exist`);
+    assert.notEqual(sub.comingSoon, true, `${added.id} must be published`);
+    assert.ok(sub.guides.length >= 2, `${added.id} must contain its v1.2 guides`);
+    assert.ok(
+      getSubCategoryCautions(added.id).length >= 3,
+      `${added.id} must have >= 3 domain cautions`
+    );
+  }
+
+  // All 6 previously comingSoon sub-categories are now published with guides
+  const publishedFromComingSoon = [
     'thumbnail-youtube',
     'video-affiliate',
     'chatbot-telegram',
@@ -42,38 +61,47 @@ test('PolaAI v1.1 dataset maintains 5 playbook pillars and 23 sub-categories wit
     'dokumen-legal-kebijakan',
   ] as const;
 
-  for (const subId of expectedNewComingSoon) {
+  for (const subId of publishedFromComingSoon) {
     const sub = getCategoryById(subId);
     assert.ok(sub, `Sub-category ${subId} must exist`);
-    assert.equal(sub.comingSoon, true, `${subId} should be marked comingSoon`);
-    const cautions = getSubCategoryCautions(subId);
+    assert.notEqual(sub.comingSoon, true, `${subId} should now be published`);
+    assert.ok(sub.guides.length >= 1, `${subId} must have at least 1 guide`);
     assert.ok(
-      cautions.length >= 3,
-      `Coming-soon sub-category ${subId} must still have domain cautions`
+      getSubCategoryCautions(subId).length >= 3,
+      `${subId} must retain >= 3 domain cautions`
     );
   }
 
-  // Every published guide must have exactly 1 kickoff prompt and valid workflow/cautions
+  // Validate all 54 guides & every single prompt across the entire catalog
   let publishedGuides = 0;
   let zeroSampleGuides = 0;
+  const seenGuideIds = new Set<string>();
+  const seenPromptIds = new Set<string>();
 
   for (const category of PLAYBOOK_CATEGORIES) {
+    assert.notEqual(
+      category.comingSoon,
+      true,
+      `Sub-category ${category.id} should be published in v1.2`
+    );
     assert.ok(
       category.roles.length >= 1,
       `Sub-category ${category.id} must map to at least 1 profession role`
     );
-
-    if (category.comingSoon && category.guides.length === 0) {
-      continue;
-    }
-
     assert.ok(
       category.guides.length >= 1,
-      `Active sub-category ${category.id} must have at least 1 guide`
+      `Sub-category ${category.id} must have at least 1 guide`
     );
 
     for (const guide of category.guides) {
       publishedGuides += 1;
+      assert.equal(
+        seenGuideIds.has(guide.id),
+        false,
+        `Duplicate guide ID found: ${guide.id}`
+      );
+      seenGuideIds.add(guide.id);
+
       if (guide.samples.length === 0) {
         zeroSampleGuides += 1;
       }
@@ -89,6 +117,30 @@ test('PolaAI v1.1 dataset maintains 5 playbook pillars and 23 sub-categories wit
         `Guide ${guide.id} must have at least 3 cautions`
       );
 
+      for (const prompt of guide.prompts) {
+        assert.equal(
+          seenPromptIds.has(prompt.id),
+          false,
+          `Duplicate prompt ID found: ${prompt.id}`
+        );
+        seenPromptIds.add(prompt.id);
+
+        const defs = getPromptVariableDefinitions(
+          prompt.template,
+          prompt.variables
+        );
+        assert.ok(
+          defs.length >= 1,
+          `Prompt ${prompt.id} must declare/extract >= 1 variable`
+        );
+        for (const def of defs) {
+          assert.ok(
+            prompt.template.includes(`[${def.name}]`),
+            `Variable [${def.name}] on prompt ${prompt.id} must exist in its template`
+          );
+        }
+      }
+
       const resolved = resolveGuidePromptContext(guide);
       assert.equal(resolved.activePrompt.kind, 'kickoff');
       assert.ok(resolved.toolStack.length >= 2);
@@ -100,11 +152,9 @@ test('PolaAI v1.1 dataset maintains 5 playbook pillars and 23 sub-categories wit
     }
   }
 
-  assert.ok(publishedGuides >= 35);
-  assert.ok(
-    zeroSampleGuides >= 1,
-    'At least one published guide should demonstrate 0-sample support'
-  );
+  assert.equal(publishedGuides, 54);
+  // 19 new v1.2 guides + 1 existing 0-sample Vibe Coding guide = 20 zero-sample guides
+  assert.equal(zeroSampleGuides, 20);
 
   for (const rec of FEATURED_RECOMMENDATIONS) {
     const guide = getGuideById(rec.subCategoryId, rec.guideId);
@@ -115,7 +165,70 @@ test('PolaAI v1.1 dataset maintains 5 playbook pillars and 23 sub-categories wit
   }
 });
 
-test('Vibe Coding is project-agnostic, defines multi-role clearly, and neutral copy contains no kanban/inventaris/gudang defaults', () => {
+test('All 128 v1.2 canonical prompts and 19 new guides are integrated on exact targets with zero fabricated samples', () => {
+  assert.equal(V12_PROMPTS.length, 128);
+
+  const newGuideIds = new Set<string>();
+  for (const group of V12_NEW_GUIDE_SPECS) {
+    for (const spec of group.guides) {
+      newGuideIds.add(`${group.subcategoryId}::${spec.id}`);
+      const guide = getGuideById(group.subcategoryId, spec.id);
+      assert.ok(
+        guide,
+        `New v1.2 guide ${group.subcategoryId}/${spec.id} must exist`
+      );
+      assert.equal(
+        guide.samples.length,
+        0,
+        `New v1.2 guide ${spec.id} must have samples: [] (no fake samples)`
+      );
+      assert.equal(
+        guide.defaultVariables,
+        undefined,
+        `New v1.2 guide ${spec.id} must have empty runtime defaultVariables`
+      );
+      const resolved = resolveGuidePromptContext(guide);
+      assert.deepEqual(resolved.defaultVariables, {});
+    }
+  }
+  assert.equal(newGuideIds.size, 19);
+
+  for (const entry of V12_PROMPTS) {
+    const guide = getGuideById(entry.subcategoryId, entry.targetGuideId);
+    assert.ok(
+      guide,
+      `Target guide ${entry.subcategoryId}/${entry.targetGuideId} for prompt ${entry.id} must exist`
+    );
+    const matched = guide.prompts.find((p) => p.id === entry.id);
+    assert.ok(
+      matched,
+      `Canonical prompt ${entry.id} must be attached to ${entry.subcategoryId}/${entry.targetGuideId}`
+    );
+    assert.equal(matched.kind, entry.kind);
+    assert.equal(matched.template, entry.template);
+  }
+
+  // Upgrade Photo includes new restorasi-dan-colorize-foto while keeping legacy guides
+  const upgradeSub = getCategoryById('upgrade-photo');
+  assert.ok(upgradeSub);
+  assert.ok(
+    upgradeSub.guides.some((g) => g.id === 'restorasi-dan-colorize-foto')
+  );
+  assert.ok(upgradeSub.guides.length >= 2);
+
+  // Edit Photo preserves legacy IDs/samples while hosting 13 prompts on portrait/style guide
+  const editProduct = getGuideById('edit-photo', 'retouch-katalog-kopi');
+  const editPortrait = getGuideById(
+    'edit-photo',
+    'color-grading-potret-editorial'
+  );
+  assert.ok(editProduct && editProduct.samples.length >= 1);
+  assert.ok(editPortrait && editPortrait.samples.length >= 1);
+  assert.equal(editPortrait.prompts.length, 13);
+  assert.equal(editPortrait.prompts[0].kind, 'kickoff');
+});
+
+test('Vibe Coding preserves project-agnostic multi-role pattern and attaches v1.2 coding prompts as supplementary options only', () => {
   const vibeSub = getCategoryById('vibe-coding-fullstack');
   assert.ok(vibeSub);
   assert.equal(vibeSub.title, 'Vibe Coding — Web & Aplikasi');
@@ -126,12 +239,27 @@ test('Vibe Coding is project-agnostic, defines multi-role clearly, and neutral c
   );
   assert.ok(multiRoleGuide);
   assert.equal(multiRoleGuide.workflowMode, 'multi-role');
-  assert.ok(multiRoleGuide.prompts.length >= 3);
+  assert.ok(multiRoleGuide.prompts.length >= 8);
+
+  const expectedV12Supplementary = [
+    'mp12-debugging',
+    'mp12-kontrak-api',
+    'mp12-sql',
+    'mp12-python-csv',
+    'mp12-validasi-password',
+  ];
+  for (const id of expectedV12Supplementary) {
+    const matchedPrompt: PromptDefinition | undefined =
+      multiRoleGuide.prompts.find((p) => p.id === id);
+    if (!matchedPrompt) {
+      assert.fail(`Vibe Coding supplementary ${id} must exist`);
+    }
+    assert.equal(matchedPrompt.kind, 'supplementary');
+  }
 
   const resolved = resolveGuidePromptContext(multiRoleGuide);
   assert.equal(resolved.activePrompt.kind, 'kickoff');
 
-  // Compile with empty user inputs (default neutral state)
   const rawCompiled = compilePrompt(
     resolved.promptTemplate,
     {},
@@ -139,19 +267,16 @@ test('Vibe Coding is project-agnostic, defines multi-role clearly, and neutral c
   );
   const lower = rawCompiled.toLowerCase();
 
-  // Must NEVER leak narrow single-domain defaults like kanban/inventaris/gudang
   assert.equal(lower.includes('kanban'), false);
   assert.equal(lower.includes('inventaris'), false);
   assert.equal(lower.includes('multi-gudang'), false);
   assert.equal(lower.includes('gudang'), false);
 
-  // Must clarify Owner, Agent A, Agent B, and that VS Code is an editor not a standalone agent
   assert.ok(lower.includes('agent a'));
   assert.ok(lower.includes('agent b'));
   assert.ok(lower.includes('approval'));
   assert.ok(lower.includes('vs code adalah editor, bukan agent mandiri'));
 
-  // Second Vibe Coding guide demonstrates single-agent & 0 samples cleanly
   const singleAgentGuide = getGuideById(
     'vibe-coding-fullstack',
     'vibe-coding-prototipe-cepat'

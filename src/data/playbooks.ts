@@ -23,6 +23,13 @@ import type {
   WorkflowPathway,
   WorkflowStep,
 } from '../types/playbook';
+import {
+  V12_NEW_GUIDE_SPECS,
+  V12_PROMPTS,
+  V12_SUBCATEGORY_ADDITIONS,
+  type V12NewGuideSpec,
+  type V12PromptEntry,
+} from './promptCatalogV12';
 
 export type { PlaybookCategory, PlaybookGuide, GuideSample };
 
@@ -55,13 +62,13 @@ export const PILLARS: PillarDefinition[] = [
     id: 'visual-video-audio',
     title: 'Visual, Video & Audio',
     description:
-      'Alur produksi motion graphic, video iklan sinematik, jingle audio, hingga retouch dan peningkatan resolusi foto secara terstruktur.',
+      'Alur produksi motion graphic, video iklan sinematik, jingle audio, edit & upgrade foto, hingga generate gambar AI dan ilustrasi secara terstruktur.',
   },
   {
     id: 'marketing-konten',
     title: 'Marketing & Konten',
     description:
-      'Kerangka kerja kreatif untuk poster produk & promosi, carousel berkonversi, bank konten, thumbnail YouTube, hingga video affiliate.',
+      'Kerangka kerja kreatif untuk poster produk, carousel, bank konten, thumbnail YouTube, video affiliate, strategi bisnis & riset, hingga copywriting komunikasi.',
   },
   {
     id: 'presentasi-deck',
@@ -79,7 +86,7 @@ export const PILLARS: PillarDefinition[] = [
     id: 'work-finance-edu',
     title: 'Work, Finance & Edu',
     description:
-      'Otomatisasi spreadsheet harian, pelaporan keuangan & proyeksi kas bisnis, hingga penyusunan perangkat ajar Kurikulum Merdeka.',
+      'Otomatisasi spreadsheet harian, pelaporan keuangan & proyeksi kas bisnis, perangkat ajar Kurikulum Merdeka, hingga produktivitas & operasional tim.',
   },
   {
     id: 'quick-utilities',
@@ -893,10 +900,10 @@ Hasilkan:
     samples: [
       {
         id: 'retouch-katalog-kopi',
-        title: 'Retouch Katalog Produk Kopi Studio',
-        subtitle: 'Transformasi foto produk biasa menjadi visual katalog komersial',
+        title: 'Retouch Foto Produk Studio & Katalog Komersial',
+        subtitle: 'Transformasi foto produk apa pun menjadi visual katalog komersial yang bersih dan konsisten',
         description:
-          'Ubah pencahayaan datar dan warna pucat menjadi foto produk komersial hangat dengan refleksi kaca alami dan bayangan terarah.',
+          'Alur edit foto produk berbasis tujuan: perbaiki pencahayaan datar, rapikan latar studio, dan jaga akurasi teks kemasan untuk berbagai jenis produk komersial.',
         difficulty: 'Pemula',
         estimatedTime: '15 menit',
         toolStack: ['Gemini', 'Photoshop Generative Fill', 'Lightroom'],
@@ -965,10 +972,10 @@ Berikan panduan teknis lengkap:
       },
       {
         id: 'color-grading-potret-editorial',
-        title: 'Color Grading & Retouch Potret Editorial',
-        subtitle: 'Pencahayaan kulit natural & nuansa hangat majalah gaya hidup',
+        title: 'Edit & Retouch Potret, Latar Belakang & Gaya Visual',
+        subtitle: 'Color grading kulit natural, pasfoto resmi, ganti background, hingga transformasi gaya foto editorial',
         description:
-          'Tingkatkan foto potret kasual di kafe menjadi foto profil personal branding yang autentik, bersih dari distraksi latar, dan berwarna harmonis.',
+          'Panduan serbaguna untuk mengolah foto potret dan transformasi visual sesuai kebutuhan Anda—mulai dari retouch natural, pasfoto, penggantian latar, hingga gaya DSLR, sinematik, dan konsep kreatif.',
         difficulty: 'Pemula',
         estimatedTime: '15 menit',
         toolStack: ['Gemini', 'AI Object Remover', 'Lightroom'],
@@ -1672,7 +1679,6 @@ Pecah materi ini menjadi 10 aset konten siap pakai yang bahasanya disesuaikan ti
       'Digital Marketing',
       'Sosmed Analis',
     ],
-    comingSoon: true,
     samples: [],
   },
   {
@@ -1691,7 +1697,6 @@ Pecah materi ini menjadi 10 aset konten siap pakai yang bahasanya disesuaikan ti
       'Copywriter & Strategist',
       'Sales & Business Dev',
     ],
-    comingSoon: true,
     samples: [],
   },
 
@@ -2986,7 +2991,6 @@ Berikan:
     iconName: 'Bot',
     accentTone: 'iris',
     roles: ['IT Software Dev', 'IT Support', 'Owner UMKM & Bisnis', 'Admin & Operasional'],
-    comingSoon: true,
     samples: [],
   },
   {
@@ -2999,7 +3003,6 @@ Berikan:
     iconName: 'FileSpreadsheet',
     accentTone: 'lavender',
     roles: ['Admin & Operasional', 'IT Support', 'IT Software Dev', 'Finance', 'Owner UMKM & Bisnis'],
-    comingSoon: true,
     samples: [],
   },
   {
@@ -3012,7 +3015,6 @@ Berikan:
     iconName: 'Rocket',
     accentTone: 'amethyst',
     roles: ['IT Software Dev', 'IT Support', 'Mahasiswa', 'UI/UX Designer'],
-    comingSoon: true,
     samples: [],
   },
   {
@@ -3025,7 +3027,6 @@ Berikan:
     iconName: 'ShieldCheck',
     accentTone: 'rose',
     roles: ['Owner UMKM & Bisnis', 'IT Software Dev', 'Admin & Operasional', 'Sales & Business Dev'],
-    comingSoon: true,
     samples: [],
   },
 
@@ -4036,6 +4037,86 @@ const SUBCATEGORY_CAUTIONS: Record<CategoryId, GuideCaution[]> = {
       title: 'Mencantumkan kontak fiktif atau tanggal berlaku yang kedaluwarsa',
       detail:
         'Pastikan nama pengelola, alamat email kontak resmi, prosedur permintaan hapus data, dan tanggal pembaruan terakhir diisi data asli sebelum publikasi.',
+    },
+  ],
+  'generasi-gambar-ai': [
+    {
+      category: 'batasan-ai',
+      title: 'Gambar hasil AI bersifat sintetis — bukan dokumentasi nyata',
+      detail:
+        'Selalu periksa detail anatomi, ejaan teks pada kemasan, serta konsistensi proporsi sebelum dipakai untuk materi komersial, dan jangan mengklaim gambar sintetis sebagai foto asli.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Unggah foto referensi langsung ke AI Image Generator eksternal',
+      detail:
+        'PolaAI menyediakan Master Prompt dan alur kerja; foto wajah, produk, atau referensi gaya harus diunggah langsung ke tool AI eksternal pilihan Anda (seperti Gemini/Imagen, Midjourney, atau Flux).',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Pastikan izin wajah, merek, dan hak cipta referensi',
+      detail:
+        'Hindari meniru logo terdaftar atau memakai foto wajah orang lain tanpa persetujuan tertulis, terutama untuk kebutuhan iklan berbayar atau katalog komersial.',
+    },
+  ],
+  'strategi-bisnis-riset': [
+    {
+      category: 'batasan-ai',
+      title: 'Klaim pasar & harga kompetitor wajib diverifikasi sumber terkini',
+      detail:
+        'Jangan menerima angka ukuran pasar, tren, atau tarif kompetitor tanpa tautan dan tanggal sumber aktif. Bila tool AI Anda tidak memiliki akses browsing, minta AI menandai data yang perlu dicek manual.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Gunakan fitur Web Search / Deep Research di AI eksternal',
+      detail:
+        'Untuk riset tren dan harga terbaru, aktifkan pencarian web pada AI eksternal Anda dan simpan bukti sumbernya sebelum dipakai sebagai dasar keputusan bisnis.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Jangan jadikan asumsi AI sebagai keputusan final tanpa validasi lapangan',
+      detail:
+        'Uji hipotesis persona, penawaran, dan positioning langsung ke pelanggan atau data penjualan aktual sebelum mengucurkan anggaran pemasaran besar.',
+    },
+  ],
+  'copywriting-komunikasi': [
+    {
+      category: 'batasan-ai',
+      title: 'Hindari klaim berlebihan yang melanggar aturan iklan atau regulasi',
+      detail:
+        'Periksa ulang janji hasil instan, klaim kesehatan/keuangan, dan perbandingan kompetitor agar tetap jujur, akurat, dan mematuhi kebijakan platform iklan.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Sesuaikan nada suara dengan identitas brand & kanal pengiriman',
+      detail:
+        'Berikan 1–2 contoh pesan terbaik brand Anda pada AI eksternal agar gaya bahasa email, landing page, maupun balasan CS terasa konsisten dan manusiawi.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Selalu cek ulang tautan, promo, dan data pelanggan sebelum kirim',
+      detail:
+        'Jangan langsung mengirim massal atau membalas komplain sensitif tanpa verifikasi fakta transaksi, syarat promo, dan tautan tujuan.',
+    },
+  ],
+  'produktivitas-operasional': [
+    {
+      category: 'batasan-ai',
+      title: 'SOP, kebijakan HR, dan jadwal AI adalah draf awal',
+      detail:
+        'Setiap alur SOP, matriks KPI, maupun dokumen evaluasi kerja wajib disesuaikan dengan aturan ketenagakerjaan, kapasitas tim nyata, dan persetujuan pimpinan.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Jangan menempel data pribadi sensitif karyawan ke AI publik',
+      detail:
+        'Anonimkan NIK, gaji individu, atau catatan disipliner rahasia saat menyusun template operasional di tool AI eksternal.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'SOP terlalu panjang tanpa PIC & SLA sulit dijalankan di lapangan',
+      detail:
+        'Pastikan setiap langkah operasional memiliki penanggung jawab jelas, batas waktu realistis, dan uji coba singkat bersama tim pelaksana.',
     },
   ],
 };
@@ -5112,19 +5193,165 @@ function materializeGuide(
   };
 }
 
-export const PLAYBOOK_CATEGORIES: PlaybookCategory[] = RAW_SUBCATEGORIES.map(
-  (sub) => ({
-    id: sub.id,
-    pillarId: sub.pillarId,
-    title: sub.title,
-    shortTitle: sub.shortTitle,
-    description: sub.description,
-    iconName: sub.iconName,
-    accentTone: sub.accentTone,
-    roles: sub.roles,
-    comingSoon: sub.comingSoon,
-    guides: sub.samples.map((rawGuide) => materializeGuide(sub.id, rawGuide)),
-  })
+function toPromptDefinition(entry: V12PromptEntry): PromptDefinition {
+  return {
+    id: entry.id,
+    title: entry.title,
+    intent: entry.intent,
+    kind: entry.kind,
+    template: entry.template,
+    variables: entry.variables,
+    status: entry.status,
+  };
+}
+
+const V12_PROMPTS_BY_TARGET = new Map<string, PromptDefinition[]>();
+for (const entry of V12_PROMPTS) {
+  const key = `${entry.subcategoryId}::${entry.targetGuideId}`;
+  const list = V12_PROMPTS_BY_TARGET.get(key) ?? [];
+  list.push(toPromptDefinition(entry));
+  V12_PROMPTS_BY_TARGET.set(key, list);
+}
+
+const V12_NEW_GUIDES_BY_SUB = new Map<CategoryId, V12NewGuideSpec[]>();
+for (const group of V12_NEW_GUIDE_SPECS) {
+  V12_NEW_GUIDES_BY_SUB.set(group.subcategoryId, group.guides);
+}
+
+function mergeGuideCautions(
+  subCategoryId: CategoryId,
+  guideCautions: GuideCaution[]
+): GuideCaution[] {
+  const domainCautions = SUBCATEGORY_CAUTIONS[subCategoryId] ?? [];
+  const seen = new Set<string>();
+  const merged: GuideCaution[] = [];
+
+  for (const item of [...guideCautions, ...domainCautions]) {
+    const normTitle = item.title.trim().toLowerCase();
+    if (!seen.has(normTitle)) {
+      seen.add(normTitle);
+      merged.push(item);
+    }
+  }
+
+  return merged;
+}
+
+function attachSupplementaryPrompts(
+  subCategoryId: CategoryId,
+  guide: PlaybookGuide
+): PlaybookGuide {
+  const incoming =
+    V12_PROMPTS_BY_TARGET.get(`${subCategoryId}::${guide.id}`) ?? [];
+  if (incoming.length === 0) {
+    return guide;
+  }
+
+  const seenIds = new Set(guide.prompts.map((p) => p.id));
+  const extraSupplementary: PromptDefinition[] = [];
+  for (const prompt of incoming) {
+    if (prompt.kind === 'supplementary' && !seenIds.has(prompt.id)) {
+      seenIds.add(prompt.id);
+      extraSupplementary.push(prompt);
+    }
+  }
+
+  if (extraSupplementary.length === 0) {
+    return guide;
+  }
+
+  return {
+    ...guide,
+    prompts: [...guide.prompts, ...extraSupplementary],
+  };
+}
+
+function materializeV12Guide(
+  subCategoryId: CategoryId,
+  spec: V12NewGuideSpec
+): PlaybookGuide {
+  const rawPrompts =
+    V12_PROMPTS_BY_TARGET.get(`${subCategoryId}::${spec.id}`) ?? [];
+  const kickoff = rawPrompts.find((p) => p.kind === 'kickoff');
+  const supplementaries = rawPrompts.filter((p) => p.kind !== 'kickoff');
+  const orderedPrompts: PromptDefinition[] = kickoff
+    ? [kickoff, ...supplementaries]
+    : supplementaries;
+
+  return {
+    id: spec.id,
+    title: spec.title,
+    subtitle: spec.intro,
+    description: spec.intro,
+    difficulty: spec.difficulty,
+    estimatedTime: spec.estimatedTime,
+    workflowMode: spec.mode,
+    status: 'published',
+    outcomes: spec.outcomes,
+    toolStack: spec.toolStack,
+    workflowSteps: spec.workflowSteps,
+    prompts: orderedPrompts,
+    promptTemplate: kickoff?.template ?? '',
+    defaultVariables: undefined,
+    cautions: mergeGuideCautions(subCategoryId, spec.cautions),
+    samples: [],
+  };
+}
+
+const ALL_SUBCATEGORIES: RawSubCategorySpec[] = (() => {
+  const pillarAdditions = new Map<PlaybookPillarId, RawSubCategorySpec[]>();
+  for (const add of V12_SUBCATEGORY_ADDITIONS) {
+    const list = pillarAdditions.get(add.pillarId) ?? [];
+    list.push({
+      id: add.id,
+      pillarId: add.pillarId,
+      title: add.title,
+      shortTitle: add.shortTitle,
+      description: add.description,
+      iconName: add.iconName,
+      accentTone: add.accentTone,
+      roles: add.roles,
+      samples: [],
+    });
+    pillarAdditions.set(add.pillarId, list);
+  }
+
+  const combined: RawSubCategorySpec[] = [];
+  for (let i = 0; i < RAW_SUBCATEGORIES.length; i += 1) {
+    const sub = RAW_SUBCATEGORIES[i];
+    combined.push(sub);
+    const nextPillar = RAW_SUBCATEGORIES[i + 1]?.pillarId;
+    if (nextPillar !== sub.pillarId) {
+      const additions = pillarAdditions.get(sub.pillarId);
+      if (additions && additions.length > 0) {
+        combined.push(...additions);
+      }
+    }
+  }
+  return combined;
+})();
+
+export const PLAYBOOK_CATEGORIES: PlaybookCategory[] = ALL_SUBCATEGORIES.map(
+  (sub) => {
+    const legacyGuides = sub.samples.map((rawGuide) =>
+      attachSupplementaryPrompts(sub.id, materializeGuide(sub.id, rawGuide))
+    );
+    const newSpecs = V12_NEW_GUIDES_BY_SUB.get(sub.id) ?? [];
+    const newGuides = newSpecs.map((spec) => materializeV12Guide(sub.id, spec));
+
+    return {
+      id: sub.id,
+      pillarId: sub.pillarId,
+      title: sub.title,
+      shortTitle: sub.shortTitle,
+      description: sub.description,
+      iconName: sub.iconName,
+      accentTone: sub.accentTone,
+      roles: sub.roles,
+      comingSoon: sub.comingSoon,
+      guides: [...legacyGuides, ...newGuides],
+    };
+  }
 );
 
 export function getCategoryById(id: string): PlaybookCategory | undefined {

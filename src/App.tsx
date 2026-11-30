@@ -1235,7 +1235,7 @@ export default function App() {
                         aria-labelledby="tab-prompt"
                       >
                         <PromptBuilderTab
-                          key={promptScopeKey}
+                          key={activeGuide.id}
                           prompts={resolvedWorkflow.prompts}
                           activePrompt={resolvedWorkflow.activePrompt}
                           onSelectPrompt={handleSelectPrompt}

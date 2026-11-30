@@ -468,15 +468,15 @@ export function Sidebar({
       >
         {isMiniRail ? (
           <p
-            title="PolaAI v1.1 · 100% Statis"
+            title="PolaAI v1.2 · 100% Statis"
             className="text-center text-[10px] font-medium text-white/50"
           >
-            v1.1
+            v1.2
           </p>
         ) : (
           <div className="space-y-0.5 text-center">
             <p className="text-[11px] font-medium text-white/60">
-              PolaAI v1.1 · 100% Statis
+              PolaAI v1.2 · 100% Statis
             </p>
             <p className="text-[10px] font-medium text-white/40">
               © 2026 PolaAI

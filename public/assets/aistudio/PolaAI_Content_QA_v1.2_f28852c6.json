@@ -1,0 +1,33 @@
+{
+  "status": "CONTENT_DATA_PASS_NOT_BROWSER_TESTED",
+  "validatedOn": "2026-11-29",
+  "sourceCandidates": 155,
+  "canonicalSourceFamilies": 88,
+  "reusedExistingPromptFamilies": 2,
+  "ownerSourcePrompts": 20,
+  "newOriginalDrafts": 22,
+  "newReferenceDerivedPrompts": 86,
+  "addedCanonicalPromptTemplates": 128,
+  "newSubcategories": 4,
+  "newGuides": 19,
+  "expectedFinalSubcategories": 27,
+  "expectedFinalGuides": 54,
+  "newGuideKickoffCount": 19,
+  "newGuideSupplementaryCount": 109,
+  "existingGuideKickoffPreserved": true,
+  "validation": [
+    "155 source references mapped one-to-one",
+    "128 prompt IDs unique",
+    "all placeholders declared in variable metadata",
+    "all prompt targets refer to existing or planned guide",
+    "exactly 1 kickoff for each of 19 new guides",
+    "no premature sample fabrication",
+    "editorial risk safeguards for finance/education/visual/legal included"
+  ],
+  "notTested": [
+    "npm lint/build",
+    "browser QA",
+    "GitHub code modification",
+    "Owner UAT"
+  ]
+}

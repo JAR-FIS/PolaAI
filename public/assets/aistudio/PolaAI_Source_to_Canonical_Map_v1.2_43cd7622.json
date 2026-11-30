@@ -1,0 +1,1087 @@
+[
+  {
+    "sourceId": "B01",
+    "sourceTitle": "Tentukan harga jual produk yang tepat",
+    "canonicalPromptId": "mp12-riset-harga",
+    "disposition": "EXACT_RETAIN_OWNER",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B02",
+    "sourceTitle": "Buat presentasi dengan pemahaman yang lebih mendalam",
+    "canonicalPromptId": "mp12-creative-pitch-research",
+    "disposition": "EXACT_RETAIN_OWNER",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B03",
+    "sourceTitle": "Mengidentifikasi tren untuk membantu pengembangan desain produk dan konten",
+    "canonicalPromptId": "mp12-tren-pasar",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B04",
+    "sourceTitle": "Pantau lanskap industri Anda dengan mudah",
+    "canonicalPromptId": "mp12-tren-pasar",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B05",
+    "sourceTitle": "Buat perbandingan pesaing secara mendalam",
+    "canonicalPromptId": "mp12-riset-kompetitor",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B06",
+    "sourceTitle": "Pahami keinginan target pelanggan Anda",
+    "canonicalPromptId": "mp12-customer-insight",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B07",
+    "sourceTitle": "Analisis Target Pasar",
+    "canonicalPromptId": "mp12-customer-insight",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B08",
+    "sourceTitle": "Kuasai peluncuran produk Anda berikutnya",
+    "canonicalPromptId": "mp12-gtm",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B09",
+    "sourceTitle": "Luncurkan kampanye pemasaran dengan konversi tinggi",
+    "canonicalPromptId": "mp12-kampanye",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B10",
+    "sourceTitle": "Tetap selangkah lebih maju terhadap perkembangan teknologi",
+    "canonicalPromptId": "mp12-peluang-ai-bisnis",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B11",
+    "sourceTitle": "Latihan pitching untuk menghadapi investor",
+    "canonicalPromptId": "mp12-simulasi-investor",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B12",
+    "sourceTitle": "Buat presentasi dari rencana bisnis Anda dalam hitungan detik",
+    "canonicalPromptId": "mp12-deck-dokumen",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B13",
+    "sourceTitle": "Buat program rujukan yang inovatif",
+    "canonicalPromptId": "mp12-program-referral",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B14",
+    "sourceTitle": "Ide Bisnis Digital untuk Pemula",
+    "canonicalPromptId": "mp12-ide-bisnis",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B15",
+    "sourceTitle": "Strategi Marketing Kelas AI Online",
+    "canonicalPromptId": "mp12-gtm",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B16",
+    "sourceTitle": "Menyusun Strategi Konten Media Sosial",
+    "canonicalPromptId": "mp12-strategi-sosmed",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B17",
+    "sourceTitle": "Uji ketahanan keuangan Anda",
+    "canonicalPromptId": "mp12-stress-test",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B18",
+    "sourceTitle": "Sederhanakan bahasa dan konsep bisnis yang kompleks",
+    "canonicalPromptId": "mp12-glosarium-finance",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B19",
+    "sourceTitle": "Melakukan analisis data dengan bahasa yang umum digunakan",
+    "canonicalPromptId": "mp12-tren-penjualan",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B20",
+    "sourceTitle": "Mitigasi potensi risiko",
+    "canonicalPromptId": "mp12-matriks-risiko",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B21",
+    "sourceTitle": "Meningkatkan margin keuntungan",
+    "canonicalPromptId": "mp12-efisiensi-biaya",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B22",
+    "sourceTitle": "Memahami metrik keuangan",
+    "canonicalPromptId": "mp12-kpi-finansial",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B23",
+    "sourceTitle": "Hasilkan prakiraan keuangan secara instan dari data yang ada",
+    "canonicalPromptId": "mp12-forecast-finance",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B24",
+    "sourceTitle": "Menganalisis Data Penjualan",
+    "canonicalPromptId": "mp12-tren-penjualan",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B25",
+    "sourceTitle": "Kembangkan tim tanpa hambatan (SOP Operasional)",
+    "canonicalPromptId": "mp12-sop-operasional",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B26",
+    "sourceTitle": "Pahami kontrak rumit dalam sekejap",
+    "canonicalPromptId": "mp12-review-kontrak",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B27",
+    "sourceTitle": "Menghasilkan materi rekrutmen berkualitas tinggi dalam hitungan menit",
+    "canonicalPromptId": "mp12-rekrutmen",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B28",
+    "sourceTitle": "Memastikan seluruh aspek legal sudah terpenuhi",
+    "canonicalPromptId": "mp12-checklist-compliance",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B29",
+    "sourceTitle": "Mendapatkan kesepakatan terbaik dengan vendor",
+    "canonicalPromptId": "mp12-negosiasi-vendor",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B30",
+    "sourceTitle": "Tangani percakapan sulit dengan mudah",
+    "canonicalPromptId": "mp12-komplain",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B31",
+    "sourceTitle": "Balas Komplain Paket Terlambat",
+    "canonicalPromptId": "mp12-komplain",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B32",
+    "sourceTitle": "5 Template Balasan WhatsApp Toko Online",
+    "canonicalPromptId": "mp12-wa-faq",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B33",
+    "sourceTitle": "Pesan Follow-Up Pembeli",
+    "canonicalPromptId": "mp12-followup-klien",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B34",
+    "sourceTitle": "Menulis Email Penawaran Produk",
+    "canonicalPromptId": "mp12-email-penawaran",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B35",
+    "sourceTitle": "Membuat Email Follow-Up Kerja Sama",
+    "canonicalPromptId": "mp12-followup-klien",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B36",
+    "sourceTitle": "Membuat To Do List Harian",
+    "canonicalPromptId": "mp12-todo",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B37",
+    "sourceTitle": "Ringkasan Meeting Tim",
+    "canonicalPromptId": "mp12-notulen",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B38",
+    "sourceTitle": "Ringkasan Pelajaran Sebelum Ujian",
+    "canonicalPromptId": "mp12-rangkuman-belajar",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B39",
+    "sourceTitle": "Latihan Soal Dasar-Dasar Python",
+    "canonicalPromptId": "mp12-soal-dari-bahan",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B40",
+    "sourceTitle": "Ringkasan Teks dan Soal Pilihan Ganda",
+    "canonicalPromptId": "mp12-soal-dari-bahan",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B41",
+    "sourceTitle": "Mentor Excel (Rumus VLOOKUP)",
+    "canonicalPromptId": "mp12-excel-formula-mentor",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B42",
+    "sourceTitle": "Email Penagihan Invoice Terlambat",
+    "canonicalPromptId": "mp12-email-tagihan",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B43",
+    "sourceTitle": "Perbaikan Tata Bahasa Teks",
+    "canonicalPromptId": "mp12-proofread",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B44",
+    "sourceTitle": "Meniru Gaya Caption Terbaik",
+    "canonicalPromptId": "mp12-caption-brand-voice",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B45",
+    "sourceTitle": "Meminta AI Bertanya Sebelum Membuat Rencana Promosi",
+    "canonicalPromptId": "mp12-klarifikasi-promosi",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B46",
+    "sourceTitle": "Evaluasi dan Penulisan Ulang Prompt",
+    "canonicalPromptId": "mp12-prompt-optimizer",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "B47",
+    "sourceTitle": "Generator Prompt Foto Produk Lengkap",
+    "canonicalPromptId": "mp12-commercial-product",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-bisnis-umkm-produktivitas.docx"
+  },
+  {
+    "sourceId": "C01",
+    "sourceTitle": "Tulis deskripsi produk yang menarik dan teroptimasi",
+    "canonicalPromptId": "mp12-deskripsi-produk",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C02",
+    "sourceTitle": "Membuat tagline produk",
+    "canonicalPromptId": "mp12-tagline",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C03",
+    "sourceTitle": "Deskripsi Produk Toko Online (Tas Ransel Kulit)",
+    "canonicalPromptId": "mp12-deskripsi-produk",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C04",
+    "sourceTitle": "Membuat Deskripsi Produk Marketplace (Kopi Arabika)",
+    "canonicalPromptId": "mp12-deskripsi-produk",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C05",
+    "sourceTitle": "Deskripsi Produk Shopee Terstruktur",
+    "canonicalPromptId": "mp12-deskripsi-produk",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C06",
+    "sourceTitle": "Judul Produk Marketplace SEO",
+    "canonicalPromptId": "mp12-judul-seo",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C07",
+    "sourceTitle": "Ekstrak Keunggulan dari Ulasan Pelanggan",
+    "canonicalPromptId": "mp12-ulasan-insight",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C08",
+    "sourceTitle": "Bertukar pikiran konten marketing yang menarik",
+    "canonicalPromptId": "mp12-bundle-konten",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C09",
+    "sourceTitle": "Buat rencana konten media sosial yang komprehensif",
+    "canonicalPromptId": "existing:bank-content:kalender-konten-30-hari",
+    "disposition": "REUSE_EXISTING_V11",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C10",
+    "sourceTitle": "Caption Instagram Promo Produk",
+    "canonicalPromptId": "mp12-caption-jualan",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C11",
+    "sourceTitle": "3 Variasi Gaya Caption Promo",
+    "canonicalPromptId": "mp12-caption-jualan",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C12",
+    "sourceTitle": "10 Hook Pembuka Video TikTok",
+    "canonicalPromptId": "mp12-hook-video",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C13",
+    "sourceTitle": "Adaptasi Caption Lintas Platform",
+    "canonicalPromptId": "mp12-caption-lintas",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C14",
+    "sourceTitle": "20 Ide Konten Instagram Sebulan",
+    "canonicalPromptId": "existing:bank-content:kalender-konten-30-hari",
+    "disposition": "REUSE_EXISTING_V11",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C15",
+    "sourceTitle": "Ide Carousel dari Pertanyaan Calon Pembeli",
+    "canonicalPromptId": "mp12-carousel-faq",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C16",
+    "sourceTitle": "Klarifikasi Audiens Sebelum Ide Konten",
+    "canonicalPromptId": "mp12-discovery-konten",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C17",
+    "sourceTitle": "Artikel Blog Edukasi Literasi Digital",
+    "canonicalPromptId": "mp12-artikel-edukasi-seo",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C18",
+    "sourceTitle": "Caption Media Sosial Inspiratif Kesehatan Mental",
+    "canonicalPromptId": "mp12-caption-sensitif",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C19",
+    "sourceTitle": "Email Newsletter Diskon Akhir Tahun",
+    "canonicalPromptId": "mp12-newsletter",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C20",
+    "sourceTitle": "Artikel SEO Manfaat Belajar AI",
+    "canonicalPromptId": "mp12-artikel-edukasi-seo",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C21",
+    "sourceTitle": "Caption Instagram Promosi Kelas AI",
+    "canonicalPromptId": "mp12-caption-jualan",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C22",
+    "sourceTitle": "20 Ide Konten Media Sosial tentang AI",
+    "canonicalPromptId": "existing:bank-content:kalender-konten-30-hari",
+    "disposition": "REUSE_EXISTING_V11",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C23",
+    "sourceTitle": "Naskah Video YouTube Keuangan Pribadi",
+    "canonicalPromptId": "mp12-script-youtube",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C24",
+    "sourceTitle": "Membuat Naskah Video Iklan Desain Interior",
+    "canonicalPromptId": "mp12-script-iklan",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C25",
+    "sourceTitle": "Video Barista Latte Art (8 Detik)",
+    "canonicalPromptId": "mp12-shot-cinematic",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C26",
+    "sourceTitle": "Video Produk Berputar 360 Derajat",
+    "canonicalPromptId": "mp12-shot-cinematic",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C27",
+    "sourceTitle": "Video UGC Unboxing Paket",
+    "canonicalPromptId": "mp12-ugc-unboxing",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C28",
+    "sourceTitle": "Video Ulasan Singkat Produk Skincare",
+    "canonicalPromptId": "mp12-shot-cinematic",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C29",
+    "sourceTitle": "Video Timelapse Warung Kopi",
+    "canonicalPromptId": "mp12-shot-cinematic",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C30",
+    "sourceTitle": "Video Cinematic Perjalanan Belajar AI",
+    "canonicalPromptId": "mp12-shot-cinematic",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C31",
+    "sourceTitle": "Video Pendek Reels/TikTok Manfaat Belajar AI",
+    "canonicalPromptId": "mp12-reels-edukasi",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C32",
+    "sourceTitle": "Membuat Script Otomatisasi Data CSV (Python)",
+    "canonicalPromptId": "mp12-python-csv",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C33",
+    "sourceTitle": "Membuat Website Landing Page Sederhana (HTML & CSS)",
+    "canonicalPromptId": "mp12-web-landing",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C34",
+    "sourceTitle": "Membuat Fungsi Validasi Password (JavaScript)",
+    "canonicalPromptId": "mp12-validasi-password",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C35",
+    "sourceTitle": "Membuat REST API Sederhana (Node.js & Express)",
+    "canonicalPromptId": "mp12-kontrak-api",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C36",
+    "sourceTitle": "Membuat Query SQL Pelanggan & Tabel Transaksi (MySQL)",
+    "canonicalPromptId": "mp12-sql",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C37",
+    "sourceTitle": "Debug Code untuk Pemula",
+    "canonicalPromptId": "mp12-debugging",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "C38",
+    "sourceTitle": "Penjelasan Error HTML/CSS/JavaScript",
+    "canonicalPromptId": "mp12-debugging",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-konten-copywriting-coding-video.docx"
+  },
+  {
+    "sourceId": "V01",
+    "sourceTitle": "Potret editorial saat golden hour",
+    "canonicalPromptId": "mp12-potret-editorial",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V02",
+    "sourceTitle": "Foto wajah bisnis profesional",
+    "canonicalPromptId": "mp12-potret-editorial",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V03",
+    "sourceTitle": "Potret hujan sinematik",
+    "canonicalPromptId": "mp12-potret-editorial",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V04",
+    "sourceTitle": "Potret studio minimalis",
+    "canonicalPromptId": "mp12-potret-editorial",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V05",
+    "sourceTitle": "Potret budaya",
+    "canonicalPromptId": "mp12-potret-editorial",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V06",
+    "sourceTitle": "Foto Studio Keluarga Batik",
+    "canonicalPromptId": "mp12-portrait-keluarga",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V07",
+    "sourceTitle": "Pas Foto Profesional",
+    "canonicalPromptId": "mp12-pasfoto",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V08",
+    "sourceTitle": "Potret Pengusaha Muda di Coworking Space",
+    "canonicalPromptId": "mp12-potret-editorial",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V09",
+    "sourceTitle": "Ganti Latar Belakang Pantai Matahari Terbenam",
+    "canonicalPromptId": "mp12-ganti-background",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V10",
+    "sourceTitle": "Figur Miniatur 3D Koleksi",
+    "canonicalPromptId": "mp12-figur-miniatur",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V11",
+    "sourceTitle": "Iklan parfum mewah",
+    "canonicalPromptId": "mp12-commercial-product",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V12",
+    "sourceTitle": "Set perawatan kulit modern",
+    "canonicalPromptId": "mp12-commercial-product",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V13",
+    "sourceTitle": "Kemasan kopi premium",
+    "canonicalPromptId": "mp12-commercial-product",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V14",
+    "sourceTitle": "Headphone nirkabel",
+    "canonicalPromptId": "mp12-commercial-product",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V15",
+    "sourceTitle": "Mockup jam tangan mewah",
+    "canonicalPromptId": "mp12-commercial-product",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V16",
+    "sourceTitle": "Foto Produk Studio Kopi Literan",
+    "canonicalPromptId": "mp12-commercial-product",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V17",
+    "sourceTitle": "Flat Lay Set Skincare",
+    "canonicalPromptId": "mp12-commercial-product",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V18",
+    "sourceTitle": "Foto Gaya Hidup Es Teh di Teras",
+    "canonicalPromptId": "mp12-commercial-product",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V19",
+    "sourceTitle": "Poster Promo Diskon 20%",
+    "canonicalPromptId": "existing:poster-selling:poster-hard-selling-promo",
+    "disposition": "REUSE_EXISTING_V11",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V20",
+    "sourceTitle": "Ciptakan visual produk yang lebih menarik (Foto Makro Rustic)",
+    "canonicalPromptId": "mp12-commercial-product",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V21",
+    "sourceTitle": "Membuat visual lifestyle yang menarik (Model Gen-Z)",
+    "canonicalPromptId": "mp12-commercial-product",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V22",
+    "sourceTitle": "Membuat banner produk untuk halaman seller",
+    "canonicalPromptId": "existing:poster-selling:poster-hard-selling-promo",
+    "disposition": "REUSE_EXISTING_V11",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V23",
+    "sourceTitle": "Jelajahi opsi gaya untuk foto produk Anda dengan cepat (5 Mockup)",
+    "canonicalPromptId": "mp12-mockup-produk",
+    "disposition": "MERGED_OR_ADAPTED",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V24",
+    "sourceTitle": "Logo teknologi modern",
+    "canonicalPromptId": "mp12-logo-konsep",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V25",
+    "sourceTitle": "Logo merek ramah lingkungan",
+    "canonicalPromptId": "mp12-logo-konsep",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V26",
+    "sourceTitle": "Logo kedai kopi",
+    "canonicalPromptId": "mp12-logo-konsep",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V27",
+    "sourceTitle": "Logo fesyen mewah",
+    "canonicalPromptId": "mp12-logo-konsep",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V28",
+    "sourceTitle": "Maskot petualangan luar ruang",
+    "canonicalPromptId": "mp12-maskot",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V29",
+    "sourceTitle": "Poster Promosi Kelas AI Online",
+    "canonicalPromptId": "existing:poster-selling:poster-hard-selling-promo",
+    "disposition": "REUSE_EXISTING_V11",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V30",
+    "sourceTitle": "Logo Sederhana Program Pembelajaran AI",
+    "canonicalPromptId": "mp12-logo-konsep",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V31",
+    "sourceTitle": "Desain Poster Motivasi Kerja Sama Tim",
+    "canonicalPromptId": "mp12-poster-ilustratif",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V32",
+    "sourceTitle": "Ilustrasi Hewan Antropomorfik (Kucing Retro)",
+    "canonicalPromptId": "mp12-maskot",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V33",
+    "sourceTitle": "Desain Sampul Buku Anak",
+    "canonicalPromptId": "mp12-book-cover",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V34",
+    "sourceTitle": "Matahari terbit di pegunungan berkabut",
+    "canonicalPromptId": "mp12-landscape",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V35",
+    "sourceTitle": "Air terjun tropis",
+    "canonicalPromptId": "mp12-landscape",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V36",
+    "sourceTitle": "Gurun saat matahari terbenam",
+    "canonicalPromptId": "mp12-landscape",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V37",
+    "sourceTitle": "Hutan musim gugur",
+    "canonicalPromptId": "mp12-landscape",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V38",
+    "sourceTitle": "Aurora borealis",
+    "canonicalPromptId": "mp12-landscape",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V39",
+    "sourceTitle": "Ruang tamu Japandi",
+    "canonicalPromptId": "mp12-interior-arsitektur",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V40",
+    "sourceTitle": "Kamar tidur modern mewah",
+    "canonicalPromptId": "mp12-interior-arsitektur",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V41",
+    "sourceTitle": "Rumah brutalis",
+    "canonicalPromptId": "mp12-interior-arsitektur",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V42",
+    "sourceTitle": "Vila tropis",
+    "canonicalPromptId": "mp12-interior-arsitektur",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V43",
+    "sourceTitle": "Interior futuristis",
+    "canonicalPromptId": "mp12-interior-arsitektur",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V44",
+    "sourceTitle": "Prajurit anime",
+    "canonicalPromptId": "mp12-fantasy-karakter",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V45",
+    "sourceTitle": "Karakter sekolah sihir",
+    "canonicalPromptId": "mp12-fantasy-karakter",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V46",
+    "sourceTitle": "Gadis anime cyberpunk",
+    "canonicalPromptId": "mp12-fantasy-karakter",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V47",
+    "sourceTitle": "Penyihir fantasi chibi",
+    "canonicalPromptId": "mp12-fantasy-karakter",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V48",
+    "sourceTitle": "Adegan pertarungan manga",
+    "canonicalPromptId": "mp12-panel-manga",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V49",
+    "sourceTitle": "Kerajaan fantasi melayang",
+    "canonicalPromptId": "mp12-dunia-fantasi",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V50",
+    "sourceTitle": "Penunggang naga",
+    "canonicalPromptId": "mp12-dunia-fantasi",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V51",
+    "sourceTitle": "Hutan ajaib",
+    "canonicalPromptId": "mp12-dunia-fantasi",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V52",
+    "sourceTitle": "Menara penyihir kuno",
+    "canonicalPromptId": "mp12-dunia-fantasi",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V53",
+    "sourceTitle": "Planet alien",
+    "canonicalPromptId": "mp12-dunia-fantasi",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V54",
+    "sourceTitle": "Ilustrasi Karakter Fantasy (Penyihir Wanita)",
+    "canonicalPromptId": "mp12-fantasy-karakter",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V55",
+    "sourceTitle": "Makan malam gourmet",
+    "canonicalPromptId": "mp12-food-lifestyle",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V56",
+    "sourceTitle": "Sarapan nyaman",
+    "canonicalPromptId": "mp12-food-lifestyle",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V57",
+    "sourceTitle": "Adegan pasta Italia",
+    "canonicalPromptId": "mp12-food-lifestyle",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V58",
+    "sourceTitle": "Gaya hidup kafe modern",
+    "canonicalPromptId": "mp12-city-lifestyle",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V59",
+    "sourceTitle": "Pasar petani segar",
+    "canonicalPromptId": "mp12-city-lifestyle",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V60",
+    "sourceTitle": "Gang kota neon",
+    "canonicalPromptId": "mp12-cyberpunk-city",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V61",
+    "sourceTitle": "Megakota futuristis",
+    "canonicalPromptId": "mp12-cyberpunk-city",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V62",
+    "sourceTitle": "Manusia sibernetik",
+    "canonicalPromptId": "mp12-cyborg",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V63",
+    "sourceTitle": "Stasiun luar angkasa",
+    "canonicalPromptId": "mp12-stasiun-space",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V64",
+    "sourceTitle": "Gurun neon",
+    "canonicalPromptId": "mp12-neon-desert",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V65",
+    "sourceTitle": "Konsep Seni Kota Futuristik Cyberpunk",
+    "canonicalPromptId": "mp12-cyberpunk-city",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V66",
+    "sourceTitle": "Potret mode 1970-an",
+    "canonicalPromptId": "mp12-retro-scenes",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V67",
+    "sourceTitle": "Arkade 1980-an",
+    "canonicalPromptId": "mp12-retro-scenes",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V68",
+    "sourceTitle": "Kamar tidur 1990-an",
+    "canonicalPromptId": "mp12-retro-scenes",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V69",
+    "sourceTitle": "Poster perjalanan vintage",
+    "canonicalPromptId": "mp12-retro-scenes",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  },
+  {
+    "sourceId": "V70",
+    "sourceTitle": "Adegan jalanan film lama",
+    "canonicalPromptId": "mp12-retro-scenes",
+    "disposition": "MERGED_STYLE_PRESET",
+    "sourceDocument": "kumpulan-prompt-ai-gambar-desain-visual.docx"
+  }
+]

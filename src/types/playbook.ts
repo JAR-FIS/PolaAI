@@ -13,11 +13,14 @@ export type CategoryId =
   | 'jingle-musik'
   | 'edit-photo'
   | 'upgrade-photo'
+  | 'generasi-gambar-ai'
   | 'poster-selling'
   | 'poster-carousel'
   | 'bank-content'
   | 'thumbnail-youtube'
   | 'video-affiliate'
+  | 'strategi-bisnis-riset'
+  | 'copywriting-komunikasi'
   | 'presentasi-pitching'
   | 'presentasi-produk'
   | 'presentasi-bahan-ajar'
@@ -30,7 +33,8 @@ export type CategoryId =
   | 'dokumen-legal-kebijakan'
   | 'tugas-harian-excel'
   | 'keuangan-akuntansi'
-  | 'asisten-guru';
+  | 'asisten-guru'
+  | 'produktivitas-operasional';
 
 export type UtilityId = 'tts' | 'case-converter';
 

@@ -247,18 +247,78 @@ export function VideoPreviewCard({
         safeGoogleDrivePreviewUrl ? (
           <div
             data-testid="google-drive-video-stage"
-            className="relative aspect-video w-full overflow-hidden rounded-xl border border-purple-200/90 bg-slate-950 shadow-sm dark:border-purple-800/50"
+            className={`relative w-full overflow-hidden rounded-xl border border-purple-200/90 bg-slate-950 shadow-sm dark:border-purple-800/50 ${
+              expanded ? 'aspect-video max-h-[62vh]' : 'aspect-video'
+            }`}
           >
-            <iframe
-              data-testid="google-drive-iframe"
-              src={safeGoogleDrivePreviewUrl}
-              title={media.title}
-              loading="lazy"
-              allow="fullscreen; encrypted-media"
-              allowFullScreen
-              referrerPolicy="strict-origin-when-cross-origin"
-              className="h-full w-full border-0"
-            />
+            {embedActive ? (
+              <iframe
+                data-testid="google-drive-iframe"
+                src={safeGoogleDrivePreviewUrl}
+                title={media.title}
+                loading="lazy"
+                allow="fullscreen; encrypted-media"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+                className="h-full w-full border-0"
+              />
+            ) : (
+              <>
+                {media.thumbnailUrl && !imgError ? (
+                  <img
+                    data-testid="google-drive-thumbnail"
+                    src={media.thumbnailUrl}
+                    alt={config.thumbnailAlt || media.title}
+                    onError={() => setImgError(true)}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div
+                    data-testid="google-drive-thumbnail-fallback"
+                    className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#2E1A5E] via-[#1C1238] to-slate-950 p-6 text-center text-slate-200"
+                  >
+                    <Film className="h-9 w-9 text-purple-300" aria-hidden="true" />
+                    <p className="text-xs font-semibold text-purple-100">
+                      {media.title}
+                    </p>
+                  </div>
+                )}
+
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-slate-950/50"
+                />
+
+                <div className="absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2 text-[10px] font-semibold text-white/95">
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-[#523596]/90 px-2.5 py-0.5 backdrop-blur-xs">
+                    <Film className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span>{ui.provenance[media.provenance]}</span>
+                  </span>
+                  <span className="rounded-lg bg-slate-950/75 px-2 py-0.5 font-mono tabular-nums backdrop-blur-xs">
+                    {ui.video.ratioPrefix} {config.aspectRatio}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  data-testid="play-google-drive-embed"
+                  onClick={() => setEmbedActive(true)}
+                  aria-label={`${ui.video.playReference}: ${media.title}`}
+                  className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#7C3AED] shadow-[0_10px_28px_-4px_rgba(12,10,21,0.75)] ring-4 ring-[#7C3AED]/30 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white"
+                >
+                  <Play className="ml-0.5 h-6 w-6 fill-current" aria-hidden="true" />
+                </button>
+
+                <div className="absolute inset-x-3 bottom-3 text-white">
+                  <p
+                    data-testid="google-drive-stage-title"
+                    className="line-clamp-2 text-xs font-bold leading-snug text-white drop-shadow-xs sm:text-sm"
+                  >
+                    {media.title}
+                  </p>
+                </div>
+              </>
+            )}
           </div>
         ) : (
           <div

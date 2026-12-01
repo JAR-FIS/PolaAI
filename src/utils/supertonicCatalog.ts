@@ -1,5 +1,6 @@
 import type { AppLanguage } from '../types/playbook';
 import type { StudioTextLanguage } from './ttsStudioEngine';
+import { segmentTextForTts } from './indonesianTtsProsody';
 
 /**
  * Lightweight metadata and pure text-preprocessing helpers for Supertonic 3
@@ -288,59 +289,12 @@ export function preprocessSupertonicText(
 }
 
 /**
- * Splits long scripts into sentence-bounded chunks suitable for Supertonic 3 flow-matching.
+ * Splits long scripts into sentence-bounded chunks suitable for Supertonic 3 flow-matching,
+ * respecting Indonesian abbreviations, decimals, times, versions, and paragraph breaks.
  */
 export function chunkSupertonicText(text: string, maxLen = 280): string[] {
-  const paragraphs = text
-    .trim()
-    .split(/\n\s*\n+/)
-    .map((p) => p.replace(/\s+/g, ' ').trim())
-    .filter(Boolean);
-
-  const chunks: string[] = [];
-
-  for (const para of paragraphs) {
-    if (para.length <= maxLen) {
-      chunks.push(para);
-      continue;
-    }
-
-    const sentences = para.match(/[^.!?…]+[.!?…]*\s*/g) ?? [para];
-    let current = '';
-
-    const flush = () => {
-      const trimmed = current.trim();
-      if (trimmed) chunks.push(trimmed);
-      current = '';
-    };
-
-    for (const sentence of sentences) {
-      const cleanSentence = sentence.trim();
-      if (!cleanSentence) continue;
-
-      if ((current + ' ' + cleanSentence).trim().length <= maxLen) {
-        current = current ? `${current} ${cleanSentence}` : cleanSentence;
-      } else {
-        flush();
-        if (cleanSentence.length <= maxLen) {
-          current = cleanSentence;
-        } else {
-          // Word-level fallback for very long clauses
-          let piece = '';
-          for (const word of cleanSentence.split(/\s+/)) {
-            if ((piece + ' ' + word).trim().length > maxLen) {
-              if (piece.trim()) chunks.push(piece.trim());
-              piece = word;
-            } else {
-              piece = piece ? `${piece} ${word}` : word;
-            }
-          }
-          current = piece;
-        }
-      }
-    }
-    flush();
-  }
-
-  return chunks;
+  return segmentTextForTts(text, {
+    maxChunkChars: maxLen,
+    packLimitChars: maxLen,
+  }).map((chunk) => chunk.text);
 }

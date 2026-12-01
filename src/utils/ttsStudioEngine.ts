@@ -1,4 +1,12 @@
 import type { AppLanguage } from '../types/playbook';
+import {
+  buildSpokenScriptPreview,
+  concatenatePcmWithPauses,
+  getNarrationStylePreset,
+  segmentTextForTts,
+  type NarrationStyleId,
+  type PcmChunkSegment,
+} from './indonesianTtsProsody';
 
 /**
  * Lazy-loaded local browser neural TTS engine powered by Piper VITS models
@@ -529,44 +537,14 @@ async function ensureVoiceSession(
 }
 
 /**
- * Splits long text cleanly along sentence boundaries to keep WASM synthesis responsive.
+ * Splits long text cleanly along sentence boundaries to keep WASM synthesis responsive,
+ * respecting abbreviations, decimals, times, versions, and paragraph structure.
  */
 export function splitStudioTextChunks(text: string, maxLen = 320): string[] {
-  const cleaned = text.replace(/\s+/g, ' ').trim();
-  if (!cleaned) return [];
-  if (cleaned.length <= maxLen) return [cleaned];
-
-  const sentences = cleaned.match(/[^.!?…]+[.!?…]*\s*/g) ?? [cleaned];
-  const chunks: string[] = [];
-  let current = '';
-
-  const flush = () => {
-    const trimmed = current.trim();
-    if (trimmed) chunks.push(trimmed);
-    current = '';
-  };
-
-  for (const sentence of sentences) {
-    if ((current + sentence).length > maxLen) {
-      flush();
-    }
-    if (sentence.length > maxLen) {
-      let piece = '';
-      for (const word of sentence.split(/\s+/)) {
-        if ((piece + ' ' + word).trim().length > maxLen) {
-          if (piece.trim()) chunks.push(piece.trim());
-          piece = word;
-        } else {
-          piece = piece ? `${piece} ${word}` : word;
-        }
-      }
-      current = piece;
-    } else {
-      current += sentence;
-    }
-  }
-  flush();
-  return chunks;
+  return segmentTextForTts(text, {
+    maxChunkChars: maxLen,
+    packLimitChars: maxLen,
+  }).map((chunk) => chunk.text);
 }
 
 async function phonemizeChunk(
@@ -662,6 +640,8 @@ export async function synthesizeStudioSpeech(params: {
   text: string;
   voiceId: string;
   speed?: number;
+  narrationStyle?: NarrationStyleId;
+  preNormalizedText?: string;
   signal?: AbortSignal;
   onProgress?: (event: StudioProgressEvent) => void;
 }): Promise<StudioSynthesisResult> {
@@ -675,14 +655,26 @@ export async function synthesizeStudioSpeech(params: {
     throw new Error('Text input is empty.');
   }
 
-  const speed = Math.max(0.65, Math.min(1.5, params.speed ?? 1.0));
+  const styleId: NarrationStyleId = params.narrationStyle ?? 'normal';
+  const preset = getNarrationStylePreset(styleId);
+  const speed = Math.max(0.65, Math.min(1.5, params.speed ?? preset.defaultSpeed));
   const { session, config } = await ensureVoiceSession(
     voice,
     params.signal,
     params.onProgress
   );
 
-  const chunks = splitStudioTextChunks(trimmed);
+  const preview = buildSpokenScriptPreview({
+    originalText: trimmed,
+    language: voice.language,
+    styleId,
+    manualOverride: params.preNormalizedText,
+  });
+  const chunks = preview.chunks;
+  if (chunks.length === 0) {
+    throw new Error('Text input produced no synthesizable chunks.');
+  }
+
   const ort = await getOrtRuntime();
   const sampleRate = config.audio?.sample_rate ?? voice.sampleRate;
   const noiseScale = config.inference?.noise_scale ?? 0.667;
@@ -692,15 +684,14 @@ export async function synthesizeStudioSpeech(params: {
   const hasSpeakers =
     config.speaker_id_map && Object.keys(config.speaker_id_map).length > 1;
 
-  const pcmParts: Float32Array[] = [];
-  // Short 180ms natural pause between chunks
-  const pauseSamples = Math.round(sampleRate * 0.18);
+  const pcmSegments: PcmChunkSegment[] = [];
 
   for (let i = 0; i < chunks.length; i++) {
     if (params.signal?.aborted) {
       throw new DOMException('Aborted', 'AbortError');
     }
 
+    const chunk = chunks[i];
     params.onProgress?.({
       stage: 'synthesizing',
       percent: Math.round(((i + 0.25) / chunks.length) * 100),
@@ -708,7 +699,7 @@ export async function synthesizeStudioSpeech(params: {
       totalChunks: chunks.length,
     });
 
-    const phonemeIds = await phonemizeChunk(chunks[i], config);
+    const phonemeIds = await phonemizeChunk(chunk.text, config);
     const inputTensor = new ort.Tensor(
       'int64',
       BigInt64Array.from(phonemeIds.map((id) => BigInt(id))),
@@ -741,10 +732,11 @@ export async function synthesizeStudioSpeech(params: {
       throw new Error('Neural TTS model produced empty audio output.');
     }
 
-    pcmParts.push(new Float32Array(rawPcm));
-    if (i < chunks.length - 1) {
-      pcmParts.push(new Float32Array(pauseSamples));
-    }
+    pcmSegments.push({
+      pcm: new Float32Array(rawPcm),
+      breakAfter: chunk.breakAfter,
+      isDramaticCue: chunk.isDramaticCue,
+    });
 
     params.onProgress?.({
       stage: 'synthesizing',
@@ -754,13 +746,7 @@ export async function synthesizeStudioSpeech(params: {
     });
   }
 
-  const totalSamples = pcmParts.reduce((sum, part) => sum + part.length, 0);
-  const merged = new Float32Array(totalSamples);
-  let offset = 0;
-  for (const part of pcmParts) {
-    merged.set(part, offset);
-    offset += part.length;
-  }
+  const merged = concatenatePcmWithPauses(pcmSegments, sampleRate, styleId);
 
   return {
     pcm: merged,

@@ -384,6 +384,8 @@ test('PolaAI v1.3 F01-F11 acceptance checks: 174 prompts, 14 Cheat Point shortcu
       brandStoryMedia.url,
       'https://drive.google.com/file/d/18_nhPJxQVFM0OXohIb_DN6Wsvllg2a0Q/view'
     );
+    assert.equal(brandStoryMedia.title, 'Film Pendek Brand Storytelling');
+    assert.equal(brandStoryMedia.thumbnailUrl, '/media/film-pendek-thumbnail.png');
     assert.equal(brandStoryMedia.provenance, 'external-reference');
   }
   assert.equal(brandStory.samples[0]?.videoPreview?.duration, undefined);

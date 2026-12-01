@@ -215,6 +215,7 @@ export interface GoogleDriveSampleMedia {
   url: string;
   title: string;
   sourcePlatform: 'Google Drive';
+  thumbnailUrl?: string;
   aspectRatio?: '9:16' | '16:9';
   provenance: MediaProvenance;
   note?: string;

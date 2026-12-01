@@ -3,14 +3,18 @@ import {
   AlertCircle,
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Cpu,
   Download,
+  Eye,
   HardDrive,
   Info,
   Loader2,
   Pause,
   Play,
   RefreshCw,
+  RotateCcw,
   Sliders,
   Sparkles,
   Square,
@@ -19,6 +23,12 @@ import {
   X,
 } from 'lucide-react';
 import { computeTextStats } from '../utils/caseConverter';
+import {
+  NARRATION_STYLE_PRESETS,
+  buildSpokenScriptPreview,
+  getNarrationStylePreset,
+  type NarrationStyleId,
+} from '../utils/indonesianTtsProsody';
 import {
   STUDIO_TONE_PRESETS,
   applyTonePresetDsp,
@@ -224,8 +234,12 @@ export function TtsUtility({
   const [supertonicVoiceId, setSupertonicVoiceId] =
     useState<SupertonicVoiceId>('F1');
   const [supertonicSteps, setSupertonicSteps] = useState<number>(6);
+  const [narrationStyle, setNarrationStyle] =
+    useState<NarrationStyleId>('normal');
   const [studioSpeed, setStudioSpeed] = useState<number>(1.0);
   const [studioTone, setStudioTone] = useState<StudioTonePreset>('netral');
+  const [spokenOverride, setSpokenOverride] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState<boolean>(false);
   const [studioStatus, setStudioStatus] = useState<StudioStatus>('idle');
   const [studioProgress, setStudioProgress] =
     useState<StudioProgressEvent | null>(null);
@@ -255,6 +269,20 @@ export function TtsUtility({
   const stats = useMemo(() => computeTextStats(text), [text]);
   const activeMaxStudioChars =
     studioEngine === 'supertonic3' ? SUPERTONIC_MAX_CHARS : MAX_STUDIO_CHARS;
+  const activeNarrationPreset = useMemo(
+    () => getNarrationStylePreset(narrationStyle),
+    [narrationStyle]
+  );
+  const spokenPreview = useMemo(
+    () =>
+      buildSpokenScriptPreview({
+        originalText: text.slice(0, activeMaxStudioChars),
+        language: studioTextLang,
+        styleId: narrationStyle,
+        manualOverride: spokenOverride,
+      }),
+    [text, activeMaxStudioChars, studioTextLang, narrationStyle, spokenOverride]
+  );
 
   const filteredFastVoices = useMemo(() => {
     return voices.filter((voice) => {
@@ -544,6 +572,13 @@ export function TtsUtility({
   const handleClear = () => {
     handleStop();
     setText('');
+    setSpokenOverride(null);
+  };
+
+  const handleChangeNarrationStyle = (nextStyle: NarrationStyleId) => {
+    setNarrationStyle(nextStyle);
+    const preset = getNarrationStylePreset(nextStyle);
+    setStudioSpeed(preset.defaultSpeed);
   };
 
   // ---------- Mode 2 Handlers ----------
@@ -568,6 +603,7 @@ export function TtsUtility({
   };
 
   const handleInsertExpressionTag = (tag: string) => {
+    setSpokenOverride(null);
     setText((prev) => {
       const trimmedEnd = prev.trimEnd();
       if (!trimmedEnd) return `${tag} `;
@@ -600,6 +636,8 @@ export function TtsUtility({
           voiceId: supertonicVoiceId,
           speed: studioSpeed,
           steps: supertonicSteps,
+          narrationStyle,
+          preNormalizedText: spokenPreview.spokenText,
           signal: controller.signal,
           onProgress: (evt) => setStudioProgress(evt),
         });
@@ -646,6 +684,8 @@ export function TtsUtility({
           text: trimmed.slice(0, MAX_STUDIO_CHARS),
           voiceId: studioVoiceId,
           speed: studioSpeed,
+          narrationStyle,
+          preNormalizedText: spokenPreview.spokenText,
           signal: controller.signal,
           onProgress: (evt) => setStudioProgress(evt),
         });
@@ -1032,7 +1072,10 @@ export function TtsUtility({
             type="button"
             data-testid="tts-studio-lang-id"
             aria-pressed={studioTextLang === 'id'}
-            onClick={() => setStudioTextLang('id')}
+            onClick={() => {
+              setStudioTextLang('id');
+              setSpokenOverride(null);
+            }}
             className={`rounded-lg px-3 py-2 text-xs font-bold transition-all ${
               studioTextLang === 'id'
                 ? 'bg-[#7C3AED] text-white shadow-xs dark:bg-[#8B5CF6]'
@@ -1045,7 +1088,10 @@ export function TtsUtility({
             type="button"
             data-testid="tts-studio-lang-en"
             aria-pressed={studioTextLang === 'en'}
-            onClick={() => setStudioTextLang('en')}
+            onClick={() => {
+              setStudioTextLang('en');
+              setSpokenOverride(null);
+            }}
             className={`rounded-lg px-3 py-2 text-xs font-bold transition-all ${
               studioTextLang === 'en'
                 ? 'bg-[#7C3AED] text-white shadow-xs dark:bg-[#8B5CF6]'
@@ -1192,6 +1238,41 @@ export function TtsUtility({
         </div>
       )}
 
+      {/* Gaya Pembacaan (Narration Tempo & Pause Preset) */}
+      <div className="space-y-2">
+        <label
+          htmlFor="tts-narration-style-select"
+          className="block text-xs font-bold text-slate-700 dark:text-slate-200"
+        >
+          {ts.narrationStyleLabel}
+        </label>
+        <select
+          id="tts-narration-style-select"
+          data-testid="tts-narration-style-select"
+          value={narrationStyle}
+          onChange={(e) =>
+            handleChangeNarrationStyle(e.target.value as NarrationStyleId)
+          }
+          disabled={studioStatus === 'loading'}
+          className="h-10 w-full rounded-xl border border-purple-100 bg-[#F6F4FF]/70 px-3 text-xs font-medium text-slate-800 focus:border-[#7C3AED] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 disabled:opacity-60 dark:border-purple-900/50 dark:bg-[#161229] dark:text-slate-100 dark:focus:border-[#8B5CF6]"
+        >
+          {NARRATION_STYLE_PRESETS.map((preset) => (
+            <option key={preset.id} value={preset.id}>
+              {preset.label[lang]}
+            </option>
+          ))}
+        </select>
+        <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+          {activeNarrationPreset.summary[lang]}
+        </p>
+        <p
+          data-testid="tts-narration-style-disclaimer"
+          className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400"
+        >
+          {ts.narrationStyleDisclaimer}
+        </p>
+      </div>
+
       {/* Neural Speed Slider */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs">
@@ -1210,7 +1291,7 @@ export function TtsUtility({
           type="range"
           min={0.75}
           max={1.4}
-          step={0.05}
+          step={0.01}
           value={studioSpeed}
           onChange={(e) => setStudioSpeed(parseFloat(e.target.value))}
           className="h-1.5 w-full cursor-pointer accent-[#7C3AED] dark:accent-[#8B5CF6]"
@@ -1465,6 +1546,7 @@ export function TtsUtility({
                     onClick={() => {
                       handleStop();
                       setText(SAMPLE_TEXT_ID);
+                      setSpokenOverride(null);
                       if (mode === 'studio') setStudioTextLang('id');
                     }}
                     className="rounded-xl border border-purple-100 bg-[#F6F4FF] px-3 py-1.5 text-xs font-medium text-[#523596] transition-colors hover:border-[#7C3AED] whitespace-nowrap shrink-0 dark:border-purple-900/50 dark:bg-[#1E1933] dark:text-purple-200 dark:hover:border-purple-500"
@@ -1477,6 +1559,7 @@ export function TtsUtility({
                     onClick={() => {
                       handleStop();
                       setText(SAMPLE_TEXT_EN);
+                      setSpokenOverride(null);
                       if (mode === 'studio') setStudioTextLang('en');
                     }}
                     className="rounded-xl border border-purple-100 bg-[#F6F4FF] px-3 py-1.5 text-xs font-medium text-[#523596] transition-colors hover:border-[#7C3AED] whitespace-nowrap shrink-0 dark:border-purple-900/50 dark:bg-[#1E1933] dark:text-purple-200 dark:hover:border-purple-500"
@@ -1491,10 +1574,133 @@ export function TtsUtility({
                 data-testid="tts-input-textarea"
                 rows={7}
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  setSpokenOverride(null);
+                }}
                 placeholder={ui.tts.placeholder}
                 className="w-full resize-y rounded-xl border border-purple-100 bg-[#F6F4FF]/65 p-4 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-[#7C3AED] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-purple-900/50 dark:bg-[#0C0A15] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-[#8B5CF6] dark:focus:bg-[#1E1933]"
               />
+
+              {/* Collapsible Spoken Text Preview & Optional Pronunciation Override (Studio Mode) */}
+              {mode === 'studio' && text.trim().length > 0 && (
+                <div className="mt-3 rounded-xl border border-purple-200/75 bg-[#FAF9FF] dark:border-purple-900/45 dark:bg-[#1B1530]/80">
+                  <button
+                    type="button"
+                    data-testid="tts-preview-toggle"
+                    aria-expanded={previewOpen}
+                    onClick={() => setPreviewOpen((prev) => !prev)}
+                    className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs font-bold text-[#523596] transition-colors hover:bg-purple-50/70 dark:text-purple-200 dark:hover:bg-purple-900/20"
+                  >
+                    <span className="inline-flex min-w-0 items-center gap-2">
+                      <Eye
+                        className="h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300"
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{ts.spokenPreviewToggle}</span>
+                      <span className="shrink-0 rounded-md bg-purple-100/90 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#523596] dark:bg-purple-500/20 dark:text-purple-200">
+                        {spokenPreview.isManualOverride
+                          ? ts.spokenPreviewBadgeManual
+                          : `${spokenPreview.chunks.length} seg`}
+                      </span>
+                    </span>
+                    {previewOpen ? (
+                      <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    )}
+                  </button>
+
+                  {previewOpen && (
+                    <div
+                      data-testid="tts-spoken-preview-panel"
+                      className="space-y-3 border-t border-purple-100/90 px-3.5 py-3 dark:border-purple-900/40"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span
+                          className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold ${
+                            spokenPreview.isManualOverride
+                              ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200'
+                              : 'bg-purple-100/90 text-[#523596] dark:bg-purple-500/20 dark:text-purple-200'
+                          }`}
+                        >
+                          {spokenPreview.isManualOverride
+                            ? ts.spokenPreviewBadgeManual
+                            : ts.spokenPreviewBadgeAuto}
+                        </span>
+
+                        {spokenPreview.isManualOverride && (
+                          <button
+                            type="button"
+                            data-testid="tts-spoken-reset-btn"
+                            onClick={() => setSpokenOverride(null)}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-purple-200 bg-white px-2.5 py-1 text-[11px] font-bold text-[#523596] transition-colors hover:border-[#7C3AED] hover:bg-[#F6F4FF] dark:border-purple-800 dark:bg-[#161229] dark:text-purple-200"
+                          >
+                            <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                            <span>{ts.spokenPreviewResetBtn}</span>
+                          </button>
+                        )}
+                      </div>
+
+                      <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                        {ts.spokenPreviewSubtitle}
+                      </p>
+
+                      <textarea
+                        id="tts-spoken-preview-textarea"
+                        data-testid="tts-spoken-preview-textarea"
+                        aria-label={ts.spokenPreviewToggle}
+                        rows={4}
+                        value={
+                          spokenOverride !== null
+                            ? spokenOverride
+                            : spokenPreview.autoNormalizedText
+                        }
+                        onChange={(e) => setSpokenOverride(e.target.value)}
+                        className="w-full resize-y rounded-xl border border-purple-200/80 bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 focus:border-[#7C3AED] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-purple-800/60 dark:bg-[#110D20] dark:text-slate-100 dark:focus:border-[#8B5CF6]"
+                      />
+
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {ts.spokenPreviewOriginalSafeNote}
+                      </p>
+
+                      {spokenPreview.chunks.length > 0 && (
+                        <div className="space-y-1.5">
+                          <span className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                            {ts.spokenPreviewChunksLabel(
+                              spokenPreview.chunks.length
+                            )}
+                          </span>
+                          <div className="space-y-1.5">
+                            {spokenPreview.chunks.map((chunk, idx) => {
+                              const breakLabel =
+                                chunk.breakAfter === 'paragraph'
+                                  ? ts.spokenBreakParagraph
+                                  : chunk.breakAfter === 'sentence'
+                                    ? ts.spokenBreakSentence
+                                    : chunk.breakAfter === 'clause'
+                                      ? ts.spokenBreakClause
+                                      : ts.spokenBreakEnd;
+                              return (
+                                <div
+                                  key={`${idx}-${chunk.text.slice(0, 16)}`}
+                                  className="rounded-lg border border-purple-100 bg-white/90 px-2.5 py-1.5 text-[11px] text-slate-700 dark:border-purple-900/50 dark:bg-[#161229] dark:text-slate-200"
+                                >
+                                  <div className="mb-0.5 flex items-center justify-between gap-2 font-mono text-[10px] font-semibold text-[#7C3AED] dark:text-purple-300">
+                                    <span>#{idx + 1}</span>
+                                    <span>{breakLabel}</span>
+                                  </div>
+                                  <p className="leading-relaxed">{chunk.text}</p>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {mode === 'studio' && studioEngine === 'supertonic3' && (
                 <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-purple-100/80 bg-[#FAF9FF] px-3 py-2 dark:border-purple-900/40 dark:bg-[#1E1933]/70">

@@ -380,6 +380,19 @@ export interface UiStrings {
     supertonicFallbackToPiperBtn: string;
     supertonicClearCacheBtn: string;
     supertonicCacheClearedToast: string;
+    narrationStyleLabel: string;
+    narrationStyleDisclaimer: string;
+    spokenPreviewToggle: string;
+    spokenPreviewSubtitle: string;
+    spokenPreviewBadgeAuto: string;
+    spokenPreviewBadgeManual: string;
+    spokenPreviewResetBtn: string;
+    spokenPreviewOriginalSafeNote: string;
+    spokenPreviewChunksLabel: (count: number) => string;
+    spokenBreakClause: string;
+    spokenBreakSentence: string;
+    spokenBreakParagraph: string;
+    spokenBreakEnd: string;
   };
   caseConverter: {
     title: string;
@@ -594,7 +607,7 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       closeNav: 'Tutup menu navigasi',
       openNav: 'Buka menu navigasi',
       languageLabel: 'Bahasa Tampilan',
-      footerVersion: 'PolaAI v1.5.3 · 100% Statis',
+      footerVersion: 'PolaAI v1.5.4 · 100% Statis',
     },
     topBar: {
       searchPlaceholder: 'Cari tujuan (mis. membuat poster promosi, edit foto, /WORMSVIEW)...',
@@ -1020,6 +1033,23 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       supertonicFallbackToPiperBtn: 'Kembali ke Piper VITS (~63 MB)',
       supertonicClearCacheBtn: 'Bersihkan Cache Supertonic 3',
       supertonicCacheClearedToast: 'Cache model Supertonic 3 berhasil dibersihkan',
+      narrationStyleLabel: 'Gaya Pembacaan',
+      narrationStyleDisclaimer:
+        'Preset ini menyesuaikan tempo dan jeda pembacaan. Ekspresi suara tetap bergantung pada model.',
+      spokenPreviewToggle: 'Lihat Teks yang Akan Dibacakan',
+      spokenPreviewSubtitle:
+        'Angka, nominal Rupiah, jam, tanggal, dan singkatan umum dinormalisasi otomatis agar lebih lancar dibacakan. Anda dapat mengedit teks di bawah ini untuk menyesuaikan pelafalan tanpa mengubah naskah asli di atas.',
+      spokenPreviewBadgeAuto: 'Normalisasi otomatis aktif',
+      spokenPreviewBadgeManual: 'Diedit manual',
+      spokenPreviewResetBtn: 'Kembalikan ke Hasil Otomatis',
+      spokenPreviewOriginalSafeNote:
+        'Naskah asli di atas tetap utuh dan tidak diubah permanen.',
+      spokenPreviewChunksLabel: (count) =>
+        `Pembagian segmen pembacaan (${count} segmen)`,
+      spokenBreakClause: 'Jeda klausa',
+      spokenBreakSentence: 'Jeda kalimat',
+      spokenBreakParagraph: 'Jeda paragraf',
+      spokenBreakEnd: 'Akhir naskah',
     },
     caseConverter: {
       title: 'Case Converter',
@@ -1262,7 +1292,7 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       closeNav: 'Close navigation menu',
       openNav: 'Open navigation menu',
       languageLabel: 'Display Language',
-      footerVersion: 'PolaAI v1.5.3 · 100% Static',
+      footerVersion: 'PolaAI v1.5.4 · 100% Static',
     },
     topBar: {
       searchPlaceholder: 'Search goals (e.g. promo poster, edit photo, /WORMSVIEW)...',
@@ -1686,6 +1716,23 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       supertonicFallbackToPiperBtn: 'Fallback to Piper VITS (~63 MB)',
       supertonicClearCacheBtn: 'Clear Supertonic 3 Cache',
       supertonicCacheClearedToast: 'Supertonic 3 local model cache cleared',
+      narrationStyleLabel: 'Reading Style',
+      narrationStyleDisclaimer:
+        'This preset adjusts reading tempo and pause spacing. Vocal expression still depends on the model.',
+      spokenPreviewToggle: 'Preview Text to Be Spoken',
+      spokenPreviewSubtitle:
+        'Indonesian numbers, Rupiah amounts, clock times, dates, and common abbreviations are normalized automatically for smoother reading. You can fine-tune pronunciation below without modifying your original script above.',
+      spokenPreviewBadgeAuto: 'Auto-normalization active',
+      spokenPreviewBadgeManual: 'Manually edited',
+      spokenPreviewResetBtn: 'Reset to Auto-Normalized',
+      spokenPreviewOriginalSafeNote:
+        'Your original script above stays intact and is never altered permanently.',
+      spokenPreviewChunksLabel: (count) =>
+        `Spoken segment breakdown (${count} ${count === 1 ? 'segment' : 'segments'})`,
+      spokenBreakClause: 'Clause pause',
+      spokenBreakSentence: 'Sentence pause',
+      spokenBreakParagraph: 'Paragraph pause',
+      spokenBreakEnd: 'End of script',
     },
     caseConverter: {
       title: 'Case Converter',

@@ -1,11 +1,17 @@
 import {
   SUPERTONIC_SAMPLE_RATE,
   SUPERTONIC_VOICES,
-  chunkSupertonicText,
   getSupertonicVoiceMetadata,
   preprocessSupertonicText,
   type SupertonicVoiceId,
 } from './supertonicCatalog';
+import {
+  buildSpokenScriptPreview,
+  concatenatePcmWithPauses,
+  getNarrationStylePreset,
+  type NarrationStyleId,
+  type PcmChunkSegment,
+} from './indonesianTtsProsody';
 import type { StudioProgressEvent, StudioTextLanguage } from './ttsStudioEngine';
 
 /**
@@ -606,6 +612,8 @@ export async function synthesizeSupertonicSpeech(params: {
   voiceId: SupertonicVoiceId;
   speed?: number;
   steps?: number;
+  narrationStyle?: NarrationStyleId;
+  preNormalizedText?: string;
   signal?: AbortSignal;
   onProgress?: (event: StudioProgressEvent) => void;
 }): Promise<SupertonicSynthesisResult> {
@@ -619,21 +627,28 @@ export async function synthesizeSupertonicSpeech(params: {
     throw new Error('Text input is empty.');
   }
 
-  const speed = Math.max(0.75, Math.min(1.4, params.speed ?? 1.05));
+  const styleId: NarrationStyleId = params.narrationStyle ?? 'normal';
+  const preset = getNarrationStylePreset(styleId);
+  const speed = Math.max(0.75, Math.min(1.4, params.speed ?? preset.defaultSpeed));
   const totalSteps = Math.max(4, Math.min(12, Math.round(params.steps ?? 6)));
 
   const runtime = await ensureSupertonicRuntime(params.signal, params.onProgress);
   const style = await ensureVoiceStyle(params.voiceId, params.signal);
 
-  const chunks = chunkSupertonicText(trimmed, 280);
+  const preview = buildSpokenScriptPreview({
+    originalText: trimmed,
+    language: params.language,
+    styleId,
+    manualOverride: params.preNormalizedText,
+  });
+  const chunks = preview.chunks;
   if (chunks.length === 0) {
     throw new Error('Text input produced no synthesizable chunks.');
   }
 
   const { ort, cfgs } = runtime;
   const sampleRate = cfgs.ae?.sample_rate ?? SUPERTONIC_SAMPLE_RATE;
-  const pauseSamples = Math.round(sampleRate * 0.25);
-  const pcmParts: Float32Array[] = [];
+  const pcmSegments: PcmChunkSegment[] = [];
 
   const styleTtlTensor = new ort.Tensor('float32', style.ttlData, style.ttlDims);
   const styleDpTensor = new ort.Tensor('float32', style.dpData, style.dpDims);
@@ -644,7 +659,8 @@ export async function synthesizeSupertonicSpeech(params: {
         throw new DOMException('Aborted', 'AbortError');
       }
 
-      const tagged = preprocessSupertonicText(chunks[c], params.language);
+      const chunk = chunks[c];
+      const tagged = preprocessSupertonicText(chunk.text, params.language);
       if (!tagged) continue;
 
       const { ids, mask, length } = encodeUnicodeIds(
@@ -765,10 +781,11 @@ export async function synthesizeSupertonicSpeech(params: {
       }
 
       const trimLen = Math.min(rawWav.length, wavLen);
-      pcmParts.push(new Float32Array(rawWav.subarray(0, trimLen)));
-      if (c < chunks.length - 1) {
-        pcmParts.push(new Float32Array(pauseSamples));
-      }
+      pcmSegments.push({
+        pcm: new Float32Array(rawWav.subarray(0, trimLen)),
+        breakAfter: chunk.breakAfter,
+        isDramaticCue: chunk.isDramaticCue,
+      });
 
       finalLatentTensor.dispose?.();
       vocOut.wav_tts?.dispose?.();
@@ -790,13 +807,7 @@ export async function synthesizeSupertonicSpeech(params: {
     styleDpTensor.dispose?.();
   }
 
-  const totalSamples = pcmParts.reduce((sum, part) => sum + part.length, 0);
-  const merged = new Float32Array(totalSamples);
-  let offset = 0;
-  for (const part of pcmParts) {
-    merged.set(part, offset);
-    offset += part.length;
-  }
+  const merged = concatenatePcmWithPauses(pcmSegments, sampleRate, styleId);
 
   return {
     pcm: merged,

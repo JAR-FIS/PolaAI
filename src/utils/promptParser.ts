@@ -16,6 +16,7 @@ import type {
 import { resolveVariablePlaceholder } from '../data/variablePlaceholders';
 import { applyCuratedVariableControl } from '../data/smartVariableControls';
 import { CHEAT_POINT_SHORTCUTS } from '../data/cheatPointShortcuts';
+import { FEATURED_TEXT_SHORTCUTS_INDEX } from '../data/aiShortcuts';
 import {
   CLAUDE_AND_N8N_SKILL_REPOS,
   PUSTAKA_REPOSITORIES,
@@ -60,8 +61,48 @@ export interface PromptCopyFeedback {
 const VARIABLE_REGEX = /\[([^\[\]]+)\]/g;
 
 /**
+ * Literal structural/musical markers that must NEVER be mis-detected as user input variables.
+ * For example: "[Intro], [Hook], [Tagline]" inside jingle lyrics instructions.
+ */
+export const NON_VARIABLE_BRACKET_MARKERS = new Set([
+  'intro',
+  'hook',
+  'tagline',
+  'verse',
+  'verse 1',
+  'verse 2',
+  'pre-chorus',
+  'chorus',
+  'bridge',
+  'outro',
+  'outro tagline',
+  'interlude',
+  'jeda 0.5d',
+]);
+
+export function isNonVariableMarker(rawName: string): boolean {
+  return NON_VARIABLE_BRACKET_MARKERS.has(rawName.trim().toLowerCase());
+}
+
+/**
+ * Evaluates whether a conditional prompt variable should be shown given current form values.
+ */
+export function isVariableVisible(
+  def: PromptVariableDefinition,
+  values: Record<string, string>
+): boolean {
+  if (!def.visibleWhen) return true;
+  const currentDriver = (values[def.visibleWhen.variableName] ?? '').trim().toLowerCase();
+  if (!currentDriver) return false;
+  return def.visibleWhen.values.some(
+    (allowed) => allowed.trim().toLowerCase() === currentDriver
+  );
+}
+
+/**
  * Extracts unique bracketed variable names (e.g., [Topik], [Gaya Visual])
- * from a master prompt template in their first-seen order.
+ * from a master prompt template in their first-seen order, skipping literal
+ * structural markers such as [Intro], [Hook], [Tagline], [Verse], [Chorus], [Outro].
  */
 export function extractVariables(template: string): string[] {
   const seen = new Set<string>();
@@ -69,7 +110,7 @@ export function extractVariables(template: string): string[] {
 
   for (const match of template.matchAll(VARIABLE_REGEX)) {
     const rawName = match[1]?.trim();
-    if (rawName && !seen.has(rawName)) {
+    if (rawName && !isNonVariableMarker(rawName) && !seen.has(rawName)) {
       seen.add(rawName);
       variables.push(rawName);
     }
@@ -150,7 +191,11 @@ export function tokenizePrompt(
     const fullMatch = match[0];
     const variableName = match[1]?.trim() ?? '';
 
-    if (allowedSet && !allowedSet.has(variableName)) {
+    if (allowedSet) {
+      if (!allowedSet.has(variableName)) {
+        continue;
+      }
+    } else if (isNonVariableMarker(variableName)) {
       continue;
     }
 
@@ -332,6 +377,9 @@ export function resolveGuidePromptContext(
   };
 
   const pathwayScopeSuffix = activePathway ? `::${activePathway.id}` : '';
+  const shouldPreserveInputsOnSwitch = Boolean(
+    guide.pathways?.some((p) => p.preserveInputsOnSwitch)
+  );
 
   return {
     activePathway,
@@ -340,12 +388,65 @@ export function resolveGuidePromptContext(
     variableDefinitions,
     variableNames,
     workflowProgressKey: `${guide.id}${pathwayScopeSuffix}`,
-    promptScopeKey: `${guide.id}::${activePrompt.id}${pathwayScopeSuffix}`,
+    promptScopeKey: shouldPreserveInputsOnSwitch
+      ? `${guide.id}::${activePrompt.id}`
+      : `${guide.id}::${activePrompt.id}${pathwayScopeSuffix}`,
     toolStack,
     workflowSteps,
     promptTemplate: activePrompt.template,
     defaultVariables: exampleVariables,
   };
+}
+
+/**
+ * Generates contextual, domain-relevant example variable values for ANY prompt
+ * when the user explicitly clicks "Gunakan Contoh Prompt" — including V12 guides
+ * that intentionally ship with neutral empty runtime defaults.
+ */
+export function buildExampleVariablesForPrompt(
+  variableDefinitions: readonly PromptVariableDefinition[],
+  explicitDefaults: Record<string, string> | undefined,
+  lang: AppLanguage = 'id'
+): Record<string, string> {
+  const result: Record<string, string> = {};
+
+  for (const def of variableDefinitions) {
+    const preset = explicitDefaults?.[def.name]?.trim();
+    if (preset) {
+      result[def.name] = preset;
+      continue;
+    }
+
+    if (def.options && def.options.length > 0) {
+      if (def.controlType === 'checkbox') {
+        const picked = def.options
+          .slice(0, Math.min(2, def.maxSelections ?? 2))
+          .map((o) => o.value);
+        result[def.name] = picked.join(', ');
+      } else {
+        result[def.name] = def.options[0].value;
+      }
+      continue;
+    }
+
+    const rawPlaceholder = resolveVariablePlaceholder(
+      def.name,
+      lang,
+      lang === 'en' ? def.placeholderEn ?? def.placeholder : def.placeholder
+    );
+    const cleaned = rawPlaceholder
+      .replace(/^(mis\.|misalnya|contoh|e\.g\.|example)\s*[:\-]?\s*/i, '')
+      .trim();
+
+    result[def.name] =
+      cleaned.length > 0
+        ? cleaned
+        : lang === 'en'
+          ? `Example ${def.name}`
+          : `Contoh ${def.name}`;
+  }
+
+  return result;
 }
 
 /**
@@ -492,12 +593,43 @@ export function searchWorkspace(
         id: `shortcut:${shortcut.slug}`,
         title: `${shortcut.code} — ${shortcut.title}`,
         subtitle: shortcut.summary,
-        categoryTitle: targetCat?.title ?? 'Cheat Point GPT',
-        pillarTitle: 'Cheat Point GPT',
+        categoryTitle: targetCat?.title ?? 'Pintasan AI',
+        pillarTitle: 'Pintasan AI',
         subCategoryId: shortcut.subcategoryId,
         guideId: shortcut.guideId,
         promptId: shortcut.promptId,
         shortcutCode: shortcut.code,
+        shortcutTab: 'visual',
+      });
+    }
+  }
+
+  // 1b. Featured Everyday Text & Work AI Shortcuts (Pintasan Teks & Kerja)
+  for (const textShortcut of FEATURED_TEXT_SHORTCUTS_INDEX) {
+    const textHaystack = [
+      textShortcut.code,
+      ...textShortcut.aliases,
+      textShortcut.title.id,
+      textShortcut.title.en,
+      textShortcut.description.id,
+      textShortcut.description.en,
+      'pintasan ai shortcut teks kerja maverick t-minus',
+      ...textShortcut.keywords,
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    if (matchesSearchTokens(textHaystack, tokens, allowSynonyms)) {
+      results.push({
+        type: 'shortcut',
+        id: `text-shortcut:${textShortcut.id}`,
+        title: `${textShortcut.code} — ${textShortcut.title.id}`,
+        subtitle: textShortcut.description.id,
+        categoryTitle: 'Pintasan Teks & Kerja',
+        pillarTitle: 'Pintasan AI',
+        shortcutCode: textShortcut.code,
+        shortcutTab: 'text',
+        shortcutQuery: textShortcut.code,
       });
     }
   }

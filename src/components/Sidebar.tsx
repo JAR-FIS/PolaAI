@@ -587,7 +587,7 @@ export function Sidebar({
                   {ui.nav.cheatPointTitle}
                 </div>
                 <div className="truncate text-[11px] font-medium text-purple-200/80">
-                  {ui.nav.cheatPoint} · 14
+                  {ui.nav.cheatPointBadge}
                 </div>
               </div>
             )}
@@ -848,7 +848,7 @@ export function Sidebar({
             title={ui.nav.footerVersion}
             className="text-center text-[10px] font-medium text-white/50"
           >
-            v1.5.1
+            v1.5.5
           </p>
         ) : (
           <div className="space-y-0.5 text-center">

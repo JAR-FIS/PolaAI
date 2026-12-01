@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -8,6 +8,7 @@ import {
   ChevronUp,
   ClipboardCopy,
   Command,
+  FileText,
   Info,
   ListChecks,
   Search,
@@ -17,7 +18,7 @@ import {
 } from 'lucide-react';
 import { CHEAT_POINT_SHORTCUTS } from '../data/cheatPointShortcuts';
 import { getGuideById } from '../data/playbooks';
-import type { CategoryId, UtilityId } from '../types/playbook';
+import type { CategoryId, ToastTone, UtilityId } from '../types/playbook';
 import {
   WorkspaceBreadcrumb,
   type BreadcrumbSegment,
@@ -28,10 +29,19 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { UI_STRINGS } from '../i18n/uiTranslations';
 import { localizePromptTemplate } from '../i18n/catalogTranslationsEn';
 
+const AiTextShortcutsPanel = lazy(() =>
+  import('./AiTextShortcutsPanel').then((mod) => ({
+    default: mod.AiTextShortcutsPanel,
+  }))
+);
+
 type ShortcutGroupFilter = 'all' | 'camera-angle' | 'visual-style' | 'restoration';
 
 interface CheatPointViewProps {
   breadcrumbSegments: BreadcrumbSegment[];
+  activeTab: 'visual' | 'text';
+  initialQuery?: string;
+  onChangeTab: (tab: 'visual' | 'text') => void;
   onOpenPrompt: (
     subCategoryId: CategoryId,
     guideId: string,
@@ -43,22 +53,34 @@ interface CheatPointViewProps {
     sampleId?: string
   ) => void;
   onOpenUtility: (utilityId: UtilityId) => void;
+  onShowToast: (message: string, tone?: ToastTone) => void;
 }
 
 export function CheatPointView({
   breadcrumbSegments,
+  activeTab,
+  initialQuery,
+  onChangeTab,
   onOpenPrompt,
   onOpenGuide,
   onOpenUtility,
+  onShowToast,
 }: CheatPointViewProps) {
   const { lang } = useLanguage();
   const ui = UI_STRINGS[lang];
 
   const [query, setQuery] = useState('');
+  const [textQuery, setTextQuery] = useState(initialQuery ?? '');
   const [group, setGroup] = useState<ShortcutGroupFilter>('all');
   const [expandedCode, setExpandedCode] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [lastCopiedNextStepsCode, setLastCopiedNextStepsCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof initialQuery === 'string' && initialQuery.length > 0) {
+      setTextQuery(initialQuery);
+    }
+  }, [initialQuery]);
 
   const filteredShortcuts = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -123,6 +145,92 @@ export function CheatPointView({
       <div className="mx-auto max-w-5xl space-y-6">
         <WorkspaceBreadcrumb segments={breadcrumbSegments} />
 
+        {/* Unified Pintasan AI Top Switcher: Visual (14) vs Teks & Kerja (416) */}
+        <section
+          aria-label={lang === 'en' ? 'AI Shortcuts tabs' : 'Tab Pintasan AI'}
+          className="rounded-2xl border border-purple-200/80 bg-[#FAF8FF] p-3 shadow-[0_8px_24px_-12px_rgba(82,53,150,0.12)] sm:p-4 dark:border-purple-800/50 dark:bg-[#161229]"
+        >
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#7C3AED] dark:text-purple-300">
+                {ui.nav.cheatPointTitle}
+              </p>
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                {lang === 'en'
+                  ? 'Choose between 14 AI photo/visual shortcuts or 416 everyday text & work shortcuts.'
+                  : 'Pilih antara 14 pintasan foto/visual AI atau 416 pintasan teks & kerja sehari-hari.'}
+              </p>
+            </div>
+            <div
+              role="tablist"
+              aria-label={
+                lang === 'en'
+                  ? 'Choose AI shortcut collection'
+                  : 'Pilih koleksi Pintasan AI'
+              }
+              className="grid grid-cols-2 gap-1.5 rounded-xl bg-white p-1 ring-1 ring-purple-200/80 dark:bg-[#110D20] dark:ring-purple-800/50"
+            >
+              <button
+                type="button"
+                role="tab"
+                data-testid="shortcuts-tab-visual"
+                aria-selected={activeTab === 'visual'}
+                onClick={() => onChangeTab('visual')}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-extrabold transition-all cursor-pointer sm:text-sm ${
+                  activeTab === 'visual'
+                    ? 'bg-[#7C3AED] text-white shadow-sm dark:bg-[#8B5CF6]'
+                    : 'text-slate-600 hover:bg-[#F6F4FF] hover:text-[#523596] dark:text-slate-300 dark:hover:bg-[#1E1933]'
+                }`}
+              >
+                <Camera className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {lang === 'en' ? 'Visual (14)' : 'Pintasan Visual (14)'}
+                </span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                data-testid="shortcuts-tab-text"
+                aria-selected={activeTab === 'text'}
+                onClick={() => onChangeTab('text')}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-extrabold transition-all cursor-pointer sm:text-sm ${
+                  activeTab === 'text'
+                    ? 'bg-[#7C3AED] text-white shadow-sm dark:bg-[#8B5CF6]'
+                    : 'text-slate-600 hover:bg-[#F6F4FF] hover:text-[#523596] dark:text-slate-300 dark:hover:bg-[#1E1933]'
+                }`}
+              >
+                <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {lang === 'en'
+                    ? 'Text & Work (416)'
+                    : 'Pintasan Teks & Kerja (416)'}
+                </span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {activeTab === 'text' ? (
+          <Suspense
+            fallback={
+              <div className="space-y-4">
+                <div className="h-36 animate-pulse rounded-2xl bg-[#F4F0FF] dark:bg-[#1A1530]" />
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div className="h-44 animate-pulse rounded-2xl bg-[#F4F0FF] dark:bg-[#1A1530]" />
+                  <div className="h-44 animate-pulse rounded-2xl bg-[#F4F0FF] dark:bg-[#1A1530]" />
+                </div>
+              </div>
+            }
+          >
+            <AiTextShortcutsPanel
+              lang={lang}
+              query={textQuery}
+              onChangeQuery={setTextQuery}
+              onShowToast={onShowToast}
+            />
+          </Suspense>
+        ) : (
+          <>
         {/* Hero Card */}
         <section
           aria-label="Cheat Point GPT"
@@ -464,6 +572,8 @@ export function CheatPointView({
             </div>
           )}
         </section>
+          </>
+        )}
 
         {/* Mobile/Tablet Quick Picks */}
         <div className="lg:hidden">

@@ -1,9 +1,12 @@
 import {
+  AlertTriangle,
   ArrowRight,
   BookOpen,
   Bot,
   Check,
+  CheckCircle2,
   Code2,
+  ExternalLink,
   Film,
   GitBranch,
   Layers,
@@ -12,6 +15,7 @@ import {
   Palette,
   RotateCcw,
   Scissors,
+  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Table2,
@@ -51,6 +55,7 @@ interface WorkflowTabProps {
   onToggleStepComplete: (stepNumber: number) => void;
   onResetProgress: () => void;
   onOpenPromptBuilder?: () => void;
+  onOpenTutorial?: (tutorialId: string) => void;
   pathways?: WorkflowPathway[];
   activePathwayId?: string;
   onSelectPathway?: (pathwayId: string) => void;
@@ -118,6 +123,7 @@ export function WorkflowTab({
   onToggleStepComplete,
   onResetProgress,
   onOpenPromptBuilder,
+  onOpenTutorial,
   pathways,
   activePathwayId,
   onSelectPathway,
@@ -133,6 +139,10 @@ export function WorkflowTab({
   const currentPathway = hasMultiplePathways
     ? pathways?.find((p) => p.id === activePathwayId) ?? pathways?.[0]
     : null;
+  const pathwaySelectorTitle =
+    currentPathway?.executorQuestion?.[lang] ??
+    pathways?.find((p) => p.executorQuestion)?.executorQuestion?.[lang] ??
+    ui.workflow.choosePathway;
 
   const progress = computeStepProgress(steps.length, completedSteps);
 
@@ -197,21 +207,33 @@ export function WorkflowTab({
         </section>
       )}
 
-      {/* Multi-Pathway Segmented Switcher (Opsi Jalur Panduan) */}
+      {/* Multi-Pathway / Executor Selector */}
       {hasMultiplePathways && pathways && onSelectPathway && (
         <section
-          aria-label={ui.workflow.choosePathway}
-          className="rounded-2xl border border-purple-100/90 bg-[#F6F4FF]/80 p-4 shadow-[0_10px_28px_-12px_rgba(82,53,150,0.12)] sm:p-5 dark:border-purple-900/45 dark:bg-[#161229]"
+          aria-label={pathwaySelectorTitle}
+          data-testid="workflow-pathway-selector"
+          className="rounded-2xl border border-purple-200/80 bg-[#F6F4FF]/85 p-4 shadow-[0_10px_28px_-12px_rgba(82,53,150,0.14)] sm:p-6 dark:border-purple-800/50 dark:bg-[#161229]"
         >
-          <div className="flex items-center gap-2 text-xs font-bold text-[#523596] dark:text-purple-300">
-            <GitBranch className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{ui.workflow.choosePathway}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-extrabold text-[#523596] dark:text-purple-200">
+              <GitBranch className="h-4 w-4 shrink-0 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
+              <span>{pathwaySelectorTitle}</span>
+            </div>
+            {currentPathway?.preserveInputsOnSwitch && (
+              <span className="rounded-full border border-purple-200/80 bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:border-purple-800/50 dark:bg-[#1E1933] dark:text-slate-300">
+                {lang === 'en'
+                  ? 'Prompt inputs stay saved when switching'
+                  : 'Input prompt tetap tersimpan saat ganti jalur'}
+              </span>
+            )}
           </div>
 
           <div
             role="group"
-            aria-label={ui.workflow.choosePathway}
-            className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"
+            aria-label={pathwaySelectorTitle}
+            className={`mt-3.5 grid grid-cols-1 gap-2.5 ${
+              pathways.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'
+            }`}
           >
             {pathways.map((rawPathway) => {
               const pathway = translatePathway(rawPathway, lang);
@@ -220,25 +242,190 @@ export function WorkflowTab({
                 <button
                   key={pathway.id}
                   type="button"
+                  data-testid={`pathway-btn-${pathway.id}`}
                   onClick={() => onSelectPathway(pathway.id)}
                   aria-pressed={isSelected}
-                  className={`rounded-xl px-4 py-2.5 text-left text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] ${
+                  className={`flex flex-col items-start justify-between gap-1.5 rounded-xl px-4 py-3 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] ${
                     isSelected
-                      ? 'bg-[#7C3AED] text-white shadow-[0_6px_18px_-4px_rgba(124,58,237,0.45)] dark:bg-[#8B5CF6]'
-                      : 'border border-purple-100 bg-[#FFFFFF] text-slate-700 hover:border-purple-300 hover:text-[#523596] dark:border-purple-900/45 dark:bg-[#1E1933] dark:text-slate-200 dark:hover:border-purple-700'
+                      ? 'bg-[#7C3AED] text-white shadow-[0_6px_18px_-4px_rgba(124,58,237,0.48)] dark:bg-[#8B5CF6]'
+                      : 'border border-purple-200/80 bg-[#FFFFFF] text-slate-800 hover:border-purple-400 hover:text-[#523596] dark:border-purple-900/50 dark:bg-[#1E1933] dark:text-slate-100 dark:hover:border-purple-600'
                   }`}
                 >
-                  {pathway.label}
+                  <span className="text-xs font-extrabold leading-snug">
+                    {pathway.label}
+                  </span>
+                  {rawPathway.ownerValidatedBadge && (
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        isSelected
+                          ? 'bg-white/20 text-white'
+                          : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30'
+                      }`}
+                    >
+                      <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>{rawPathway.ownerValidatedBadge[lang]}</span>
+                    </span>
+                  )}
                 </button>
               );
             })}
           </div>
 
           {currentPathway && (
-            <p className="mt-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-              {translatePathway(currentPathway, lang).summary}
-            </p>
+            <div className="mt-4 space-y-3 rounded-xl border border-purple-200/75 bg-white/95 p-4 dark:border-purple-800/45 dark:bg-[#1C1633]">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <p className="min-w-0 flex-1 text-xs sm:text-[13px] leading-relaxed text-slate-700 dark:text-slate-200">
+                  {translatePathway(currentPathway, lang).summary}
+                </p>
+
+                {currentPathway.tutorialLink && onOpenTutorial && (
+                  <button
+                    type="button"
+                    data-testid="pathway-tutorial-link"
+                    onClick={() =>
+                      onOpenTutorial(currentPathway.tutorialLink!.tutorialId)
+                    }
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-purple-300 bg-[#F4F0FF] px-3.5 py-2 text-xs font-extrabold text-[#523596] transition-all hover:bg-[#EAE2FF] cursor-pointer dark:border-purple-600/60 dark:bg-[#271F47] dark:text-purple-100 dark:hover:bg-[#312759]"
+                  >
+                    <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{currentPathway.tutorialLink.label[lang]}</span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+
+              {(currentPathway.preparation ||
+                currentPathway.expectedOutcome ||
+                currentPathway.limitations) && (
+                <div className="grid grid-cols-1 gap-2.5 border-t border-purple-100 pt-3 sm:grid-cols-3 dark:border-purple-900/50">
+                  {currentPathway.preparation && (
+                    <div className="rounded-xl bg-[#FAF8FF] p-3 dark:bg-[#151127]">
+                      <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#523596] dark:text-purple-200">
+                        <Layers className="h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
+                        <span>{lang === 'en' ? 'Preparation' : 'Persiapan'}</span>
+                      </div>
+                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                        {currentPathway.preparation[lang]}
+                      </p>
+                    </div>
+                  )}
+                  {currentPathway.expectedOutcome && (
+                    <div className="rounded-xl bg-emerald-50/60 p-3 dark:bg-emerald-950/20">
+                      <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-800 dark:text-emerald-300">
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>
+                          {lang === 'en' ? 'Expected Output' : 'Hasil yang Diharapkan'}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                        {currentPathway.expectedOutcome[lang]}
+                      </p>
+                    </div>
+                  )}
+                  {currentPathway.limitations && (
+                    <div className="rounded-xl bg-amber-50/75 p-3 dark:bg-amber-950/25">
+                      <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-amber-900 dark:text-amber-300">
+                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>
+                          {lang === 'en' ? 'Limits & Honest Notes' : 'Batasan & Catatan Jujur'}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-xs leading-relaxed text-amber-950/90 dark:text-amber-100/90">
+                        {currentPathway.limitations[lang]}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           )}
+        </section>
+      )}
+
+      {/* WS-03: External AI Pelaksana Tools Strip for UI/UX Design & Upgrade */}
+      {subCategoryId === 'uiux-design-upgrade' && (
+        <section
+          aria-label={
+            lang === 'en'
+              ? 'External UI/UX AI Executor Tools'
+              : 'Rekomendasi AI Pelaksana UI/UX Eksternal'
+          }
+          data-testid="uiux-executor-tools"
+          className="rounded-2xl border border-purple-200/80 bg-[#FAF8FF] p-4 shadow-[0_8px_24px_-12px_rgba(82,53,150,0.12)] sm:p-5 dark:border-purple-900/45 dark:bg-[#161229]"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#523596] dark:text-purple-200">
+              <Palette className="h-4 w-4 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
+              <span>
+                {lang === 'en'
+                  ? 'Recommended AI Executors for UI/UX'
+                  : 'Pilihan AI Pelaksana untuk UI/UX'}
+              </span>
+            </h3>
+            <span className="rounded-full bg-purple-100/90 px-2.5 py-0.5 text-[11px] font-bold text-[#523596] dark:bg-purple-500/20 dark:text-purple-200">
+              {lang === 'en'
+                ? 'Optional for Audit-only mode'
+                : 'Opsional pada mode Audit UI/UX'}
+            </span>
+          </div>
+
+          <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            {lang === 'en'
+              ? 'After AI Planner (ChatGPT / Gemini / Claude) prepares your UX plan and you approve it, paste the execution prompt into one of these external UI/UX apps. For Audit UI/UX only, you can stop at the AI Planner report.'
+              : 'Setelah AI Perencana (ChatGPT / Gemini / Claude) menyusun rencana UX dan kamu menyetujuinya, tempel prompt eksekusi ke salah satu aplikasi AI Pelaksana berikut. Jika kamu hanya melakukan Audit UI/UX, tahap AI Pelaksana bersifat opsional.'}
+          </p>
+
+          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            {[
+              {
+                name: 'Google Stitch',
+                url: 'https://stitch.withgoogle.com/',
+                desc:
+                  lang === 'en'
+                    ? 'Generate visual UI screens from text prompts & layout references.'
+                    : 'Eksplorasi desain layar UI visual dari prompt teks & referensi layout.',
+              },
+              {
+                name: 'v0',
+                url: 'https://v0.app/',
+                desc:
+                  lang === 'en'
+                    ? 'Build interactive React & Tailwind UI components and full pages.'
+                    : 'Hasilkan komponen & halaman antarmuka React/Tailwind interaktif.',
+              },
+              {
+                name: 'Lovable',
+                url: 'https://lovable.dev/',
+                desc:
+                  lang === 'en'
+                    ? 'Turn approved UX specs into clickable web app prototypes quickly.'
+                    : 'Ubah spesifikasi UX teruji menjadi prototipe web app yang bisa diklik.',
+              },
+            ].map((tool) => (
+              <a
+                key={tool.name}
+                href={tool.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex flex-col justify-between rounded-xl border border-purple-200/80 bg-white p-3.5 transition-all hover:border-[#7C3AED] hover:shadow-sm dark:border-purple-900/50 dark:bg-[#1E1933] dark:hover:border-purple-500"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-extrabold text-[#523596] group-hover:text-[#7C3AED] dark:text-purple-200">
+                      {tool.name}
+                    </span>
+                    <ExternalLink
+                      className="h-3.5 w-3.5 text-purple-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                    {tool.desc}
+                  </p>
+                </div>
+              </a>
+            ))}
+          </div>
         </section>
       )}
 

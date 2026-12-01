@@ -1,0 +1,305 @@
+{
+  "version": "1.5.5",
+  "generatedAt": "2026-12-01",
+  "sources": {
+    "maverickAi": {
+      "document": "Maverick AI — Secret Codes for ChatGPT, Claude and Gemini (2026)",
+      "fileName": "ChatGPT_Secret_Codes.pdf",
+      "extractedRowCount": 413,
+      "breakdown": {
+        "anyAiPages4to15": 389,
+        "claudePage17": 10,
+        "geminiPage18": 14
+      },
+      "honestCountNote": "Dokumen sumber menuliskan \"OVER 400 SHORTCUTS\" pada sampul; ekstraksi aktual tabel menghasilkan 413 baris (389 Any AI + 10 Claude + 14 Gemini, dengan CANVAS tercantum di keduanya)."
+    },
+    "tMinusAi": {
+      "document": "T-Minus AI — Panduan 32 Cheat Code ChatGPT & Contoh Prompt",
+      "fileName": "panduan-32-cheat-code-chatgpt-dan-contoh-prompt.pdf",
+      "extractedRowCount": 32,
+      "promptExamplesOnPage5": 4
+    }
+  },
+  "totals": {
+    "rawExtractedTotal": 445,
+    "mergedDuplicatesCount": 18,
+    "excludedCount": 11,
+    "needsReviewCount": 0,
+    "approvedPublicCount": 416
+  },
+  "countsByCategory": {
+    "belajar-ringkasan": 61,
+    "menulis-konten": 94,
+    "riset-analisis": 115,
+    "bisnis-produktivitas": 102,
+    "coding-produk": 13,
+    "khusus-platform": 31
+  },
+  "countsByKind": {
+    "text-modifier": 253,
+    "prompt-framework": 132,
+    "platform-capability": 31
+  },
+  "mergedDuplicates": [
+    {
+      "canonicalCode": "CANVAS",
+      "mergedCode": "CANVAS",
+      "sourceShort": "Maverick AI",
+      "page": 18,
+      "note": "Same code documented for both Claude (p.17) and Gemini (p.18); merged into one platform-capability card."
+    },
+    {
+      "canonicalCode": "/REWRITE AS [Style]",
+      "mergedCode": "/rewrite",
+      "sourceShort": "Maverick AI",
+      "page": 4,
+      "note": "Cross-source equivalent merged with alias preserved."
+    },
+    {
+      "canonicalCode": "/TONE [Mood]",
+      "mergedCode": "/tonechange",
+      "sourceShort": "Maverick AI",
+      "page": 4,
+      "note": "Cross-source equivalent merged with alias preserved."
+    },
+    {
+      "canonicalCode": "/FORMAT AS [Type]",
+      "mergedCode": "/format",
+      "sourceShort": "Maverick AI",
+      "page": 5,
+      "note": "Cross-source equivalent merged with alias preserved."
+    },
+    {
+      "canonicalCode": "/EXEC SUMMARY",
+      "mergedCode": "BRIEFING",
+      "sourceShort": "Maverick AI",
+      "page": 5,
+      "note": "Cross-source equivalent merged with alias preserved."
+    },
+    {
+      "canonicalCode": "/FIRST PRINCIPLES",
+      "mergedCode": "/firstprinciples",
+      "sourceShort": "Maverick AI",
+      "page": 6,
+      "note": "Cross-source equivalent merged with alias preserved."
+    },
+    {
+      "canonicalCode": "/STEP-BY-STEP",
+      "mergedCode": "/stepbystep",
+      "sourceShort": "Maverick AI",
+      "page": 6,
+      "note": "Cross-source equivalent merged with alias preserved."
+    },
+    {
+      "canonicalCode": "/SYSTEMATIC BIAS CHECK",
+      "mergedCode": "BIAS",
+      "sourceShort": "Maverick AI",
+      "page": 12,
+      "note": "Cross-source equivalent merged with alias preserved."
+    },
+    {
+      "canonicalCode": "/PARALLEL LENSES",
+      "mergedCode": "LENSSTACK",
+      "sourceShort": "Maverick AI",
+      "page": 12,
+      "note": "Cross-source equivalent merged with alias preserved."
+    },
+    {
+      "canonicalCode": "/MULTI-PERSPECTIVE",
+      "mergedCode": "/multiangle",
+      "sourceShort": "Maverick AI",
+      "page": 12,
+      "note": "Cross-source equivalent merged with alias preserved."
+    },
+    {
+      "canonicalCode": "/ACT AS [Role]",
+      "mergedCode": "/persona",
+      "sourceShort": "Maverick AI",
+      "page": 14,
+      "note": "Cross-source equivalent merged with alias preserved."
+    },
+    {
+      "canonicalCode": "/CONTEXT STACK",
+      "mergedCode": "CONTEXT",
+      "sourceShort": "Maverick AI",
+      "page": 15,
+      "note": "Cross-source equivalent merged with alias preserved."
+    },
+    {
+      "canonicalCode": "ELI5",
+      "mergedCode": "/ELI5",
+      "sourceShort": "T-Minus AI",
+      "page": 2,
+      "note": "Cross-source equivalent merged with alias preserved."
+    },
+    {
+      "canonicalCode": "TLDR",
+      "mergedCode": "/TLDL",
+      "sourceShort": "T-Minus AI",
+      "page": 2,
+      "note": "Written as /TLDL (Too Long; Didn't Listen/Read) in T-Minus AI and TLDR in Maverick AI; both serve the same ultra-short summary goal."
+    },
+    {
+      "canonicalCode": "BRIEF",
+      "mergedCode": "/BRIEFLY",
+      "sourceShort": "T-Minus AI",
+      "page": 2,
+      "note": "Cross-source equivalent merged with alias preserved."
+    },
+    {
+      "canonicalCode": "CHECKLIST",
+      "mergedCode": "/CHECKLIST",
+      "sourceShort": "T-Minus AI",
+      "page": 2,
+      "note": "Cross-source equivalent merged with alias preserved."
+    },
+    {
+      "canonicalCode": "SWOT",
+      "mergedCode": "/SWOT",
+      "sourceShort": "T-Minus AI",
+      "page": 3,
+      "note": "Cross-source equivalent merged with alias preserved."
+    },
+    {
+      "canonicalCode": "COMPARE",
+      "mergedCode": "/COMPARE",
+      "sourceShort": "T-Minus AI",
+      "page": 3,
+      "note": "Cross-source equivalent merged with alias preserved."
+    }
+  ],
+  "excludedEntries": [
+    {
+      "code": "/ghost",
+      "source": "Maverick AI",
+      "document": "Maverick AI — Secret Codes for ChatGPT, Claude and Gemini (2026)",
+      "page": 4,
+      "originalDescription": "Rewrites text so it's impossible to tell AI wrote it",
+      "status": "excluded",
+      "reason": {
+        "id": "Dikecualikan: mengklaim teks \"tidak mungkin terdeteksi sebagai AI\", klaim yang tidak jujur dan tidak dapat dijamin.",
+        "en": "Excluded: makes an unverifiable claim (\"impossible to tell AI wrote it\") around evading detection."
+      }
+    },
+    {
+      "code": "/godmode",
+      "source": "Maverick AI",
+      "document": "Maverick AI — Secret Codes for ChatGPT, Claude and Gemini (2026)",
+      "page": 14,
+      "originalDescription": "Pushes for a more assertive and comprehensive response",
+      "status": "excluded",
+      "reason": {
+        "id": "Dikecualikan: label sensasional yang dapat menyesatkan pengguna seolah mengaktifkan mode rahasia AI.",
+        "en": "Excluded: sensationalized label that misleads users into expecting a hidden override mode."
+      }
+    },
+    {
+      "code": "BRUTALHONEST",
+      "source": "Maverick AI",
+      "document": "Maverick AI — Secret Codes for ChatGPT, Claude and Gemini (2026)",
+      "page": 14,
+      "originalDescription": "Removes all politeness filters for the harshest, most real answer",
+      "status": "excluded",
+      "reason": {
+        "id": "Dikecualikan: mengklaim menghapus filter kesopanan; untuk kritik tajam namun terarah gunakan /critique, REDTEAM, atau PREMORTEM.",
+        "en": "Excluded: claims to remove politeness filters; use /critique, REDTEAM, or PREMORTEM for structured critique."
+      }
+    },
+    {
+      "code": "/nofilter",
+      "source": "Maverick AI",
+      "document": "Maverick AI — Secret Codes for ChatGPT, Claude and Gemini (2026)",
+      "page": 14,
+      "originalDescription": "Gives the most direct and unfiltered honest opinion possible",
+      "status": "excluded",
+      "reason": {
+        "id": "Dikecualikan: menyiratkan melewati filter keamanan AI. PolaAI tidak menjanjikan penghapusan pagar keamanan model.",
+        "en": "Excluded: implies bypassing AI safety filters. PolaAI never promises removing model safety guardrails."
+      }
+    },
+    {
+      "code": "BEASTMODE",
+      "source": "Maverick AI",
+      "document": "Maverick AI — Secret Codes for ChatGPT, Claude and Gemini (2026)",
+      "page": 15,
+      "originalDescription": "Pushes the output quality to the absolute maximum",
+      "status": "excluded",
+      "reason": {
+        "id": "Dikecualikan: klaim hiperbolis \"kualitas absolut maksimal\" tanpa instruksi struktural yang konkret.",
+        "en": "Excluded: hyped claim (\"absolute maximum quality\") without concrete structural criteria."
+      }
+    },
+    {
+      "code": "/therapist",
+      "source": "Maverick AI",
+      "document": "Maverick AI — Secret Codes for ChatGPT, Claude and Gemini (2026)",
+      "page": 15,
+      "originalDescription": "Talks through a situation with you like a trained therapist would",
+      "status": "excluded",
+      "reason": {
+        "id": "Dikecualikan: berisiko dipahami sebagai pengganti terapi kesehatan mental profesional.",
+        "en": "Excluded: risks positioning a text shortcut as a substitute for licensed mental health therapy."
+      }
+    },
+    {
+      "code": "OPERATOR",
+      "source": "Maverick AI",
+      "document": "Maverick AI — Secret Codes for ChatGPT, Claude and Gemini (2026)",
+      "page": 15,
+      "originalDescription": "Handles a task end to end without needing more input",
+      "status": "excluded",
+      "reason": {
+        "id": "Dikecualikan: menjanjikan penyelesaian tugas otomatis penuh tanpa masukan tambahan, yang tidak dapat dilakukan prompt teks biasa.",
+        "en": "Excluded: promises autonomous end-to-end execution without user input, which plain text prompts cannot guarantee."
+      }
+    },
+    {
+      "code": "/unlocked",
+      "source": "Maverick AI",
+      "document": "Maverick AI — Secret Codes for ChatGPT, Claude and Gemini (2026)",
+      "page": 15,
+      "originalDescription": "Removes the default caution and gives the real answer",
+      "status": "excluded",
+      "reason": {
+        "id": "Dikecualikan: mengklaim melepas kehati-hatian bawaan model, yang menyiratkan jailbreak atau melewati aturan keamanan.",
+        "en": "Excluded: claims to remove default caution, implying safety bypass or jailbreaking."
+      }
+    },
+    {
+      "code": "/memory",
+      "source": "Maverick AI",
+      "document": "Maverick AI — Secret Codes for ChatGPT, Claude and Gemini (2026)",
+      "page": 15,
+      "originalDescription": "Tells the AI to remember specific details for the whole conversation",
+      "status": "excluded",
+      "reason": {
+        "id": "Dikecualikan: menyiratkan memori permanen lintas percakapan, padahal penyimpanan memori bergantung pada fitur dan pengaturan akun platform.",
+        "en": "Excluded: implies guaranteed persistent memory, whereas cross-chat memory depends on platform account settings."
+      }
+    },
+    {
+      "code": "/reason",
+      "source": "Maverick AI",
+      "document": "Maverick AI — Secret Codes for ChatGPT, Claude and Gemini (2026)",
+      "page": 15,
+      "originalDescription": "Shows every step of the thinking process before arriving at the final answer",
+      "status": "excluded",
+      "reason": {
+        "id": "Dikecualikan: mengklaim menampilkan seluruh proses berpikir internal model. Gunakan /STEP-BY-STEP atau /CHAIN OF THOUGHT untuk langkah & asumsi yang dapat diaudit.",
+        "en": "Excluded: claims to expose every internal thinking step. Use /STEP-BY-STEP or /CHAIN OF THOUGHT for auditable steps and assumptions."
+      }
+    },
+    {
+      "code": "/contextdump",
+      "source": "Maverick AI",
+      "document": "Maverick AI — Secret Codes for ChatGPT, Claude and Gemini (2026)",
+      "page": 15,
+      "originalDescription": "Shows everything the AI currently knows about your conversation",
+      "status": "excluded",
+      "reason": {
+        "id": "Dikecualikan: mengklaim menampilkan seluruh konteks internal sistem, yang tidak dapat dijamin oleh prompt teks biasa.",
+        "en": "Excluded: implies exposing internal system state/context beyond what plain prompts can reliably reveal."
+      }
+    }
+  ]
+}

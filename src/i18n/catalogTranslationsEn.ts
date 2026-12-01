@@ -494,15 +494,21 @@ export const GUIDE_TITLE_EN: Record<
     description:
       'Build a lightweight mobile catalog tailored for Instagram/TikTok bio traffic with direct WhatsApp order summaries.',
   },
+  'uiux-universal-website-aplikasi': {
+    title: 'Universal UI/UX Design & Upgrade for Websites & Apps',
+    subtitle: 'Create new designs, upgrade existing UIs, or run UI/UX audits with AI Planner → Google Stitch / v0 / Lovable',
+    description:
+      'Universal workflow for landing pages, company profiles, dashboards, e-commerce, mobile apps, and internal web apps. Choose New Design, Upgrade Existing, or UI/UX Audit, approve the UX plan first, then optionally execute in Google Stitch, v0, or Lovable.',
+  },
   'redesign-dashboard-saas': {
     title: 'Modern SaaS Dashboard Redesign',
-    subtitle: 'Cleaner KPI hierarchy, reduced visual clutter & clear primary actions',
+    subtitle: 'Case study: cleaner KPI hierarchy, reduced visual clutter & clear primary actions',
     description:
       'Audit and upgrade dense B2B or SaaS dashboards into scannable, well-structured layouts.',
   },
   'audit-upgrade-checkout': {
     title: 'E-Commerce Checkout Audit & UX Upgrade',
-    subtitle: 'Frictionless mobile checkout flow reducing cart abandonment',
+    subtitle: 'Case study: frictionless mobile checkout flow reducing cart abandonment',
     description:
       'Identify UX friction in checkout forms and redesign a faster, clearer payment and shipping flow.',
   },

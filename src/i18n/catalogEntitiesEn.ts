@@ -12,6 +12,21 @@ import type {
  */
 
 export const PATHWAY_EN: Record<string, { label: string; summary: string }> = {
+  'claude-code-remotion': {
+    label: 'Claude Code + Remotion',
+    summary:
+      'Best for pixel-accurate kinetic typography, animated data charts, Motion UI, and synced captions rendered cleanly to MP4 without text typos.',
+  },
+  'google-gemini-neon': {
+    label: 'Google Gemini Neon',
+    summary:
+      'Owner-validated workflow for creating high-quality 2D or 3D motion graphics directly inside the Google Gemini Neon ecosystem without local coding setup.',
+  },
+  'ai-video-generator': {
+    label: 'AI Video Generator',
+    summary:
+      'Ideal for atmospheric motion visuals and short 5–10 second animated clips generated scene by scene in external AI video tools.',
+  },
   'opsi-ilustratif-storytelling': {
     label: 'Option 1: Illustrative Motion Graphics, Characters & Infographics',
     summary:
@@ -82,6 +97,12 @@ export const OUTCOME_EN: Record<string, string> = {
     'Operational business documents with explicit roles, risks, and edge-case rules',
   'Pekerjaan ringan terstruktur dengan output yang langsung dapat digunakan':
     'Structured everyday tasks producing immediately usable office outputs',
+  'Arsitektur informasi, tata letak layar, dan prioritas perbaikan UI/UX siap disetujui':
+    'Information architecture, screen layout, and prioritized UI/UX improvements ready for approval',
+  'Sistem gaya visual ringkas (warna, tipografi, spasi, tombol utama & responsif HP/desktop)':
+    'Concise visual design system (colors, typography, spacing, primary actions & mobile/desktop responsiveness)',
+  'Prompt eksekusi siap tempel untuk Google Stitch, v0, atau Lovable (opsional pada mode Audit)':
+    'Copy-ready execution prompt for Google Stitch, v0, or Lovable (optional in Audit mode)',
 };
 
 export const SAMPLE_EN: Record<

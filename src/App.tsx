@@ -22,7 +22,10 @@ import {
   getPillarById,
   getPillarTitle,
 } from './data/playbooks';
-import { resolveGuidePromptContext } from './utils/promptParser';
+import {
+  buildExampleVariablesForPrompt,
+  resolveGuidePromptContext,
+} from './utils/promptParser';
 import {
   buildHashRoute,
   buildShareableUrl,
@@ -554,14 +557,21 @@ export default function App() {
     []
   );
 
-  const handleOpenCheatPoint = useCallback(() => {
-    setBreadcrumbProfession(null);
-    setRoute({ view: 'cheat-point' });
-    setSamplePromptOverride(null);
-    setMobileMenuOpen(false);
-    setCopiedRecently(false);
-    setLinkCopied(false);
-  }, []);
+  const handleOpenCheatPoint = useCallback(
+    (tab: 'visual' | 'text' = 'visual', query?: string) => {
+      setBreadcrumbProfession(null);
+      setRoute({
+        view: 'cheat-point',
+        ...(tab === 'text' ? { tab: 'text' } : {}),
+        ...(query && query.trim() ? { query: query.trim() } : {}),
+      });
+      setSamplePromptOverride(null);
+      setMobileMenuOpen(false);
+      setCopiedRecently(false);
+      setLinkCopied(false);
+    },
+    []
+  );
 
   const handleOpenSmartPrompt = useCallback(
     (presetCategory?: SmartPromptCategoryId) => {
@@ -738,6 +748,10 @@ export default function App() {
   const handleSelectSearchResult = useCallback(
     (result: GlobalSearchResult) => {
       setBreadcrumbProfession(null);
+      if (result.type === 'shortcut' && result.shortcutTab === 'text') {
+        handleOpenCheatPoint('text', result.shortcutQuery);
+        return;
+      }
       if (result.type === 'smart-prompt') {
         handleOpenSmartPrompt(result.smartCategory);
         return;
@@ -773,6 +787,7 @@ export default function App() {
       }
     },
     [
+      handleOpenCheatPoint,
       handleOpenGuide,
       handleOpenPustaka,
       handleOpenSmartPrompt,
@@ -1055,10 +1070,16 @@ export default function App() {
   };
 
   const handleFillExample = () => {
-    if (!promptScopeKey || !resolvedWorkflow?.defaultVariables) return;
+    if (!promptScopeKey || !resolvedWorkflow) return;
+    const exampleValues = buildExampleVariablesForPrompt(
+      resolvedWorkflow.variableDefinitions,
+      resolvedWorkflow.defaultVariables,
+      lang
+    );
+    if (Object.keys(exampleValues).length === 0) return;
     setPromptVarsByKey((prev) => ({
       ...prev,
-      [promptScopeKey]: { ...resolvedWorkflow.defaultVariables },
+      [promptScopeKey]: exampleValues,
     }));
     showToast(ui.toasts.exampleFilled);
   };
@@ -1082,9 +1103,11 @@ export default function App() {
         resolvedWorkflow.prompts[0];
       if (!kickoffPrompt) return;
 
-      const pathwaySuffix = resolvedWorkflow.activePathway
-        ? `::${resolvedWorkflow.activePathway.id}`
-        : '';
+      const pathwaySuffix =
+        resolvedWorkflow.activePathway &&
+        !resolvedWorkflow.activePathway.preserveInputsOnSwitch
+          ? `::${resolvedWorkflow.activePathway.id}`
+          : '';
       const targetScopeKey = `${activeGuide.id}::${kickoffPrompt.id}${pathwaySuffix}`;
 
       setSelectedPromptByGuide((prev) => ({
@@ -1146,7 +1169,7 @@ export default function App() {
         activePillarId={sidebarActivePillarId}
         activeUtilityId={activeUtilityId}
         onSelectHome={() => handleGoHome(true)}
-        onSelectCheatPoint={handleOpenCheatPoint}
+        onSelectCheatPoint={() => handleOpenCheatPoint('visual')}
         onSelectSmartPrompt={() => handleOpenSmartPrompt()}
         onSelectPustaka={() => handleOpenPustaka('tutorial')}
         onSelectSubCategory={(subId) =>
@@ -1190,7 +1213,7 @@ export default function App() {
                 onOpenGuide={(subId, guideId, sampleId) =>
                   handleOpenGuide(subId, guideId, sampleId, false)
                 }
-                onOpenCheatPoint={handleOpenCheatPoint}
+                onOpenCheatPoint={() => handleOpenCheatPoint('visual')}
                 onOpenSmartPrompt={() => handleOpenSmartPrompt()}
                 onOpenPustaka={() => handleOpenPustaka('tutorial')}
                 onOpenDigitalProducts={handleOpenDigitalProducts}
@@ -1230,7 +1253,7 @@ export default function App() {
                   activeTutorialId={route.tutorialId}
                   lang={lang}
                   onChangeSection={handleOpenPustaka}
-                  onOpenCheatPoint={handleOpenCheatPoint}
+                  onOpenCheatPoint={() => handleOpenCheatPoint('visual')}
                   onOpenSmartPrompt={handleOpenSmartPrompt}
                   onSelectPillar={handleOpenPillar}
                   onSelectSubCategory={(subId) =>
@@ -1246,6 +1269,9 @@ export default function App() {
           ) : route.view === 'cheat-point' ? (
             <CheatPointView
               breadcrumbSegments={breadcrumbSegments}
+              activeTab={route.tab ?? 'visual'}
+              initialQuery={route.query}
+              onChangeTab={(tab) => handleOpenCheatPoint(tab)}
               onOpenPrompt={(subId, guideId, promptId) =>
                 handleOpenGuide(subId, guideId, undefined, false, promptId)
               }
@@ -1253,6 +1279,7 @@ export default function App() {
                 handleOpenGuide(subId, guideId, sampleId, false)
               }
               onOpenUtility={handleOpenUtility}
+              onShowToast={showToast}
             />
           ) : route.view === 'digital-products' ? (
             <DigitalProductsPage breadcrumbSegments={breadcrumbSegments} />
@@ -1676,6 +1703,9 @@ export default function App() {
                           activePathwayId={resolvedWorkflow.activePathway?.id}
                           onSelectPathway={handleSelectPathway}
                           onOpenPromptBuilder={() => setActiveTab('prompt')}
+                          onOpenTutorial={(tutorialId) =>
+                            handleOpenPustaka('tutorial', tutorialId)
+                          }
                         />
                       </div>
                     ) : activeTab === 'prompt' ? (

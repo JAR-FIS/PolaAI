@@ -121,8 +121,21 @@ export interface WorkflowStep {
 export interface WorkflowPathway {
   id: string;
   label: string;
+  labelEn?: string;
   badge?: string;
+  badgeEn?: string;
   summary: string;
+  summaryEn?: string;
+  executorQuestion?: BilingualText;
+  ownerValidatedBadge?: BilingualText;
+  preparation?: BilingualText;
+  expectedOutcome?: BilingualText;
+  limitations?: BilingualText;
+  tutorialLink?: {
+    tutorialId: string;
+    label: BilingualText;
+  };
+  preserveInputsOnSwitch?: boolean;
   toolStack: string[];
   workflowSteps: WorkflowStep[];
   promptTemplate?: string;
@@ -141,10 +154,17 @@ export interface PromptVariableOption {
   label: { id: string; en: string };
 }
 
+export interface PromptVariableVisibilityRule {
+  variableName: string;
+  values: string[];
+}
+
 export interface PromptVariableDefinition {
   name: string;
   label?: string;
+  labelEn?: string;
   placeholder?: string;
+  placeholderEn?: string;
   helperText?: string | { id: string; en: string };
   required?: boolean;
   multiline?: boolean;
@@ -152,6 +172,9 @@ export interface PromptVariableDefinition {
   options?: PromptVariableOption[];
   minSelections?: number;
   maxSelections?: number;
+  allowCustomOption?: boolean;
+  customOptionPlaceholder?: { id: string; en: string };
+  visibleWhen?: PromptVariableVisibilityRule;
 }
 
 export interface PromptDefinition {
@@ -615,7 +638,7 @@ export type AppRoute =
       sampleId?: string;
       promptId?: string;
     }
-  | { view: 'cheat-point' }
+  | { view: 'cheat-point'; tab?: 'visual' | 'text'; query?: string }
   | { view: 'smart-prompt'; presetCategory?: SmartPromptCategoryId }
   | { view: 'pustaka'; section?: PustakaSectionId; tutorialId?: string }
   | { view: 'utility'; utilityId: UtilityId }
@@ -647,6 +670,8 @@ export interface GlobalSearchResult {
   promptId?: string;
   utilityId?: UtilityId;
   shortcutCode?: string;
+  shortcutTab?: 'visual' | 'text';
+  shortcutQuery?: string;
   tutorialId?: string;
   pustakaSection?: PustakaSectionId;
   externalUrl?: string;

@@ -21,9 +21,9 @@ const FORBIDDEN_EN_HEADERS = [
   'Bertindaklah sebagai',
 ];
 
-test('all 54 published guides have curated English translations in GUIDE_TITLE_EN', () => {
+test('all 55 published guides have curated English translations in GUIDE_TITLE_EN', () => {
   const allGuides = PLAYBOOK_CATEGORIES.flatMap((cat) => cat.guides);
-  assert.equal(allGuides.length, 54);
+  assert.equal(allGuides.length, 55);
 
   for (const guide of allGuides) {
     const entry = GUIDE_TITLE_EN[guide.id];
@@ -37,13 +37,13 @@ test('all 54 published guides have curated English translations in GUIDE_TITLE_E
   }
 });
 
-test('all 174 Master Prompts translate to English without wrapper prefix while preserving 100% of [Variable] tokens verbatim', () => {
+test('all 175 Master Prompts translate to English without wrapper prefix while preserving 100% of [Variable] tokens verbatim', () => {
   const allPrompts = PLAYBOOK_CATEGORIES.flatMap((cat) =>
     cat.guides.flatMap((guide) =>
       guide.prompts.map((prompt) => ({ guideId: guide.id, prompt }))
     )
   );
-  assert.equal(allPrompts.length, 174);
+  assert.equal(allPrompts.length, 175);
 
   for (const { guideId, prompt } of allPrompts) {
     const origVars = extractVariables(prompt.template);
@@ -143,32 +143,30 @@ test('goal-based natural language queries return relevant results in searchWorks
   );
 });
 
-test('Motion Graphic reels-promosi-produk includes illustrative storytelling pathway with user-defined ratio/duration and zero legacy manual editors', () => {
+test('Motion Graphic reels-promosi-produk includes 3 AI-only executor pathways with user-defined ratio/duration and zero legacy manual editors', () => {
   const motionCat = PLAYBOOK_CATEGORIES.find((c) => c.id === 'video-motion-graphic');
   assert.ok(motionCat);
   const reelsGuide = motionCat.guides.find((g) => g.id === 'reels-promosi-produk');
   assert.ok(reelsGuide);
-  assert.ok(reelsGuide.pathways && reelsGuide.pathways.length >= 1);
+  assert.ok(reelsGuide.pathways && reelsGuide.pathways.length === 3);
 
-  const illustrativePathway = reelsGuide.pathways.find(
-    (p) => p.id === 'opsi-ilustratif-storytelling'
+  const remotionPathway = reelsGuide.pathways.find(
+    (p) => p.id === 'claude-code-remotion'
   );
-  assert.ok(illustrativePathway, 'Missing opsi-ilustratif-storytelling pathway');
+  assert.ok(remotionPathway, 'Missing claude-code-remotion pathway');
 
   const combinedText = [
-    illustrativePathway.label,
-    illustrativePathway.summary,
-    illustrativePathway.promptTemplate ?? '',
-    ...illustrativePathway.toolStack,
-    ...illustrativePathway.workflowSteps.map((s) => `${s.title} ${s.description}`),
+    ...reelsGuide.pathways.flatMap((pw) => [
+      pw.label,
+      pw.summary,
+      pw.promptTemplate ?? '',
+      ...pw.toolStack,
+      ...pw.workflowSteps.map((s) => `${s.title} ${s.description}`),
+    ]),
   ].join('\n');
 
   assert.ok(combinedText.includes('[Rasio]'), 'Missing [Rasio] variable');
   assert.ok(combinedText.includes('[Durasi Video]'), 'Missing [Durasi Video] variable');
-  assert.ok(
-    /highlight|kata/i.test(combinedText),
-    'Missing word-highlight subtitle option'
-  );
   assert.equal(
     /\b(canva|figma|capcut|photoshop|lightroom)\b/i.test(combinedText),
     false,

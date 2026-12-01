@@ -208,15 +208,17 @@ const RAW_SUBCATEGORIES: RawSubCategorySpec[] = [
         id: 'reels-promosi-produk',
         title: 'Motion Graphic Ilustratif, Infografis & Teks Kinetik',
         subtitle:
-          'Animasi karakter 2D ekspresif, infografis data, teks kinetik, explainer cerita, 3D & intro (rasio fleksibel)',
+          'Pilih 1 dari 3 AI Pelaksana (Claude Code + Remotion, Google Gemini Neon, atau AI Video Generator) dengan alur AI Perencana → Approval → Eksekusi',
         description:
-          'Susun video motion graphic lengkap berbasis AI tanpa terkunci satu format: pilih gaya karakter 2D ekspresif, infografis data bergerak, teks kinetik, explainer berbasis cerita, animasi 3D (jika tool mendukung), atau adaptasi referensi gaya & ringkasan YouTube/NotebookLM sesuai rasio dan durasi pilihan Anda.',
+          'Susun video motion graphic lengkap 100% berbasis AI sesuai gaya pilihanmu (karakter 2D, infografis data, teks kinetik, explainer cerita, hingga animasi 3D jika tool mendukung). Mulai dari AI Perencana untuk storyboard, setujui dulu rencananya, lalu pilih AI Pelaksana yang paling cocok dengan perangkat dan kebutuhanmu.',
         difficulty: 'Pemula',
         estimatedTime: '25 menit',
+        workflowMode: 'multi-role',
         toolStack: [
-          'Anda (Tujuan, Rasio & Gaya)',
-          'AI Perencana (Storyboard, Narasi & SFX)',
-          'AI Pelaksana (Claude + Remotion / AI Video Generator)',
+          'AI Perencana (Storyboard)',
+          'Approval Anda',
+          'AI Pelaksana (Remotion / Gemini Neon / AI Video)',
+          'Review & Simpan',
         ],
         previewType: 'video',
         videoPreview: {
@@ -274,237 +276,339 @@ const RAW_SUBCATEGORIES: RawSubCategorySpec[] = [
         },
         pathways: [
           {
-            id: 'opsi-ilustratif-storytelling',
-            label: 'Opsi 1: Motion Graphic Ilustratif, Karakter & Infografis',
+            id: 'claude-code-remotion',
+            label: 'Claude Code + Remotion',
             summary:
-              'Jalur utama untuk membuat animasi 2D ekspresif, infografis data bergerak, teks kinetik, explainer cerita, atau gaya 3D (jika tool mendukung) dengan rasio & durasi bebas sesuai kebutuhan.',
+              'Terbaik untuk teks kinetik presisi, infografis angka, animasi UI, dan subtitle sinkron yang bisa dirender ulang berkali-kali ke MP4 tanpa salah eja.',
+            executorQuestion: {
+              id: 'Bagaimana kamu ingin membuat video ini?',
+              en: 'How do you want to create this video?',
+            },
+            preserveInputsOnSwitch: true,
+            preparation: {
+              id: 'Siapkan Node.js terpasang di komputer, proyek Remotion lokal, dan akses Claude Code (atau agen coding serupa) untuk menyusun komponen animasi React.',
+              en: 'Prepare Node.js on your computer, a local Remotion workspace, and Claude Code (or a compatible coding agent) to build React animation scenes.',
+            },
+            expectedOutcome: {
+              id: 'Video MP4 1080p tajam dengan tipografi presisi, grafik data akurat, transisi terkendali, dan kode proyek yang mudah direvisi kapan saja.',
+              en: 'Crisp 1080p MP4 with exact typography, accurate animated charts, repeatable transitions, and reusable project code for quick edits.',
+            },
+            limitations: {
+              id: 'Membutuhkan komputer desktop/laptop dengan terminal dan setup awal Remotion; kurang cocok jika kamu hanya bekerja lewat browser HP.',
+              en: 'Requires a desktop/laptop terminal and initial Remotion setup; not suited for mobile-browser-only workflows.',
+            },
+            tutorialLink: {
+              tutorialId: 'motion-graphics-claude-code-remotion',
+              label: {
+                id: 'Pelajari Claude Code & Remotion',
+                en: 'Learn Claude Code & Remotion',
+              },
+            },
             toolStack: [
-              'Anda (Tujuan, Rasio & Gaya)',
-              'AI Perencana (ChatGPT / Gemini / Claude)',
-              'AI Pelaksana (Claude + Remotion / AI Video Generator)',
+              'AI Perencana (Storyboard)',
+              'Approval Anda',
+              'Claude Code + Remotion',
+              'Preview → Render MP4 → Review',
             ],
             workflowSteps: [
               {
                 stepNumber: 1,
-                title: 'Tentukan Tujuan, Gaya Motion Graphic, Rasio & Durasi',
-                tool: 'Anda → PolaAI Prompt Builder',
+                title: 'Susun Brief & Storyboard di AI Perencana',
+                tool: 'AI Perencana (ChatGPT / Gemini / Claude)',
                 description:
-                  'Pilih gaya yang cocok: animasi karakter 2D ekspresif, infografis & grafik data, teks kinetik, explainer berbasis cerita, animasi 3D (jika tool mendukung), atau intro visual. Tentukan sendiri rasio (mis. 9:16, 16:9, atau 1:1) dan durasi video.',
+                  'Isi variabel di Master Prompt Builder lalu tempel ke AI Perencana untuk mendapatkan alur storytelling, tabel storyboard per detik, teks layar, subtitle, serta arahan SFX.',
                 proTip:
-                  'Satu video sebaiknya fokus pada 1 pesan inti agar alur cerita, grafik animatif, dan subtitle terasa lega serta mudah diikuti.',
+                  'Fokus pada 1 pesan inti per video agar komposisi teks kinetik dan grafik data terasa lega dan mudah dibaca.',
               },
               {
                 stepNumber: 2,
-                title: 'Susun Storyboard Lengkap, Subtitle & SFX di AI Perencana',
-                tool: 'AI Perencana (ChatGPT / Gemini / Claude)',
+                title: 'Owner Approval: Cek Storyboard Sebelum Coding Animasi',
+                tool: 'Anda (Owner Approval)',
                 description:
-                  'Tempel Master Prompt ke AI Perencana untuk menghasilkan alur cerita, deskripsi karakter/visual bergerak, transisi antar adegan, grafik animatif, teks layar & subtitle (dengan opsi highlight per kata), serta arahan narasi & efek suara (SFX).',
+                  'Baca ulang seluruh storyboard: pastikan angka, urutan adegan, ejaan teks layar, dan durasi setiap scene sudah akurat sebelum diserahkan ke Claude Code + Remotion.',
                 proTip:
-                  'Periksa ulang storyboard dan naskah terlebih dahulu — setujui rencana sebelum lanjut ke tahap render agar tidak membuang waktu.',
+                  'Revisi teks di tahap storyboard memakan 1 menit, jauh lebih cepat daripada mengulang render video.',
               },
               {
                 stepNumber: 3,
-                title: 'Eksekusi Render Animasi di AI Pelaksana',
-                tool: 'AI Pelaksana (Claude + Remotion / AI Video Generator)',
+                title: 'Bangun Komponen Scene dengan Claude Code + Remotion',
+                tool: 'Claude Code + Remotion',
                 description:
-                  'Salin spesifikasi storyboard dan prompt eksekusi dari AI Perencana lalu jalankan di Claude + Remotion (untuk animasi vektor/grafik/subtitle presisi) atau AI Video Generator pilihan Anda.',
+                  'Tempel storyboard yang sudah disetujui ke Claude Code di folder proyek Remotion. Minta AI membuat komposisi React terpisah per scene dengan dimensi sesuai rasio pilihanmu.',
                 proTip:
-                  'Uji render 1 scene pembuka lebih dulu untuk memastikan gaya ilustrasi, ukuran teks layar, dan kehalusan transisi sudah pas.',
+                  'Jika belum pernah setup Remotion, klik tombol "Pelajari Claude Code & Remotion" di atas untuk mengikuti tutorial pemula bertahap.',
               },
               {
                 stepNumber: 4,
-                title: 'Periksa Ejaan Teks, Ritme Narasi & Zona Aman Sebelum Simpan',
-                tool: 'Anda (Periksa & Simpan)',
+                title: 'Cek Preview Langsung di Remotion Studio',
+                tool: 'Remotion Studio (Preview)',
                 description:
-                  'Tonton hasil render di perangkat target: cek ejaan subtitle & highlight kata, akurasi angka grafik, keseimbangan narasi/SFX, serta pastikan teks tidak terpotong di tepi layar sebelum diekspor.',
+                  'Jalankan pratinjau lokal di browser untuk memeriksa tempo transisi, kurva easing, posisi subtitle, dan zona aman teks sebelum merender file penuh.',
                 proTip:
-                  'Gunakan utilitas Text-to-Speech (TTS) di PolaAI untuk mengecek kecocokan tempo baca naskah dengan durasi tiap adegan.',
+                  'Uji dulu adegan pembuka (0–5 detik) untuk memastikan ukuran huruf terbaca jelas di layar ponsel.',
+              },
+              {
+                stepNumber: 5,
+                title: 'Render MP4 & Review Akhir Sebelum Publikasi',
+                tool: 'Remotion Render → Anda (Review)',
+                description:
+                  'Jalankan perintah render MP4 1080p, lalu tonton hasilnya dari awal sampai akhir untuk memeriksa ejaan, sinkronisasi audio/narasi, serta ketajaman visual.',
+                proTip:
+                  'Gunakan utilitas Text-to-Speech (TTS) di PolaAI bila ingin mengecek kecocokan tempo baca narasi terhadap durasi tiap scene.',
               },
             ],
-            promptTemplate: `Bertindaklah sebagai Senior Motion Graphic Director & Visual Storyteller (AI Perencana).
+            promptTemplate: `Bertindaklah sebagai Senior Motion Graphic Director & Technical Storyboard Architect (AI Perencana).
 
-Saya ingin merancang video motion graphic berbasis AI yang rapi, menarik, dan siap dieksekusi oleh AI Pelaksana (seperti Claude + Remotion atau AI Video Generator yang sesuai).
+Saya ingin merancang video motion graphic yang akan dieksekusi oleh AI Pelaksana: Claude Code + Remotion (kode animasi React → Preview → Render MP4).
 
-SPESIFIKASI PROYEK PENGGUNA:
+SPESIFIKASI PROYEK:
 - Topik / Produk / Pesan Utama: [Nama Produk]
-- Tujuan Video & Target Audiens: [Target Audiens]
-- Gaya Motion Graphic Pilihan: [Gaya Visual] (pilih salah satu atau kombinasikan: Animasi Karakter 2D Ekspresif / Infografis & Grafik Data Bergerak / Teks Kinetik / Explainer Berbasis Cerita / Animasi 3D jika tool mendukung / Animasi Intro Logo)
+- Target Audiens: [Target Audiens]
+- Gaya Motion Graphic Pilihan: [Gaya Visual]
 - Rasio Layar & Durasi Target: [Rasio] · [Durasi Video]
 - Palet Warna & Identitas Visual: [Warna Brand]
 - Pesan Penutup / Ajakan (CTA): [Pesan Utama]
 
-HASILKAN PAKET PERENCANAAN LENGKAP:
-1. Konsep Visual & Karakter Bergerak: deskripsikan gaya ilustrasi 2D/3D, karakter atau ikon utama, palet warna, dan aturan konsistensi visual di seluruh adegan.
-2. Alur Storytelling & Struktur Adegan: susun alur Hook → Penjelasan/Cerita → Solusi/Puncak → Penutup lengkap dengan gaya transisi antar adegan yang halus.
-3. Tabel Storyboard Terstruktur per Scene:
-   (No Scene | Timecode | Visual Karakter & Grafik Animatif | Arah Gerak & Transisi | Teks Layar & Subtitle dengan Opsi Highlight per Kata | Narasi Voiceover & Arahan SFX/Musik).
-4. Instruksi Eksekusi Siap Tempel untuk AI Pelaksana:
-   - Sertakan spesifikasi ukuran kanvas sesuai rasio [Rasio], zona aman teks (safe area), ritme easing, serta opsi subtitle aktif dengan penekanan kata kunci (word-by-word highlight).
-   - Pastikan alur 100% berbasis AI tanpa mewajibkan aplikasi edit manual.
-   - Tandai jika ada klaim angka/fakta yang perlu diverifikasi pengguna sebelum render final.`,
+HASILKAN PAKET PERENCANAAN SIAP APPROVAL:
+1. Konsep Visual & Aturan Tipografi: palet warna hex, kontras teks, ukuran kanvas sesuai [Rasio], dan zona aman (safe area).
+2. Tabel Storyboard per Scene:
+   (No Scene | Timecode & Frame 30fps | Elemen Visual & Grafik Data | Teks Layar & Subtitle | Arah Gerak & Easing | Narasi & SFX).
+3. Prompt Eksekusi Siap Tempel untuk Claude Code + Remotion:
+   - Minta pemisahan file per scene agar mudah direvisi, tanpa teks tumpang tindih, dan siap pratinjau di Remotion Studio lalu render ke MP4.
+   - Tandai fakta/angka yang wajib saya verifikasi sebelum approval.`,
             defaultVariables: {
               'Nama Produk': 'Edukasi Mengatur Arus Kas Usaha Harian',
               'Target Audiens': 'Pemilik usaha pemula & pekerja muda usia 22–38 tahun',
               'Gaya Visual': 'Animasi karakter 2D ekspresif + infografis grafik batang bergerak + teks kinetik bersih',
-              Rasio: '9:16 (atau ubah ke 16:9 / 1:1 sesuai platform Anda)',
+              Rasio: '9:16',
               'Durasi Video': '30 detik',
               'Warna Brand': 'Ungu Royal #7C3AED, Putih Bersih, dan Aksen Kuning Hangat',
               'Pesan Utama': 'Pisahkan kas usaha hari ini agar arus kas sehat dan mudah dipantau',
             },
           },
           {
-            id: 'opsi-referensi-style',
-            label: 'Opsi 2: Dari Referensi Style Video',
+            id: 'google-gemini-neon',
+            label: 'Google Gemini Neon',
             summary:
-              'Cocok jika Anda sudah punya contoh gaya animasi grafis/tipografi (seperti referensi YouTube di panel kanan) yang pola gerak dan ritmenya ingin diadaptasi.',
+              'Workflow tervalidasi Owner untuk membuat motion graphic 2D maupun 3D berkualitas baik langsung di ekosistem Google Gemini Neon tanpa perlu setup terminal/coding.',
+            executorQuestion: {
+              id: 'Bagaimana kamu ingin membuat video ini?',
+              en: 'How do you want to create this video?',
+            },
+            preserveInputsOnSwitch: true,
+            ownerValidatedBadge: {
+              id: 'Workflow Tervalidasi Owner',
+              en: 'Owner-Validated Workflow',
+            },
+            preparation: {
+              id: 'Siapkan akun Google Gemini yang memiliki akses model Gemini Neon / fitur pembuatan motion graphic, plus ringkasan storyboard hasil AI Perencana (serta aset warna/logo bila diperlukan).',
+              en: 'Prepare a Google Gemini account with access to Gemini Neon / motion-graphic task workflows, plus your approved storyboard from AI Planner.',
+            },
+            expectedOutcome: {
+              id: 'Motion graphic 2D atau 3D berkualitas baik dengan alur visual rapi. File video dapat diunduh sebagai MP4 apabila opsi ekspor/unduh tersedia di tampilan workflow Gemini aktif pada akunmu.',
+              en: 'High-quality 2D or 3D motion graphics with cohesive pacing. Video output can be downloaded as MP4 when the export/download action is supported in your active Gemini workflow interface.',
+            },
+            limitations: {
+              id: 'Penting membedakan kemampuan model vs ketersediaan menu antarmuka: tidak semua interaksi chat Gemini otomatis menghasilkan MP4, dan menu Task/ekspor dapat berbeda antar akun, wilayah, atau pembaruan platform. Selalu periksa teks layar & durasi pada pratinjau.',
+              en: 'Distinguish model capability from interface/export availability: not every Gemini chat interaction automatically outputs an MP4 file, and Task/export options vary by account, region, or rollout. Always verify on-screen text and pacing in preview.',
+            },
             toolStack: [
-              'Anda (Referensi Gaya)',
-              'AI Perencana (Storyboard Kinetik)',
-              'AI Pelaksana (Claude + Remotion / AI Video Generator)',
+              'AI Perencana (Storyboard)',
+              'Approval Anda',
+              'Google Gemini Neon',
+              'Preview & Unduh MP4 (jika tersedia)',
             ],
             workflowSteps: [
               {
                 stepNumber: 1,
-                title: 'Siapkan Video Referensi Gaya & Tujuan Konten',
-                tool: 'Anda → AI Perencana (Gemini / Claude)',
+                title: 'Susun Konsep & Storyboard Rinci di AI Perencana',
+                tool: 'AI Perencana (ChatGPT / Gemini / Claude)',
                 description:
-                  'Pilih 1 video referensi gaya motion graphic (atau tangkap 4–6 frame kuncinya), catat produk/topik, rasio target, serta warna brand Anda. Lalu klik tombol "Buat & Salin Prompt" di PolaAI dan unggah referensi ke AI Perencana.',
+                  'Isi kolom di Master Prompt Builder PolaAI lalu jalankan di AI Perencana untuk menyusun naskah ringkas, pembagian scene 2D/3D, teks layar pendek, dan tempo transisi.',
                 proTip:
-                  'Sebutkan secara spesifik bagian yang ingin diadaptasi (mis. tempo muncul teks & pola transisi) dan bagian yang wajib diganti sesuai brand Anda.',
+                  'Jaga teks layar maksimal 5–7 kata per scene agar hasil visual 2D/3D di Gemini Neon tetap rapi dan mudah dibaca.',
               },
               {
                 stepNumber: 2,
-                title: 'Susun Storyboard Detik-per-Detik & Cek Keterbacaan',
-                tool: 'AI Perencana (Gemini / Claude)',
+                title: 'Owner Approval: Tinjau Naskah, Angka & Gaya 2D/3D',
+                tool: 'Anda (Owner Approval)',
                 description:
-                  'Tempel Master Prompt dari PolaAI agar AI Perencana memecah durasi menjadi tabel adegan berisi visual/karakter, teks layar (maks 5 kata) + subtitle, arah gerak animasi, narasi, dan SFX. Baca ulang storyboard sebelum dieksekusi.',
+                  'Periksa ulang apakah gaya visual (2D datar, karakter ilustratif, atau 3D modern), palet warna, dan isi teks di storyboard sudah sesuai sebelum masuk ke Gemini Neon.',
                 proTip:
-                  'Sesuaikan zona aman (safe area) atas/bawah dengan rasio pilihan Anda agar teks kinetik tidak tertutup antarmuka platform.',
+                  'Jika ada referensi warna atau tampilan brand, siapkan tangkapan layar/aset pendukung untuk dilampirkan langsung di Gemini.',
               },
               {
                 stepNumber: 3,
-                title: 'Jalankan Render Motion Graphic di AI Pelaksana',
-                tool: 'Claude + Remotion / AI Video Generator',
+                title: 'Buka Google Gemini Neon & Cek Mode/Task yang Tersedia',
+                tool: 'Google Gemini Neon',
                 description:
-                  'Salin spesifikasi storyboard yang sudah Anda setujui lalu tempel ke AI Pelaksana seperti Claude + Remotion (kode video React) atau AI Video Generator pilihan Anda untuk merender animasi grafis & tipografi.',
+                  'Masuk ke antarmuka Google Gemini yang mendukung Gemini Neon pada akunmu. Pastikan kamu memilih mode/Task pembuatan animasi atau motion graphic yang tersedia pada antarmuka akun tersebut.',
                 proTip:
-                  'Uji render 1 adegan pembuka terlebih dahulu untuk mengecek ukuran huruf, warna, dan kehalusan animasi sebelum merender seluruh durasi.',
+                  'Ketersediaan opsi Task dan tombol unduh MP4 bergantung pada versi antarmuka serta akses akun masing-masing.',
               },
               {
                 stepNumber: 4,
-                title: 'Review Ejaan Teks, Resolusi & Ritme Audio Sebelum Simpan',
-                tool: 'Anda (Periksa & Simpan)',
+                title: 'Tempel Prompt Eksekusi Motion Graphic 2D/3D',
+                tool: 'Google Gemini Neon',
                 description:
-                  'Putar ulang hasil render: cek apakah ada teks/subtitle yang salah eja, huruf terpotong, atau gerakan terlalu cepat. Jika sudah bersih dan terbaca jelas, unduh hasil final 1080p.',
+                  'Salin prompt eksekusi dari AI Perencana (beserta rasio, durasi, gaya 2D/3D, warna brand, dan urutan scene), lalu kirimkan di Google Gemini Neon untuk menghasilkan pratinjau animasi.',
                 proTip:
-                  'Uji tempo naskah voiceover terlebih dahulu lewat alat Text-to-Speech (TTS) bawaan PolaAI agar durasi adegan pas dengan kecepatan baca.',
+                  'Minta 1 alur lengkap dengan transisi bersih dan hindari terlalu banyak objek kecil dalam satu layar.',
+              },
+              {
+                stepNumber: 5,
+                title: 'Tinjau Pratinjau & Lakukan Revisi Terarah per Adegan',
+                tool: 'Google Gemini Neon (Iterasi)',
+                description:
+                  'Putar pratinjau animasi: cek keterbacaan teks, keseimbangan komposisi 2D/3D, dan kecepatan perpindahan scene. Bila ada bagian kurang pas, minta revisi spesifik pada scene tersebut saja.',
+                proTip:
+                  'Sebutkan nomor scene dan perbaikan konkret (mis. "Perlambat transisi Scene 2 dan perbesar teks judul").',
+              },
+              {
+                stepNumber: 6,
+                title: 'Unduh Hasil MP4 (Bila Didukung) & Lakukan Review Akhir',
+                tool: 'Anda (Export & Review)',
+                description:
+                  'Jika workflow Gemini Neon di akunmu menyediakan tombol unduh MP4, simpan file videonya lalu periksa ulang ejaan teks, rasio layar, dan kecocokan audio sebelum dipublikasikan.',
+                proTip:
+                  'Jika pada akunmu output masih berupa pratinjau interaktif tanpa tombol unduh MP4 langsung, gunakan jalur Claude Code + Remotion untuk ekspor MP4 penuh.',
               },
             ],
-            promptTemplate: `Bertindaklah sebagai Senior Motion Graphic Director (AI Perencana).
+            promptTemplate: `Bertindaklah sebagai Senior Motion Graphic Director (AI Perencana) untuk eksekusi di Google Gemini Neon.
 
-Saya melampirkan referensi style video untuk membuat motion graphic rasio [Rasio] berdurasi [Durasi Video] bagi produk/topik [Nama Produk] dengan target [Target Audiens].
+Saya ingin membuat motion graphic (2D atau 3D sesuai gaya pilihan) untuk dieksekusi di Google Gemini Neon.
 
-Spesifikasi Visual & Brand:
-- Gaya Visual Referensi: [Gaya Visual]
-- Warna Dominan Brand: [Warna Brand]
-- Pesan Utama / Ajakan: [Pesan Utama]
+SPESIFIKASI PROYEK:
+- Topik / Produk / Pesan Utama: [Nama Produk]
+- Target Audiens: [Target Audiens]
+- Gaya Motion Graphic (2D / 3D / Infografis / Kinetik): [Gaya Visual]
+- Rasio Layar & Durasi Target: [Rasio] · [Durasi Video]
+- Palet Warna & Identitas Visual: [Warna Brand]
+- Pesan Penutup / Ajakan (CTA): [Pesan Utama]
 
-Susun output terstruktur agar siap dieksekusi langsung oleh AI Pelaksana (Claude + Remotion / AI Video Generator):
-1. Dekonstruksi style referensi (tempo cut, karakter/grafik animatif, tipografi kinetik, kurva easing, transisi grafis, dan SFX).
-2. Tabel Storyboard per scene (Timecode | Visual & Grafik Bergerak | Teks Layar & Subtitle opsi highlight per kata | Arah Gerak & Transisi | Narasi & SFX).
-3. Prompt spesifikasi teknis siap tempel untuk AI Pelaksana lengkap dengan dimensi sesuai rasio [Rasio], zona aman teks, dan arahan audio tanpa perlu editor manual.`,
+HASILKAN PAKET SIAP APPROVAL & EKSEKUSI:
+1. Ringkasan Arah Visual (apakah lebih cocok 2D ilustratif, infografis bersih, atau 3D modern) beserta palet warna & tata letak zona aman.
+2. Tabel Storyboard per Scene (Scene | Timecode | Visual 2D/3D | Teks Layar Singkat maks 6 kata | Transisi | Arahan Narasi/SFX).
+3. Prompt Eksekusi Siap Tempel untuk Google Gemini Neon yang terstruktur jelas, spesifik per adegan, menjaga konsistensi gaya, dan meminimalkan kesalahan ejaan teks.
+4. Daftar cek kualitas sebelum saya menyimpan/mengunduh hasil (bila opsi unduh MP4 tersedia di workflow Gemini aktif).`,
             defaultVariables: {
-              Rasio: '9:16 (atau 16:9 / 1:1 sesuai kebutuhan)',
-              'Durasi Video': '20 detik',
-              'Nama Produk': 'Sepatu Lari Urban Pace V2',
-              'Target Audiens': 'Pekerja muda usia 22–34 tahun di kota besar',
-              'Gaya Visual': 'Minimalis modern dengan tipografi kinetik tegas dan ikon grafis bergerak',
-              'Warna Brand': 'Ungu Royal #7C3AED & Putih Bersih',
-              'Pesan Utama': 'Ringan dipakai seharian, promo peluncuran terbatas',
+              'Nama Produk': 'Edukasi Mengatur Arus Kas Usaha Harian',
+              'Target Audiens': 'Pemilik usaha pemula & pekerja muda usia 22–38 tahun',
+              'Gaya Visual': 'Motion graphic 3D modern bersih + ikon ilustratif + teks kinetik kontras tinggi',
+              Rasio: '9:16',
+              'Durasi Video': '30 detik',
+              'Warna Brand': 'Ungu Royal #7C3AED, Putih Bersih, dan Aksen Kuning Hangat',
+              'Pesan Utama': 'Pisahkan kas usaha hari ini agar arus kas sehat dan mudah dipantau',
             },
           },
           {
-            id: 'opsi-youtube-notebooklm',
-            label: 'Opsi 3: Dari Video YouTube + NotebookLM',
+            id: 'ai-video-generator',
+            label: 'AI Video Generator',
             summary:
-              'Cocok untuk mengubah video materi/podcast YouTube berdurasi panjang menjadi seri motion graphic edukatif atau infografis bergerak.',
+              'Cocok untuk visual bergerak bergaya ilustrasi hidup, atmosfer sinematik, atau potongan klip pendek 5–10 detik menggunakan model video AI eksternal.',
+            executorQuestion: {
+              id: 'Bagaimana kamu ingin membuat video ini?',
+              en: 'How do you want to create this video?',
+            },
+            preserveInputsOnSwitch: true,
+            preparation: {
+              id: 'Siapkan akun AI Video Generator eksternal pilihanmu (mis. Google Flow / Veo, Runway, Kling, atau Luma) dan gambar referensi kunci (keyframe) bila ingin konsistensi visual lebih tinggi.',
+              en: 'Prepare an external AI video generator account (e.g., Google Flow / Veo, Runway, Kling, or Luma) and optional keyframe reference images for higher visual consistency.',
+            },
+            expectedOutcome: {
+              id: 'Serangkaian klip video pendek (umumnya 5–10 detik per klip) beresolusi HD/1080p dengan gerakan visual kaya dan atmosfer hidup sesuai prompt per scene.',
+              en: 'A set of short HD/1080p video clips (typically 5–10 seconds per clip) with rich atmospheric motion generated scene by scene.',
+            },
+            limitations: {
+              id: 'Model video generatif umumnya terbatas 5–10 detik per klip, kurang akurat merender teks panjang/angka kecil, dan gaya visual bisa bergeser antar klip. Hindari menaruh teks paragraf di dalam prompt video.',
+              en: 'Generative video models are typically limited to 5–10 seconds per clip, struggle with dense text or small numbers, and can drift visually between clips. Avoid long text inside video generation prompts.',
+            },
             toolStack: [
-              'Video YouTube',
-              'NotebookLM (Ringkasan)',
-              'AI Perencana (Pecah Part & Storyboard)',
-              'AI Pelaksana (Claude + Remotion / AI Video Generator)',
+              'AI Perencana (Storyboard)',
+              'Approval Anda',
+              'AI Video Generator (Flow / Runway / Kling)',
+              'Review & Gabung Klip',
             ],
             workflowSteps: [
               {
                 stepNumber: 1,
-                title: 'Ringkas Sumber Video YouTube di NotebookLM',
-                tool: 'YouTube → NotebookLM',
+                title: 'Pecah Konsep Menjadi Shot Pendek 5–8 Detik di AI Perencana',
+                tool: 'AI Perencana (ChatGPT / Gemini / Claude)',
                 description:
-                  'Buka NotebookLM, tambahkan tautan video YouTube sumber Anda, lalu minta ringkasan poin inti, kutipan kuat, dan angka penting tanpa mengubah maksud pembicara asli.',
+                  'Isi Master Prompt Builder lalu tempel ke AI Perencana untuk memecah durasi target menjadi beberapa shot pendek yang masing-masing hanya berisi 1 aksi visual utama.',
                 proTip:
-                  'Minta NotebookLM menyertakan timestamp sumber asli supaya Anda mudah memverifikasi fakta sebelum dijadikan infografis.',
+                  'Jangan memaksakan 1 prompt untuk seluruh video 30 detik — hasil jauh lebih stabil jika dipecah menjadi 4–5 klip pendek.',
               },
               {
                 stepNumber: 2,
-                title: 'Salin Prompt PolaAI & Pecah Materi Menjadi Beberapa Part',
-                tool: 'PolaAI → AI Perencana (Gemini / Claude)',
+                title: 'Owner Approval: Cek Konsistensi Gaya & Hindari Teks Rumit',
+                tool: 'Anda (Owner Approval)',
                 description:
-                  'Buka Master Prompt Builder di PolaAI, tempel ringkasan NotebookLM ke kolom variabel, lalu salin prompt ke AI Perencana untuk memecah materi panjang menjadi beberapa part dengan hook, grafik animatif, subtitle, dan storyboard rapi.',
+                  'Periksa daftar prompt per shot dari AI Perencana. Pastikan palet warna, subjek, dan pencahayaan seragam di tiap shot, serta tidak memaksa AI menggambar teks panjang di dalam frame.',
                 proTip:
-                  'Jaga durasi tiap part 20–35 detik agar pesan grafis tetap padat dan mudah diikuti penonton pemula.',
+                  'Jika butuh ketepatan teks/infografis angka tinggi, pertimbangkan beralih ke jalur Claude Code + Remotion atau Google Gemini Neon.',
               },
               {
                 stepNumber: 3,
-                title: 'Render Visual Motion Graphic di AI Pelaksana & Review',
-                tool: 'Claude + Remotion / AI Video Generator',
+                title: 'Generate Klip per Shot di AI Video Generator Eksternal',
+                tool: 'AI Video Generator (Google Flow / Runway / Kling)',
                 description:
-                  'Kirim spesifikasi storyboard per part ke Claude + Remotion atau AI Video Generator untuk menghasilkan animasi grafik data, sorotan kata kunci (word highlight), dan transisi antar poin. Periksa akurasi angka & ejaan sebelum disimpan.',
+                  'Jalankan prompt satu per satu di aplikasi AI Video Generator eksternal (opsional: lampirkan gambar keyframe sebagai referensi gaya agar transisi antar shot lebih konsisten).',
                 proTip:
-                  'Gunakan palet warna dan ukuran font yang sama untuk seluruh part agar seri konten terlihat seragam.',
+                  'Simpan 1–2 variasi terbaik per shot dan cek apakah ada distorsi tangan, objek, atau teks sebelum lanjut ke shot berikutnya.',
+              },
+              {
+                stepNumber: 4,
+                title: 'Review Kualitas Klip, Urutan Cerita & Ekspor Final',
+                tool: 'Anda (Review & Ekspor)',
+                description:
+                  'Susun urutan klip hasil unduhan, cek keselarasan tempo visual dengan narasi/audio, lalu verifikasi ketajaman rasio layar sebelum dipublikasikan.',
+                proTip:
+                  'Periksa batas kredit/kuota dan lisensi komersial pada aplikasi AI Video Generator yang kamu gunakan.',
               },
             ],
-            promptTemplate: `Bertindaklah sebagai Content Strategist & Motion Graphic Scriptwriter (AI Perencana).
+            promptTemplate: `Bertindaklah sebagai AI Video Director & Shot Planner (AI Perencana).
 
-Saya menempelkan ringkasan materi dari NotebookLM yang bersumber dari video YouTube tentang topik [Topik Video YouTube] untuk audiens [Target Audiens].
+Saya ingin membuat rangkaian klip motion visual menggunakan AI Video Generator eksternal (mis. Google Flow / Veo, Runway, atau Kling).
 
-Ketentuan Pemecahan & Gaya:
-- Jumlah Part & Rasio Target: [Jumlah Part] · Rasio [Rasio]
-- Gaya Visual Motion Graphic: [Gaya Visual]
-- Warna & Font Brand: [Identitas Visual]
+SPESIFIKASI PROYEK:
+- Topik / Produk / Pesan Utama: [Nama Produk]
+- Target Audiens: [Target Audiens]
+- Gaya Visual & Gerakan: [Gaya Visual]
+- Rasio Layar & Durasi Total Target: [Rasio] · [Durasi Video]
+- Palet Warna & Identitas Visual: [Warna Brand]
+- Pesan Penutup / Ajakan (CTA): [Pesan Utama]
 
-Ringkasan Materi dari NotebookLM:
-[Tempel Ringkasan NotebookLM]
-
-Buatkan paket produksi lengkap:
-1. Pembagian materi menjadi [Jumlah Part] lengkap dengan Hook pembuka dan jembatan (cliffhanger) ke part berikutnya.
-2. Storyboard detail per part (Timecode | Visual Karakter/Grafik Data | Teks Layar & Subtitle dengan opsi highlight per kata | Narasi & SFX).
-3. Prompt eksekusi siap tempel untuk AI Pelaksana (Claude + Remotion / AI Video Generator) per part.`,
+HASILKAN PAKET PERENCANAAN SIAP APPROVAL:
+1. Pemecahan durasi total menjadi shot pendek (masing-masing 5–8 detik) agar sesuai batas generasi AI Video Generator.
+2. Tabel Storyboard per Shot (No Shot | Durasi Klip | Aksi Visual Utama | Gerakan Kamera | Palet Warna & Cahaya | Narasi / Teks Pendamping).
+3. Prompt Generasi Video Siap Tempel per Shot (Bahasa Inggris deskriptif yang konsisten gayanya dan menghindari permintaan teks panjang di dalam video agar tidak berantakan).
+4. Catatan batasan & titik pemeriksaan kualitas sebelum ekspor akhir.`,
             defaultVariables: {
-              'Topik Video YouTube': 'Strategi Manajemen Arus Kas UMKM Tahun Pertama',
-              'Target Audiens': 'Pemilik usaha rintisan & UMKM Indonesia',
-              'Jumlah Part': '3 Part berseri (masing-masing 25 detik)',
-              Rasio: '9:16 (atau 16:9 sesuai platform)',
-              'Gaya Visual': 'Clean kinetic typography dengan ikon vektor & grafik batang animasi',
-              'Identitas Visual': 'Latar putih bersih, aksen ungu #7C3AED, font Nunito/Poppins Bold',
-              'Tempel Ringkasan NotebookLM':
-                '1) Pisahkan rekening pribadi & usaha; 2) Sisihkan dana cadangan minimal 3 bulan biaya tetap; 3) Pantau margin bersih mingguan.',
+              'Nama Produk': 'Edukasi Mengatur Arus Kas Usaha Harian',
+              'Target Audiens': 'Pemilik usaha pemula & pekerja muda usia 22–38 tahun',
+              'Gaya Visual': 'Ilustrasi 3D sinematik lembut dengan gerakan kamera halus dan pencahayaan hangat',
+              Rasio: '9:16',
+              'Durasi Video': '30 detik',
+              'Warna Brand': 'Ungu Royal #7C3AED, Putih Bersih, dan Aksen Kuning Hangat',
+              'Pesan Utama': 'Pisahkan kas usaha hari ini agar arus kas sehat dan mudah dipantau',
             },
           },
         ],
         workflowSteps: [
           {
             stepNumber: 1,
-            title: 'Tentukan Tujuan, Gaya Ilustrasi & Rasio Video',
-            tool: 'Anda → AI Perencana (ChatGPT / Gemini / Claude)',
+            title: 'Pilih AI Pelaksana & Susun Storyboard di AI Perencana',
+            tool: 'AI Perencana (ChatGPT / Gemini / Claude)',
             description:
-              'Pilih salah satu gaya motion graphic (karakter 2D ekspresif, infografis data, teks kinetik, explainer cerita, atau 3D) serta rasio dan durasi sesuai platform Anda.',
+              'Pilih salah satu jalur AI Pelaksana (Claude Code + Remotion, Google Gemini Neon, atau AI Video Generator), lalu susun storyboard dan naskah bersama AI Perencana.',
             proTip:
-              'Tentukan 1 pesan utama dan gaya subtitle (dengan atau tanpa highlight per kata) sebelum mulai merender.',
+              'Input Prompt Builder kamu tetap aman dan tidak hilang saat berganti jalur AI Pelaksana.',
           },
         ],
         promptTemplate: `Bertindaklah sebagai Senior Motion Graphic Director & Visual Storyteller (AI Perencana).
 
-Buat konsep & storyboard motion graphic untuk [Nama Produk] bagi [Target Audiens] dengan rasio [Rasio], durasi [Durasi Video], gaya [Gaya Visual], warna [Warna Brand], dan pesan utama [Pesan Utama]. Sertakan karakter/visual bergerak, alur storytelling, grafik animatif, teks layar & subtitle (dengan opsi highlight per kata), arahan narasi & SFX, serta instruksi eksekusi siap tempel untuk AI Pelaksana (Claude + Remotion / AI Video Generator).`,
+Buat konsep & storyboard motion graphic untuk [Nama Produk] bagi [Target Audiens] dengan rasio [Rasio], durasi [Durasi Video], gaya [Gaya Visual], warna [Warna Brand], dan pesan utama [Pesan Utama]. Sertakan karakter/visual bergerak, alur storytelling, grafik animatif, teks layar & subtitle, arahan narasi & SFX, serta instruksi eksekusi siap tempel untuk AI Pelaksana pilihan pengguna.`,
       },
       {
         id: 'explainer-fitur-saas',
@@ -914,8 +1018,9 @@ Hasilkan:
 Buatkan konsep, lirik, dan prompt produksi Google Flow Music untuk jingle iklan [Nama Brand] berdurasi [Durasi Jingle].
 
 Detail Kampanye:
-- Karakter Brand & Emosi: [Mood Musik]
-- Genre & Instrumen Utama: [Genre & Instrumen]
+- Genre Musik Utama: [Genre Musik]
+- Instrumen Utama: [Instrumen]
+- Mood & Emosi Musik: [Mood Musik]
 - Pesan / Tagline Wajib: [Tagline Brand]
 - Target Pendengar: [Target Audiens]
 
@@ -925,9 +1030,10 @@ Susun output lengkap:
 3. Saran potongan stinger 5 detik untuk penutup video iklan.`,
         defaultVariables: {
           'Nama Brand': 'Kopi Pagi Nusantara',
-          'Durasi Jingle': '20 detik',
-          'Mood Musik': 'Hangat, ceria, membangkitkan semangat pagi',
-          'Genre & Instrumen': 'Indie Pop Akustik, gitar akustik cerah, shaker ringan, piano elektrik, 114 BPM',
+          'Durasi Jingle': '30 detik',
+          'Genre Musik': 'Akustik',
+          Instrumen: 'Gitar, Piano',
+          'Mood Musik': 'Ceria',
           'Tagline Brand': 'Mulai harimu penuh rasa bersama Kopi Pagi',
           'Target Audiens': 'Karyawan muda dan mahasiswa usia 19–35 tahun',
         },
@@ -2976,9 +3082,242 @@ Fitur Wajib:
     roles: ['UI/UX Designer', 'Desain Grafis', 'IT Software Dev'],
     samples: [
       {
+        id: 'uiux-universal-website-aplikasi',
+        title: 'UI/UX Design & Upgrade untuk Website dan Aplikasi',
+        subtitle:
+          'Alur universal untuk membuat desain baru, meng-upgrade tampilan lama, atau melakukan audit UI/UX memakai AI Perencana → Approval → Google Stitch / v0 / Lovable',
+        description:
+          'Gunakan panduan universal ini untuk hampir semua jenis website maupun aplikasi (Landing Page, Company Profile, Dashboard, E-Commerce, Aplikasi Mobile, hingga Web App Internal). Pilih jenis pekerjaanmu (Buat Desain Baru, Upgrade Desain Existing, atau Audit UI/UX), susun rancangan dengan AI Perencana, lalu lanjutkan ke AI Pelaksana bila ingin menghasilkan tampilan visual atau prototipe interaktif.',
+        difficulty: 'Pemula',
+        estimatedTime: '25 menit',
+        workflowMode: 'multi-role',
+        noSamples: true,
+        outcomes: [
+          'Arsitektur informasi, tata letak layar, dan prioritas perbaikan UI/UX siap disetujui',
+          'Sistem gaya visual ringkas (warna, tipografi, spasi, tombol utama & responsif HP/desktop)',
+          'Prompt eksekusi siap tempel untuk Google Stitch, v0, atau Lovable (opsional pada mode Audit)',
+        ],
+        toolStack: [
+          'AI Perencana (ChatGPT / Gemini / Claude)',
+          'Approval Anda',
+          'AI Pelaksana (Google Stitch / v0 / Lovable — Opsional saat Audit)',
+          'Review & Uji Responsif',
+        ],
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Tentukan Jenis Pekerjaan, Jenis Produk & Tujuan Utama',
+            tool: 'Anda → PolaAI Prompt Builder',
+            description:
+              'Buka tab Master Prompt Builder lalu pilih Jenis Pekerjaan (Buat Desain Baru, Upgrade Desain Existing, atau Audit UI/UX). Kolom Permasalahan Existing akan muncul otomatis saat kamu memilih Upgrade atau Audit.',
+            proTip:
+              'Jika kamu punya tangkapan layar UI lama atau contoh tampilan yang kamu suka, siapkan file gambarnya untuk dilampirkan langsung di aplikasi AI nanti.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Susun Rencana UX, Hierarki & Spesifikasi UI di AI Perencana',
+            tool: 'AI Perencana (ChatGPT / Gemini / Claude)',
+            description:
+              'Salin Master Prompt ke ChatGPT, Gemini, atau Claude (lampirkan screenshot UI lama atau referensi bila ada). AI Perencana akan menyusun struktur halaman, daftar perbaikan prioritas, token warna/font, serta draf prompt eksekusi.',
+            proTip:
+              'Minta AI Perencana memakai contoh label & data nyata dari produkmu (bukan Lorem Ipsum) agar kepadatan layar langsung terasa realistis.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Owner Approval: Tinjau Struktur, Kontras & Alur Pengguna',
+            tool: 'Anda (Owner Approval)',
+            description:
+              'Baca ulang rencana dari AI Perencana sebelum mengeksekusi desain. Pastikan aksi utama setiap halaman jelas, menu tidak berlebihan, dan alur pengguna mudah dipahami orang awam.',
+            proTip:
+              'Jika kamu memilih mode Audit UI/UX dan hanya butuh laporan rekomendasi perbaikan, kamu boleh berhenti di tahap ini — AI Pelaksana bersifat opsional.',
+          },
+          {
+            stepNumber: 4,
+            title: 'Bangun Desain atau Prototipe Interaktif di AI Pelaksana (Opsional untuk Audit)',
+            tool: 'Google Stitch / v0 / Lovable',
+            description:
+              'Untuk mode Buat Desain Baru atau Upgrade Desain Existing, tempel prompt eksekusi yang sudah disetujui ke Google Stitch (eksplorasi visual UI), v0 (komponen & halaman React/Tailwind), atau Lovable (prototipe web app interaktif).',
+            proTip:
+              'Lakukan iterasi 1 halaman utama terlebih dahulu agar gaya tombol, kartu, dan jarak spasi konsisten sebelum memperluas ke halaman lain.',
+          },
+          {
+            stepNumber: 5,
+            title: 'Review Responsif HP & Desktop Sebelum Digunakan',
+            tool: 'Anda (Review Akhir)',
+            description:
+              'Periksa hasil desain pada ukuran layar HP dan desktop: pastikan tidak ada teks terpotong, kontras tulisan terbaca jelas di Light/Dark mode, dan tombol mudah diklik dengan jempol.',
+            proTip:
+              'Untuk studi kasus spesifik, kamu juga bisa melihat 2 panduan contoh di bawah: Redesign Dashboard SaaS dan Audit Checkout E-Commerce.',
+          },
+        ],
+        prompts: [
+          {
+            id: 'uiux-universal-website-aplikasi-kickoff',
+            title: 'Kickoff Utama — Desain, Upgrade & Audit UI/UX Universal',
+            intent:
+              'Satu prompt fleksibel untuk merancang UI baru, meng-upgrade tampilan existing, atau melakukan audit UI/UX website & aplikasi lengkap dengan handoff ke Google Stitch, v0, atau Lovable.',
+            kind: 'kickoff',
+            status: 'published',
+            variables: [
+              {
+                name: 'Jenis Pekerjaan',
+                controlType: 'radio',
+                options: [
+                  {
+                    value: 'Buat Desain Baru',
+                    label: { id: 'Buat Desain Baru', en: 'Create New Design' },
+                  },
+                  {
+                    value: 'Upgrade Desain Existing',
+                    label: {
+                      id: 'Upgrade Desain Existing',
+                      en: 'Upgrade Existing Design',
+                    },
+                  },
+                  {
+                    value: 'Audit UI/UX',
+                    label: { id: 'Audit UI/UX', en: 'UI/UX Audit' },
+                  },
+                ],
+                helperText: {
+                  id: 'Pilih tujuan utamamu — kolom Permasalahan Existing akan muncul otomatis untuk Upgrade atau Audit.',
+                  en: 'Pick your primary goal — the Existing Issues field appears automatically for Upgrade or Audit.',
+                },
+              },
+              {
+                name: 'Jenis Produk',
+                controlType: 'select',
+                allowCustomOption: true,
+                customOptionPlaceholder: {
+                  id: 'Tulis jenis website atau aplikasi spesifikmu...',
+                  en: 'Type your specific website or app type...',
+                },
+                options: [
+                  { value: 'Landing Page', label: { id: 'Landing Page', en: 'Landing Page' } },
+                  { value: 'Company Profile', label: { id: 'Company Profile', en: 'Company Profile' } },
+                  { value: 'Dashboard', label: { id: 'Dashboard', en: 'Dashboard' } },
+                  { value: 'E-Commerce', label: { id: 'E-Commerce', en: 'E-Commerce' } },
+                  { value: 'Aplikasi Mobile', label: { id: 'Aplikasi Mobile', en: 'Mobile App' } },
+                  { value: 'Web App / Sistem Internal', label: { id: 'Web App / Sistem Internal', en: 'Web App / Internal System' } },
+                  { value: 'Portfolio', label: { id: 'Portfolio', en: 'Portfolio' } },
+                  { value: 'Blog / Portal', label: { id: 'Blog / Portal', en: 'Blog / Portal' } },
+                ],
+              },
+              {
+                name: 'Tujuan Utama',
+                controlType: 'textarea',
+                multiline: true,
+              },
+              {
+                name: 'Target Pengguna',
+                controlType: 'text',
+              },
+              {
+                name: 'Gaya Desain',
+                controlType: 'text',
+              },
+              {
+                name: 'Target Perangkat',
+                controlType: 'select',
+                options: [
+                  {
+                    value: 'Responsif (HP & Desktop)',
+                    label: {
+                      id: 'Responsif (HP & Desktop)',
+                      en: 'Responsive (Mobile & Desktop)',
+                    },
+                  },
+                  {
+                    value: 'Mobile-First (Utama di HP)',
+                    label: {
+                      id: 'Mobile-First (Utama di HP)',
+                      en: 'Mobile-First',
+                    },
+                  },
+                  {
+                    value: 'Desktop Workspace',
+                    label: { id: 'Desktop Workspace', en: 'Desktop Workspace' },
+                  },
+                ],
+              },
+              {
+                name: 'Permasalahan Existing',
+                controlType: 'textarea',
+                multiline: true,
+                visibleWhen: {
+                  variableName: 'Jenis Pekerjaan',
+                  values: ['Upgrade Desain Existing', 'Audit UI/UX'],
+                },
+                helperText: {
+                  id: 'Jelaskan keluhan tampilan saat ini (mis. terlalu ramai, navigasi membingungkan, tombol kecil di HP).',
+                  en: 'Describe current UI/UX pain points (e.g., cluttered screen, confusing navigation, tiny mobile buttons).',
+                },
+              },
+              {
+                name: 'Branding & Warna',
+                controlType: 'text',
+              },
+              {
+                name: 'Referensi UI',
+                controlType: 'text',
+              },
+              {
+                name: 'Hasil yang Diinginkan',
+                controlType: 'textarea',
+                multiline: true,
+              },
+            ],
+            template: `Bertindaklah sebagai Principal Product Designer & UX Architect (AI Perencana).
+
+Bantu saya mengerjakan proyek UI/UX dengan spesifikasi berikut:
+- Jenis Pekerjaan: [Jenis Pekerjaan]
+- Jenis Produk: [Jenis Produk]
+- Tujuan Utama Produk/Halaman: [Tujuan Utama]
+- Target Pengguna: [Target Pengguna]
+- Gaya Desain yang Diinginkan: [Gaya Desain]
+- Target Perangkat: [Target Perangkat]
+- Permasalahan Existing (jika Upgrade atau Audit): [Permasalahan Existing]
+- Branding, Warna & Tipografi: [Branding & Warna]
+- Referensi UI / Inspirasi Tampilan (opsional): [Referensi UI]
+- Hasil yang Diinginkan: [Hasil yang Diinginkan]
+
+SUSUN OUTPUT TERSTRUKTUR SIAP APPROVAL SEBELUM EKSEKUSI:
+1. Ringkasan Audit / Strategi UX:
+   - Jika Jenis Pekerjaan adalah "Audit UI/UX" atau "Upgrade Desain Existing", daftar temuan prioritas (Tinggi / Sedang / Rendah) lengkap dengan alasan UX dan solusi konkretnya.
+   - Jika "Buat Desain Baru", susun alur pengguna inti (user flow) dan prioritas informasi per layar.
+2. Arsitektur Layout & Hierarki Komponen:
+   - Tata letak desktop & mobile ([Target Perangkat]), 1 aksi utama yang jelas per layar, serta contoh teks/data realistis (tanpa Lorem Ipsum).
+3. Panduan Visual Ringkas:
+   - Palet warna (latar, permukaan kartu, aksen utama, teks kontras AA), skala tipografi, spasi lega, dan state penting (empty, loading, error).
+4. Prompt Eksekusi Siap Tempel untuk AI Pelaksana:
+   - Buatkan prompt siap pakai untuk Google Stitch, v0, atau Lovable (catatan: jika mode Audit UI/UX saja, jadikan bagian eksekusi ini sebagai opsi lanjutan opsional setelah saya menyetujui daftar perbaikan).`,
+            defaultVariables: {
+              'Jenis Pekerjaan': 'Upgrade Desain Existing',
+              'Jenis Produk': 'Landing Page',
+              'Tujuan Utama':
+                'Meningkatkan pemahaman pengunjung dalam 10 detik pertama dan mempermudah klik tombol daftar/konsultasi',
+              'Target Pengguna':
+                'Pemilik UMKM dan calon klien berusia 24–45 tahun yang mengakses lewat HP maupun laptop',
+              'Gaya Desain':
+                'Modern bersih, lega, kontras teks tegas, tanpa elemen menumpuk',
+              'Target Perangkat': 'Responsif (HP & Desktop)',
+              'Permasalahan Existing':
+                'Hero terlalu padat teks, tombol aksi utama kurang menonjol, dan susunan kartu berantakan di layar HP',
+              'Branding & Warna':
+                'Ungu Royal #7C3AED, putih bersih #FFFFFF, abu-abu lembut, nuansa ramah & profesional',
+              'Referensi UI':
+                'Tampilan bersih berhierarki jelas dengan 1 tombol aksi utama di bagian atas',
+              'Hasil yang Diinginkan':
+                'Daftar perbaikan prioritas, kerangka layout baru desktop & mobile, dan prompt siap tempel untuk Google Stitch / v0 / Lovable',
+            },
+          },
+        ],
+        promptTemplate: `Bertindaklah sebagai Principal Product Designer & UX Architect (AI Perencana). Bantu saya mengerjakan [Jenis Pekerjaan] untuk [Jenis Produk] dengan tujuan [Tujuan Utama] bagi [Target Pengguna].`,
+      },
+      {
         id: 'redesign-dashboard-saas',
         title: 'Redesign Dashboard SaaS Modern',
-        subtitle: 'Transformasi antarmuka padat menjadi dashboard bersih berhierarki jelas',
+        subtitle: 'Studi kasus: transformasi antarmuka padat menjadi dashboard bersih berhierarki jelas',
         description:
           'Ubah tampilan admin lama yang penuh tabel rapat menjadi dashboard modern bergaya minimalis dengan fokus metrik utama dan keterbacaan tinggi.',
         difficulty: 'Menengah',

@@ -3,7 +3,10 @@ import {
   AlertTriangle,
   Check,
   Copy,
+  Edit3,
+  FileImage,
   HelpCircle,
+  Info,
   Layers,
   RotateCcw,
   Search,
@@ -22,6 +25,7 @@ import {
   compilePrompt,
   countFilledVariables,
   getPromptCopyFeedback,
+  isVariableVisible,
   tokenizePrompt,
 } from '../utils/promptParser';
 import {
@@ -38,6 +42,7 @@ import {
   toggleCheckboxSelection,
 } from '../data/smartVariableControls';
 import { findShortcutByPromptId } from '../data/cheatPointShortcuts';
+import { getReferenceGuidanceForCategory } from '../data/referenceGuidance';
 import { useLanguage } from '../i18n/LanguageContext';
 import { UI_STRINGS } from '../i18n/uiTranslations';
 import {
@@ -100,12 +105,22 @@ export function PromptBuilderTab({
   );
   const [hasCopiedOnce, setHasCopiedOnce] = useState(false);
   const [showNextStepsManual, setShowNextStepsManual] = useState(false);
+  const [showExampleConfirm, setShowExampleConfirm] = useState(false);
+  const [customSelectOpenByVar, setCustomSelectOpenByVar] = useState<
+    Record<string, boolean>
+  >({});
+  const [customCheckboxOpenByVar, setCustomCheckboxOpenByVar] = useState<
+    Record<string, boolean>
+  >({});
   const standardTabRef = useRef<HTMLButtonElement>(null);
   const complexTabRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setHasCopiedOnce(false);
     setShowNextStepsManual(false);
+    setShowExampleConfirm(false);
+    setCustomSelectOpenByVar({});
+    setCustomCheckboxOpenByVar({});
   }, [activePrompt.id]);
 
   const handleModeTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
@@ -154,16 +169,31 @@ export function PromptBuilderTab({
     [activePrompt, promptTemplate, lang]
   );
 
-  const variableNames = useMemo(
+  const allVariableNames = useMemo(
     () => variableDefinitions.map((v) => v.name),
     [variableDefinitions]
+  );
+
+  const visibleVariableDefinitions = useMemo(
+    () => variableDefinitions.filter((v) => isVariableVisible(v, values)),
+    [variableDefinitions, values]
+  );
+
+  const visibleVariableNames = useMemo(
+    () => visibleVariableDefinitions.map((v) => v.name),
+    [visibleVariableDefinitions]
+  );
+
+  const referenceGuidance = useMemo(
+    () => getReferenceGuidanceForCategory(subCategoryId),
+    [subCategoryId]
   );
 
   const hasExplicitVariableDefs = Boolean(
     activePrompt.variables && activePrompt.variables.length > 0
   );
   const allowedVariablesForParser = hasExplicitVariableDefs
-    ? variableNames
+    ? allVariableNames
     : undefined;
 
   const segments = useMemo(
@@ -176,12 +206,13 @@ export function PromptBuilderTab({
     [displayTemplate, values, allowedVariablesForParser]
   );
 
-  const filledCount = countFilledVariables(variableNames, values);
+  const filledCount = countFilledVariables(visibleVariableNames, values);
   const hasUnfilledVariables =
-    variableNames.length > 0 && filledCount < variableNames.length;
+    visibleVariableNames.length > 0 && filledCount < visibleVariableNames.length;
   const hasAnyValue = filledCount > 0;
-  const hasExamples =
-    defaultVariables && Object.keys(defaultVariables).length > 0;
+  const canFillExamples =
+    visibleVariableDefinitions.length > 0 ||
+    Boolean(defaultVariables && Object.keys(defaultVariables).length > 0);
 
   const filteredPrompts = useMemo(() => {
     const q = promptFilter.trim().toLowerCase();
@@ -202,7 +233,7 @@ export function PromptBuilderTab({
   }, [prompts, promptFilter]);
 
   const handleCopy = async () => {
-    const feedback = getPromptCopyFeedback(variableNames, values, lang);
+    const feedback = getPromptCopyFeedback(visibleVariableNames, values, lang);
     let copied = false;
 
     try {
@@ -503,11 +534,19 @@ export function PromptBuilderTab({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {hasExamples && (
+            {canFillExamples && (
               <button
                 type="button"
-                onClick={onFillExample}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-purple-200 bg-[#F6F4FF] px-3 py-2 text-xs font-semibold text-[#523596] transition-colors hover:bg-purple-100/80 dark:border-purple-700/50 dark:bg-[#1E1933] dark:text-purple-200 dark:hover:bg-[#261E45]"
+                data-testid="fill-example-btn"
+                onClick={() => {
+                  if (hasAnyValue) {
+                    setShowExampleConfirm(true);
+                  } else {
+                    setShowExampleConfirm(false);
+                    onFillExample();
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-purple-200 bg-[#F6F4FF] px-3 py-2 text-xs font-semibold text-[#523596] transition-colors hover:bg-purple-100/80 cursor-pointer dark:border-purple-700/50 dark:bg-[#1E1933] dark:text-purple-200 dark:hover:bg-[#261E45]"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 {ui.promptBuilder.fillExample}
@@ -515,15 +554,61 @@ export function PromptBuilderTab({
             )}
             <button
               type="button"
-              onClick={onResetVariables}
+              onClick={() => {
+                setShowExampleConfirm(false);
+                onResetVariables();
+              }}
               disabled={!hasAnyValue && !sampleExampleBanner}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-purple-900/40 dark:bg-[#1E1933] dark:text-slate-300 dark:hover:bg-[#261E45]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer dark:border-purple-900/40 dark:bg-[#1E1933] dark:text-slate-300 dark:hover:bg-[#261E45]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               {ui.promptBuilder.resetVariables}
             </button>
           </div>
         </div>
+
+        {/* Non-blocking inline confirmation before overwriting user-filled inputs */}
+        {showExampleConfirm && (
+          <div
+            role="alertdialog"
+            aria-live="polite"
+            data-testid="fill-example-confirm-bar"
+            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300/90 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-100"
+          >
+            <div className="flex items-start gap-2 min-w-0 flex-1">
+              <AlertTriangle
+                className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+                aria-hidden="true"
+              />
+              <p className="font-semibold leading-relaxed">
+                {lang === 'en'
+                  ? 'Using the example prompt will replace the fields you already filled. Continue?'
+                  : 'Menggunakan contoh akan mengganti input yang sudah kamu isi. Lanjutkan?'}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                data-testid="fill-example-confirm-yes"
+                onClick={() => {
+                  setShowExampleConfirm(false);
+                  onFillExample();
+                }}
+                className="rounded-lg bg-[#7C3AED] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#6D28D9] cursor-pointer dark:bg-[#8B5CF6]"
+              >
+                {lang === 'en' ? 'Continue' : 'Lanjutkan'}
+              </button>
+              <button
+                type="button"
+                data-testid="fill-example-confirm-cancel"
+                onClick={() => setShowExampleConfirm(false)}
+                className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-bold text-amber-900 transition-colors hover:bg-amber-100/70 cursor-pointer dark:border-amber-600/40 dark:bg-[#1E1933] dark:text-amber-200"
+              >
+                {lang === 'en' ? 'Cancel' : 'Batal'}
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {(() => {
@@ -537,8 +622,8 @@ export function PromptBuilderTab({
               );
 
             let colParity = 0;
-            return variableDefinitions.map((varDef, idx) => {
-              const nextVar = variableDefinitions[idx + 1];
+            return visibleVariableDefinitions.map((varDef, idx) => {
+              const nextVar = visibleVariableDefinitions[idx + 1];
               let spanTwo = isFullWidthControl(varDef);
               if (!spanTwo) {
                 if (colParity === 0 && (!nextVar || isFullWidthControl(nextVar))) {
@@ -647,17 +732,42 @@ export function PromptBuilderTab({
                 );
               }
 
-              // CR-03: Native accessible checkbox multi-select group (deterministic order + min/max guard)
+              // CR-03 + WS-02: Native accessible checkbox multi-select group with optional "Lainnya" custom text
               if (controlType === 'checkbox' && options.length > 0) {
-                const selectedValues = parseCheckboxSelections(
+                const selectedOptions = parseCheckboxSelections(
                   currentValue,
                   options
                 );
+                const rawTokens = currentValue
+                  .split(',')
+                  .map((t) => t.trim())
+                  .filter(Boolean);
+                const knownLower = new Set(
+                  options.map((opt) => opt.value.toLowerCase())
+                );
+                const existingCustomTokens = rawTokens.filter(
+                  (t) => !knownLower.has(t.toLowerCase())
+                );
+                const customTextValue = existingCustomTokens.join(', ');
+                const isCustomOpen =
+                  Boolean(customCheckboxOpenByVar[varDef.name]) ||
+                  existingCustomTokens.length > 0;
                 const validation = getCheckboxValidationState(
                   currentValue,
                   varDef,
                   lang
                 );
+                const rebuildCheckboxValue = (
+                  nextKnown: string[],
+                  nextCustomRaw: string
+                ) => {
+                  const trimmedCustom = nextCustomRaw.trim();
+                  const combined = trimmedCustom
+                    ? [...nextKnown, trimmedCustom]
+                    : nextKnown;
+                  return combined.join(', ');
+                };
+
                 return (
                   <fieldset
                     key={varDef.name}
@@ -678,7 +788,13 @@ export function PromptBuilderTab({
                         {isFilled && (
                           <button
                             type="button"
-                            onClick={() => onChangeVariable(varDef.name, '')}
+                            onClick={() => {
+                              setCustomCheckboxOpenByVar((prev) => ({
+                                ...prev,
+                                [varDef.name]: false,
+                              }));
+                              onChangeVariable(varDef.name, '');
+                            }}
                             className="text-[11px] font-semibold text-slate-500 underline hover:text-[#7C3AED] dark:text-slate-400 dark:hover:text-purple-300"
                           >
                             {lang === 'en' ? 'Clear' : 'Hapus'}
@@ -689,7 +805,7 @@ export function PromptBuilderTab({
 
                     <div className="flex flex-wrap gap-2">
                       {options.map((opt) => {
-                        const checked = selectedValues.includes(opt.value);
+                        const checked = selectedOptions.includes(opt.value);
                         const disabled = !checked && validation.atMax;
                         const optId = `${inputId}-${opt.value
                           .toLowerCase()
@@ -714,12 +830,21 @@ export function PromptBuilderTab({
                               disabled={disabled}
                               onChange={() => {
                                 const { nextValue } = toggleCheckboxSelection(
-                                  currentValue,
+                                  selectedOptions.join(', '),
                                   opt.value,
                                   options,
                                   varDef.maxSelections
                                 );
-                                onChangeVariable(varDef.name, nextValue);
+                                const nextKnown = nextValue
+                                  ? nextValue
+                                      .split(',')
+                                      .map((s) => s.trim())
+                                      .filter(Boolean)
+                                  : [];
+                                onChangeVariable(
+                                  varDef.name,
+                                  rebuildCheckboxValue(nextKnown, customTextValue)
+                                );
                               }}
                               className="h-3.5 w-3.5 rounded accent-[#7C3AED]"
                             />
@@ -727,7 +852,61 @@ export function PromptBuilderTab({
                           </label>
                         );
                       })}
+
+                      {varDef.allowCustomOption && (
+                        <label
+                          htmlFor={`${inputId}-custom-toggle`}
+                          className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
+                            isCustomOpen
+                              ? 'border-[#7C3AED] bg-[#F3EEFF] text-[#523596] shadow-2xs dark:border-purple-400 dark:bg-[#2A2050] dark:text-purple-100'
+                              : 'border-purple-100 bg-white text-slate-700 hover:border-purple-300 dark:border-purple-900/50 dark:bg-[#161229] dark:text-slate-200 dark:hover:border-purple-600'
+                          }`}
+                        >
+                          <input
+                            id={`${inputId}-custom-toggle`}
+                            type="checkbox"
+                            checked={isCustomOpen}
+                            onChange={(e) => {
+                              const nextOpen = e.target.checked;
+                              setCustomCheckboxOpenByVar((prev) => ({
+                                ...prev,
+                                [varDef.name]: nextOpen,
+                              }));
+                              if (!nextOpen) {
+                                onChangeVariable(
+                                  varDef.name,
+                                  selectedOptions.join(', ')
+                                );
+                              }
+                            }}
+                            className="h-3.5 w-3.5 rounded accent-[#7C3AED]"
+                          />
+                          <span>{lang === 'en' ? 'Other' : 'Lainnya'}</span>
+                        </label>
+                      )}
                     </div>
+
+                    {varDef.allowCustomOption && isCustomOpen && (
+                      <input
+                        id={`${inputId}-custom-input`}
+                        type="text"
+                        value={customTextValue}
+                        onChange={(e) =>
+                          onChangeVariable(
+                            varDef.name,
+                            rebuildCheckboxValue(selectedOptions, e.target.value)
+                          )
+                        }
+                        placeholder={
+                          varDef.customOptionPlaceholder?.[lang] ??
+                          (lang === 'en'
+                            ? 'Type custom item(s)...'
+                            : 'Tulis pilihan tambahanmu di sini...')
+                        }
+                        aria-label={`${displayLabel} (${lang === 'en' ? 'Other' : 'Lainnya'})`}
+                        className="mt-1.5 w-full rounded-xl border border-purple-200 bg-white px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#7C3AED] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-purple-800/50 dark:bg-[#161229] dark:text-slate-100"
+                      />
+                    )}
 
                     {validation.message ? (
                       <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
@@ -744,11 +923,21 @@ export function PromptBuilderTab({
                 );
               }
 
-              // CR-03: Native select dropdown (starts empty with zero auto-selection)
+              // CR-03 + WS-02: Native select dropdown with optional "Lainnya" custom text input
               if (controlType === 'select' && options.length > 0) {
+                const isKnownOption = options.some(
+                  (opt) => opt.value === currentValue
+                );
                 const hasCustomValue =
-                  currentValue.trim().length > 0 &&
-                  !options.some((opt) => opt.value === currentValue);
+                  currentValue.trim().length > 0 && !isKnownOption;
+                const isCustomSelectActive =
+                  Boolean(varDef.allowCustomOption) &&
+                  (Boolean(customSelectOpenByVar[varDef.name]) ||
+                    hasCustomValue);
+                const selectElementValue = isCustomSelectActive
+                  ? '__custom__'
+                  : currentValue;
+
                 return (
                   <div
                     key={varDef.name}
@@ -771,10 +960,25 @@ export function PromptBuilderTab({
 
                     <select
                       id={inputId}
-                      value={currentValue}
-                      onChange={(e) =>
-                        onChangeVariable(varDef.name, e.target.value)
-                      }
+                      value={selectElementValue}
+                      onChange={(e) => {
+                        const nextVal = e.target.value;
+                        if (nextVal === '__custom__') {
+                          setCustomSelectOpenByVar((prev) => ({
+                            ...prev,
+                            [varDef.name]: true,
+                          }));
+                          if (isKnownOption) {
+                            onChangeVariable(varDef.name, '');
+                          }
+                        } else {
+                          setCustomSelectOpenByVar((prev) => ({
+                            ...prev,
+                            [varDef.name]: false,
+                          }));
+                          onChangeVariable(varDef.name, nextVal);
+                        }
+                      }}
                       className="w-full rounded-xl border border-purple-100 bg-[#FAF9FF] px-3.5 py-2.5 text-sm text-slate-900 transition-all focus:border-[#7C3AED] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-purple-900/40 dark:bg-[#1E1933] dark:text-slate-100 dark:focus:border-purple-400 dark:focus:bg-[#161229]"
                     >
                       <option value="">
@@ -782,7 +986,7 @@ export function PromptBuilderTab({
                           ? '— Select an option (optional) —'
                           : '— Pilih salah satu (opsional) —'}
                       </option>
-                      {hasCustomValue && (
+                      {!varDef.allowCustomOption && hasCustomValue && (
                         <option value={currentValue}>{currentValue}</option>
                       )}
                       {options.map((opt) => (
@@ -790,7 +994,33 @@ export function PromptBuilderTab({
                           {opt.label[lang]}
                         </option>
                       ))}
+                      {varDef.allowCustomOption && (
+                        <option value="__custom__">
+                          {lang === 'en'
+                            ? 'Other (type your own)...'
+                            : 'Lainnya (ketik sendiri)...'}
+                        </option>
+                      )}
                     </select>
+
+                    {isCustomSelectActive && (
+                      <input
+                        id={`${inputId}-custom-select`}
+                        type="text"
+                        value={isKnownOption ? '' : currentValue}
+                        onChange={(e) =>
+                          onChangeVariable(varDef.name, e.target.value)
+                        }
+                        placeholder={
+                          varDef.customOptionPlaceholder?.[lang] ??
+                          (lang === 'en'
+                            ? 'Type your custom option...'
+                            : 'Tulis pilihan spesifikmu di sini...')
+                        }
+                        aria-label={`${displayLabel} (${lang === 'en' ? 'Other' : 'Lainnya'})`}
+                        className="w-full rounded-xl border border-purple-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#7C3AED] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-purple-800/50 dark:bg-[#161229] dark:text-slate-100"
+                      />
+                    )}
 
                     {resolvedHelperText && (
                       <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -824,7 +1054,7 @@ export function PromptBuilderTab({
                   {controlType === 'textarea' || varDef.multiline ? (
                     <textarea
                       id={inputId}
-                      rows={2}
+                      rows={3}
                       value={currentValue}
                       onChange={(e) =>
                         onChangeVariable(varDef.name, e.target.value)
@@ -857,6 +1087,36 @@ export function PromptBuilderTab({
         </div>
       </div>
 
+      {/* WS-04: Contextual Optional Reference Attachment Guidance (Zero Fake Upload UI) */}
+      {referenceGuidance && (
+        <section
+          aria-label={referenceGuidance.title[lang]}
+          data-testid="reference-guidance-card"
+          className="rounded-2xl border border-purple-200/80 bg-[#F7F4FF] p-4 shadow-[0_8px_24px_-12px_rgba(82,53,150,0.12)] sm:p-5 dark:border-purple-800/50 dark:bg-[#191430]"
+        >
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#7C3AED] shadow-2xs ring-1 ring-purple-200/80 dark:bg-[#231B42] dark:text-purple-300 dark:ring-purple-700/50">
+              <FileImage className="h-4.5 w-4.5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm font-extrabold text-[#523596] dark:text-purple-200">
+                {referenceGuidance.title[lang]}
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                {referenceGuidance.body[lang]}
+              </p>
+              <p className="mt-2 text-xs font-medium leading-relaxed text-slate-700 dark:text-slate-200">
+                {referenceGuidance.examples[lang]}
+              </p>
+              <p className="mt-3 flex items-start gap-2 rounded-xl border border-purple-200/80 bg-white/90 px-3 py-2 text-[11px] font-semibold text-[#523596] dark:border-purple-800/50 dark:bg-[#141026] dark:text-purple-200">
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
+                <span>{referenceGuidance.note[lang]}</span>
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Live Master Prompt Preview */}
       <div className="overflow-hidden rounded-2xl border border-purple-200/80 bg-[#FFFFFF] shadow-[0_12px_32px_-10px_rgba(82,53,150,0.16)] dark:border-purple-900/50 dark:bg-[#161229] dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.5)]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-purple-100 bg-[#F6F4FF]/90 px-4 py-3.5 sm:px-6 dark:border-purple-900/40 dark:bg-[#1E1933]">
@@ -871,7 +1131,7 @@ export function PromptBuilderTab({
               <p className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
                 {ui.promptBuilder.varsFilledSummary(
                   filledCount,
-                  variableNames.length
+                  visibleVariableNames.length
                 )}
               </p>
             </div>
@@ -881,7 +1141,7 @@ export function PromptBuilderTab({
             type="button"
             data-testid="copy-prompt-btn"
             onClick={handleCopy}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-xs font-bold text-white shadow-[0_8px_20px_-6px_rgba(124,58,237,0.55)] transition-all hover:bg-[#6D28D9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED]"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-xs font-bold text-white shadow-[0_8px_20px_-6px_rgba(124,58,237,0.55)] transition-all hover:bg-[#6D28D9] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED]"
           >
             {copiedRecently ? (
               <>
@@ -897,6 +1157,36 @@ export function PromptBuilderTab({
           </button>
         </div>
 
+        {/* WS-02: Friendly Preview/Copy Editing Guidance Box */}
+        <div
+          data-testid="prompt-edit-guidance-box"
+          className="flex items-start gap-2.5 border-b border-purple-100/90 bg-[#FAF8FF] px-4 py-3 text-xs text-slate-700 sm:px-6 dark:border-purple-900/45 dark:bg-[#1B1533] dark:text-slate-200"
+        >
+          <Edit3
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300"
+            aria-hidden="true"
+          />
+          <div className="min-w-0 space-y-1">
+            <p className="font-extrabold text-[#523596] dark:text-purple-200">
+              {lang === 'en'
+                ? 'Customize before using'
+                : 'Sesuaikan sebelum digunakan'}
+            </p>
+            <p className="leading-relaxed">
+              {lang === 'en'
+                ? 'You can still edit this instruction to fit your needs. Review the output, then copy and run it in the appropriate AI app.'
+                : 'Kamu masih bisa mengubah instruksi ini sesuai kebutuhanmu. Periksa hasilnya, lalu salin dan jalankan di aplikasi AI yang sesuai.'}
+            </p>
+            {workflowMode === 'multi-role' && (
+              <p className="font-semibold text-amber-800 dark:text-amber-200">
+                {lang === 'en'
+                  ? '2-AI Workflow: Run this first in AI Planner, review and approve the plan, then copy the execution prompt into AI Executor.'
+                  : 'Alur 2 AI: Jalankan dulu di AI Perencana, periksa dan setujui rencananya, baru salin prompt eksekusi ke AI Pelaksana.'}
+              </p>
+            )}
+          </div>
+        </div>
+
         {/* Gentle Amber Indicator when placeholders are still unfilled */}
         {hasUnfilledVariables && (
           <div className="flex items-start gap-2 border-b border-amber-200/70 bg-amber-50/80 px-4 py-2.5 text-xs text-amber-800 sm:px-6 dark:border-amber-500/25 dark:bg-amber-950/35 dark:text-amber-200">
@@ -906,7 +1196,7 @@ export function PromptBuilderTab({
             />
             <p className="leading-relaxed">
               {ui.promptBuilder.unfilledWarning(
-                variableNames.length - filledCount
+                visibleVariableNames.length - filledCount
               )}
             </p>
           </div>

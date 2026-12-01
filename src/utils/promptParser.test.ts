@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildExampleVariablesForPrompt,
   compilePrompt,
   countFilledVariables,
   extractVariables,
   filterCategoriesByRole,
   getPromptCopyFeedback,
   getPromptVariableDefinitions,
+  isNonVariableMarker,
+  isVariableVisible,
   resolveActivePathway,
   resolveGuidePromptContext,
   searchWorkspace,
@@ -122,30 +125,33 @@ test('sample selection NEVER silently overrides kickoff template or prompt scope
   assert.equal(resolvedWithSample1.activePrompt.kind, 'kickoff');
 });
 
-test('pathway switching updates workflow & isolates prompt scope cleanly', () => {
+test('pathway switching updates workflow & preserves inputs when preserveInputsOnSwitch is enabled', () => {
   const motionSub = getCategoryById('video-motion-graphic');
   assert.ok(motionSub);
   const guide = motionSub.guides[0];
   assert.ok(guide.pathways && guide.pathways.length === 3);
 
-  const option0 = resolveGuidePromptContext(guide, undefined, 'opsi-ilustratif-storytelling');
-  assert.equal(option0.activePathway?.id, 'opsi-ilustratif-storytelling');
+  const option0 = resolveGuidePromptContext(guide, undefined, 'claude-code-remotion');
+  assert.equal(option0.activePathway?.id, 'claude-code-remotion');
   assert.ok(option0.promptTemplate.includes('[Rasio]'));
   assert.ok(option0.promptTemplate.includes('[Durasi Video]'));
+  assert.ok(option0.toolStack.some((t) => t.includes('Remotion')));
 
-  const option1 = resolveGuidePromptContext(guide, undefined, 'opsi-referensi-style');
-  assert.equal(option1.activePathway?.id, 'opsi-referensi-style');
-  assert.ok(option1.toolStack.some((t) => t.includes('Referensi Gaya')));
+  const option1 = resolveGuidePromptContext(guide, undefined, 'google-gemini-neon');
+  assert.equal(option1.activePathway?.id, 'google-gemini-neon');
+  assert.ok(option1.toolStack.some((t) => t.includes('Gemini Neon')));
   assert.ok(option1.promptTemplate.includes('[Durasi Video]'));
 
-  const option2 = resolveGuidePromptContext(guide, undefined, 'opsi-youtube-notebooklm');
-  assert.equal(option2.activePathway?.id, 'opsi-youtube-notebooklm');
-  assert.ok(option2.toolStack.some((t) => t.includes('NotebookLM')));
-  assert.ok(option2.promptTemplate.includes('[Topik Video YouTube]'));
+  const option2 = resolveGuidePromptContext(guide, undefined, 'ai-video-generator');
+  assert.equal(option2.activePathway?.id, 'ai-video-generator');
+  assert.ok(option2.toolStack.some((t) => t.includes('AI Video Generator')));
+  assert.ok(option2.promptTemplate.includes('[Durasi Video]'));
 
+  // Workflow progress stays isolated per executor while Prompt Builder inputs persist across executors
   assert.notEqual(option0.workflowProgressKey, option1.workflowProgressKey);
   assert.notEqual(option1.workflowProgressKey, option2.workflowProgressKey);
-  assert.notEqual(option1.promptScopeKey, option2.promptScopeKey);
+  assert.equal(option0.promptScopeKey, option1.promptScopeKey);
+  assert.equal(option1.promptScopeKey, option2.promptScopeKey);
 });
 
 /**
@@ -509,5 +515,76 @@ test('v1.4 searchWorkspace indexes Smart Prompt Anatomy, 6 tutorials, 19 GitHub 
   );
   assert.ok(n8nMatches.some((item) => item.type === 'skill'));
 });
+
+test('v1.5.5 non-variable markers, visibleWhen, buildExampleVariablesForPrompt, and text shortcuts search', () => {
+  assert.equal(isNonVariableMarker('Intro'), true);
+  assert.equal(isNonVariableMarker('Hook'), true);
+  assert.equal(isNonVariableMarker('Tagline'), true);
+  assert.equal(isNonVariableMarker('Verse'), true);
+  assert.equal(isNonVariableMarker('Nama Brand'), false);
+
+  const extracted = extractVariables(
+    'Struktur: [Intro], [Hook], [Tagline] untuk [Nama Brand] bergenre [Genre Musik].'
+  );
+  assert.deepEqual(extracted, ['Nama Brand', 'Genre Musik']);
+
+  assert.equal(
+    isVariableVisible(
+      {
+        name: 'Permasalahan Existing',
+        visibleWhen: {
+          variableName: 'Tujuan Proyek',
+          values: ['Upgrade Desain Existing', 'Audit UI/UX'],
+        },
+      },
+      { 'Tujuan Proyek': 'Buat Desain Baru' }
+    ),
+    false
+  );
+  assert.equal(
+    isVariableVisible(
+      {
+        name: 'Permasalahan Existing',
+        visibleWhen: {
+          variableName: 'Tujuan Proyek',
+          values: ['Upgrade Desain Existing', 'Audit UI/UX'],
+        },
+      },
+      { 'Tujuan Proyek': 'Audit UI/UX' }
+    ),
+    true
+  );
+
+  const built = buildExampleVariablesForPrompt(
+    [
+      { name: 'Nama Brand', placeholder: 'Kopi Senja Nusantara' },
+      {
+        name: 'Genre Musik',
+        controlType: 'select',
+        options: [
+          { value: 'Pop Ceria', label: { id: 'Pop Ceria', en: 'Upbeat Pop' } },
+          { value: 'Lo-Fi', label: { id: 'Lo-Fi', en: 'Lo-Fi' } },
+        ],
+      },
+    ],
+    {},
+    'id'
+  );
+  assert.equal(built['Nama Brand'], 'Kopi Senja Nusantara');
+  assert.equal(built['Genre Musik'], 'Pop Ceria');
+
+  const tldrMatches = searchWorkspace(
+    PLAYBOOK_CATEGORIES,
+    UTILITIES,
+    PILLARS,
+    'TLDR'
+  );
+  assert.ok(
+    tldrMatches.some(
+      (item) => item.type === 'shortcut' && item.shortcutTab === 'text'
+    )
+  );
+});
+
 
 

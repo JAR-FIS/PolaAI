@@ -440,6 +440,26 @@ test('hashRouter v1.5.1 supports canonical #/faq and #/kritik-saran routes', () 
   assert.equal(buildHashRoute({ view: 'feedback' }), '#/kritik-saran');
 });
 
+test('hashRouter v1.5.5 supports #/cheat-point/teks, #/cheat-point/text, and ?q= query round-trip', () => {
+  assert.deepEqual(
+    parseHashRoute('#/cheat-point/teks', PLAYBOOK_CATEGORIES, PILLARS),
+    { view: 'cheat-point', tab: 'text' }
+  );
+  assert.deepEqual(
+    parseHashRoute('#/cheat-point/text?q=TLDR', PLAYBOOK_CATEGORIES, PILLARS),
+    { view: 'cheat-point', tab: 'text', query: 'TLDR' }
+  );
+  assert.equal(
+    buildHashRoute({ view: 'cheat-point', tab: 'text' }),
+    '#/cheat-point/teks'
+  );
+  assert.equal(
+    buildHashRoute({ view: 'cheat-point', tab: 'text', query: 'ringkas dokumen' }),
+    '#/cheat-point/teks?q=ringkas%20dokumen'
+  );
+});
+
+
 
 
 

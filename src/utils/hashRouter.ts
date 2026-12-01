@@ -70,9 +70,25 @@ export function parseHashRouteWithMeta(
     return { route: { view: 'home' } };
   }
 
-  // Cheat Point GPT Shortcuts Directory: #/cheat-point or #/shortcuts
+  // Pintasan AI Directory: #/cheat-point, #/cheat-point/teks, #/shortcuts
   if (segments[0] === 'cheat-point' || segments[0] === 'shortcuts') {
-    return { route: { view: 'cheat-point' } };
+    const requestedTab = segments[1]?.toLowerCase();
+    const requestedQuery = searchParams.get('q')?.trim() || undefined;
+    if (requestedTab === 'teks' || requestedTab === 'text') {
+      return {
+        route: {
+          view: 'cheat-point',
+          tab: 'text',
+          ...(requestedQuery ? { query: requestedQuery } : {}),
+        },
+      };
+    }
+    return {
+      route: {
+        view: 'cheat-point',
+        ...(requestedQuery ? { query: requestedQuery } : {}),
+      },
+    };
   }
 
   // Smart Prompt Anatomy Composer: #/smart-prompt or #/smart-prompt/{category}
@@ -303,8 +319,13 @@ export function buildHashRoute(
   switch (route.view) {
     case 'home':
       return '#/';
-    case 'cheat-point':
-      return '#/cheat-point';
+    case 'cheat-point': {
+      const base =
+        route.tab === 'text' ? '#/cheat-point/teks' : '#/cheat-point';
+      return route.query
+        ? `${base}?q=${encodeURIComponent(route.query)}`
+        : base;
+    }
     case 'smart-prompt':
       return route.presetCategory
         ? `#/smart-prompt/${encodeURIComponent(route.presetCategory)}`

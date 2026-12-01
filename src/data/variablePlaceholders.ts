@@ -596,6 +596,66 @@ const EXACT_VARIABLE_PLACEHOLDERS: Record<string, VariablePlaceholderPair> = {
     en: 'e.g., Royal Violet #7C3AED and Crisp White #FFFFFF',
     labelEn: 'Brand Colors',
   },
+  'Genre Musik': {
+    id: 'Contoh: Pop, Akustik, Jazz, Electronic, atau genre pilihanmu',
+    en: 'e.g., Pop, Acoustic, Jazz, Electronic, or your preferred genre',
+    labelEn: 'Music Genre',
+  },
+  Instrumen: {
+    id: 'Contoh: Gitar, Piano, Drum / Percussion',
+    en: 'e.g., Guitar, Piano, Drums / Percussion',
+    labelEn: 'Instruments',
+  },
+  'Mood Musik': {
+    id: 'Contoh: Ceria, Hangat, Santai, atau Semangat',
+    en: 'e.g., Cheerful, Warm, Relaxed, or Energetic',
+    labelEn: 'Music Mood',
+  },
+  'Tagline Brand': {
+    id: 'Contoh: Mulai harimu penuh rasa bersama Kopi Pagi',
+    en: 'e.g., Start your morning right with Kopi Pagi',
+    labelEn: 'Brand Tagline',
+  },
+  'Jenis Pekerjaan': {
+    id: 'Contoh: Buat Desain Baru, Upgrade Desain Existing, atau Audit UI/UX',
+    en: 'e.g., New Design, Upgrade Existing Design, or UI/UX Audit',
+    labelEn: 'Work Type',
+  },
+  'Target Pengguna': {
+    id: 'Contoh: Pemilik UMKM & admin operasional usia 25–45 tahun yang sering bekerja lewat HP',
+    en: 'e.g., Small business owners & ops admins aged 25–45 working primarily on mobile',
+    labelEn: 'Target Users',
+  },
+  'Gaya Desain': {
+    id: 'Contoh: Bersih modern, lega, kontras jelas, dengan kartu bernuansa lembut',
+    en: 'e.g., Clean modern, spacious, clear contrast, soft elevated cards',
+    labelEn: 'Design Style',
+  },
+  'Target Perangkat': {
+    id: 'Contoh: Responsif (HP & Desktop) atau Mobile-First',
+    en: 'e.g., Responsive (Mobile & Desktop) or Mobile-First',
+    labelEn: 'Target Device',
+  },
+  'Permasalahan Existing': {
+    id: 'Contoh: Menu terlalu padat, tombol aksi utama tidak menonjol, dan sulit dibaca di layar HP',
+    en: 'e.g., Crowded menus, unclear primary CTA, and cramped mobile tables',
+    labelEn: 'Existing UI/UX Issues',
+  },
+  'Branding & Warna': {
+    id: 'Contoh: Ungu Royal #7C3AED, putih bersih #FFFFFF, font Nunito, nuansa ramah & terpercaya',
+    en: 'e.g., Royal Violet #7C3AED, crisp white #FFFFFF, Nunito font, friendly trustworthy tone',
+    labelEn: 'Branding & Colors',
+  },
+  'Referensi UI': {
+    id: 'Contoh: Gaya bersih ala Linear/Notion atau tangkapan layar tampilan saat ini (opsional)',
+    en: 'e.g., Clean layout like Linear/Notion or screenshot of your current interface (optional)',
+    labelEn: 'UI References',
+  },
+  'Hasil yang Diinginkan': {
+    id: 'Contoh: Rencana layout lengkap, hierarki komponen, dan prompt siap tempel untuk Google Stitch / v0 / Lovable',
+    en: 'e.g., Complete layout plan, component hierarchy, and copy-ready prompt for Google Stitch / v0 / Lovable',
+    labelEn: 'Desired Output',
+  },
   'jeda 0.5d': {
     id: 'Contoh: 0.5 detik jeda napas antar kalimat narasi',
     en: 'e.g., 0.5s breathing pause between voiceover sentences',

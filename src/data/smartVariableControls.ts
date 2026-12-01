@@ -10,6 +10,8 @@ export interface CuratedVariableControlSpec {
   options?: PromptVariableOption[];
   minSelections?: number;
   maxSelections?: number;
+  allowCustomOption?: boolean;
+  customOptionPlaceholder?: Record<AppLanguage, string>;
   helperText?: Record<AppLanguage, string>;
 }
 
@@ -187,6 +189,50 @@ const TARGET_DEVICE_OPTIONS: PromptVariableOption[] = [
   { value: 'Desktop Workspace', label: { id: 'Desktop Workspace', en: 'Desktop Workspace' } },
 ];
 
+const MUSIC_GENRE_OPTIONS: PromptVariableOption[] = [
+  { value: 'Pop', label: { id: 'Pop', en: 'Pop' } },
+  { value: 'Akustik', label: { id: 'Akustik', en: 'Acoustic' } },
+  { value: 'Jazz', label: { id: 'Jazz', en: 'Jazz' } },
+  { value: 'Electronic', label: { id: 'Electronic', en: 'Electronic' } },
+  { value: 'Cinematic', label: { id: 'Cinematic', en: 'Cinematic' } },
+  { value: 'Lo-Fi', label: { id: 'Lo-Fi', en: 'Lo-Fi' } },
+  { value: 'Rock', label: { id: 'Rock', en: 'Rock' } },
+];
+
+const MUSIC_INSTRUMENT_OPTIONS: PromptVariableOption[] = [
+  { value: 'Piano', label: { id: 'Piano', en: 'Piano' } },
+  { value: 'Gitar', label: { id: 'Gitar', en: 'Guitar' } },
+  { value: 'Drum / Percussion', label: { id: 'Drum / Percussion', en: 'Drums / Percussion' } },
+  { value: 'Bass', label: { id: 'Bass', en: 'Bass' } },
+  { value: 'Synth', label: { id: 'Synth', en: 'Synth' } },
+  { value: 'Strings', label: { id: 'Strings', en: 'Strings' } },
+];
+
+const MUSIC_MOOD_OPTIONS: PromptVariableOption[] = [
+  { value: 'Ceria', label: { id: 'Ceria', en: 'Cheerful' } },
+  { value: 'Hangat', label: { id: 'Hangat', en: 'Warm' } },
+  { value: 'Santai', label: { id: 'Santai', en: 'Relaxed' } },
+  { value: 'Semangat', label: { id: 'Semangat', en: 'Energetic' } },
+  { value: 'Dramatis', label: { id: 'Dramatis', en: 'Dramatic' } },
+  { value: 'Elegan', label: { id: 'Elegan', en: 'Elegant' } },
+  { value: 'Emosional', label: { id: 'Emosional', en: 'Emotional' } },
+];
+
+const UIUX_WORK_TYPE_OPTIONS: PromptVariableOption[] = [
+  { value: 'Buat Desain Baru', label: { id: 'Buat Desain Baru', en: 'Create New Design' } },
+  { value: 'Upgrade Desain Existing', label: { id: 'Upgrade Desain Existing', en: 'Upgrade Existing Design' } },
+  { value: 'Audit UI/UX', label: { id: 'Audit UI/UX', en: 'UI/UX Audit' } },
+];
+
+const UIUX_PRODUCT_TYPE_OPTIONS: PromptVariableOption[] = [
+  { value: 'Website', label: { id: 'Website', en: 'Website' } },
+  { value: 'Mobile App', label: { id: 'Mobile App', en: 'Mobile App' } },
+  { value: 'SaaS', label: { id: 'SaaS', en: 'SaaS' } },
+  { value: 'Dashboard', label: { id: 'Dashboard', en: 'Dashboard' } },
+  { value: 'E-Commerce', label: { id: 'E-Commerce', en: 'E-Commerce' } },
+  { value: 'Landing Page', label: { id: 'Landing Page', en: 'Landing Page' } },
+];
+
 /**
  * Curated structured input controls (CR-03) keyed by normalized lowercase variable name.
  * Only variables with genuine, bounded option sets receive radio/checkbox/select controls.
@@ -224,12 +270,58 @@ export const CURATED_VARIABLE_CONTROLS: Record<string, CuratedVariableControlSpe
   },
   'durasi jingle': {
     controlType: 'select',
+    allowCustomOption: true,
+    customOptionPlaceholder: {
+      id: 'Contoh: 20 detik atau 45 detik',
+      en: 'Example: 20 seconds or 45 seconds',
+    },
     options: [
       { value: '10 detik (Sonic logo / Bumper)', label: { id: '10 detik (Sonic logo / Bumper)', en: '10 seconds (Sonic logo / Bumper)' } },
       { value: '15 detik (Iklan singkat)', label: { id: '15 detik (Iklan singkat)', en: '15 seconds (Short ad)' } },
       { value: '30 detik (Jingle standar)', label: { id: '30 detik (Jingle standar)', en: '30 seconds (Standard jingle)' } },
       { value: '60 detik (Full theme song)', label: { id: '60 detik (Full theme song)', en: '60 seconds (Full theme song)' } },
     ],
+  },
+  'genre musik': {
+    controlType: 'select',
+    allowCustomOption: true,
+    customOptionPlaceholder: {
+      id: 'Tulis genre lain, mis. Dangdut Modern, Indie Folk, Funk',
+      en: 'Enter another genre, e.g. Indie Folk, Funk, Bossanova',
+    },
+    options: MUSIC_GENRE_OPTIONS,
+    helperText: {
+      id: 'Pilih genre utama atau pilih Lainnya untuk menulis genre kustom.',
+      en: 'Pick a primary genre or choose Other to enter a custom genre.',
+    },
+  },
+  instrumen: {
+    controlType: 'checkbox',
+    options: MUSIC_INSTRUMENT_OPTIONS,
+    minSelections: 1,
+    maxSelections: 5,
+    allowCustomOption: true,
+    customOptionPlaceholder: {
+      id: 'Tambahkan instrumen lain, mis. Angklung, Saxophone, Ukulele',
+      en: 'Add custom instrument, e.g. Saxophone, Ukulele, Violin',
+    },
+    helperText: {
+      id: 'Pilih satu atau beberapa instrumen utama (bisa tambah instrumen kustom di Lainnya).',
+      en: 'Select one or more lead instruments (or add a custom instrument via Other).',
+    },
+  },
+  'mood musik': {
+    controlType: 'select',
+    allowCustomOption: true,
+    customOptionPlaceholder: {
+      id: 'Tulis mood musik lain, mis. Nostalgia hangat & penuh harap',
+      en: 'Enter another music mood, e.g. Warm nostalgic & uplifting',
+    },
+    options: MUSIC_MOOD_OPTIONS,
+    helperText: {
+      id: 'Pilih nuansa emosi musik yang paling cocok dengan karakter brand.',
+      en: 'Pick the emotional vibe that best fits your brand character.',
+    },
   },
   'suasana cahaya': {
     controlType: 'select',
@@ -357,6 +449,23 @@ export const CURATED_VARIABLE_CONTROLS: Record<string, CuratedVariableControlSpe
     controlType: 'radio',
     options: TARGET_DEVICE_OPTIONS,
   },
+  'jenis pekerjaan': {
+    controlType: 'radio',
+    options: UIUX_WORK_TYPE_OPTIONS,
+    helperText: {
+      id: 'Pilih apakah kamu membuat desain baru, meningkatkan desain lama, atau melakukan audit UI/UX.',
+      en: 'Choose whether you are creating a new design, upgrading an existing UI, or running a UI/UX audit.',
+    },
+  },
+  'jenis produk': {
+    controlType: 'select',
+    allowCustomOption: true,
+    customOptionPlaceholder: {
+      id: 'Tulis jenis produk lain, mis. Portal Sekolah, POS Kasir, Web App Internal',
+      en: 'Enter another product type, e.g. School Portal, POS App, Internal Tool',
+    },
+    options: UIUX_PRODUCT_TYPE_OPTIONS,
+  },
 
   // Work, Presentation, Finance & Education
   'mata uang': {
@@ -416,6 +525,11 @@ export const CURATED_VARIABLE_CONTROLS: Record<string, CuratedVariableControlSpe
   'fitur & ruang lingkup': { controlType: 'textarea' },
   'masalah utama': { controlType: 'textarea' },
   'masalah pengguna': { controlType: 'textarea' },
+  'masalah ui lama': { controlType: 'textarea' },
+  'permasalahan existing': { controlType: 'textarea' },
+  'keluhan checkout': { controlType: 'textarea' },
+  'referensi ui': { controlType: 'textarea' },
+  'hasil yang diinginkan': { controlType: 'textarea' },
   'deskripsi subjek': { controlType: 'textarea' },
   'deskripsi produk': { controlType: 'textarea' },
   aktivitas: { controlType: 'textarea' },
@@ -427,6 +541,9 @@ export const CURATED_VARIABLE_CONTROLS: Record<string, CuratedVariableControlSpe
   naskah: { controlType: 'textarea' },
   skrip: { controlType: 'textarea' },
 };
+
+const LONG_TEXT_NAME_REGEX =
+  /(permasalahan|masalah|deskripsi|konteks|fitur|referensi|daftar|catatan|ringkasan|naskah|skrip|keluhan|kebutuhan|hasil yang diinginkan|detail|alasan|tujuan utama)/i;
 
 /**
  * Enriches a PromptVariableDefinition with curated smart input control metadata
@@ -444,9 +561,11 @@ export function applyCuratedVariableControl(
   const key = def.name.trim().toLowerCase();
   const curated = CURATED_VARIABLE_CONTROLS[key];
   if (!curated) {
+    const isLongField = def.multiline || LONG_TEXT_NAME_REGEX.test(key);
     return {
       ...def,
-      controlType: def.multiline ? 'textarea' : 'text',
+      controlType: isLongField ? 'textarea' : 'text',
+      multiline: isLongField ? true : def.multiline,
     };
   }
 
@@ -457,6 +576,9 @@ export function applyCuratedVariableControl(
     options: curated.options ?? def.options,
     minSelections: curated.minSelections ?? def.minSelections,
     maxSelections: curated.maxSelections ?? def.maxSelections,
+    allowCustomOption: def.allowCustomOption ?? curated.allowCustomOption,
+    customOptionPlaceholder:
+      def.customOptionPlaceholder ?? curated.customOptionPlaceholder,
     helperText: def.helperText ?? curated.helperText?.[lang],
   };
 }

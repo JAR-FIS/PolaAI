@@ -24,8 +24,10 @@ import type { CategoryId, PromptDefinition } from '../types/playbook';
 import {
   compilePrompt,
   getPromptVariableDefinitions,
+  isVariableVisible,
   resolveGuidePromptContext,
 } from '../utils/promptParser';
+import { getReferenceGuidanceForCategory } from './referenceGuidance';
 
 test('PolaAI v1.2 dataset maintains 5 playbook pillars, 27 published sub-categories, and 54 published guides', () => {
   const playbookPillars = PILLARS.filter((p) => p.id !== 'quick-utilities');
@@ -155,9 +157,9 @@ test('PolaAI v1.2 dataset maintains 5 playbook pillars, 27 published sub-categor
     }
   }
 
-  assert.equal(publishedGuides, 54);
-  // 19 new v1.2 guides + 1 existing 0-sample Vibe Coding guide = 20 zero-sample guides
-  assert.equal(zeroSampleGuides, 20);
+  assert.equal(publishedGuides, 55);
+  // 19 new v1.2 guides + 1 existing 0-sample Vibe Coding guide + 1 v1.5.5 Universal UI/UX guide = 21 zero-sample guides
+  assert.equal(zeroSampleGuides, 21);
 
   for (const rec of FEATURED_RECOMMENDATIONS) {
     const guide = getGuideById(rec.subCategoryId, rec.guideId);
@@ -307,11 +309,11 @@ test('Owner static configurations for Produk Digital and Donasi match exact appr
 });
 
 test('PolaAI v1.3 F01-F11 acceptance checks: 174 prompts, 14 Cheat Point shortcuts, honest media, concrete placeholders, operational steps, AI-only photo/video, and bilingual token preservation', () => {
-  // 1. Total prompts === 174 (166 legacy + 8 v1.3 Cheat Point prompts)
+  // 1. Total prompts === 175 (174 v1.3 baseline + 1 v1.5.5 Universal UI/UX guide kickoff)
   const allPrompts = PLAYBOOK_CATEGORIES.flatMap((c) =>
     c.guides.flatMap((g) => g.prompts)
   );
-  assert.equal(allPrompts.length, 174);
+  assert.equal(allPrompts.length, 175);
 
   // 2. All 14 exact Cheat Point GPT shortcuts exist and resolve to valid prompts
   const expectedCodes = [
@@ -498,3 +500,95 @@ test('PolaAI v1.3 F01-F11 acceptance checks: 174 prompts, 14 Cheat Point shortcu
     }
   }
 });
+
+test('PolaAI v1.5.5 WS-01..WS-04: Motion Graphic 3 AI executors, Jingle Brand non-variable markers, Universal UI/UX guide, and 9-category reference guidance', () => {
+  // WS-01: Motion Graphic reels-promosi-produk has 3 AI-only executors with preserveInputsOnSwitch
+  const reels = getGuideById('video-motion-graphic', 'reels-promosi-produk');
+  assert.ok(reels);
+  assert.equal(reels.workflowMode, 'multi-role');
+  assert.ok(reels.pathways && reels.pathways.length === 3);
+  assert.deepEqual(
+    reels.pathways.map((p) => p.id),
+    ['claude-code-remotion', 'google-gemini-neon', 'ai-video-generator']
+  );
+
+  for (const pathway of reels.pathways) {
+    assert.equal(pathway.preserveInputsOnSwitch, true);
+    if (pathway.id === 'claude-code-remotion') {
+      assert.equal(
+        pathway.tutorialLink?.tutorialId,
+        'motion-graphics-claude-code-remotion'
+      );
+    } else {
+      assert.equal(pathway.tutorialLink, undefined);
+    }
+  }
+  const neon = reels.pathways.find((p) => p.id === 'google-gemini-neon');
+  assert.ok(neon);
+  assert.ok(neon.ownerValidatedBadge?.id && neon.ownerValidatedBadge?.en);
+  assert.ok(
+    neon.limitations &&
+      neon.limitations.id.trim().length > 20 &&
+      neon.limitations.en.trim().length > 20
+  );
+
+  // WS-02: Jingle Brand excludes literal markers [Intro], [Hook], [Tagline]
+  const jingle = getGuideById('jingle-musik', 'jingle-brand-iklan');
+  assert.ok(jingle);
+  const jingleResolved = resolveGuidePromptContext(jingle);
+  assert.equal(jingleResolved.variableNames.includes('Intro'), false);
+  assert.equal(jingleResolved.variableNames.includes('Hook'), false);
+  assert.equal(jingleResolved.variableNames.includes('Tagline'), false);
+  assert.ok(jingleResolved.variableNames.includes('Genre Musik'));
+  assert.ok(jingleResolved.variableNames.includes('Instrumen'));
+  assert.ok(jingleResolved.variableNames.includes('Mood Musik'));
+  assert.ok(jingleResolved.variableNames.includes('Durasi Jingle'));
+
+  // WS-03: Universal UI/UX is first guide in uiux-design-upgrade, preserves existing case studies
+  const uiuxSub = getCategoryById('uiux-design-upgrade');
+  assert.ok(uiuxSub);
+  assert.equal(uiuxSub.guides[0].id, 'uiux-universal-website-aplikasi');
+  assert.ok(uiuxSub.guides.some((g) => g.id === 'redesign-dashboard-saas'));
+  assert.ok(uiuxSub.guides.some((g) => g.id === 'audit-upgrade-checkout'));
+  const universalUiux = uiuxSub.guides[0];
+  assert.equal(universalUiux.workflowMode, 'multi-role');
+  assert.equal(universalUiux.samples.length, 0);
+  const uiuxResolved = resolveGuidePromptContext(universalUiux);
+  const existingIssuesDef = uiuxResolved.variableDefinitions.find(
+    (d) => d.name === 'Permasalahan Existing'
+  );
+  assert.ok(existingIssuesDef);
+  assert.equal(
+    isVariableVisible(existingIssuesDef, { 'Jenis Pekerjaan': 'Buat Desain Baru' }),
+    false
+  );
+  assert.equal(
+    isVariableVisible(existingIssuesDef, { 'Jenis Pekerjaan': 'Upgrade Desain Existing' }),
+    true
+  );
+  assert.equal(
+    isVariableVisible(existingIssuesDef, { 'Jenis Pekerjaan': 'Audit UI/UX' }),
+    true
+  );
+
+  // WS-04: Reference guidance covers exactly the 9 approved visual/UI categories
+  const expectedRefCats: CategoryId[] = [
+    'video-motion-graphic',
+    'video-cinematic',
+    'video-affiliate',
+    'edit-photo',
+    'upgrade-photo',
+    'poster-selling',
+    'poster-carousel',
+    'thumbnail-youtube',
+    'uiux-design-upgrade',
+  ];
+  for (const catId of expectedRefCats) {
+    assert.ok(
+      getReferenceGuidanceForCategory(catId),
+      `Expected reference guidance for ${catId}`
+    );
+  }
+  assert.equal(getReferenceGuidanceForCategory('tugas-harian-excel'), null);
+});
+

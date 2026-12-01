@@ -315,7 +315,7 @@ export async function getCachedVoiceIds(): Promise<string[]> {
   return Array.from(cached);
 }
 
-export async function clearStudioModelCache(): Promise<void> {
+export async function releasePiperSessions(): Promise<void> {
   // Dispose active ONNX sessions to release WASM heap memory
   for (const [, entry] of loadedSessions) {
     try {
@@ -325,6 +325,10 @@ export async function clearStudioModelCache(): Promise<void> {
     }
   }
   loadedSessions.clear();
+}
+
+export async function clearStudioModelCache(): Promise<void> {
+  await releasePiperSessions();
 
   try {
     if (navigator.storage && 'getDirectory' in navigator.storage) {

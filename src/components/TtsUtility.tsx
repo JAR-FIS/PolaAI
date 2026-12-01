@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  AlertTriangle,
   CheckCircle2,
   Cpu,
   Download,
@@ -26,6 +27,16 @@ import {
   encodePcmToWav,
   type StudioTonePreset,
 } from '../utils/ttsAudioExport';
+import {
+  SUPERTONIC_BASE_SIZE_MB,
+  SUPERTONIC_EXPRESSION_TAGS,
+  SUPERTONIC_LICENSE,
+  SUPERTONIC_MAX_CHARS,
+  SUPERTONIC_STEP_OPTIONS,
+  SUPERTONIC_VOICES,
+  getSupertonicVoiceMetadata,
+  type SupertonicVoiceId,
+} from '../utils/supertonicCatalog';
 import type {
   StudioProgressEvent,
   StudioTextLanguage,
@@ -46,6 +57,7 @@ const SAMPLE_TEXT_EN =
   'Welcome to PolaAI. Use this browser-local Text-to-Speech studio to preview script pacing, voiceover rhythm, and export clean audio files without any external API.';
 
 type TtsMode = 'fast' | 'studio';
+type StudioEngineType = 'piper' | 'supertonic3';
 type SpeechStatus = 'idle' | 'speaking' | 'paused' | 'unsupported';
 type FastLangFilter = 'all' | 'id' | 'en' | 'other';
 type StudioStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -154,6 +166,8 @@ interface GeneratedStudioAudio {
   voiceId: string;
   language: StudioTextLanguage;
   tonePreset: StudioTonePreset;
+  engine: StudioEngineType;
+  backend?: 'webgpu' | 'wasm';
 }
 
 interface TtsUtilityProps {
@@ -201,11 +215,15 @@ export function TtsUtility({
       : 'unsupported'
   );
 
-  // ---------- Mode 2: TTS Studio (Lazy Piper ONNX Neural + WAV/MP3) ----------
+  // ---------- Mode 2: TTS Studio (Default Piper VITS + Opt-In Supertonic 3) ----------
+  const [studioEngine, setStudioEngine] = useState<StudioEngineType>('piper');
   const [studioTextLang, setStudioTextLang] = useState<StudioTextLanguage>('id');
   const [studioVoiceId, setStudioVoiceId] = useState<string>(
     'id_ID-news_tts-medium'
   );
+  const [supertonicVoiceId, setSupertonicVoiceId] =
+    useState<SupertonicVoiceId>('F1');
+  const [supertonicSteps, setSupertonicSteps] = useState<number>(6);
   const [studioSpeed, setStudioSpeed] = useState<number>(1.0);
   const [studioTone, setStudioTone] = useState<StudioTonePreset>('netral');
   const [studioStatus, setStudioStatus] = useState<StudioStatus>('idle');
@@ -217,11 +235,26 @@ export function TtsUtility({
   );
   const [isEncodingMp3, setIsEncodingMp3] = useState(false);
   const [cachedVoiceIds, setCachedVoiceIds] = useState<string[]>([]);
+  const [supertonicBaseCached, setSupertonicBaseCached] = useState(false);
+  const [cachedSupertonicVoiceIds, setCachedSupertonicVoiceIds] = useState<
+    SupertonicVoiceId[]
+  >([]);
+  const [isConstrainedDevice, setIsConstrainedDevice] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const deviceMem = (navigator as any).deviceMemory as number | undefined;
+    return (
+      window.innerWidth < 768 ||
+      (typeof deviceMem === 'number' && deviceMem <= 4)
+    );
+  });
 
   const abortRef = useRef<AbortController | null>(null);
   const activeWavUrlRef = useRef<string | null>(null);
 
   const stats = useMemo(() => computeTextStats(text), [text]);
+  const activeMaxStudioChars =
+    studioEngine === 'supertonic3' ? SUPERTONIC_MAX_CHARS : MAX_STUDIO_CHARS;
 
   const filteredFastVoices = useMemo(() => {
     return voices.filter((voice) => {
@@ -248,6 +281,35 @@ export function TtsUtility({
     [studioVoiceId, studioVoicesForLang]
   );
 
+  const selectedSupertonicVoice = useMemo(
+    () => getSupertonicVoiceMetadata(supertonicVoiceId) ?? SUPERTONIC_VOICES[0],
+    [supertonicVoiceId]
+  );
+
+  const supertonicFemaleVoices = useMemo(
+    () => SUPERTONIC_VOICES.filter((v) => v.verifiedGender === 'female'),
+    []
+  );
+
+  const supertonicMaleVoices = useMemo(
+    () => SUPERTONIC_VOICES.filter((v) => v.verifiedGender === 'male'),
+    []
+  );
+
+  // Track mobile / low-RAM viewport changes for honest Supertonic 3 device advisory
+  useEffect(() => {
+    const updateDeviceCheck = () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const deviceMem = (navigator as any).deviceMemory as number | undefined;
+      setIsConstrainedDevice(
+        window.innerWidth < 768 ||
+          (typeof deviceMem === 'number' && deviceMem <= 4)
+      );
+    };
+    window.addEventListener('resize', updateDeviceCheck);
+    return () => window.removeEventListener('resize', updateDeviceCheck);
+  }, []);
+
   // Keep selected voice valid when language filter changes in Mode 1
   useEffect(() => {
     if (filteredFastVoices.length === 0) return;
@@ -266,22 +328,39 @@ export function TtsUtility({
     }
   }, [studioTextLang, studioVoiceId]);
 
-  // Load cached voice IDs lazily ONLY when user enters TTS Studio mode
+  // Load cached voice IDs lazily ONLY when user enters TTS Studio mode (for active engine)
   useEffect(() => {
     if (mode !== 'studio') return;
     let active = true;
-    import('../utils/ttsStudioEngine')
-      .then((engine) => engine.getCachedVoiceIds())
-      .then((ids) => {
-        if (active) setCachedVoiceIds(ids);
-      })
-      .catch(() => {
-        // Ignore cache lookup failures
-      });
+    if (studioEngine === 'piper') {
+      import('../utils/ttsStudioEngine')
+        .then((engine) => engine.getCachedVoiceIds())
+        .then((ids) => {
+          if (active) setCachedVoiceIds(ids);
+        })
+        .catch(() => {
+          // Ignore cache lookup failures
+        });
+    } else {
+      import('../utils/supertonicStudioEngine')
+        .then(async (engine) => {
+          const [baseCached, cachedVoices] = await Promise.all([
+            engine.isSupertonicBaseCached(),
+            engine.getCachedSupertonicVoiceIds(),
+          ]);
+          if (active) {
+            setSupertonicBaseCached(baseCached);
+            setCachedSupertonicVoiceIds(cachedVoices);
+          }
+        })
+        .catch(() => {
+          // Ignore cache lookup failures
+        });
+    }
     return () => {
       active = false;
     };
-  }, [mode]);
+  }, [mode, studioEngine]);
 
   // Load native browser voices for Mode 1
   useEffect(() => {
@@ -468,6 +547,34 @@ export function TtsUtility({
   };
 
   // ---------- Mode 2 Handlers ----------
+  const handleSelectStudioEngine = (nextEngine: StudioEngineType) => {
+    if (nextEngine === studioEngine) return;
+    abortRef.current?.abort();
+    setStudioStatus(studioAudio ? 'ready' : 'idle');
+    setStudioProgress(null);
+    setStudioError(null);
+    setStudioEngine(nextEngine);
+
+    // Proactively release inactive engine ONNX sessions to keep browser RAM clean
+    if (nextEngine === 'piper') {
+      import('../utils/supertonicStudioEngine')
+        .then((mod) => mod.releaseSupertonicSessions())
+        .catch(() => {});
+    } else {
+      import('../utils/ttsStudioEngine')
+        .then((mod) => mod.releasePiperSessions())
+        .catch(() => {});
+    }
+  };
+
+  const handleInsertExpressionTag = (tag: string) => {
+    setText((prev) => {
+      const trimmedEnd = prev.trimEnd();
+      if (!trimmedEnd) return `${tag} `;
+      return `${trimmedEnd} ${tag} `;
+    });
+  };
+
   const handleStudioGenerate = async () => {
     const trimmed = text.trim();
     if (!trimmed) {
@@ -485,45 +592,97 @@ export function TtsUtility({
     setStudioProgress({ stage: 'initializing', percent: 5 });
 
     try {
-      const engine = await import('../utils/ttsStudioEngine');
-      const result = await engine.synthesizeStudioSpeech({
-        text: trimmed.slice(0, MAX_STUDIO_CHARS),
-        voiceId: studioVoiceId,
-        speed: studioSpeed,
-        signal: controller.signal,
-        onProgress: (evt) => setStudioProgress(evt),
-      });
+      if (studioEngine === 'supertonic3') {
+        const engine = await import('../utils/supertonicStudioEngine');
+        const result = await engine.synthesizeSupertonicSpeech({
+          text: trimmed.slice(0, SUPERTONIC_MAX_CHARS),
+          language: studioTextLang,
+          voiceId: supertonicVoiceId,
+          speed: studioSpeed,
+          steps: supertonicSteps,
+          signal: controller.signal,
+          onProgress: (evt) => setStudioProgress(evt),
+        });
 
-      const shaped = applyTonePresetDsp(
-        result.pcm,
-        result.sampleRate,
-        studioTone
-      );
-      const wavBytes = encodePcmToWav(shaped.pcm, shaped.sampleRate);
-      const wavUrl = URL.createObjectURL(
-        new Blob([wavBytes as BlobPart], { type: 'audio/wav' })
-      );
+        const shaped = applyTonePresetDsp(
+          result.pcm,
+          result.sampleRate,
+          studioTone
+        );
+        const wavBytes = encodePcmToWav(shaped.pcm, shaped.sampleRate);
+        const wavUrl = URL.createObjectURL(
+          new Blob([wavBytes as BlobPart], { type: 'audio/wav' })
+        );
 
-      replaceStudioAudioUrl({
-        rawPcm: result.pcm,
-        sampleRate: result.sampleRate,
-        processedPcm: shaped.pcm,
-        wavBytes,
-        wavUrl,
-        durationSeconds: shaped.pcm.length / shaped.sampleRate,
-        voiceId: result.voiceId,
-        language: studioTextLang,
-        tonePreset: studioTone,
-      });
+        replaceStudioAudioUrl({
+          rawPcm: result.pcm,
+          sampleRate: result.sampleRate,
+          processedPcm: shaped.pcm,
+          wavBytes,
+          wavUrl,
+          durationSeconds: shaped.pcm.length / shaped.sampleRate,
+          voiceId: `supertonic3-${result.voiceId}`,
+          language: studioTextLang,
+          tonePreset: studioTone,
+          engine: 'supertonic3',
+          backend: result.backend,
+        });
 
-      setStudioStatus('ready');
-      setStudioProgress(null);
+        setStudioStatus('ready');
+        setStudioProgress(null);
 
-      // Refresh cached badge list
-      engine
-        .getCachedVoiceIds()
-        .then(setCachedVoiceIds)
-        .catch(() => {});
+        Promise.all([
+          engine.isSupertonicBaseCached(),
+          engine.getCachedSupertonicVoiceIds(),
+        ])
+          .then(([baseCached, cachedIds]) => {
+            setSupertonicBaseCached(baseCached);
+            setCachedSupertonicVoiceIds(cachedIds);
+          })
+          .catch(() => {});
+      } else {
+        const engine = await import('../utils/ttsStudioEngine');
+        const result = await engine.synthesizeStudioSpeech({
+          text: trimmed.slice(0, MAX_STUDIO_CHARS),
+          voiceId: studioVoiceId,
+          speed: studioSpeed,
+          signal: controller.signal,
+          onProgress: (evt) => setStudioProgress(evt),
+        });
+
+        const shaped = applyTonePresetDsp(
+          result.pcm,
+          result.sampleRate,
+          studioTone
+        );
+        const wavBytes = encodePcmToWav(shaped.pcm, shaped.sampleRate);
+        const wavUrl = URL.createObjectURL(
+          new Blob([wavBytes as BlobPart], { type: 'audio/wav' })
+        );
+
+        replaceStudioAudioUrl({
+          rawPcm: result.pcm,
+          sampleRate: result.sampleRate,
+          processedPcm: shaped.pcm,
+          wavBytes,
+          wavUrl,
+          durationSeconds: shaped.pcm.length / shaped.sampleRate,
+          voiceId: result.voiceId,
+          language: studioTextLang,
+          tonePreset: studioTone,
+          engine: 'piper',
+          backend: 'wasm',
+        });
+
+        setStudioStatus('ready');
+        setStudioProgress(null);
+
+        // Refresh cached badge list
+        engine
+          .getCachedVoiceIds()
+          .then(setCachedVoiceIds)
+          .catch(() => {});
+      }
     } catch (err) {
       if ((err as Error)?.name === 'AbortError') {
         setStudioStatus(studioAudio ? 'ready' : 'idle');
@@ -533,9 +692,13 @@ export function TtsUtility({
 
       const rawMsg = err instanceof Error ? err.message : String(err);
       const friendly =
-        lang === 'en'
-          ? `Could not synthesize neural audio (${rawMsg}). Check your connection for first-time model download or retry.`
-          : `Gagal menghasilkan suara neural (${rawMsg}). Periksa koneksi internet untuk unduhan model pertama kali lalu coba lagi.`;
+        studioEngine === 'supertonic3'
+          ? lang === 'en'
+            ? `Supertonic 3 synthesis failed (${rawMsg}). Check your connection/memory or switch back to lightweight Piper VITS (~63 MB).`
+            : `Sintesis Supertonic 3 gagal (${rawMsg}). Periksa koneksi/memori perangkat atau beralih kembali ke Piper VITS (~63 MB).`
+          : lang === 'en'
+            ? `Could not synthesize neural audio (${rawMsg}). Check your connection for first-time model download or retry.`
+            : `Gagal menghasilkan suara neural (${rawMsg}). Periksa koneksi internet untuk unduhan model pertama kali lalu coba lagi.`;
       setStudioError(friendly);
       setStudioStatus('error');
       setStudioProgress(null);
@@ -589,10 +752,18 @@ export function TtsUtility({
 
   const handleClearModelCache = async () => {
     try {
-      const engine = await import('../utils/ttsStudioEngine');
-      await engine.clearStudioModelCache();
-      setCachedVoiceIds([]);
-      onNotify(ts.studioCacheClearedToast);
+      if (studioEngine === 'supertonic3') {
+        const engine = await import('../utils/supertonicStudioEngine');
+        await engine.clearSupertonicModelCache();
+        setSupertonicBaseCached(false);
+        setCachedSupertonicVoiceIds([]);
+        onNotify(ts.supertonicCacheClearedToast);
+      } else {
+        const engine = await import('../utils/ttsStudioEngine');
+        await engine.clearStudioModelCache();
+        setCachedVoiceIds([]);
+        onNotify(ts.studioCacheClearedToast);
+      }
     } catch {
       // Ignore cache clear failures
     }
@@ -783,6 +954,70 @@ export function TtsUtility({
 
   const studioControlsPanel = (
     <div className="space-y-5">
+      {/* Studio Neural Engine Selector (Piper Default | Supertonic 3 Opt-In) */}
+      <div className="space-y-2">
+        <span className="block text-xs font-bold text-slate-700 dark:text-slate-200">
+          {ts.engineSelectorLabel}
+        </span>
+        <div
+          role="radiogroup"
+          aria-label={ts.engineSelectorLabel}
+          className="space-y-2"
+        >
+          <button
+            type="button"
+            role="radio"
+            aria-checked={studioEngine === 'piper'}
+            data-testid="tts-engine-piper"
+            disabled={studioStatus === 'loading'}
+            onClick={() => handleSelectStudioEngine('piper')}
+            className={`w-full rounded-xl border p-3 text-left transition-all disabled:opacity-60 ${
+              studioEngine === 'piper'
+                ? 'border-[#7C3AED] bg-[#F6F4FF] ring-1 ring-[#7C3AED]/30 dark:border-[#8B5CF6] dark:bg-[#261D45]'
+                : 'border-purple-100 bg-white hover:border-purple-300 dark:border-purple-900/50 dark:bg-[#161229]'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-900 dark:text-white">
+                {ts.enginePiperName}
+              </span>
+              <span className="shrink-0 whitespace-nowrap rounded-md bg-purple-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#523596] dark:bg-purple-500/20 dark:text-purple-200">
+                ~63 MB
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+              {ts.enginePiperDesc}
+            </p>
+          </button>
+
+          <button
+            type="button"
+            role="radio"
+            aria-checked={studioEngine === 'supertonic3'}
+            data-testid="tts-engine-supertonic3"
+            disabled={studioStatus === 'loading'}
+            onClick={() => handleSelectStudioEngine('supertonic3')}
+            className={`w-full rounded-xl border p-3 text-left transition-all disabled:opacity-60 ${
+              studioEngine === 'supertonic3'
+                ? 'border-[#7C3AED] bg-[#F6F4FF] ring-1 ring-[#7C3AED]/30 dark:border-[#8B5CF6] dark:bg-[#261D45]'
+                : 'border-purple-100 bg-white hover:border-purple-300 dark:border-purple-900/50 dark:bg-[#161229]'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-900 dark:text-white">
+                {ts.engineSupertonicName}
+              </span>
+              <span className="shrink-0 whitespace-nowrap rounded-md bg-purple-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#523596] dark:bg-purple-500/20 dark:text-purple-200">
+                ~{SUPERTONIC_BASE_SIZE_MB} MB
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+              {ts.engineSupertonicDesc}
+            </p>
+          </button>
+        </div>
+      </div>
+
       {/* Independent Script Language Switcher */}
       <div className="space-y-2">
         <span className="block text-xs font-bold text-slate-700 dark:text-slate-200">
@@ -804,7 +1039,7 @@ export function TtsUtility({
                 : 'text-slate-600 hover:text-[#523596] dark:text-slate-300 dark:hover:text-white'
             }`}
           >
-            Bahasa Indonesia (1)
+            Bahasa Indonesia ({studioEngine === 'supertonic3' ? 10 : 1})
           </button>
           <button
             type="button"
@@ -817,17 +1052,17 @@ export function TtsUtility({
                 : 'text-slate-600 hover:text-[#523596] dark:text-slate-300 dark:hover:text-white'
             }`}
           >
-            English (4)
+            English ({studioEngine === 'supertonic3' ? 10 : 4})
           </button>
         </div>
-        {studioTextLang === 'id' && (
+        {studioEngine === 'piper' && studioTextLang === 'id' && (
           <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
             {ts.studioIdVoiceNotice}
           </p>
         )}
       </div>
 
-      {/* Neural Voice Selector */}
+      {/* Neural Voice Selector (Engine-Aware) */}
       <div className="space-y-2">
         <label
           htmlFor="tts-studio-voice-select"
@@ -835,42 +1070,127 @@ export function TtsUtility({
         >
           {ts.studioVoiceLabel}
         </label>
-        <select
-          id="tts-studio-voice-select"
-          data-testid="tts-studio-voice-select"
-          value={studioVoiceId}
-          onChange={(e) => setStudioVoiceId(e.target.value)}
-          disabled={studioStatus === 'loading'}
-          className="h-10 w-full rounded-xl border border-purple-100 bg-[#F6F4FF]/70 px-3 text-xs font-medium text-slate-800 focus:border-[#7C3AED] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 disabled:opacity-60 dark:border-purple-900/50 dark:bg-[#161229] dark:text-slate-100 dark:focus:border-[#8B5CF6]"
-        >
-          {studioVoicesForLang.map((voice) => (
-            <option key={voice.id} value={voice.id}>
-              {voice.displayName[lang]}
-              {cachedVoiceIds.includes(voice.id) ? ' ✓' : ''}
-            </option>
-          ))}
-        </select>
 
-        {selectedStudioVoice && (
-          <div className="rounded-xl border border-purple-100/80 bg-[#FAF9FF] p-3 text-[11px] leading-relaxed text-slate-600 dark:border-purple-900/40 dark:bg-[#161229] dark:text-slate-300">
-            <p>{selectedStudioVoice.character[lang]}</p>
-            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
-              <span className="rounded-md bg-purple-100/80 px-2 py-0.5 text-[#523596] dark:bg-purple-500/20 dark:text-purple-200">
-                {ts.studioSizePrefix}: ~{selectedStudioVoice.approxSizeMb} MB
-              </span>
-              <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600 dark:bg-white/10 dark:text-slate-300">
-                {ts.studioLicensePrefix}: {selectedStudioVoice.license}
-              </span>
-              {cachedVoiceIds.includes(selectedStudioVoice.id) && (
-                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200">
-                  <HardDrive className="h-2.5 w-2.5" aria-hidden="true" />
-                  {ts.studioCachedBadge}
+        {studioEngine === 'supertonic3' ? (
+          <>
+            <select
+              id="tts-studio-voice-select"
+              data-testid="tts-studio-voice-select"
+              value={supertonicVoiceId}
+              onChange={(e) =>
+                setSupertonicVoiceId(e.target.value as SupertonicVoiceId)
+              }
+              disabled={studioStatus === 'loading'}
+              className="h-10 w-full rounded-xl border border-purple-100 bg-[#F6F4FF]/70 px-3 text-xs font-medium text-slate-800 focus:border-[#7C3AED] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 disabled:opacity-60 dark:border-purple-900/50 dark:bg-[#161229] dark:text-slate-100 dark:focus:border-[#8B5CF6]"
+            >
+              <optgroup label={ts.supertonicVoiceGroupFemale}>
+                {supertonicFemaleVoices.map((voice) => (
+                  <option key={voice.id} value={voice.id}>
+                    {voice.displayName[lang]}
+                    {cachedSupertonicVoiceIds.includes(voice.id) ? ' ✓' : ''}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label={ts.supertonicVoiceGroupMale}>
+                {supertonicMaleVoices.map((voice) => (
+                  <option key={voice.id} value={voice.id}>
+                    {voice.displayName[lang]}
+                    {cachedSupertonicVoiceIds.includes(voice.id) ? ' ✓' : ''}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+
+            <div className="rounded-xl border border-purple-100/80 bg-[#FAF9FF] p-3 text-[11px] leading-relaxed text-slate-600 dark:border-purple-900/40 dark:bg-[#161229] dark:text-slate-300">
+              <p>{selectedSupertonicVoice.character[lang]}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+                <span className="rounded-md bg-purple-100/80 px-2 py-0.5 text-[#523596] dark:bg-purple-500/20 dark:text-purple-200">
+                  44.1 kHz · {ts.supertonicStyleSizeNote}
                 </span>
-              )}
+                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600 dark:bg-white/10 dark:text-slate-300">
+                  {ts.studioLicensePrefix}: {SUPERTONIC_LICENSE}
+                </span>
+                {supertonicBaseCached && (
+                  <span
+                    data-testid="tts-supertonic-cached-badge"
+                    className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200"
+                  >
+                    <HardDrive className="h-2.5 w-2.5" aria-hidden="true" />
+                    {ts.supertonicBaseCachedBadge}
+                  </span>
+                )}
+              </div>
             </div>
-          </div>
+          </>
+        ) : (
+          <>
+            <select
+              id="tts-studio-voice-select"
+              data-testid="tts-studio-voice-select"
+              value={studioVoiceId}
+              onChange={(e) => setStudioVoiceId(e.target.value)}
+              disabled={studioStatus === 'loading'}
+              className="h-10 w-full rounded-xl border border-purple-100 bg-[#F6F4FF]/70 px-3 text-xs font-medium text-slate-800 focus:border-[#7C3AED] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 disabled:opacity-60 dark:border-purple-900/50 dark:bg-[#161229] dark:text-slate-100 dark:focus:border-[#8B5CF6]"
+            >
+              {studioVoicesForLang.map((voice) => (
+                <option key={voice.id} value={voice.id}>
+                  {voice.displayName[lang]}
+                  {cachedVoiceIds.includes(voice.id) ? ' ✓' : ''}
+                </option>
+              ))}
+            </select>
+
+            {selectedStudioVoice && (
+              <div className="rounded-xl border border-purple-100/80 bg-[#FAF9FF] p-3 text-[11px] leading-relaxed text-slate-600 dark:border-purple-900/40 dark:bg-[#161229] dark:text-slate-300">
+                <p>{selectedStudioVoice.character[lang]}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+                  <span className="rounded-md bg-purple-100/80 px-2 py-0.5 text-[#523596] dark:bg-purple-500/20 dark:text-purple-200">
+                    {ts.studioSizePrefix}: ~{selectedStudioVoice.approxSizeMb} MB
+                  </span>
+                  <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600 dark:bg-white/10 dark:text-slate-300">
+                    {ts.studioLicensePrefix}: {selectedStudioVoice.license}
+                  </span>
+                  {cachedVoiceIds.includes(selectedStudioVoice.id) && (
+                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200">
+                      <HardDrive className="h-2.5 w-2.5" aria-hidden="true" />
+                      {ts.studioCachedBadge}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
+
+      {/* Supertonic 3 Denoising Steps Selector */}
+      {studioEngine === 'supertonic3' && (
+        <div className="space-y-2">
+          <label
+            htmlFor="tts-supertonic-steps-select"
+            className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
+          >
+            {ts.supertonicStepsLabel}
+          </label>
+          <select
+            id="tts-supertonic-steps-select"
+            data-testid="tts-supertonic-steps-select"
+            value={supertonicSteps}
+            onChange={(e) => setSupertonicSteps(Number(e.target.value))}
+            disabled={studioStatus === 'loading'}
+            className="h-10 w-full rounded-xl border border-purple-100 bg-[#F6F4FF]/70 px-3 text-xs text-slate-800 focus:border-[#7C3AED] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 disabled:opacity-60 dark:border-purple-900/50 dark:bg-[#161229] dark:text-slate-100 dark:focus:border-[#8B5CF6]"
+          >
+            {SUPERTONIC_STEP_OPTIONS.map((opt) => (
+              <option key={opt.steps} value={opt.steps}>
+                {opt.label[lang]}
+              </option>
+            ))}
+          </select>
+          <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+            {ts.supertonicStepsHint}
+          </p>
+        </div>
+      )}
 
       {/* Neural Speed Slider */}
       <div className="space-y-2">
@@ -931,19 +1251,31 @@ export function TtsUtility({
       </div>
 
       {/* Cache Management */}
-      {cachedVoiceIds.length > 0 && (
-        <button
-          type="button"
-          onClick={handleClearModelCache}
-          disabled={studioStatus === 'loading'}
-          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-purple-100 bg-[#F6F4FF]/70 px-3.5 py-2 text-xs font-semibold text-[#523596] transition-colors hover:border-rose-300 hover:text-rose-600 disabled:opacity-50 dark:border-purple-900/50 dark:bg-[#161229] dark:text-purple-200 dark:hover:border-rose-500/40 dark:hover:text-rose-300"
-        >
-          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>
-            {ts.studioClearCacheBtn} ({cachedVoiceIds.length})
-          </span>
-        </button>
-      )}
+      {studioEngine === 'supertonic3'
+        ? supertonicBaseCached && (
+            <button
+              type="button"
+              onClick={handleClearModelCache}
+              disabled={studioStatus === 'loading'}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-purple-100 bg-[#F6F4FF]/70 px-3.5 py-2 text-xs font-semibold text-[#523596] transition-colors hover:border-rose-300 hover:text-rose-600 disabled:opacity-50 dark:border-purple-900/50 dark:bg-[#161229] dark:text-purple-200 dark:hover:border-rose-500/40 dark:hover:text-rose-300"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{ts.supertonicClearCacheBtn}</span>
+            </button>
+          )
+        : cachedVoiceIds.length > 0 && (
+            <button
+              type="button"
+              onClick={handleClearModelCache}
+              disabled={studioStatus === 'loading'}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-purple-100 bg-[#F6F4FF]/70 px-3.5 py-2 text-xs font-semibold text-[#523596] transition-colors hover:border-rose-300 hover:text-rose-600 disabled:opacity-50 dark:border-purple-900/50 dark:bg-[#161229] dark:text-purple-200 dark:hover:border-rose-500/40 dark:hover:text-rose-300"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                {ts.studioClearCacheBtn} ({cachedVoiceIds.length})
+              </span>
+            </button>
+          )}
     </div>
   );
 
@@ -1051,17 +1383,50 @@ export function TtsUtility({
 
             {/* Transparent Local Engine Notice in Studio Mode */}
             {mode === 'studio' && (
-              <div className="flex items-start gap-2.5 rounded-2xl border border-purple-200/80 bg-[#F6F4FF]/85 px-4 py-3 text-xs leading-relaxed text-slate-700 dark:border-purple-800/50 dark:bg-[#1A1530] dark:text-slate-300">
-                <Cpu
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#7C3AED] dark:text-purple-300"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="font-bold text-[#523596] dark:text-purple-200">
-                    {ts.studioBadge}
-                  </p>
-                  <p className="mt-0.5">{ts.studioHonestNotice}</p>
+              <div className="space-y-3">
+                <div className="flex items-start gap-2.5 rounded-2xl border border-purple-200/80 bg-[#F6F4FF]/85 px-4 py-3 text-xs leading-relaxed text-slate-700 dark:border-purple-800/50 dark:bg-[#1A1530] dark:text-slate-300">
+                  <Cpu
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#7C3AED] dark:text-purple-300"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="font-bold text-[#523596] dark:text-purple-200">
+                      {studioEngine === 'supertonic3'
+                        ? ts.supertonicBadge
+                        : ts.studioBadge}
+                    </p>
+                    <p className="mt-0.5">
+                      {studioEngine === 'supertonic3'
+                        ? ts.supertonicHonestNotice
+                        : ts.studioHonestNotice}
+                    </p>
+                  </div>
                 </div>
+
+                {studioEngine === 'supertonic3' && isConstrainedDevice && (
+                  <div
+                    role="note"
+                    data-testid="tts-supertonic-mobile-warning"
+                    className="flex flex-col gap-2.5 rounded-2xl border border-amber-300/80 bg-amber-50/90 px-4 py-3 text-xs leading-relaxed text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/30 dark:text-amber-100"
+                  >
+                    <div className="flex items-start gap-2">
+                      <AlertTriangle
+                        className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+                        aria-hidden="true"
+                      />
+                      <p>{ts.supertonicMobileWarning}</p>
+                    </div>
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectStudioEngine('piper')}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-amber-700 px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-amber-800 dark:bg-amber-600 dark:hover:bg-amber-500"
+                      >
+                        <span>{ts.supertonicSwitchToPiperBtn}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
@@ -1131,10 +1496,31 @@ export function TtsUtility({
                 className="w-full resize-y rounded-xl border border-purple-100 bg-[#F6F4FF]/65 p-4 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-[#7C3AED] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-purple-900/50 dark:bg-[#0C0A15] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-[#8B5CF6] dark:focus:bg-[#1E1933]"
               />
 
-              {mode === 'studio' && text.length > MAX_STUDIO_CHARS && (
+              {mode === 'studio' && studioEngine === 'supertonic3' && (
+                <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-purple-100/80 bg-[#FAF9FF] px-3 py-2 dark:border-purple-900/40 dark:bg-[#1E1933]/70">
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    {ts.supertonicExpressionLabel}:
+                  </span>
+                  {SUPERTONIC_EXPRESSION_TAGS.map((item) => (
+                    <button
+                      key={item.tag}
+                      type="button"
+                      onClick={() => handleInsertExpressionTag(item.tag)}
+                      className="rounded-lg border border-purple-200/80 bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-[#523596] transition-colors hover:border-[#7C3AED] hover:bg-[#F6F4FF] dark:border-purple-800 dark:bg-[#161229] dark:text-purple-200 dark:hover:border-purple-500"
+                    >
+                      {item.label[lang]}
+                    </button>
+                  ))}
+                  <p className="w-full text-[11px] text-slate-500 dark:text-slate-400">
+                    {ts.supertonicExpressionHint}
+                  </p>
+                </div>
+              )}
+
+              {mode === 'studio' && text.length > activeMaxStudioChars && (
                 <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
                   <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{ts.studioCharLimitHint(MAX_STUDIO_CHARS)}</span>
+                  <span>{ts.studioCharLimitHint(activeMaxStudioChars)}</span>
                 </p>
               )}
 
@@ -1228,7 +1614,11 @@ export function TtsUtility({
                       ) : (
                         <>
                           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>{ts.studioGenerateBtn}</span>
+                          <span>
+                            {studioEngine === 'supertonic3' && !supertonicBaseCached
+                              ? ts.supertonicDownloadAndGenerateBtn
+                              : ts.studioGenerateBtn}
+                          </span>
                         </>
                       )}
                     </button>
@@ -1275,7 +1665,15 @@ export function TtsUtility({
                       />
                       <span>
                         {studioProgress?.stage === 'downloading'
-                          ? ts.studioDownloadingLabel(studioProgress.percent)
+                          ? studioEngine === 'supertonic3' &&
+                            studioProgress.loadedBytes !== undefined &&
+                            studioProgress.totalBytes
+                            ? ts.supertonicDownloadingDetail(
+                                (studioProgress.loadedBytes / 1048576).toFixed(0),
+                                (studioProgress.totalBytes / 1048576).toFixed(0),
+                                studioProgress.percent
+                              )
+                            : ts.studioDownloadingLabel(studioProgress.percent)
                           : ts.studioSynthesizingLabel}
                       </span>
                     </span>
@@ -1308,7 +1706,7 @@ export function TtsUtility({
                     />
                     <p className="leading-relaxed">{studioError}</p>
                   </div>
-                  <div>
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={handleStudioGenerate}
@@ -1317,6 +1715,16 @@ export function TtsUtility({
                       <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{ts.studioRetryBtn}</span>
                     </button>
+                    {studioEngine === 'supertonic3' && (
+                      <button
+                        type="button"
+                        data-testid="tts-studio-fallback-piper"
+                        onClick={() => handleSelectStudioEngine('piper')}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-bold text-rose-800 hover:bg-rose-50 dark:border-rose-700 dark:bg-[#1E1933] dark:text-rose-200"
+                      >
+                        <span>{ts.supertonicFallbackToPiperBtn}</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
@@ -1335,9 +1743,18 @@ export function TtsUtility({
                       />
                       <span>{ts.studioReadyHeading}</span>
                     </div>
-                    <span className="font-mono text-[11px] font-semibold text-emerald-800 tabular-nums dark:text-emerald-300">
-                      {studioAudio.durationSeconds.toFixed(1)}s ·{' '}
+                    <span
+                      data-testid="tts-studio-audio-meta"
+                      className="font-mono text-[11px] font-semibold text-emerald-800 tabular-nums dark:text-emerald-300"
+                    >
+                      {studioAudio.engine === 'supertonic3'
+                        ? 'Supertonic 3'
+                        : 'Piper VITS'}{' '}
+                      · {studioAudio.durationSeconds.toFixed(1)}s ·{' '}
                       {studioAudio.sampleRate} Hz
+                      {studioAudio.backend
+                        ? ` · ${studioAudio.backend.toUpperCase()}`
+                        : ''}
                     </span>
                   </div>
 

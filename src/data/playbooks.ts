@@ -774,21 +774,19 @@ Buatkan:
         ],
         previewType: 'video',
         videoPreview: {
-          thumbnailUrl: 'https://i.ytimg.com/vi/JcpIolOH52Q/hqdefault.jpg',
-          thumbnailAlt: 'Video referensi eksternal Film Pendek Brand Storytelling (YouTube)',
+          thumbnailUrl: '',
+          thumbnailAlt: 'Video referensi eksternal Film Pendek Brand Storytelling (Google Drive)',
           aspectRatio: '16:9',
           provenance: 'external-reference',
           media: {
-            type: 'youtube',
-            videoId: 'JcpIolOH52Q',
-            url: 'https://youtu.be/JcpIolOH52Q',
+            type: 'google-drive',
+            fileId: '18_nhPJxQVFM0OXohIb_DN6Wsvllg2a0Q',
+            url: 'https://drive.google.com/file/d/18_nhPJxQVFM0OXohIb_DN6Wsvllg2a0Q/view',
             title: 'Film Pendek Brand Storytelling — Video Referensi Eksternal',
-            sourceAuthor: '',
-            sourcePlatform: 'YouTube',
-            thumbnailUrl: 'https://i.ytimg.com/vi/JcpIolOH52Q/hqdefault.jpg',
+            sourcePlatform: 'Google Drive',
             aspectRatio: '16:9',
             provenance: 'external-reference',
-            note: 'Video referensi eksternal yang disediakan Owner sebagai acuan gaya naratif dan visual; bukan hasil generate website PolaAI.',
+            note: 'Video referensi eksternal yang disediakan Owner melalui Google Drive; bukan hasil generate website PolaAI.',
           },
           storyboard: [],
         },
@@ -5223,7 +5221,9 @@ function buildSamplePreview(
     };
   }
   if (raw.previewType === 'video' && raw.videoPreview) {
-    const isInheritedExternalVideo = raw.videoPreview.media?.type === 'youtube';
+    const isInheritedExternalVideo =
+      raw.videoPreview.media?.type === 'youtube' ||
+      raw.videoPreview.media?.type === 'google-drive';
     return {
       previewType: 'video',
       videoPreview: {

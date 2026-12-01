@@ -377,10 +377,13 @@ test('PolaAI v1.3 F01-F11 acceptance checks: 174 prompts, 14 Cheat Point shortcu
   assert.ok(brandStory);
   const brandStoryMedia = brandStory.samples[0]?.videoPreview?.media;
   assert.ok(brandStoryMedia);
-  assert.equal(brandStoryMedia.type, 'youtube');
-  if (brandStoryMedia.type === 'youtube') {
-    assert.equal(brandStoryMedia.videoId, 'JcpIolOH52Q');
-    assert.equal(brandStoryMedia.url, 'https://youtu.be/JcpIolOH52Q');
+  assert.equal(brandStoryMedia.type, 'google-drive');
+  if (brandStoryMedia.type === 'google-drive') {
+    assert.equal(brandStoryMedia.fileId, '18_nhPJxQVFM0OXohIb_DN6Wsvllg2a0Q');
+    assert.equal(
+      brandStoryMedia.url,
+      'https://drive.google.com/file/d/18_nhPJxQVFM0OXohIb_DN6Wsvllg2a0Q/view'
+    );
     assert.equal(brandStoryMedia.provenance, 'external-reference');
   }
   assert.equal(brandStory.samples[0]?.videoPreview?.duration, undefined);
@@ -389,6 +392,10 @@ test('PolaAI v1.3 F01-F11 acceptance checks: 174 prompts, 14 Cheat Point shortcu
   assert.equal(brandStory.samples[1]?.videoPreview?.media?.type, 'none');
   assert.equal(
     JSON.stringify(brandStory.samples).includes('video_cinematic_parfum'),
+    false
+  );
+  assert.equal(
+    JSON.stringify(brandStory.samples).includes('JcpIolOH52Q'),
     false
   );
 

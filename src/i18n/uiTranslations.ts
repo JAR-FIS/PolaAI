@@ -218,6 +218,9 @@ export interface UiStrings {
   video: {
     ratioPrefix: string;
     watchOnYoutube: string;
+    openInGoogleDrive: string;
+    googleDriveNote: string;
+    googleDriveInvalidFallback: string;
     playReference: string;
     storyboardFrames: string;
     storyboardNotice: string;
@@ -355,6 +358,28 @@ export interface UiStrings {
     studioLicensePrefix: string;
     studioSizePrefix: string;
     studioIdVoiceNotice: string;
+    engineSelectorLabel: string;
+    enginePiperName: string;
+    enginePiperDesc: string;
+    engineSupertonicName: string;
+    engineSupertonicDesc: string;
+    supertonicBadge: string;
+    supertonicHonestNotice: string;
+    supertonicMobileWarning: string;
+    supertonicSwitchToPiperBtn: string;
+    supertonicVoiceGroupFemale: string;
+    supertonicVoiceGroupMale: string;
+    supertonicStepsLabel: string;
+    supertonicStepsHint: string;
+    supertonicDownloadAndGenerateBtn: string;
+    supertonicDownloadingDetail: (loadedMb: string, totalMb: string, percent: number) => string;
+    supertonicBaseCachedBadge: string;
+    supertonicStyleSizeNote: string;
+    supertonicExpressionLabel: string;
+    supertonicExpressionHint: string;
+    supertonicFallbackToPiperBtn: string;
+    supertonicClearCacheBtn: string;
+    supertonicCacheClearedToast: string;
   };
   caseConverter: {
     title: string;
@@ -569,7 +594,7 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       closeNav: 'Tutup menu navigasi',
       openNav: 'Buka menu navigasi',
       languageLabel: 'Bahasa Tampilan',
-      footerVersion: 'PolaAI v1.5.2 · 100% Statis',
+      footerVersion: 'PolaAI v1.5.3 · 100% Statis',
     },
     topBar: {
       searchPlaceholder: 'Cari tujuan (mis. membuat poster promosi, edit foto, /WORMSVIEW)...',
@@ -774,6 +799,11 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
     video: {
       ratioPrefix: 'Rasio',
       watchOnYoutube: 'Tonton di YouTube',
+      openInGoogleDrive: 'Buka di Google Drive',
+      googleDriveNote:
+        'Video referensi eksternal yang disediakan Owner melalui Google Drive; bukan hasil generate website PolaAI. Jika pratinjau tidak termuat, buka tautan asli di Google Drive.',
+      googleDriveInvalidFallback:
+        'Tautan pratinjau Google Drive tidak valid atau tidak diizinkan.',
       playReference: 'Putar Video Referensi',
       storyboardFrames: 'Catatan Adegan Storyboard',
       storyboardNotice:
@@ -921,7 +951,7 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       modeFastTitle: 'TTS Cepat',
       modeFastDesc: 'Instan via suara bawaan perangkat (Web Speech API). Tanpa unduhan model.',
       modeStudioTitle: 'TTS Studio',
-      modeStudioDesc: 'Suara neural lokal (Piper ONNX di browser) + unduh audio WAV & MP3.',
+      modeStudioDesc: 'Suara neural lokal (Piper & Supertonic 3 di browser) + unduh audio WAV & MP3.',
       fastLangFilterLabel: 'Filter Bahasa Suara Perangkat',
       fastFilterAll: 'Semua',
       fastFilterId: 'Indonesia',
@@ -962,7 +992,34 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       studioLicensePrefix: 'Lisensi',
       studioSizePrefix: 'Ukuran model',
       studioIdVoiceNotice:
-        'Saat ini tersedia 1 suara neural Bahasa Indonesia open-source terverifikasi (Piper News TTS). Untuk pilihan multi-suara pria & wanita, tersedia 4 suara English terverifikasi.',
+        'Saat ini Piper menyediakan 1 suara neural Bahasa Indonesia open-source terverifikasi (News TTS). Pilih engine Supertonic 3 (opt-in) bila membutuhkan 10 pilihan suara Wanita & Pria Bahasa Indonesia.',
+      engineSelectorLabel: 'Mesin Neural TTS Studio',
+      enginePiperName: 'Piper VITS (Ringan · Default)',
+      enginePiperDesc: '~63 MB · 22.05 kHz · Cepat & hemat RAM untuk semua perangkat.',
+      engineSupertonicName: 'Supertonic 3 (Multi-Suara HD · Opt-In)',
+      engineSupertonicDesc: '~380 MB · 44.1 kHz · 5 Wanita & 5 Pria (ID & EN) · Open RAIL-M.',
+      supertonicBadge: 'Neural Lokal HD · Supertonic 3 (ONNX WebGPU / WASM)',
+      supertonicHonestNotice:
+        'Gratis 100% tanpa API berbayar (lisensi Open RAIL-M). Unduhan awal model dasar sekitar ~380 MB sekali saja ke cache browser, lalu perpindahan antar 10 suara hanya mengunduh ~0,3 MB per gaya suara.',
+      supertonicMobileWarning:
+        'Perhatian perangkat mobile / RAM terbatas: Supertonic 3 membutuhkan unduhan awal ~380 MB dan ~900 MB memori aktif saat berjalan. Untuk kestabilan maksimal di ponsel, gunakan Piper VITS (~63 MB).',
+      supertonicSwitchToPiperBtn: 'Gunakan Piper VITS (~63 MB)',
+      supertonicVoiceGroupFemale: 'Suara Wanita (5 Terverifikasi)',
+      supertonicVoiceGroupMale: 'Suara Pria (5 Terverifikasi)',
+      supertonicStepsLabel: 'Kualitas Sintesis (Langkah Denoising)',
+      supertonicStepsHint:
+        'Lebih banyak langkah menghasilkan detail suara lebih halus tetapi memerlukan waktu proses sedikit lebih lama.',
+      supertonicDownloadAndGenerateBtn: 'Unduh Model (~380 MB) & Hasilkan Suara',
+      supertonicDownloadingDetail: (loadedMb, totalMb, percent) =>
+        `Mengunduh Supertonic 3 (${loadedMb} / ${totalMb} MB · ${percent}%)...`,
+      supertonicBaseCachedBadge: 'Model Dasar Tersimpan',
+      supertonicStyleSizeNote: 'Gaya suara ~0,3 MB (setelah model dasar ~380 MB)',
+      supertonicExpressionLabel: 'Sisipkan Tag Ekspresi (Eksperimental)',
+      supertonicExpressionHint:
+        'Opsional & best-effort: tag ini dapat membantu jeda napas atau tawa ringan, namun hasilnya bergantung konteks kalimat.',
+      supertonicFallbackToPiperBtn: 'Kembali ke Piper VITS (~63 MB)',
+      supertonicClearCacheBtn: 'Bersihkan Cache Supertonic 3',
+      supertonicCacheClearedToast: 'Cache model Supertonic 3 berhasil dibersihkan',
     },
     caseConverter: {
       title: 'Case Converter',
@@ -1205,7 +1262,7 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       closeNav: 'Close navigation menu',
       openNav: 'Open navigation menu',
       languageLabel: 'Display Language',
-      footerVersion: 'PolaAI v1.5.2 · 100% Static',
+      footerVersion: 'PolaAI v1.5.3 · 100% Static',
     },
     topBar: {
       searchPlaceholder: 'Search goals (e.g. promo poster, edit photo, /WORMSVIEW)...',
@@ -1410,6 +1467,11 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
     video: {
       ratioPrefix: 'Aspect',
       watchOnYoutube: 'Watch on YouTube',
+      openInGoogleDrive: 'Open in Google Drive',
+      googleDriveNote:
+        'External reference video hosted on Google Drive by the Owner; not generated inside PolaAI. If the embedded preview does not load, open the original file in Google Drive.',
+      googleDriveInvalidFallback:
+        'Google Drive preview link is invalid or not allowlisted.',
       playReference: 'Play Reference Video',
       storyboardFrames: 'Storyboard Scene Notes',
       storyboardNotice:
@@ -1555,7 +1617,7 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       modeFastTitle: 'Quick TTS',
       modeFastDesc: 'Instant playback via built-in browser voices (Web Speech API). No downloads.',
       modeStudioTitle: 'TTS Studio',
-      modeStudioDesc: 'Local neural voices (Piper ONNX in-browser) + WAV & MP3 export.',
+      modeStudioDesc: 'Local neural voices (Piper & Supertonic 3 in-browser) + WAV & MP3 export.',
       fastLangFilterLabel: 'Filter Device Voices by Language',
       fastFilterAll: 'All',
       fastFilterId: 'Indonesian',
@@ -1596,7 +1658,34 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       studioLicensePrefix: 'License',
       studioSizePrefix: 'Model size',
       studioIdVoiceNotice:
-        '1 verified open-source Indonesian neural voice (Piper News TTS) is currently available. For multiple distinct male & female voices, 4 verified English voices are included.',
+        'Piper currently includes 1 verified open-source Indonesian neural voice (News TTS). Switch to the opt-in Supertonic 3 engine for 10 verified Female & Male Indonesian voices.',
+      engineSelectorLabel: 'TTS Studio Neural Engine',
+      enginePiperName: 'Piper VITS (Lightweight · Default)',
+      enginePiperDesc: '~63 MB · 22.05 kHz · Fast & memory-friendly on all devices.',
+      engineSupertonicName: 'Supertonic 3 (Multi-Voice HD · Opt-In)',
+      engineSupertonicDesc: '~380 MB · 44.1 kHz · 5 Female & 5 Male (ID & EN) · Open RAIL-M.',
+      supertonicBadge: 'Local HD Neural TTS · Supertonic 3 (ONNX WebGPU / WASM)',
+      supertonicHonestNotice:
+        '100% free with zero paid APIs (Open RAIL-M license). First-time base download is ~380 MB cached locally in your browser; switching among all 10 voices only downloads ~0.3 MB per style.',
+      supertonicMobileWarning:
+        'Mobile / limited-RAM notice: Supertonic 3 requires an initial ~380 MB download and ~900 MB active runtime memory. For maximum stability on phones, use Piper VITS (~63 MB).',
+      supertonicSwitchToPiperBtn: 'Switch to Piper VITS (~63 MB)',
+      supertonicVoiceGroupFemale: 'Female Voices (5 Verified)',
+      supertonicVoiceGroupMale: 'Male Voices (5 Verified)',
+      supertonicStepsLabel: 'Synthesis Quality (Denoising Steps)',
+      supertonicStepsHint:
+        'Higher step counts refine voice detail further at the cost of slightly longer browser synthesis time.',
+      supertonicDownloadAndGenerateBtn: 'Download Model (~380 MB) & Generate',
+      supertonicDownloadingDetail: (loadedMb, totalMb, percent) =>
+        `Downloading Supertonic 3 (${loadedMb} / ${totalMb} MB · ${percent}%)...`,
+      supertonicBaseCachedBadge: 'Base Model Cached',
+      supertonicStyleSizeNote: 'Voice style ~0.3 MB (after ~380 MB base model)',
+      supertonicExpressionLabel: 'Insert Expression Tag (Experimental)',
+      supertonicExpressionHint:
+        'Optional & best-effort: inline tags may add subtle laughter or breath cues depending on sentence phrasing.',
+      supertonicFallbackToPiperBtn: 'Fallback to Piper VITS (~63 MB)',
+      supertonicClearCacheBtn: 'Clear Supertonic 3 Cache',
+      supertonicCacheClearedToast: 'Supertonic 3 local model cache cleared',
     },
     caseConverter: {
       title: 'Case Converter',

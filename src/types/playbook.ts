@@ -209,6 +209,17 @@ export interface YouTubeSampleMedia {
   note?: string;
 }
 
+export interface GoogleDriveSampleMedia {
+  type: 'google-drive';
+  fileId: string;
+  url: string;
+  title: string;
+  sourcePlatform: 'Google Drive';
+  aspectRatio?: '9:16' | '16:9';
+  provenance: MediaProvenance;
+  note?: string;
+}
+
 export interface DirectVideoSampleMedia {
   type: 'video';
   src: string;
@@ -241,6 +252,7 @@ export interface UnavailableSampleMedia {
 
 export type SampleMedia =
   | YouTubeSampleMedia
+  | GoogleDriveSampleMedia
   | DirectVideoSampleMedia
   | StoryboardSampleMedia
   | UnavailableSampleMedia;

@@ -12,6 +12,12 @@ import {
 import type { SampleMedia, VideoPreviewConfig } from '../types/playbook';
 import { useLanguage } from '../i18n/LanguageContext';
 import { UI_STRINGS } from '../i18n/uiTranslations';
+import {
+  buildGoogleDrivePreviewUrl,
+  buildYouTubeNoCookieEmbedUrl,
+  resolveSafeGoogleDriveViewUrl,
+  resolveSafeYouTubeWatchUrl,
+} from '../utils/mediaUrlValidation';
 
 interface VideoPreviewCardProps {
   config: VideoPreviewConfig;
@@ -77,6 +83,22 @@ export function VideoPreviewCard({
       ? 'mx-auto aspect-[9/16] max-h-[380px] w-full max-w-[230px]'
       : 'aspect-video';
 
+  const safeYouTubeEmbedUrl =
+    media.type === 'youtube' ? buildYouTubeNoCookieEmbedUrl(media.videoId) : null;
+  const safeYouTubeWatchUrl =
+    media.type === 'youtube'
+      ? resolveSafeYouTubeWatchUrl(media.videoId, media.url)
+      : null;
+
+  const safeGoogleDrivePreviewUrl =
+    media.type === 'google-drive'
+      ? buildGoogleDrivePreviewUrl(media.fileId)
+      : null;
+  const safeGoogleDriveViewUrl =
+    media.type === 'google-drive'
+      ? resolveSafeGoogleDriveViewUrl(media.fileId, media.url)
+      : null;
+
   return (
     <div className="space-y-4">
       {/* Honest Provenance Strip */}
@@ -93,16 +115,42 @@ export function VideoPreviewCard({
                 : ui.provenance[media.provenance]}
             </span>
           </span>
-          <a
-            href={media.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-testid="youtube-fallback-link"
-            className="inline-flex shrink-0 items-center gap-1 font-bold text-[#7C3AED] underline-offset-2 hover:underline dark:text-purple-300"
-          >
-            <span>{ui.video.watchOnYoutube}</span>
-            <ExternalLink className="h-3 w-3" aria-hidden="true" />
-          </a>
+          {safeYouTubeWatchUrl && (
+            <a
+              href={safeYouTubeWatchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="youtube-fallback-link"
+              className="inline-flex shrink-0 items-center gap-1 font-bold text-[#7C3AED] underline-offset-2 hover:underline dark:text-purple-300"
+            >
+              <span>{ui.video.watchOnYoutube}</span>
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
+          )}
+        </div>
+      )}
+
+      {media.type === 'google-drive' && (
+        <div
+          data-testid="video-provenance-banner"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-purple-200/80 bg-[#F6F4FF] px-3 py-2 text-[11px] dark:border-purple-800/50 dark:bg-[#161229]"
+        >
+          <span className="inline-flex min-w-0 items-start gap-1.5 font-bold leading-snug text-[#523596] dark:text-purple-200">
+            <Film className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
+            <span>{ui.provenance[media.provenance]}</span>
+          </span>
+          {safeGoogleDriveViewUrl && (
+            <a
+              href={safeGoogleDriveViewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="google-drive-fallback-link"
+              className="inline-flex shrink-0 items-center gap-1 font-bold text-[#7C3AED] underline-offset-2 hover:underline dark:text-purple-300"
+            >
+              <span>{ui.video.openInGoogleDrive}</span>
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
+          )}
         </div>
       )}
 
@@ -129,10 +177,11 @@ export function VideoPreviewCard({
           data-testid="youtube-video-stage"
           className={`relative overflow-hidden rounded-xl border border-purple-200/90 bg-slate-950 shadow-sm dark:border-purple-800/50 ${stageSizeClass}`}
         >
-          {embedActive ? (
+          {embedActive && safeYouTubeEmbedUrl ? (
             <iframe
-              src={`https://www.youtube-nocookie.com/embed/${media.videoId}?autoplay=1&rel=0`}
+              src={safeYouTubeEmbedUrl}
               title={media.title}
+              loading="lazy"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
               referrerPolicy="strict-origin-when-cross-origin"
@@ -194,6 +243,34 @@ export function VideoPreviewCard({
             </>
           )}
         </div>
+      ) : media.type === 'google-drive' ? (
+        safeGoogleDrivePreviewUrl ? (
+          <div
+            data-testid="google-drive-video-stage"
+            className="relative aspect-video w-full overflow-hidden rounded-xl border border-purple-200/90 bg-slate-950 shadow-sm dark:border-purple-800/50"
+          >
+            <iframe
+              data-testid="google-drive-iframe"
+              src={safeGoogleDrivePreviewUrl}
+              title={media.title}
+              loading="lazy"
+              allow="fullscreen; encrypted-media"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+              className="h-full w-full border-0"
+            />
+          </div>
+        ) : (
+          <div
+            data-testid="video-unavailable-stage"
+            className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-purple-200 bg-[#F6F4FF]/80 p-6 text-center dark:border-purple-800/50 dark:bg-[#161229]"
+          >
+            <VideoOff className="h-5 w-5 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
+            <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+              {ui.video.googleDriveInvalidFallback}
+            </p>
+          </div>
+        )
       ) : media.type === 'video' ? (
         <div
           data-testid="native-video-stage"
@@ -285,7 +362,7 @@ export function VideoPreviewCard({
         </div>
       )}
 
-      {/* Optional Note for YouTube Reference */}
+      {/* Optional Note for External Reference Videos */}
       {media.type === 'youtube' && media.note && (
         <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
@@ -297,7 +374,14 @@ export function VideoPreviewCard({
         </p>
       )}
 
-      {/* Video Metadata + Expand / YouTube Fallback */}
+      {media.type === 'google-drive' && (
+        <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
+          <span>{ui.video.googleDriveNote}</span>
+        </p>
+      )}
+
+      {/* Video Metadata + Expand / Fallback */}
       {(config.resolution || config.fps || (onExpand && !expanded)) && (
         <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
           <span className="truncate font-mono tabular-nums whitespace-nowrap">

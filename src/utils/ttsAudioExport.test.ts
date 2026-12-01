@@ -64,3 +64,17 @@ test('CR-09 buildTtsExportFilename generates clean deterministic filenames for w
   assert.equal(wavName, 'polaai-tts-id-id-id-news-tts-medium.wav');
   assert.equal(mp3Name, 'polaai-tts-en-en-us-kristin-medium.mp3');
 });
+
+test('WS-02 44.1 kHz Supertonic PCM encodes to valid 44.1 kHz WAV and real LAME WASM MP3', async () => {
+  const samples = makeTestSineWave(44100, 0.75);
+  const wav = encodePcmToWav(samples, 44100);
+  assert.equal(isValidWavBytes(wav), true);
+  const view = new DataView(wav.buffer, wav.byteOffset, wav.byteLength);
+  assert.equal(view.getUint32(24, true), 44100);
+
+  const mp3 = await encodePcmToMp3(samples, 44100, 128);
+  assert.ok(mp3.byteLength > 1000);
+  assert.equal(isValidWavBytes(mp3), false);
+  assert.equal(isValidMp3Bytes(mp3), true);
+});
+

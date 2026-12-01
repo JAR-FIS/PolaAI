@@ -265,6 +265,102 @@ export const FEATURED_TEXT_SHORTCUTS_INDEX: LightweightShortcutSearchItem[] = [
     },
     keywords: ['debug', 'debug kode', 'bantu debugging kode', 'error', 'bug'],
   },
+  {
+    id: 'feynman',
+    code: 'FEYNMAN',
+    aliases: ['/feynman'],
+    category: 'belajar-ringkasan',
+    title: { id: 'Pahami Konsep Ala Teknik Feynman', en: 'Feynman Technique Breakdown' },
+    description: {
+      id: 'Menjelaskan konsep rumit seolah mengajarkannya ke pemula lalu menandai celah pemahaman.',
+      en: 'Explain a complex topic as if teaching a beginner and spot knowledge gaps.',
+    },
+    keywords: ['feynman', 'belajar', 'jelaskan topik sulit', 'analogi', 'konsep'],
+  },
+  {
+    id: 'redteam',
+    code: 'REDTEAM',
+    aliases: ['/redteam'],
+    category: 'riset-analisis',
+    title: { id: 'Uji Kelemahan Ide (Red Team)', en: 'Stress-Test Idea (Red Team)' },
+    description: {
+      id: 'Mengkritisi rencana atau proposal dari sudut pandang penguji kritis untuk menemukan celah sebelum jalan.',
+      en: 'Challenge a plan from a skeptical angle to expose weaknesses before launch.',
+    },
+    keywords: ['redteam', 'uji rencana', 'kritik ide', 'risiko', 'celah'],
+  },
+  {
+    id: 'blindspots',
+    code: 'BLINDSPOTS',
+    aliases: [],
+    category: 'riset-analisis',
+    title: { id: 'Temukan Titik Buta Keputusan', en: 'Uncover Decision Blind Spots' },
+    description: {
+      id: 'Mengidentifikasi asumsi tersembunyi dan faktor penting yang mungkin terlewat dari rencanamu.',
+      en: 'Surface hidden assumptions and overlooked factors in your current plan.',
+    },
+    keywords: ['blindspots', 'titik buta', 'asumsi', 'cari risiko dalam rencana'],
+  },
+  {
+    id: 'checklist',
+    code: '/CHECKLIST',
+    aliases: ['CHECKLIST'],
+    category: 'bisnis-produktivitas',
+    title: { id: 'Buat Daftar Periksa Siap Eksekusi', en: 'Actionable Execution Checklist' },
+    description: {
+      id: 'Mengubah rencana atau SOP panjang menjadi daftar centang praktis yang mudah dicek.',
+      en: 'Turn a plan or SOP into a practical step-by-step verification checklist.',
+    },
+    keywords: ['checklist', 'daftar periksa', 'sop', 'buat rencana kerja'],
+  },
+  {
+    id: 'roadmap',
+    code: 'ROADMAP',
+    aliases: ['/roadmap'],
+    category: 'bisnis-produktivitas',
+    title: { id: 'Peta Jalan Bertahap (Roadmap)', en: 'Phased Execution Roadmap' },
+    description: {
+      id: 'Menyusun tahapan proyek dari minggu ke minggu beserta target hasil utamanya.',
+      en: 'Structure project milestones phase by phase with clear deliverables.',
+    },
+    keywords: ['roadmap', 'peta jalan', 'rencana kerja', 'milestone', 'jadwal'],
+  },
+  {
+    id: 'humanize',
+    code: 'HUMANIZE',
+    aliases: ['/humanize'],
+    category: 'menulis-konten',
+    title: { id: 'Buat Tulisan Lebih Natural & Mengalir', en: 'Make Writing Sound Natural' },
+    description: {
+      id: 'Menghilangkan kesan kaku agar tulisan terasa seperti ditulis manusia secara alami.',
+      en: 'Remove robotic phrasing so copy reads naturally and conversationally.',
+    },
+    keywords: ['humanize', 'natural', 'perbaiki tulisan', 'bahasa santai'],
+  },
+  {
+    id: 'tighten',
+    code: '/tighten',
+    aliases: ['TIGHTEN'],
+    category: 'menulis-konten',
+    title: { id: 'Padatkan Kalimat Tanpa Hilangkan Inti', en: 'Tighten Wordy Copy' },
+    description: {
+      id: 'Memangkas kata bertele-tele agar pesan lebih tajam, singkat, dan cepat dibaca.',
+      en: 'Trim filler words so your message lands faster and clearer.',
+    },
+    keywords: ['tighten', 'padatkan', 'ringkas tulisan', 'perbaiki tulisan'],
+  },
+  {
+    id: 'refactor',
+    code: '/refactor',
+    aliases: ['REFACTOR'],
+    category: 'coding-produk',
+    title: { id: 'Rapikan Struktur Kode Tanpa Ubah Fungsi', en: 'Refactor Code Cleanly' },
+    description: {
+      id: 'Menyederhanakan kode agar lebih mudah dibaca dan dirawat sambil menjaga perilaku aslinya.',
+      en: 'Simplify code structure for readability and maintainability without altering behavior.',
+    },
+    keywords: ['refactor', 'rapikan kode', 'coding', 'clean code'],
+  },
 ];
 
 let cachedCatalogPromise: Promise<AiShortcutEntry[]> | null = null;

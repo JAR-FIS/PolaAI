@@ -661,6 +661,351 @@ const EXACT_VARIABLE_PLACEHOLDERS: Record<string, VariablePlaceholderPair> = {
     en: 'e.g., 0.5s breathing pause between voiceover sentences',
     labelEn: '0.5s Pause Marker',
   },
+  'Nama Program': {
+    id: 'Contoh: Kelas Praktik Keuangan UMKM atau Program Loyalitas Pelanggan',
+    en: 'e.g., Small Business Finance Bootcamp or Customer Loyalty Program',
+    labelEn: 'Program Name',
+  },
+  'Tempo BPM': {
+    id: 'Contoh: 112 BPM (ritme ceria & mudah diingat untuk iklan 20 detik)',
+    en: 'e.g., 112 BPM (upbeat, memorable tempo for a 20-second ad)',
+    labelEn: 'Tempo (BPM)',
+  },
+  'Detail Objek': {
+    id: 'Contoh: Tekstur kaca buram, tutup kayu natural, dan label emboss tipis',
+    en: 'e.g., Frosted glass texture, natural wood cap, and subtle embossed label',
+    labelEn: 'Object Details',
+  },
+  'Label Teknis': {
+    id: 'Contoh: Diameter 85mm, daya 1200W, bahan baja tahan karat, garansi 2 tahun',
+    en: 'e.g., 85mm diameter, 1200W power, stainless steel body, 2-year warranty',
+    labelEn: 'Technical Callouts',
+  },
+  'Kebutuhan Cetak / Digital': {
+    id: 'Contoh: Banner cetak A3 (300 DPI) dan versi katalog web 1080x1350px',
+    en: 'e.g., A3 print poster (300 DPI) and 1080x1350px web catalog version',
+    labelEn: 'Print / Digital Usage',
+  },
+  'Komponen Makanan': {
+    id: 'Contoh: Roti brioche panggang, daging patty juicy, keju cheddar leleh, selada segar',
+    en: 'e.g., Toasted brioche bun, juicy beef patty, melted cheddar, crisp lettuce',
+    labelEn: 'Food Components',
+  },
+  'Tingkat Restorasi': {
+    id: 'Contoh: Restorasi sedang — hapus goresan & jamur sambil menjaga tekstur film alami',
+    en: 'e.g., Moderate restoration — remove scratches & stains while keeping natural grain',
+    labelEn: 'Restoration Level',
+  },
+  'Detail yang Harus Dijaga': {
+    id: 'Contoh: Struktur wajah asli, ekspresi mata, tanda lahir, dan motif batik pada baju',
+    en: 'e.g., Original facial geometry, eye expression, birthmark, and shirt pattern',
+    labelEn: 'Details to Preserve',
+  },
+  'Tingkat Realisme': {
+    id: 'Contoh: Fotorealistis tinggi dengan tekstur kulit alami tanpa kesan plastik',
+    en: 'e.g., High photorealism with natural skin pores and zero plastic smoothing',
+    labelEn: 'Realism Level',
+  },
+  'Dunia Cerita': {
+    id: 'Contoh: Kota pelabuhan Nusantara tahun 1960-an saat senja berkabut tipis',
+    en: 'e.g., 1960s coastal harbor town at dusk with light ocean mist',
+    labelEn: 'Story World',
+  },
+  'Level Augmentasi': {
+    id: 'Contoh: Halus — tambahkan pencahayaan holografik ringan tanpa mengubah wajah asli',
+    en: 'e.g., Subtle — add soft holographic accents without altering original facial features',
+    labelEn: 'Augmentation Level',
+  },
+  'Usia Per Tahap': {
+    id: 'Contoh: Usia 6 tahun (SD), 22 tahun (wisuda), dan 45 tahun (profesional matang)',
+    en: 'e.g., Age 6 (childhood), age 22 (graduation), and age 45 (mid-career)',
+    labelEn: 'Age per Stage',
+  },
+  Positioning: {
+    id: 'Contoh: Kopi rumahan rasa kafe dengan harga terjangkau untuk pekerja harian',
+    en: 'e.g., Cafe-grade home coffee at an everyday affordable price for busy professionals',
+    labelEn: 'Brand Positioning',
+  },
+  'Kebutuhan Media': {
+    id: 'Contoh: Avatar profil 1:1, header website, dan stiker kemasan cetak',
+    en: 'e.g., 1:1 profile avatar, website header, and printed packaging sticker',
+    labelEn: 'Media Usage',
+  },
+  'Tekstur Media': {
+    id: 'Contoh: Kertas cat air cold-press bertekstur halus dengan goresan kuas tipis',
+    en: 'e.g., Fine cold-press watercolor paper grain with subtle brush texture',
+    labelEn: 'Surface Texture',
+  },
+  'World Premise': {
+    id: 'Contoh: Perpustakaan terapung di atas awan tempat buku menyimpan kenangan suara',
+    en: 'e.g., Floating cloud-top library where books store spoken memories',
+    labelEn: 'World Premise',
+  },
+  'Elemen Fantasi': {
+    id: 'Contoh: Lentera kristal melayang, jembatan akar bercahaya, dan kabut keemasan',
+    en: 'e.g., Floating crystal lanterns, glowing root bridges, and golden mist',
+    labelEn: 'Fantasy Elements',
+  },
+  'Objek Futuristis': {
+    id: 'Contoh: Panel antarmuka kaca transparan dan transportasi rel magnetik bersih',
+    en: 'e.g., Transparent glass HUD panels and sleek clean maglev transit',
+    labelEn: 'Futuristic Elements',
+  },
+  'Tipe Pendekatan': {
+    id: 'Contoh: Storytelling masalah-solusi ringan tanpa nada hard-selling',
+    en: 'e.g., Relatable problem-solution storytelling without aggressive hard-selling',
+    labelEn: 'Approach Type',
+  },
+  'Kondisi Sebelum': {
+    id: 'Contoh: Admin mencatat pesanan dari 3 aplikasi secara manual di buku tulis dan sering salah kirim',
+    en: 'e.g., Staff logged orders from 3 channels manually in notebooks, causing frequent shipping mix-ups',
+    labelEn: 'Before Condition',
+  },
+  'Langkah Utama': {
+    id: 'Contoh: 1) Catat semua transaksi di satu form, 2) Pisahkan stok masuk/keluar, 3) Cek rekap tiap malam',
+    en: 'e.g., 1) Log orders in one sheet, 2) Separate stock in/out, 3) Run nightly reconciliation',
+    labelEn: 'Key Steps',
+  },
+  'Proses Saat Ini': {
+    id: 'Contoh: Pelanggan kirim pesan WhatsApp → admin balas manual → cek stok di catatan terpisah',
+    en: 'e.g., Customer sends WhatsApp message -> admin replies manually -> checks stock in separate notes',
+    labelEn: 'Current Process',
+  },
+  'Tahap Usaha': {
+    id: 'Contoh: Tahap awal (operasi 1 tahun, 3 karyawan, penjualan stabil di 1 kota)',
+    en: 'e.g., Early stage (1 year operating, 3 staff, steady local sales)',
+    labelEn: 'Business Stage',
+  },
+  'Informasi Yang Belum Pasti': {
+    id: 'Contoh: Biaya iklan kompetitor dan persentase pelanggan yang kembali beli di bulan ke-3',
+    en: 'e.g., Competitor ad spend and exact 90-day customer repeat rate',
+    labelEn: 'Uncertain Information',
+  },
+  'Ide Bisnis': {
+    id: 'Contoh: Langganan katering makan siang sehat mingguan untuk pekerja kantor',
+    en: 'e.g., Weekly healthy office lunch box subscription for busy professionals',
+    labelEn: 'Business Idea',
+  },
+  'Bisnis Saat Ini': {
+    id: 'Contoh: Toko kue rumahan dengan 40 pesanan per minggu lewat WhatsApp dan Instagram',
+    en: 'e.g., Home bakery handling 40 weekly orders via WhatsApp and Instagram',
+    labelEn: 'Current Business',
+  },
+  'Caption Referensi': {
+    id: 'Contoh: Tempel 1–2 contoh caption lama brand Anda agar gaya bahasanya tetap konsisten',
+    en: 'e.g., Paste 1–2 of your brand’s past captions to preserve consistent voice',
+    labelEn: 'Reference Captions',
+  },
+  Persona: {
+    id: 'Contoh: Ibu bekerja usia 30–40 tahun yang mencari camilan praktis dan bergizi untuk keluarga',
+    en: 'e.g., Working parent aged 30–40 looking for quick, wholesome family snacks',
+    labelEn: 'Audience Persona',
+  },
+  'Target Copy': {
+    id: 'Contoh: Halaman penawaran produk (landing page) dan 3 variasi iklan media sosial',
+    en: 'e.g., Product landing page hero section and 3 social ad variations',
+    labelEn: 'Target Copy',
+  },
+  'Janji Isi Video': {
+    id: 'Contoh: Menunjukkan 3 langkah nyata mengatur arus kas bulanan dalam waktu kurang dari 5 menit',
+    en: 'e.g., Demonstrate 3 practical steps to organize monthly cash flow in under 5 minutes',
+    labelEn: 'Video Content Promise',
+  },
+  'Brief Perusahaan': {
+    id: 'Contoh: Penyedia aplikasi kasir ringan untuk UMKM kuliner di 5 kota dengan 350 pengguna aktif',
+    en: 'e.g., Lightweight POS provider for local food SMEs across 5 cities with 350 active users',
+    labelEn: 'Company Brief',
+  },
+  'Business Brief': {
+    id: 'Contoh: Jasa katering sehat rumahan yang sedang memperluas paket langganan korporat',
+    en: 'e.g., Home-based healthy catering expanding into weekly corporate meal plans',
+    labelEn: 'Business Brief',
+  },
+  'Target Pendanaan': {
+    id: 'Contoh: Tahap awal (seed) sesuai kebutuhan operasional 12 bulan — tanpa mengarang angka',
+    en: 'e.g., Seed stage sized for 12-month runway — keep unverified numbers marked TBD',
+    labelEn: 'Funding Target',
+  },
+  'Tahap Perusahaan': {
+    id: 'Contoh: Sudah punya produk berjalan dan pelanggan berbayar pertama (early traction)',
+    en: 'e.g., Live product with initial paying customers (early traction)',
+    labelEn: 'Company Stage',
+  },
+  'Deliverable Utama': {
+    id: 'Contoh: Audit alur kerja, desain ulang 5 halaman utama, dan panduan implementasi tim',
+    en: 'e.g., Workflow audit, redesign of 5 core screens, and team handoff guide',
+    labelEn: 'Primary Deliverables',
+  },
+  'Output Diinginkan': {
+    id: 'Contoh: Struktur halaman lengkap, alur tombol aksi, dan rencana komponen siap koding',
+    en: 'e.g., Complete page structure, action flows, and coding-ready component plan',
+    labelEn: 'Desired Output',
+  },
+  Resource: {
+    id: 'Contoh: 1 pengembang frontend, waktu 2 minggu, menggunakan hosting statis gratis',
+    en: 'e.g., 1 frontend builder, 2-week timeline, deployed on free static hosting',
+    labelEn: 'Available Resources',
+  },
+  Relasi: {
+    id: 'Contoh: 1 Pelanggan bisa punya banyak Pesanan; 1 Pesanan berisi beberapa Item Produk',
+    en: 'e.g., 1 Customer has many Orders; 1 Order contains multiple Product Line Items',
+    labelEn: 'Data Relationships',
+  },
+  'Nama & Profesi': {
+    id: 'Contoh: Rina Pratama — Desainer Produk & Konsultan UI/UX Independen',
+    en: 'e.g., Rina Pratama — Independent Product Designer & UI/UX Consultant',
+    labelEn: 'Name & Profession',
+  },
+  'Konten Utama': {
+    id: 'Contoh: Profil singkat, 3 studi kasus proyek terbaik, daftar layanan, dan tombol kontak',
+    en: 'e.g., Short bio, 3 featured case studies, services list, and direct contact CTA',
+    labelEn: 'Core Content',
+  },
+  'Nomor WA': {
+    id: 'Contoh: 6281200000000 (gunakan nomor WhatsApp bisnis publik, bukan nomor pribadi)',
+    en: 'e.g., 6281200000000 (use your public business WhatsApp number)',
+    labelEn: 'WhatsApp Number',
+  },
+  'Jenis Toko': {
+    id: 'Contoh: Toko hampers kue kering & kopi kemasan lokal',
+    en: 'e.g., Artisan cookie hamper & local specialty coffee shop',
+    labelEn: 'Store Type',
+  },
+  'Metode Pembayaran': {
+    id: 'Contoh: Transfer bank (BSI/BCA) dan QRIS dengan konfirmasi bukti bayar via WhatsApp',
+    en: 'e.g., Bank transfer and QRIS with manual receipt confirmation via WhatsApp',
+    labelEn: 'Payment Methods',
+  },
+  'Proses Bisnis': {
+    id: 'Contoh: Input order harian → update stok otomatis → kirim ringkasan ke supervisor tiap jam 18.00',
+    en: 'e.g., Daily order entry -> auto stock update -> send summary to supervisor at 6 PM',
+    labelEn: 'Business Process',
+  },
+  'Build Output': {
+    id: 'Contoh: Folder dist/ hasil perintah npm run build (aplikasi React Vite statis)',
+    en: 'e.g., dist/ folder generated by npm run build (static React Vite app)',
+    labelEn: 'Build Output Directory',
+  },
+  'Environment Variables Tanpa Rahasia': {
+    id: 'Contoh: VITE_APP_URL, VITE_CONTACT_EMAIL (tulis nama variabel saja, jangan tulis nilai rahasia)',
+    en: 'e.g., VITE_APP_URL, VITE_CONTACT_EMAIL (variable names only — never paste secrets)',
+    labelEn: 'Non-Secret Environment Variables',
+  },
+  'Deskripsi Layanan': {
+    id: 'Contoh: Website edukasi dan katalog panduan kerja AI statis yang diakses langsung dari browser',
+    en: 'e.g., Static browser-based educational guide and workflow catalog',
+    labelEn: 'Service Description',
+  },
+  'Format Nomor Surat': {
+    id: 'Contoh: 001/ADM/X/2026 (Nomor Urut/Kode Divisi/Bulan Romawi/Tahun)',
+    en: 'e.g., 001/OPS/X/2026 (Sequence/Department/Roman Month/Year)',
+    labelEn: 'Letter Number Format',
+  },
+  'Jenis Organisasi': {
+    id: 'Contoh: UMKM jasa pelatihan / Yayasan pendidikan / Komunitas warga',
+    en: 'e.g., Training SME / Educational foundation / Community association',
+    labelEn: 'Organization Type',
+  },
+  'Versi Excel/Sheets': {
+    id: 'Contoh: Google Sheets (versi web) atau Microsoft Excel 365 / 2021',
+    en: 'e.g., Google Sheets (web) or Microsoft Excel 365 / 2021',
+    labelEn: 'Excel / Sheets Version',
+  },
+  'Tenaga Kerja Langsung': {
+    id: 'Contoh: 2 staf produksi, tarif Rp 120.000/hari untuk kapasitas 60 paket per hari',
+    en: 'e.g., 2 production staff, daily labor cost covering 60 units per shift',
+    labelEn: 'Direct Labor',
+  },
+  Overhead: {
+    id: 'Contoh: Listrik dapur, gas, sewa tempat, dan kemasan luar dibagi rata per bulan',
+    en: 'e.g., Utilities, kitchen rent, and outer shipping packaging allocated monthly',
+    labelEn: 'Overhead Costs',
+  },
+  'Jenis Usaha / Unit': {
+    id: 'Contoh: Usaha minuman kemasan (satuan botol 250ml) atau jasa desain (satuan proyek)',
+    en: 'e.g., Bottled beverage business (per 250ml bottle) or design service (per project)',
+    labelEn: 'Business Type / Unit',
+  },
+  'Mata Uang': {
+    id: 'Contoh: IDR (Rp) atau USD ($)',
+    en: 'e.g., IDR (Rp) or USD ($)',
+    labelEn: 'Currency',
+  },
+  'Safety Stock': {
+    id: 'Contoh: Cadangan minimal untuk 7 hari penjualan rata-rata agar stok tidak kosong mendadak',
+    en: 'e.g., Minimum buffer covering 7 days of average sales to prevent stockouts',
+    labelEn: 'Safety Stock Buffer',
+  },
+  'Istilah Keuangan': {
+    id: 'Contoh: Margin Kotor, Arus Kas Operasional, dan Titik Impas (Break-Even Point)',
+    en: 'e.g., Gross Margin, Operating Cash Flow, and Break-Even Point',
+    labelEn: 'Financial Terms',
+  },
+  'Contoh Nilai': {
+    id: 'Contoh: Harga jual Rp 50.000, biaya bahan Rp 20.000 (gunakan angka ilustrasi sederhana)',
+    en: 'e.g., Selling price $50, material cost $20 (simple illustrative figures)',
+    labelEn: 'Sample Values',
+  },
+  'Tingkat Pengetahuan': {
+    id: 'Contoh: Pemula non-akuntan — jelaskan dengan bahasa sehari-hari dan analogi sederhana',
+    en: 'e.g., Non-accountant beginner — explain in plain everyday language with simple analogies',
+    labelEn: 'Knowledge Level',
+  },
+  'Model Bisnis': {
+    id: 'Contoh: Penjualan langsung ke konsumen (D2C) + paket grosir untuk reseller kafe',
+    en: 'e.g., Direct-to-consumer retail plus wholesale bundles for local cafes',
+    labelEn: 'Business Model',
+  },
+  'Keputusan Bisnis': {
+    id: 'Contoh: Menentukan apakah lebih menguntungkan membuka cabang kedua atau memperkuat kanal online',
+    en: 'e.g., Deciding whether to open a second branch or invest in online delivery channels',
+    labelEn: 'Business Decision',
+  },
+  'Nama Rencana Ekspansi': {
+    id: 'Contoh: Penambahan 1 gerai kecil di area perkantoran pada kuartal mendatang',
+    en: 'e.g., Launching 1 compact kiosk in the office district next quarter',
+    labelEn: 'Expansion Plan Name',
+  },
+  'Variabel Bisnis': {
+    id: 'Contoh: Volume penjualan bulanan, biaya sewa, harga bahan baku, dan tarif diskon promo',
+    en: 'e.g., Monthly unit volume, rent, raw material prices, and promo discount rate',
+    labelEn: 'Business Variables',
+  },
+  Indikator: {
+    id: 'Contoh: Siswa mampu menjelaskan hubungan sebab-akibat dan menyelesaikan 3 soal studi kasus',
+    en: 'e.g., Students can explain cause-and-effect and solve 3 applied case problems',
+    labelEn: 'Learning Indicators',
+  },
+  'Distribusi Kesulitan': {
+    id: 'Contoh: 30% Mudah (pemahaman dasar), 50% Sedang (aplikasi), 20% Sulit (analisis)',
+    en: 'e.g., 30% Easy (recall), 50% Medium (application), 20% Challenging (analysis)',
+    labelEn: 'Difficulty Distribution',
+  },
+  'Bentuk Karya': {
+    id: 'Contoh: Poster infografis 1 halaman, presentasi kelompok 5 menit, atau laporan pengamatan',
+    en: 'e.g., 1-page infographic poster, 5-minute group presentation, or observation report',
+    labelEn: 'Deliverable Format',
+  },
+  'Kompetensi Wajib': {
+    id: 'Contoh: Teliti mengolah data spreadsheet, komunikasi sopan ke pelanggan, dan manajemen waktu',
+    en: 'e.g., Accurate spreadsheet reporting, polite customer communication, and time management',
+    labelEn: 'Core Competencies',
+  },
+  'Level Senioritas': {
+    id: 'Contoh: Junior / Fresh Graduate (0–2 tahun) atau Mid-Level (2–5 tahun)',
+    en: 'e.g., Junior (0–2 years) or Mid-Level (2–5 years)',
+    labelEn: 'Seniority Level',
+  },
+  'Target Negosiasi': {
+    id: 'Contoh: Mendapatkan termin pembayaran 14 hari atau potongan harga 10% untuk pembelian rutin',
+    en: 'e.g., Securing net-14 payment terms or a 10% recurring bulk order discount',
+    labelEn: 'Negotiation Goal',
+  },
+  'Energi/Prioritas': {
+    id: 'Contoh: Fokus paling tajam di pagi hari (08.00–11.00); prioritas utama selesaikan proposal klien',
+    en: 'e.g., Peak focus in the morning (8–11 AM); top priority is finishing the client proposal',
+    labelEn: 'Energy & Priorities',
+  },
 };
 
 interface PatternPlaceholderRule {

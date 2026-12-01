@@ -3,10 +3,13 @@ import assert from 'node:assert/strict';
 import {
   SMART_PROMPT_CATEGORY_LIST,
   composeSmartPrompt,
+  countMissingSmartPromptTokens,
   evaluateSmartPromptCompleteness,
   getSmartPromptPlaceholders,
+  hasMissingSmartPromptTokens,
   inferSmartPromptCategory,
   isComplexSubCategory,
+  tokenizeSmartPromptText,
 } from './smartPromptComposer';
 
 test('composeSmartPrompt deterministically outputs all 6 inspectable components for the approved example brief', () => {
@@ -128,3 +131,52 @@ test('getSmartPromptPlaceholders returns distinct, domain-relevant placeholders 
   assert.equal(seenBriefId.size, 6);
   assert.equal(seenBriefEn.size, 6);
 });
+
+test('WS-04: tokenizeSmartPromptText marks ONLY missing brief/users/constraints placeholders and clears reactively in ID & EN', () => {
+  for (const lang of ['id', 'en'] as const) {
+    // 1. Completely empty draft: TASK has 1 missing brief token, CONTEXT has 2 missing optional tokens; ROLE/REASONING/STOP/OUTPUT have 0
+    const emptyOut = composeSmartPrompt({ category: 'vibe-coding', brief: '' }, lang);
+    const byKey = new Map(emptyOut.sections.map((s) => [s.key, s.content]));
+
+    assert.equal(countMissingSmartPromptTokens(byKey.get('ROLE')!), 0);
+    assert.equal(countMissingSmartPromptTokens(byKey.get('TASK')!), 1);
+    assert.equal(countMissingSmartPromptTokens(byKey.get('CONTEXT')!), 2);
+    assert.equal(countMissingSmartPromptTokens(byKey.get('REASONING')!), 0);
+    assert.equal(countMissingSmartPromptTokens(byKey.get('STOP')!), 0);
+    assert.equal(countMissingSmartPromptTokens(byKey.get('OUTPUT')!), 0);
+    assert.equal(countMissingSmartPromptTokens(emptyOut.compiledPrompt), 3);
+    assert.equal(hasMissingSmartPromptTokens(emptyOut.compiledPrompt), true);
+
+    // Token concatenation must reproduce exact original compiledPrompt verbatim
+    const rebuilt = tokenizeSmartPromptText(emptyOut.compiledPrompt)
+      .map((t) => t.content)
+      .join('');
+    assert.equal(rebuilt, emptyOut.compiledPrompt);
+
+    // 2. Filling brief clears TASK missing token immediately, leaving only 2 optional CONTEXT tokens
+    const briefFilled = composeSmartPrompt(
+      {
+        category: 'vibe-coding',
+        brief: 'Saya ingin membuat aplikasi kasir sederhana untuk kedai kopi lokal.',
+      },
+      lang
+    );
+    const briefTask = briefFilled.sections.find((s) => s.key === 'TASK')!.content;
+    assert.equal(countMissingSmartPromptTokens(briefTask), 0);
+    assert.equal(countMissingSmartPromptTokens(briefFilled.compiledPrompt), 2);
+
+    // 3. Filling brief + targetUsers + constraints clears ALL missing tokens to 0
+    const fullDraft = composeSmartPrompt(
+      {
+        category: 'vibe-coding',
+        brief: 'Saya ingin membuat aplikasi kasir sederhana untuk kedai kopi lokal.',
+        targetUsers: 'Pemilik kedai dan 2 barista',
+        constraints: 'Harus nyaman di layar HP dan tanpa login rumit',
+      },
+      lang
+    );
+    assert.equal(countMissingSmartPromptTokens(fullDraft.compiledPrompt), 0);
+    assert.equal(hasMissingSmartPromptTokens(fullDraft.compiledPrompt), false);
+  }
+});
+

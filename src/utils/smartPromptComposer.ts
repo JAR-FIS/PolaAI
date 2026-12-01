@@ -651,3 +651,100 @@ export function composeSmartPrompt(
     completeness,
   };
 }
+
+export interface SmartPromptTextToken {
+  type: 'text' | 'missing';
+  content: string;
+  fieldKey?: 'brief' | 'targetUsers' | 'constraints';
+}
+
+const SMART_PROMPT_MISSING_PATTERNS: Array<{
+  pattern: string;
+  fieldKey: 'brief' | 'targetUsers' | 'constraints';
+}> = [
+  {
+    pattern:
+      '[Tuliskan kebutuhan atau masalah Anda di sini dalam 1–3 kalimat sederhana sebelum menempelkan prompt ke AI.]',
+    fieldKey: 'brief',
+  },
+  {
+    pattern:
+      '[Write your goal or problem here in 1–3 plain sentences before pasting into your AI tool.]',
+    fieldKey: 'brief',
+  },
+  {
+    pattern:
+      '[Belum disebutkan — tanyakan terlebih dahulu, jangan mengasumsikan]',
+    fieldKey: 'targetUsers',
+  },
+  {
+    pattern: '[Not yet specified — ask the user before assuming]',
+    fieldKey: 'targetUsers',
+  },
+  {
+    pattern:
+      '[Belum disebutkan — jangan mengarang batasan atau kebutuhan tambahan]',
+    fieldKey: 'constraints',
+  },
+  {
+    pattern:
+      '[Not yet specified — do not invent constraints or requirements]',
+    fieldKey: 'constraints',
+  },
+];
+
+/**
+ * Splits a Smart Prompt section or compiled prompt string into safe React-renderable
+ * tokens so ONLY explicit missing-context placeholders are highlighted in soft amber.
+ * Valid default ROLE/REASONING/STOP/OUTPUT copy and user-entered text are NEVER marked missing.
+ */
+export function tokenizeSmartPromptText(text: string): SmartPromptTextToken[] {
+  if (!text) return [];
+
+  const tokens: SmartPromptTextToken[] = [];
+  let cursor = 0;
+
+  while (cursor < text.length) {
+    let earliestIdx = -1;
+    let matchedSpec:
+      | { pattern: string; fieldKey: 'brief' | 'targetUsers' | 'constraints' }
+      | undefined;
+
+    for (const spec of SMART_PROMPT_MISSING_PATTERNS) {
+      const idx = text.indexOf(spec.pattern, cursor);
+      if (idx !== -1 && (earliestIdx === -1 || idx < earliestIdx)) {
+        earliestIdx = idx;
+        matchedSpec = spec;
+      }
+    }
+
+    if (earliestIdx === -1 || !matchedSpec) {
+      tokens.push({ type: 'text', content: text.slice(cursor) });
+      break;
+    }
+
+    if (earliestIdx > cursor) {
+      tokens.push({ type: 'text', content: text.slice(cursor, earliestIdx) });
+    }
+
+    tokens.push({
+      type: 'missing',
+      content: matchedSpec.pattern,
+      fieldKey: matchedSpec.fieldKey,
+    });
+
+    cursor = earliestIdx + matchedSpec.pattern.length;
+  }
+
+  return tokens;
+}
+
+export function countMissingSmartPromptTokens(text: string): number {
+  return tokenizeSmartPromptText(text).filter((t) => t.type === 'missing')
+    .length;
+}
+
+export function hasMissingSmartPromptTokens(text: string): boolean {
+  return countMissingSmartPromptTokens(text) > 0;
+}
+

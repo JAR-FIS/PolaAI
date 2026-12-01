@@ -384,9 +384,10 @@ export default function App() {
       activeGuide,
       selectedPromptByGuide[activeGuide.id],
       selectedPathwayByGuide[activeGuide.id],
-      lang
+      lang,
+      activeSubCategory?.id
     );
-  }, [activeGuide, selectedPromptByGuide, selectedPathwayByGuide, lang]);
+  }, [activeGuide, activeSubCategory, selectedPromptByGuide, selectedPathwayByGuide, lang]);
 
   const activeUtility = useMemo(() => {
     if (route.view !== 'utility') return null;
@@ -1074,7 +1075,13 @@ export default function App() {
     const exampleValues = buildExampleVariablesForPrompt(
       resolvedWorkflow.variableDefinitions,
       resolvedWorkflow.defaultVariables,
-      lang
+      lang,
+      {
+        categoryId: activeSubCategory?.id,
+        guideId: activeGuide?.id,
+        promptId: resolvedWorkflow.activePrompt.id,
+        pathwayId: resolvedWorkflow.activePathway?.id,
+      }
     );
     if (Object.keys(exampleValues).length === 0) return;
     setPromptVarsByKey((prev) => ({

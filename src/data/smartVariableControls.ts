@@ -1,5 +1,6 @@
 import type {
   AppLanguage,
+  CategoryId,
   PromptVariableControlType,
   PromptVariableDefinition,
   PromptVariableOption,
@@ -233,6 +234,54 @@ const UIUX_PRODUCT_TYPE_OPTIONS: PromptVariableOption[] = [
   { value: 'Landing Page', label: { id: 'Landing Page', en: 'Landing Page' } },
 ];
 
+const SOFTWARE_PLATFORM_OPTIONS: PromptVariableOption[] = [
+  { value: 'Web Responsif (HP & Desktop)', label: { id: 'Web Responsif (HP & Desktop)', en: 'Responsive Web (Mobile & Desktop)' } },
+  { value: 'Web Desktop', label: { id: 'Web Desktop', en: 'Desktop Web App' } },
+  { value: 'Mobile App (Android / iOS)', label: { id: 'Mobile App (Android / iOS)', en: 'Mobile App (Android / iOS)' } },
+  { value: 'PWA (Installable Web)', label: { id: 'PWA (Installable Web)', en: 'PWA (Installable Web)' } },
+  { value: 'Internal Admin / Dashboard', label: { id: 'Internal Admin / Dashboard', en: 'Internal Admin / Dashboard' } },
+];
+
+const TEACHING_DURATION_OPTIONS: PromptVariableOption[] = [
+  { value: '1 x 45 menit (1 JP)', label: { id: '1 x 45 menit (1 JP)', en: '1 x 45 minutes (1 period)' } },
+  { value: '2 x 45 menit (1 Pertemuan)', label: { id: '2 x 45 menit (1 Pertemuan)', en: '2 x 45 minutes (1 session)' } },
+  { value: '60–90 menit (Praktikum / Diskusi)', label: { id: '60–90 menit (Praktikum / Diskusi)', en: '60–90 minutes (Lab / Workshop)' } },
+  { value: '1 Minggu (Proyek Mini)', label: { id: '1 Minggu (Proyek Mini)', en: '1 Week (Mini Project)' } },
+];
+
+const PROJECT_HORIZON_OPTIONS: PromptVariableOption[] = [
+  { value: '30 Hari (Sprint Cepat)', label: { id: '30 Hari (Sprint Cepat)', en: '30 Days (Quick Sprint)' } },
+  { value: '90 Hari (1 Kuartal)', label: { id: '90 Hari (1 Kuartal)', en: '90 Days (1 Quarter)' } },
+  { value: '6 Bulan', label: { id: '6 Bulan', en: '6 Months' } },
+  { value: '12 Bulan (Tahunan)', label: { id: '12 Bulan (Tahunan)', en: '12 Months (Annual)' } },
+];
+
+const UIUX_APP_CATEGORIES = new Set<CategoryId>([
+  'uiux-design-upgrade',
+  'vibe-coding-fullstack',
+  'static-web-mobile',
+  'deployment-hosting',
+]);
+
+const MARKETING_GOAL_CATEGORIES = new Set<CategoryId>([
+  'poster-selling',
+  'poster-carousel',
+  'bank-content',
+  'copywriting-komunikasi',
+  'video-affiliate',
+  'video-motion-graphic',
+  'thumbnail-youtube',
+]);
+
+const VIDEO_AUDIO_DURATION_CATEGORIES = new Set<CategoryId>([
+  'video-motion-graphic',
+  'video-cinematic',
+  'video-affiliate',
+  'jingle-musik',
+  'presentasi-pitching',
+  'presentasi-produk',
+]);
+
 /**
  * Curated structured input controls (CR-03) keyed by normalized lowercase variable name.
  * Only variables with genuine, bounded option sets receive radio/checkbox/select controls.
@@ -258,6 +307,11 @@ export const CURATED_VARIABLE_CONTROLS: Record<string, CuratedVariableControlSpe
   },
   durasi: {
     controlType: 'select',
+    allowCustomOption: true,
+    customOptionPlaceholder: {
+      id: 'Tulis durasi khusus, mis. 45 detik atau 2 x 45 menit',
+      en: 'Enter custom duration, e.g. 45 seconds or 2 x 45 minutes',
+    },
     options: DURATION_OPTIONS,
     helperText: {
       id: 'Pilih perkiraan durasi agar tempo naskah dan adegan proporsional.',
@@ -266,6 +320,11 @@ export const CURATED_VARIABLE_CONTROLS: Record<string, CuratedVariableControlSpe
   },
   'durasi video': {
     controlType: 'select',
+    allowCustomOption: true,
+    customOptionPlaceholder: {
+      id: 'Tulis durasi video lain, mis. 20 detik atau 45 detik',
+      en: 'Enter custom video duration, e.g. 20s or 45s',
+    },
     options: DURATION_OPTIONS,
   },
   'durasi jingle': {
@@ -325,42 +384,60 @@ export const CURATED_VARIABLE_CONTROLS: Record<string, CuratedVariableControlSpe
   },
   'suasana cahaya': {
     controlType: 'select',
+    allowCustomOption: true,
     options: LIGHTING_OPTIONS,
   },
   pencahayaan: {
     controlType: 'select',
+    allowCustomOption: true,
     options: LIGHTING_OPTIONS,
   },
   mood: {
     controlType: 'select',
+    allowCustomOption: true,
     options: MOOD_OPTIONS,
   },
   'mood visual': {
     controlType: 'select',
+    allowCustomOption: true,
     options: MOOD_OPTIONS,
   },
   nuansa: {
     controlType: 'select',
+    allowCustomOption: true,
     options: MOOD_OPTIONS,
   },
   'gaya visual': {
     controlType: 'select',
+    allowCustomOption: true,
+    customOptionPlaceholder: {
+      id: 'Tulis gaya visual spesifik, mis. Motion graphic 2D kinetik + infografis',
+      en: 'Enter custom visual style, e.g. 2D kinetic motion graphics + infographic',
+    },
     options: VISUAL_STYLE_OPTIONS,
   },
   'gaya desain': {
     controlType: 'select',
+    allowCustomOption: true,
+    customOptionPlaceholder: {
+      id: 'Tulis gaya desain spesifik, mis. Editorial minimalis aksen Ungu Royal',
+      en: 'Enter custom design style, e.g. Minimalist editorial with Royal Violet accents',
+    },
     options: VISUAL_STYLE_OPTIONS,
   },
   'gaya animasi': {
     controlType: 'select',
+    allowCustomOption: true,
     options: VISUAL_STYLE_OPTIONS,
   },
   'latar belakang': {
     controlType: 'select',
+    allowCustomOption: true,
     options: BACKGROUND_OPTIONS,
   },
   'sudut kamera': {
     controlType: 'select',
+    allowCustomOption: true,
     options: CAMERA_ANGLE_OPTIONS,
   },
 
@@ -397,30 +474,37 @@ export const CURATED_VARIABLE_CONTROLS: Record<string, CuratedVariableControlSpe
   },
   tujuan: {
     controlType: 'select',
+    allowCustomOption: true,
     options: CAMPAIGN_GOAL_OPTIONS,
   },
   'tujuan kampanye': {
     controlType: 'select',
+    allowCustomOption: true,
     options: CAMPAIGN_GOAL_OPTIONS,
   },
   'tujuan utama': {
     controlType: 'select',
+    allowCustomOption: true,
     options: CAMPAIGN_GOAL_OPTIONS,
   },
   tone: {
     controlType: 'select',
+    allowCustomOption: true,
     options: TONE_OPTIONS,
   },
   'gaya bahasa': {
     controlType: 'select',
+    allowCustomOption: true,
     options: TONE_OPTIONS,
   },
   'nada komunikasi': {
     controlType: 'select',
+    allowCustomOption: true,
     options: TONE_OPTIONS,
   },
   'gaya narasi': {
     controlType: 'select',
+    allowCustomOption: true,
     options: TONE_OPTIONS,
   },
   bahasa: {
@@ -482,26 +566,32 @@ export const CURATED_VARIABLE_CONTROLS: Record<string, CuratedVariableControlSpe
   },
   'jumlah slide': {
     controlType: 'select',
+    allowCustomOption: true,
     options: SLIDE_COUNT_OPTIONS,
   },
   periode: {
     controlType: 'select',
+    allowCustomOption: true,
     options: PERIOD_OPTIONS,
   },
   'periode laporan': {
     controlType: 'select',
+    allowCustomOption: true,
     options: PERIOD_OPTIONS,
   },
   kelas: {
     controlType: 'select',
+    allowCustomOption: true,
     options: EDUCATION_LEVEL_OPTIONS,
   },
   jenjang: {
     controlType: 'select',
+    allowCustomOption: true,
     options: EDUCATION_LEVEL_OPTIONS,
   },
   'tingkat pendidikan': {
     controlType: 'select',
+    allowCustomOption: true,
     options: EDUCATION_LEVEL_OPTIONS,
   },
   'tingkat kesulitan': {
@@ -543,7 +633,86 @@ export const CURATED_VARIABLE_CONTROLS: Record<string, CuratedVariableControlSpe
 };
 
 const LONG_TEXT_NAME_REGEX =
-  /(permasalahan|masalah|deskripsi|konteks|fitur|referensi|daftar|catatan|ringkasan|naskah|skrip|keluhan|kebutuhan|hasil yang diinginkan|detail|alasan|tujuan utama)/i;
+  /(permasalahan|masalah|deskripsi|konteks|fitur|referensi|daftar|catatan|ringkasan|naskah|skrip|keluhan|kebutuhan|hasil yang diinginkan|detail|alasan|tujuan utama|brief|proses bisnis|proses saat ini|alur data|alur utama|kondisi sebelum|langkah utama|ide bisnis|bisnis saat ini|keputusan bisnis|deliverable|output diinginkan|informasi yang belum pasti|batasan|constraint|aturan akses|aturan data|kode\/log|expected behavior|actual behavior|cara reproduksi|kumpulan ulasan|pertanyaan pelanggan|kebijakan|materi sumber|data transaksi|data penjualan|data historis|data budget|data realisasi|neraca saldo|asumsi|prompt awal|komponen makanan|skenario|konten utama|bagian yang bermasalah|poin inti|data kinerja|data produk|klaim yang terbukti|kriteria perbandingan|sumber daya|portofolio\/bukti|bukti manfaat|caption sumber|manfaat terverifikasi|fakta pesanan|opsi solusi|keunggulan terverifikasi|solusi utama|data traksi|bukti kredibilitas|contoh skema|keterbatasan lingkungan|error ux|entitas\/tabel|skema google sheets|struktur kolom|data tersedia|data bank|data buku kas|harga & biaya variabel|data asesmen|kompetensi wajib|target negosiasi)/i;
+
+/**
+ * Resolves curated control spec with category-aware overrides so variable names
+ * that carry different meanings across Playbooks (e.g., "Jenis Produk", "Durasi",
+ * "Platform Target", "Tujuan Utama") always get the right input control.
+ */
+function resolveContextAwareControlSpec(
+  key: string,
+  categoryId?: CategoryId
+): CuratedVariableControlSpec | undefined {
+  if (categoryId) {
+    if (key === 'jenis produk' && !UIUX_APP_CATEGORIES.has(categoryId)) {
+      return { controlType: 'text' };
+    }
+
+    if (
+      (key === 'platform target' || key === 'platform') &&
+      UIUX_APP_CATEGORIES.has(categoryId)
+    ) {
+      return {
+        controlType: 'checkbox',
+        options: SOFTWARE_PLATFORM_OPTIONS,
+        minSelections: 1,
+        maxSelections: 3,
+        allowCustomOption: true,
+        customOptionPlaceholder: {
+          id: 'Tambahkan platform lain, mis. Chrome Extension atau Desktop Electron',
+          en: 'Add another platform, e.g. Chrome Extension or Desktop Electron',
+        },
+        helperText: {
+          id: 'Pilih 1 hingga 3 target platform aplikasi (bisa tambah di Lainnya).',
+          en: 'Select 1 to 3 target application platforms (or add via Other).',
+        },
+      };
+    }
+
+    if (
+      (key === 'tujuan utama' || key === 'tujuan') &&
+      !MARKETING_GOAL_CATEGORIES.has(categoryId)
+    ) {
+      return { controlType: 'textarea' };
+    }
+
+    if (key === 'durasi') {
+      if (categoryId === 'asisten-guru') {
+        return {
+          controlType: 'select',
+          allowCustomOption: true,
+          options: TEACHING_DURATION_OPTIONS,
+          customOptionPlaceholder: {
+            id: 'Tulis alokasi waktu lain, mis. 3 x 40 menit',
+            en: 'Enter custom class duration, e.g. 3 x 40 minutes',
+          },
+          helperText: {
+            id: 'Pilih durasi sesi belajar atau ketik alokasi waktu khusus.',
+            en: 'Pick session duration or enter custom class timing.',
+          },
+        };
+      }
+      if (!VIDEO_AUDIO_DURATION_CATEGORIES.has(categoryId)) {
+        return {
+          controlType: 'select',
+          allowCustomOption: true,
+          options: PROJECT_HORIZON_OPTIONS,
+          customOptionPlaceholder: {
+            id: 'Tulis rentang waktu khusus, mis. 14 hari atau 2 kuartal',
+            en: 'Enter custom timeframe, e.g. 14 days or 2 quarters',
+          },
+          helperText: {
+            id: 'Pilih rentang waktu evaluasi/rencana atau tulis sendiri di Lainnya.',
+            en: 'Choose planning horizon or type a custom timeframe via Other.',
+          },
+        };
+      }
+    }
+  }
+
+  return CURATED_VARIABLE_CONTROLS[key];
+}
 
 /**
  * Enriches a PromptVariableDefinition with curated smart input control metadata
@@ -551,7 +720,8 @@ const LONG_TEXT_NAME_REGEX =
  */
 export function applyCuratedVariableControl(
   def: PromptVariableDefinition,
-  lang: AppLanguage = 'id'
+  lang: AppLanguage = 'id',
+  categoryId?: CategoryId
 ): PromptVariableDefinition {
   // Respect explicit controlType already declared on the definition
   if (def.controlType) {
@@ -559,7 +729,7 @@ export function applyCuratedVariableControl(
   }
 
   const key = def.name.trim().toLowerCase();
-  const curated = CURATED_VARIABLE_CONTROLS[key];
+  const curated = resolveContextAwareControlSpec(key, categoryId);
   if (!curated) {
     const isLongField = def.multiline || LONG_TEXT_NAME_REGEX.test(key);
     return {

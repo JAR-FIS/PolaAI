@@ -210,9 +210,7 @@ export function PromptBuilderTab({
   const hasUnfilledVariables =
     visibleVariableNames.length > 0 && filledCount < visibleVariableNames.length;
   const hasAnyValue = filledCount > 0;
-  const canFillExamples =
-    visibleVariableDefinitions.length > 0 ||
-    Boolean(defaultVariables && Object.keys(defaultVariables).length > 0);
+  const canFillExamples = visibleVariableDefinitions.length > 0;
 
   const filteredPrompts = useMemo(() => {
     const q = promptFilter.trim().toLowerCase();
@@ -559,6 +557,13 @@ export function PromptBuilderTab({
                 onResetVariables();
               }}
               disabled={!hasAnyValue && !sampleExampleBanner}
+              title={
+                !hasAnyValue && !sampleExampleBanner
+                  ? lang === 'en'
+                    ? 'All fields are already empty'
+                    : 'Semua kolom sudah kosong'
+                  : undefined
+              }
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer dark:border-purple-900/40 dark:bg-[#1E1933] dark:text-slate-300 dark:hover:bg-[#261E45]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -666,25 +671,34 @@ export function PromptBuilderTab({
                   <fieldset
                     key={varDef.name}
                     data-testid={`var-control-radio-${slugName}`}
-                    className={`space-y-2 rounded-xl border border-purple-100/90 bg-[#FAF9FF]/70 p-3.5 dark:border-purple-900/45 dark:bg-[#1B1630]/60 ${spanTwo ? 'sm:col-span-2' : ''}`}
+                    data-field-state={isFilled ? 'filled' : 'empty'}
+                    className={`space-y-2 rounded-xl border p-3.5 transition-colors ${
+                      isFilled
+                        ? 'border-purple-100/90 bg-[#FAF9FF]/70 dark:border-purple-900/45 dark:bg-[#1B1630]/60'
+                        : 'border-amber-200/90 bg-amber-50/40 dark:border-amber-600/35 dark:bg-amber-950/15'
+                    } ${spanTwo ? 'sm:col-span-2' : ''}`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <legend className="text-xs font-bold text-slate-800 dark:text-slate-100">
                         {displayLabel}
                       </legend>
                       <div className="flex items-center gap-2">
-                        {isFilled && (
-                          <button
-                            type="button"
-                            onClick={() => onChangeVariable(varDef.name, '')}
-                            className="text-[11px] font-semibold text-slate-500 underline hover:text-[#7C3AED] dark:text-slate-400 dark:hover:text-purple-300"
-                          >
-                            {lang === 'en' ? 'Clear' : 'Hapus'}
-                          </button>
-                        )}
-                        {isFilled && (
-                          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                            {ui.promptBuilder.filledBadge}
+                        {isFilled ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => onChangeVariable(varDef.name, '')}
+                              className="text-[11px] font-semibold text-slate-500 underline hover:text-[#7C3AED] dark:text-slate-400 dark:hover:text-purple-300"
+                            >
+                              {lang === 'en' ? 'Clear' : 'Hapus'}
+                            </button>
+                            <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                              {ui.promptBuilder.filledBadge}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                            {lang === 'en' ? 'Not selected' : 'Belum dipilih'}
                           </span>
                         )}
                       </div>
@@ -724,7 +738,7 @@ export function PromptBuilderTab({
                     </div>
 
                     {resolvedHelperText && (
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                         {resolvedHelperText}
                       </p>
                     )}
@@ -772,7 +786,12 @@ export function PromptBuilderTab({
                   <fieldset
                     key={varDef.name}
                     data-testid={`var-control-checkbox-${slugName}`}
-                    className={`space-y-2 rounded-xl border border-purple-100/90 bg-[#FAF9FF]/70 p-3.5 dark:border-purple-900/45 dark:bg-[#1B1630]/60 ${spanTwo ? 'sm:col-span-2' : ''}`}
+                    data-field-state={isFilled ? 'filled' : 'empty'}
+                    className={`space-y-2 rounded-xl border p-3.5 transition-colors ${
+                      isFilled
+                        ? 'border-purple-100/90 bg-[#FAF9FF]/70 dark:border-purple-900/45 dark:bg-[#1B1630]/60'
+                        : 'border-amber-200/90 bg-amber-50/40 dark:border-amber-600/35 dark:bg-amber-950/15'
+                    } ${spanTwo ? 'sm:col-span-2' : ''}`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <legend className="text-xs font-bold text-slate-800 dark:text-slate-100">
@@ -909,12 +928,12 @@ export function PromptBuilderTab({
                     )}
 
                     {validation.message ? (
-                      <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                      <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">
                         {validation.message}
                       </p>
                     ) : (
                       resolvedHelperText && (
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                           {resolvedHelperText}
                         </p>
                       )
@@ -951,15 +970,20 @@ export function PromptBuilderTab({
                       >
                         {displayLabel}
                       </label>
-                      {isFilled && (
+                      {isFilled ? (
                         <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                           {ui.promptBuilder.filledBadge}
+                        </span>
+                      ) : (
+                        <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                          {lang === 'en' ? 'Not filled' : 'Belum diisi'}
                         </span>
                       )}
                     </div>
 
                     <select
                       id={inputId}
+                      data-field-state={isFilled ? 'filled' : 'empty'}
                       value={selectElementValue}
                       onChange={(e) => {
                         const nextVal = e.target.value;
@@ -979,7 +1003,11 @@ export function PromptBuilderTab({
                           onChangeVariable(varDef.name, nextVal);
                         }
                       }}
-                      className="w-full rounded-xl border border-purple-100 bg-[#FAF9FF] px-3.5 py-2.5 text-sm text-slate-900 transition-all focus:border-[#7C3AED] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-purple-900/40 dark:bg-[#1E1933] dark:text-slate-100 dark:focus:border-purple-400 dark:focus:bg-[#161229]"
+                      className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-slate-900 transition-all focus:border-[#7C3AED] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:text-slate-100 dark:focus:border-purple-400 dark:focus:bg-[#161229] ${
+                        isFilled
+                          ? 'border-purple-100 bg-[#FAF9FF] dark:border-purple-900/40 dark:bg-[#1E1933]'
+                          : 'border-amber-200/90 bg-amber-50/40 dark:border-amber-600/35 dark:bg-amber-950/15'
+                      }`}
                     >
                       <option value="">
                         {lang === 'en'
@@ -1023,7 +1051,7 @@ export function PromptBuilderTab({
                     )}
 
                     {resolvedHelperText && (
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                         {resolvedHelperText}
                       </p>
                     )}
@@ -1044,9 +1072,13 @@ export function PromptBuilderTab({
                     >
                       {displayLabel}
                     </label>
-                    {isFilled && (
+                    {isFilled ? (
                       <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                         {ui.promptBuilder.filledBadge}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                        {lang === 'en' ? 'Not filled' : 'Belum diisi'}
                       </span>
                     )}
                   </div>
@@ -1054,29 +1086,39 @@ export function PromptBuilderTab({
                   {controlType === 'textarea' || varDef.multiline ? (
                     <textarea
                       id={inputId}
+                      data-field-state={isFilled ? 'filled' : 'empty'}
                       rows={3}
                       value={currentValue}
                       onChange={(e) =>
                         onChangeVariable(varDef.name, e.target.value)
                       }
                       placeholder={placeholderText}
-                      className="w-full resize-y rounded-xl border border-purple-100 bg-[#FAF9FF] px-3.5 py-2.5 text-sm text-slate-900 transition-all placeholder:text-slate-400 focus:border-[#7C3AED] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-purple-900/40 dark:bg-[#1E1933] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-purple-400 dark:focus:bg-[#161229]"
+                      className={`w-full min-h-[92px] resize-y rounded-xl border px-3.5 py-2.5 text-sm text-slate-900 transition-all placeholder:text-slate-400 focus:border-[#7C3AED] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-purple-400 dark:focus:bg-[#161229] ${
+                        isFilled
+                          ? 'border-purple-100 bg-[#FAF9FF] dark:border-purple-900/40 dark:bg-[#1E1933]'
+                          : 'border-amber-200/90 bg-amber-50/40 dark:border-amber-600/35 dark:bg-amber-950/15'
+                      }`}
                     />
                   ) : (
                     <input
                       id={inputId}
+                      data-field-state={isFilled ? 'filled' : 'empty'}
                       type="text"
                       value={currentValue}
                       onChange={(e) =>
                         onChangeVariable(varDef.name, e.target.value)
                       }
                       placeholder={placeholderText}
-                      className="w-full rounded-xl border border-purple-100 bg-[#FAF9FF] px-3.5 py-2.5 text-sm text-slate-900 transition-all placeholder:text-slate-400 focus:border-[#7C3AED] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-purple-900/40 dark:bg-[#1E1933] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-purple-400 dark:focus:bg-[#161229]"
+                      className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-slate-900 transition-all placeholder:text-slate-400 focus:border-[#7C3AED] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-purple-400 dark:focus:bg-[#161229] ${
+                        isFilled
+                          ? 'border-purple-100 bg-[#FAF9FF] dark:border-purple-900/40 dark:bg-[#1E1933]'
+                          : 'border-amber-200/90 bg-amber-50/40 dark:border-amber-600/35 dark:bg-amber-950/15'
+                      }`}
                     />
                   )}
 
                   {resolvedHelperText && (
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                       {resolvedHelperText}
                     </p>
                   )}
@@ -1217,7 +1259,7 @@ export function PromptBuilderTab({
                   className={
                     segment.filled
                       ? 'rounded-md bg-emerald-100/90 px-1.5 py-0.5 font-semibold text-emerald-900 ring-1 ring-emerald-300/70 dark:bg-emerald-500/20 dark:text-emerald-200 dark:ring-emerald-500/40'
-                      : 'rounded-md bg-purple-100 px-1.5 py-0.5 font-semibold text-[#523596] ring-1 ring-purple-200/80 dark:bg-purple-500/25 dark:text-purple-200 dark:ring-purple-500/40'
+                      : 'rounded-md bg-amber-100/90 px-1.5 py-0.5 font-semibold text-amber-950 ring-1 ring-amber-300/80 dark:bg-amber-500/20 dark:text-amber-200 dark:ring-amber-500/40'
                   }
                 >
                   {segment.content}

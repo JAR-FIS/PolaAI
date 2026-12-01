@@ -1,5 +1,6 @@
 import type {
   AppLanguage,
+  CategoryId,
   GlobalSearchResult,
   GuideSample,
   PillarDefinition,
@@ -15,6 +16,10 @@ import type {
 } from '../types/playbook';
 import { resolveVariablePlaceholder } from '../data/variablePlaceholders';
 import { applyCuratedVariableControl } from '../data/smartVariableControls';
+import {
+  resolveCuratedExampleVariables,
+  type ExamplePromptContext,
+} from '../data/promptExamples';
 import { CHEAT_POINT_SHORTCUTS } from '../data/cheatPointShortcuts';
 import { FEATURED_TEXT_SHORTCUTS_INDEX } from '../data/aiShortcuts';
 import {
@@ -128,7 +133,8 @@ export function extractVariables(template: string): string[] {
 export function getPromptVariableDefinitions(
   template: string,
   explicitVariables?: PromptVariableDefinition[],
-  lang: AppLanguage = 'id'
+  lang: AppLanguage = 'id',
+  categoryId?: CategoryId
 ): PromptVariableDefinition[] {
   if (explicitVariables && explicitVariables.length > 0) {
     const seen = new Set<string>();
@@ -148,7 +154,8 @@ export function getPromptVariableDefinitions(
                 def.placeholder
               ),
             },
-            lang
+            lang,
+            categoryId
           )
         );
       }
@@ -162,7 +169,8 @@ export function getPromptVariableDefinitions(
         name,
         placeholder: resolveVariablePlaceholder(name, lang),
       },
-      lang
+      lang,
+      categoryId
     )
   );
 }
@@ -319,7 +327,8 @@ export function resolveGuidePromptContext(
   guide: PlaybookGuide,
   selectedPromptId?: string,
   selectedPathwayId?: string,
-  lang: AppLanguage = 'id'
+  lang: AppLanguage = 'id',
+  categoryId?: CategoryId
 ): ResolvedGuideWorkflow {
   const activePathway =
     guide.pathways && guide.pathways.length > 0
@@ -363,7 +372,8 @@ export function resolveGuidePromptContext(
   const variableDefinitions = getPromptVariableDefinitions(
     activePrompt.template,
     activePrompt.variables,
-    lang
+    lang,
+    categoryId
   );
   const variableNames = variableDefinitions.map((v) => v.name);
 
@@ -406,47 +416,15 @@ export function resolveGuidePromptContext(
 export function buildExampleVariablesForPrompt(
   variableDefinitions: readonly PromptVariableDefinition[],
   explicitDefaults: Record<string, string> | undefined,
-  lang: AppLanguage = 'id'
+  lang: AppLanguage = 'id',
+  context?: ExamplePromptContext
 ): Record<string, string> {
-  const result: Record<string, string> = {};
-
-  for (const def of variableDefinitions) {
-    const preset = explicitDefaults?.[def.name]?.trim();
-    if (preset) {
-      result[def.name] = preset;
-      continue;
-    }
-
-    if (def.options && def.options.length > 0) {
-      if (def.controlType === 'checkbox') {
-        const picked = def.options
-          .slice(0, Math.min(2, def.maxSelections ?? 2))
-          .map((o) => o.value);
-        result[def.name] = picked.join(', ');
-      } else {
-        result[def.name] = def.options[0].value;
-      }
-      continue;
-    }
-
-    const rawPlaceholder = resolveVariablePlaceholder(
-      def.name,
-      lang,
-      lang === 'en' ? def.placeholderEn ?? def.placeholder : def.placeholder
-    );
-    const cleaned = rawPlaceholder
-      .replace(/^(mis\.|misalnya|contoh|e\.g\.|example)\s*[:\-]?\s*/i, '')
-      .trim();
-
-    result[def.name] =
-      cleaned.length > 0
-        ? cleaned
-        : lang === 'en'
-          ? `Example ${def.name}`
-          : `Contoh ${def.name}`;
-  }
-
-  return result;
+  return resolveCuratedExampleVariables(
+    variableDefinitions,
+    explicitDefaults,
+    lang,
+    context
+  );
 }
 
 /**

@@ -402,6 +402,6 @@ export function buildShareableUrl(
   route: AppRoute,
   categories: PlaybookCategory[] = []
 ): string {
-  const base = currentHref.split('#')[0];
+  const base = currentHref.split('#')[0].split('?')[0];
   return `${base}${buildHashRoute(route, categories)}`;
 }

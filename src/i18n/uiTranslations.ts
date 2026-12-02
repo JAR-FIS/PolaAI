@@ -607,7 +607,7 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       closeNav: 'Tutup menu navigasi',
       openNav: 'Buka menu navigasi',
       languageLabel: 'Bahasa Tampilan',
-      footerVersion: 'PolaAI v1.5.7 · 100% Gratis',
+      footerVersion: 'PolaAI v1.5.8 · 100% Gratis',
     },
     topBar: {
       searchPlaceholder: 'Cari tujuan (mis. membuat poster promosi, edit foto, /WORMSVIEW)...',
@@ -1292,7 +1292,7 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       closeNav: 'Close navigation menu',
       openNav: 'Open navigation menu',
       languageLabel: 'Display Language',
-      footerVersion: 'PolaAI v1.5.7 · 100% Free',
+      footerVersion: 'PolaAI v1.5.8 · 100% Free',
     },
     topBar: {
       searchPlaceholder: 'Search goals (e.g. promo poster, edit photo, /WORMSVIEW)...',

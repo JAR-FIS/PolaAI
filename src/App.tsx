@@ -437,31 +437,84 @@ export default function App() {
     }
   }, [route]);
 
-  // Keep document.title synchronized with active route & language
+  // Keep document.title & meta description synchronized with active route & language
+  // (canonical & Open Graph tags in index.html remain untouched for consistent site-wide sharing)
   useEffect(() => {
-    let pageTitle = 'PolaAI — AI Workflow Playbook';
+    const defaultTitle =
+      lang === 'en'
+        ? 'PolaAI — Practical Guide to Working with AI'
+        : 'PolaAI — Panduan Praktis Bekerja dengan AI';
+    const defaultDescription =
+      lang === 'en'
+        ? 'A free practical guide to working with AI. Explore playbooks, master prompts, tutorials, and shortcuts to help you complete everyday and complex tasks.'
+        : 'Panduan gratis untuk bekerja dengan AI. Temukan Playbook, Master Prompt, tutorial, dan pintasan praktis untuk membantu menyelesaikan berbagai pekerjaan.';
+
+    let pageTitle = defaultTitle;
+    let pageDescription = defaultDescription;
+
     if (route.view === 'faq') {
       pageTitle = `PolaAI — ${ui.faq.title}`;
+      pageDescription =
+        lang === 'en'
+          ? 'Answers to common questions about PolaAI, how external AI tools work, privacy, free access, and Playbook usage.'
+          : 'Jawaban pertanyaan umum tentang PolaAI, cara kerja aplikasi AI eksternal, privasi, akses gratis, dan penggunaan Playbook.';
     } else if (route.view === 'feedback') {
       pageTitle = `PolaAI — ${ui.nav.feedback}`;
+      pageDescription =
+        lang === 'en'
+          ? 'Send suggestions, bug reports, or new Playbook requests to help improve PolaAI.'
+          : 'Kirim saran, laporan kendala, atau usulan topik Playbook baru untuk pengembangan PolaAI.';
     } else if (route.view === 'smart-prompt') {
       pageTitle = `PolaAI — ${ui.nav.smartPrompt}`;
+      pageDescription =
+        lang === 'en'
+          ? 'Turn everyday goals into structured 6-part AI instructions (ROLE, TASK, CONTEXT, REASONING, STOP, OUTPUT) ready to copy.'
+          : 'Ubah kebutuhan bahasa sehari-hari menjadi instruksi AI terstruktur 6 bagian (ROLE, TASK, CONTEXT, REASONING, STOP, OUTPUT) siap salin.';
     } else if (route.view === 'pustaka') {
       pageTitle = `PolaAI — ${ui.nav.pustakaPraktis}`;
+      pageDescription =
+        lang === 'en'
+          ? 'Practical beginner tutorials, curated GitHub tools, and quick AI references for daily work.'
+          : 'Tutorial pemula bertahap, referensi tools GitHub pilihan, dan panduan praktis bekerja dengan AI.';
     } else if (route.view === 'cheat-point') {
       pageTitle = `PolaAI — ${ui.nav.cheatPoint}`;
+      pageDescription =
+        lang === 'en'
+          ? 'Browse visual photo shortcuts and everyday text prompt shortcuts ready to copy and use in your AI tool.'
+          : 'Jelajahi koleksi pintasan visual foto dan pintasan teks kerja siap salin untuk dipakai di aplikasi AI pilihanmu.';
     } else if (route.view === 'digital-products') {
       pageTitle = `PolaAI — ${ui.nav.digitalProducts}`;
     } else if (route.view === 'donation') {
       pageTitle = `PolaAI — ${ui.nav.supportPolaAi}`;
     } else if (route.view === 'utility' && activeUtility) {
       pageTitle = `PolaAI — ${activeUtility.title}`;
+      pageDescription = activeUtility.description || defaultDescription;
     } else if (route.view === 'guide' && activeGuide) {
-      pageTitle = `PolaAI — ${translateGuideSummary(activeGuide, lang).title}`;
+      const translatedGuide = translateGuideSummary(activeGuide, lang);
+      pageTitle = `PolaAI — ${translatedGuide.title}`;
+      pageDescription = translatedGuide.description || defaultDescription;
     } else if (route.view === 'subcategory' && activeSubCategory) {
-      pageTitle = `PolaAI — ${translateSubCategory(activeSubCategory, lang).title}`;
+      const translatedSub = translateSubCategory(activeSubCategory, lang);
+      pageTitle = `PolaAI — ${translatedSub.title}`;
+      pageDescription = translatedSub.description || defaultDescription;
+    } else if (route.view === 'category') {
+      const matchedPillar = getPillarById(route.pillarId);
+      if (matchedPillar) {
+        const translatedPillar = translatePillar(matchedPillar, lang);
+        pageTitle = `PolaAI — ${translatedPillar.title}`;
+        if (translatedPillar.description) {
+          pageDescription = translatedPillar.description;
+        }
+      }
     }
+
     document.title = pageTitle;
+    const metaDesc = document.querySelector<HTMLMetaElement>(
+      'meta[name="description"]'
+    );
+    if (metaDesc && metaDesc.content !== pageDescription) {
+      metaDesc.content = pageDescription;
+    }
   }, [route, lang, ui, activeUtility, activeGuide, activeSubCategory]);
 
   // Navigation handlers

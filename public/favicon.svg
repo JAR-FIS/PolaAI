@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="polaai-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C3AED" />
+      <stop offset="52%" stop-color="#523596" />
+      <stop offset="100%" stop-color="#3B2373" />
+    </linearGradient>
+    <radialGradient id="polaai-glow" cx="28%" cy="22%" r="68%">
+      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#523596" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="64" height="64" rx="16" fill="url(#polaai-bg)" />
+  <rect x="0" y="0" width="64" height="64" rx="16" fill="url(#polaai-glow)" />
+  <rect x="1.25" y="1.25" width="61.5" height="61.5" rx="14.75" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5" />
+  <g transform="translate(12.8 12.8) scale(1.6)" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" fill="#FFFFFF" fill-opacity="0.18" />
+    <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+    <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+  </g>
+</svg>

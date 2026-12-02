@@ -1,18 +1,26 @@
 import { useState } from 'react';
 import {
   ArrowUpRight,
+  BookOpen,
   Bot,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   ExternalLink,
   Info,
+  ShieldAlert,
   Sparkles,
 } from 'lucide-react';
-import type { AppLanguage, CategoryId, WorkflowMode } from '../types/playbook';
+import type {
+  AppLanguage,
+  CategoryId,
+  PustakaSectionId,
+  WorkflowMode,
+} from '../types/playbook';
 
 export type ExternalAiDomain =
   | 'coding'
+  | 'automation'
   | 'video'
   | 'image'
   | 'audio'
@@ -87,6 +95,19 @@ export function getExternalAiLinksForDomain(
     },
   ];
 
+  if (domain === 'automation') {
+    return [
+      ...planners,
+      {
+        id: 'n8n',
+        label: 'n8n',
+        roleId: 'Platform Pelaksana Workflow',
+        roleEn: 'Workflow Executor Platform',
+        url: 'https://n8n.io/',
+      },
+    ];
+  }
+
   if (domain === 'coding') {
     return [
       ...planners,
@@ -149,10 +170,12 @@ export function getExecutorExampleText(
 ): string {
   if (lang === 'en') {
     switch (domain) {
+      case 'automation':
+        return 'n8n (a workflow automation platform, not a chatbot) at https://n8n.io/ — build nodes step by step or import compatible JSON blueprints from your AI Planner.';
       case 'coding':
         return 'Coding tools such as OpenAI Codex, Claude Code, or Antigravity (not plain chat alone).';
       case 'video':
-        return 'Compatible AI video/motion tools (e.g., Claude + Remotion for code-based motion graphics, or an external AI video generator such as Google Flow).';
+        return 'Compatible AI video/motion tools (e.g., Claude + Remotion for code-based motion graphics, or an external AI video generator such as Google Flow / Veo).';
       case 'image':
         return 'Compatible AI image editors/generators (e.g., ChatGPT image mode, Gemini image generation, or dedicated AI image tools).';
       case 'audio':
@@ -165,10 +188,12 @@ export function getExecutorExampleText(
   }
 
   switch (domain) {
+    case 'automation':
+      return 'n8n (platform otomasi workflow, bukan chatbot) di https://n8n.io/ — susun node secara bertahap atau impor draf JSON yang kompatibel dari AI Perencana.';
     case 'coding':
       return 'Tool coding seperti OpenAI Codex, Claude Code, atau Antigravity (bukan sekadar chat biasa).';
     case 'video':
-      return 'Tool video/motion AI yang sesuai (mis. Claude + Remotion untuk motion graphics berbasis kode, atau AI video generator seperti Google Flow).';
+      return 'Tool video/motion AI yang sesuai (mis. Claude + Remotion untuk motion graphics berbasis kode, atau AI video generator seperti Google Flow / Veo).';
     case 'image':
       return 'Tool gambar/edit foto AI yang mendukung unggah foto & generasi visual (mis. mode gambar ChatGPT, Gemini, atau AI image editor pilihan Anda).';
     case 'audio':
@@ -180,6 +205,63 @@ export function getExecutorExampleText(
   }
 }
 
+export function getPostCopySteps(
+  domain: ExternalAiDomain,
+  workflowMode: WorkflowMode,
+  lang: AppLanguage,
+  needsPhotoUpload = false
+): string[] {
+  if (domain === 'automation') {
+    return lang === 'en'
+      ? [
+          'AI Planner (ChatGPT, Claude, or Gemini): Paste this copied instruction to design the workflow architecture, node list, data mapping, and optional n8n JSON draft.',
+          'Review & Approval: Inspect every trigger, conditional branch, retry/error path, and required node settings. Ask the AI Planner for revisions before building.',
+          'Execute Workflow in n8n (https://n8n.io/): Note that n8n is a workflow automation platform, NOT a chatbot. Assemble the nodes in n8n or import the JSON blueprint while verifying n8n and node version compatibility.',
+          'Testing & Credential Safety: Enter API keys, tokens, or passwords ONLY inside n8n Credentials (never paste secrets into AI chat). Test with sample data via manual run before activating the live workflow.',
+        ]
+      : [
+          'AI Perencana (ChatGPT, Claude, atau Gemini): Tempel instruksi ini untuk menyusun arsitektur workflow, daftar node, pemetaan data, serta draf JSON n8n bila diperlukan.',
+          'Review & Persetujuan: Periksa alur trigger, logika percabangan, penanganan error, dan konfigurasi node. Minta revisi ke AI Perencana terlebih dahulu sebelum dieksekusi.',
+          'Jalankan Workflow di n8n (https://n8n.io/): Ingat, n8n adalah platform otomasi workflow, bukan chatbot. Susun node di workspace n8n atau impor draf JSON dengan tetap memeriksa kompatibilitas versi n8n dan node.',
+          'Testing & Keamanan Kredensial: Masukkan API key, token, atau password hanya di fitur Credentials milik n8n (jangan pernah menempel rahasia ke chat AI). Uji dengan data percobaan melalui manual run sebelum mengaktifkan workflow.',
+        ];
+  }
+
+  const executorExamples = getExecutorExampleText(domain, lang);
+
+  if (workflowMode === 'multi-role') {
+    return lang === 'en'
+      ? [
+          'Open an AI Planner app (ChatGPT, Gemini, or Claude) and paste the copied instruction.',
+          'Review the generated plan, structure, or storyboard. Approve or ask for revisions first.',
+          `Hand off the approved execution instruction to a suitable AI Executor: ${executorExamples}`,
+          'Inspect the output carefully before saving or publishing.',
+        ]
+      : [
+          'Buka aplikasi AI Perencana (ChatGPT, Gemini, atau Claude), lalu tempel instruksi yang baru disalin.',
+          'Baca rencana, struktur, atau storyboard yang dibuat AI. Setujui atau minta revisi sebelum lanjut.',
+          `Salin instruksi eksekusi yang sudah disetujui ke AI Pelaksana yang sesuai: ${executorExamples}`,
+          'Periksa hasil akhir (teks, angka, atau visual) sebelum dipakai.',
+        ];
+  }
+
+  return lang === 'en'
+    ? [
+        'Open your preferred external AI app below (PolaAI never sends your text automatically).',
+        needsPhotoUpload
+          ? 'Upload your original photo first, then paste the copied instruction.'
+          : 'Paste the copied instruction directly into the chat input and send.',
+        'Review the result and ask for adjustments if any detail is off.',
+      ]
+    : [
+        'Buka aplikasi AI eksternal pilihanmu di bawah ini (PolaAI tidak mengirim teks secara otomatis).',
+        needsPhotoUpload
+          ? 'Unggah foto aslimu terlebih dahulu, lalu tempel instruksi yang sudah disalin.'
+          : 'Tempel instruksi yang baru disalin ke kolom chat AI lalu jalankan.',
+        'Periksa hasil yang muncul dan minta perbaikan bila masih ada bagian yang kurang pas.',
+      ];
+}
+
 interface PostCopyNextStepsProps {
   lang: AppLanguage;
   workflowMode?: WorkflowMode;
@@ -188,6 +270,7 @@ interface PostCopyNextStepsProps {
   visible?: boolean;
   needsPhotoUpload?: boolean;
   compact?: boolean;
+  onOpenPustaka?: (section?: PustakaSectionId, tutorialId?: string) => void;
 }
 
 export function PostCopyNextSteps({
@@ -198,47 +281,18 @@ export function PostCopyNextSteps({
   visible,
   needsPhotoUpload = false,
   compact = false,
+  onOpenPustaka,
 }: PostCopyNextStepsProps) {
   const copied = Boolean(copiedProp ?? visible);
   const [manualOpen, setManualOpen] = useState(false);
   const isVisible = copied || manualOpen;
   const links = getExternalAiLinksForDomain(domain, workflowMode);
-  const executorExamples = getExecutorExampleText(domain, lang);
-
-  const steps =
-    workflowMode === 'multi-role'
-      ? lang === 'en'
-        ? [
-            'Open an AI Planner app (ChatGPT, Gemini, or Claude) and paste the copied instruction.',
-            'Review the generated plan, structure, or storyboard. Approve or ask for revisions first.',
-            `Hand off the approved execution instruction to a suitable AI Executor: ${executorExamples}`,
-            'Inspect the output carefully before saving or publishing.',
-          ]
-        : [
-            'Buka aplikasi AI Perencana (ChatGPT, Gemini, atau Claude), lalu tempel instruksi yang baru disalin.',
-            'Baca rencana, struktur, atau storyboard yang dibuat AI. Setujui atau minta revisi sebelum lanjut.',
-            `Salin instruksi eksekusi yang sudah disetujui ke AI Pelaksana yang sesuai: ${executorExamples}`,
-            'Periksa hasil akhir (teks, angka, atau visual) sebelum dipakai.',
-          ]
-      : lang === 'en'
-        ? [
-            'Open your preferred external AI app below (PolaAI never sends your text automatically).',
-            needsPhotoUpload
-              ? 'Upload your original photo first, then paste the copied instruction.'
-              : 'Paste the copied instruction directly into the chat input and send.',
-            'Review the result and ask for adjustments if any detail is off.',
-          ]
-        : [
-            'Buka aplikasi AI eksternal pilihanmu di bawah ini (PolaAI tidak mengirim teks secara otomatis).',
-            needsPhotoUpload
-              ? 'Unggah foto aslimu terlebih dahulu, lalu tempel instruksi yang sudah disalin.'
-              : 'Tempel instruksi yang baru disalin ke kolom chat AI lalu jalankan.',
-            'Periksa hasil yang muncul dan minta perbaikan bila masih ada bagian yang kurang pas.',
-          ];
+  const steps = getPostCopySteps(domain, workflowMode, lang, needsPhotoUpload);
 
   return (
     <div
       data-testid="post-copy-next-steps"
+      data-domain={domain}
       className={`rounded-2xl border transition-all ${
         copied
           ? 'border-emerald-300/90 bg-emerald-50/75 dark:border-emerald-700/55 dark:bg-emerald-950/30'
@@ -269,9 +323,13 @@ export function PostCopyNextSteps({
               ? lang === 'en'
                 ? 'Instruction copied! What to do next:'
                 : 'Instruksi berhasil disalin! Langkah berikutnya:'
-              : lang === 'en'
-                ? 'How to run this in an external AI app'
-                : 'Cara menjalankan instruksi ini di AI eksternal'}
+              : domain === 'automation'
+                ? lang === 'en'
+                  ? 'How to plan with AI and run in n8n'
+                  : 'Cara merancang di AI Perencana dan menjalankan di n8n'
+                : lang === 'en'
+                  ? 'How to run this in an external AI app'
+                  : 'Cara menjalankan instruksi ini di AI eksternal'}
           </span>
         </div>
 
@@ -311,13 +369,55 @@ export function PostCopyNextSteps({
             ))}
           </ol>
 
+          {domain === 'automation' && (
+            <div
+              data-testid="n8n-credential-safety-banner"
+              className="flex flex-col gap-2.5 rounded-xl border border-amber-200/90 bg-amber-50/85 p-3 text-xs text-amber-950 dark:border-amber-600/40 dark:bg-amber-950/35 dark:text-amber-100"
+            >
+              <div className="flex items-start gap-2">
+                <ShieldAlert
+                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+                  aria-hidden="true"
+                />
+                <p className="leading-relaxed font-semibold">
+                  {lang === 'en'
+                    ? 'Security reminder: Never paste real API keys, webhook secrets, OAuth tokens, or passwords into AI chat. Configure credentials directly inside n8n.'
+                    : 'Pengingat keamanan: Jangan pernah menempel API key asli, token, rahasia webhook, atau password ke chat AI. Simpan seluruh kredensial langsung di dalam n8n.'}
+                </p>
+              </div>
+              {onOpenPustaka && (
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    data-testid="open-n8n-tutorial-btn"
+                    onClick={() =>
+                      onOpenPustaka('tutorial', 'otomasi-workflow-n8n-mcp')
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-purple-200 bg-white px-3 py-1.5 text-xs font-bold text-[#523596] transition-colors hover:border-[#7C3AED] hover:bg-[#F6F4FF] cursor-pointer dark:border-purple-700/50 dark:bg-[#1E1933] dark:text-purple-200 dark:hover:border-purple-400"
+                  >
+                    <BookOpen className="h-3.5 w-3.5 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
+                    <span>
+                      {lang === 'en'
+                        ? 'Read n8n & MCP Workflow Guide in Pustaka Praktis'
+                        : 'Buka Tutorial Otomasi Workflow n8n & MCP di Pustaka Praktis'}
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="border-t border-purple-200/60 pt-3 dark:border-purple-800/40">
             <p className="mb-2 flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300">
               <Bot className="h-3.5 w-3.5 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
               <span>
-                {lang === 'en'
-                  ? 'Open External AI (opens in new tab — paste manually):'
-                  : 'Buka AI Eksternal (terbuka di tab baru — tempel instruksi secara manual):'}
+                {domain === 'automation'
+                  ? lang === 'en'
+                    ? 'Open AI Planner or n8n Platform (opens in new tab):'
+                    : 'Buka AI Perencana atau Platform n8n (terbuka di tab baru):'
+                  : lang === 'en'
+                    ? 'Open External AI (opens in new tab — paste manually):'
+                    : 'Buka AI Eksternal (terbuka di tab baru — tempel instruksi secara manual):'}
               </span>
             </p>
             <div className="flex flex-wrap gap-2">
@@ -327,6 +427,7 @@ export function PostCopyNextSteps({
                   href={tool.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-testid={`external-tool-link-${tool.id}`}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-purple-200/90 bg-white px-3 py-2 text-xs font-bold text-[#523596] shadow-2xs transition-colors hover:border-[#7C3AED] hover:bg-[#F6F4FF] dark:border-purple-700/50 dark:bg-[#1E1933] dark:text-purple-200 dark:hover:border-purple-400"
                 >
                   <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
@@ -344,8 +445,8 @@ export function PostCopyNextSteps({
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
             <span>
               {lang === 'en'
-                ? 'PolaAI only prepares and copies your instruction. AI generation happens inside the external AI app you choose.'
-                : 'PolaAI hanya membantu menyiapkan dan menyalin instruksi. Proses AI dijalankan di aplikasi eksternal yang kamu pilih.'}
+                ? 'PolaAI only prepares and copies your instruction. Execution happens inside the external AI or workflow tool you choose.'
+                : 'PolaAI hanya membantu menyiapkan dan menyalin instruksi. Proses eksekusi dijalankan di aplikasi AI atau platform workflow yang kamu pilih.'}
             </span>
           </p>
         </div>

@@ -18,6 +18,7 @@ import type {
   CategoryId,
   PromptDefinition,
   PromptVariableDefinition,
+  PustakaSectionId,
   ToastTone,
   WorkflowMode,
 } from '../types/playbook';
@@ -62,6 +63,8 @@ interface SampleExampleBanner {
 
 interface PromptBuilderTabProps {
   subCategoryId?: CategoryId;
+  guideId?: string;
+  pathwayId?: string;
   workflowMode?: WorkflowMode;
   prompts: PromptDefinition[];
   activePrompt: PromptDefinition;
@@ -76,11 +79,14 @@ interface PromptBuilderTabProps {
   onFillExample: () => void;
   onResetVariables: () => void;
   onCopySuccess: (message: string, tone: ToastTone) => void;
+  onOpenPustaka?: (section?: PustakaSectionId, tutorialId?: string) => void;
   copiedRecently: boolean;
 }
 
 export function PromptBuilderTab({
   subCategoryId,
+  guideId,
+  pathwayId,
   workflowMode,
   prompts,
   activePrompt,
@@ -95,6 +101,7 @@ export function PromptBuilderTab({
   onFillExample,
   onResetVariables,
   onCopySuccess,
+  onOpenPustaka,
   copiedRecently,
 }: PromptBuilderTabProps) {
   const { lang } = useLanguage();
@@ -196,17 +203,39 @@ export function PromptBuilderTab({
     ? allVariableNames
     : undefined;
 
+  // WS-03 C: Ensure hidden conditional variables never leak stale values into compiled/preview prompts
+  const effectiveValues = useMemo(() => {
+    const visibleSet = new Set(visibleVariableNames);
+    const filtered: Record<string, string> = {};
+    for (const [k, v] of Object.entries(values)) {
+      if (visibleSet.has(k)) {
+        filtered[k] = v;
+      }
+    }
+    return filtered;
+  }, [values, visibleVariableNames]);
+
   const segments = useMemo(
-    () => tokenizePrompt(displayTemplate, values, allowedVariablesForParser),
-    [displayTemplate, values, allowedVariablesForParser]
+    () =>
+      tokenizePrompt(
+        displayTemplate,
+        effectiveValues,
+        allowedVariablesForParser
+      ),
+    [displayTemplate, effectiveValues, allowedVariablesForParser]
   );
 
   const compiledPrompt = useMemo(
-    () => compilePrompt(displayTemplate, values, allowedVariablesForParser),
-    [displayTemplate, values, allowedVariablesForParser]
+    () =>
+      compilePrompt(
+        displayTemplate,
+        effectiveValues,
+        allowedVariablesForParser
+      ),
+    [displayTemplate, effectiveValues, allowedVariablesForParser]
   );
 
-  const filledCount = countFilledVariables(visibleVariableNames, values);
+  const filledCount = countFilledVariables(visibleVariableNames, effectiveValues);
   const hasUnfilledVariables =
     visibleVariableNames.length > 0 && filledCount < visibleVariableNames.length;
   const hasAnyValue = filledCount > 0;
@@ -348,6 +377,7 @@ export function PromptBuilderTab({
             lang={lang}
             compact
             onShowToast={(msg, tone) => onCopySuccess(msg, tone ?? 'default')}
+            onOpenPustaka={onOpenPustaka}
           />
         </div>
       ) : (
@@ -655,7 +685,13 @@ export function PromptBuilderTab({
               const placeholderText = resolveVariablePlaceholder(
                 varDef.name,
                 lang,
-                varDef.placeholder
+                lang === 'en' ? varDef.placeholderEn : varDef.placeholder,
+                {
+                  categoryId: subCategoryId,
+                  guideId,
+                  promptId: activePrompt.id,
+                  pathwayId,
+                }
               );
               const controlType =
                 varDef.controlType ?? (varDef.multiline ? 'textarea' : 'text');
@@ -1294,6 +1330,7 @@ export function PromptBuilderTab({
               needsPhotoUpload={Boolean(
                 activeShortcut && activeShortcut.code !== '/HANDWRITER'
               )}
+              onOpenPustaka={onOpenPustaka}
             />
           </div>
         </div>

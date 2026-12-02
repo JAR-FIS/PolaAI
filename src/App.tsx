@@ -43,6 +43,7 @@ import type {
   SpecificProfessionRole,
   ToastTone,
   UtilityId,
+  WorkspaceTab,
 } from './types/playbook';
 import { getPustakaTutorialById } from './data/pustakaPraktis';
 import { Sidebar } from './components/Sidebar';
@@ -87,8 +88,6 @@ import {
   translateSubCategory,
   translateToolLabel,
 } from './i18n/catalogTranslationsEn';
-
-type WorkspaceTab = 'workflow' | 'prompt' | 'cautions';
 
 interface ToastState {
   message: string;
@@ -198,11 +197,11 @@ export default function App() {
   const [completedStepsByKey, setCompletedStepsByKey] = useState<
     Record<string, number[]>
   >(getInitialCompletedSteps);
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>(() =>
-    initialParsed.route.view === 'guide' && initialParsed.route.promptId
-      ? 'prompt'
-      : 'workflow'
-  );
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>(() => {
+    if (initialParsed.route.view !== 'guide') return 'workflow';
+    if (initialParsed.route.promptId) return 'prompt';
+    return initialParsed.route.tab ?? 'workflow';
+  });
   const [promptVarsByKey, setPromptVarsByKey] = useState<
     Record<string, Record<string, string>>
   >({});
@@ -217,7 +216,7 @@ export default function App() {
   const toastTimerRef = useRef<number | null>(null);
   const copyTimerRef = useRef<number | null>(null);
   const linkCopyTimerRef = useRef<number | null>(null);
-  const isInitialHashSyncRef = useRef(true);
+  const lastCommittedHashRef = useRef<string | null>(null);
 
   const showToast = useCallback(
     (message: string, tone: ToastTone = 'default') => {
@@ -279,21 +278,30 @@ export default function App() {
     }
   }, [completedStepsByKey]);
 
-  // Listen to browser Back/Forward hash navigation & normalize safely
+  // Listen to real Browser Back/Forward (popstate) and manual hash edits (hashchange)
   useEffect(() => {
-    const handleHashChange = () => {
+    const syncFromBrowserLocation = () => {
+      const currentRawHash = window.location.hash;
       const parsedResult = parseHashRouteWithMeta(
-        window.location.hash,
+        currentRawHash,
         PLAYBOOK_CATEGORIES,
         PILLARS
       );
       const parsed = parsedResult.route;
       const canonicalHash = buildHashRoute(parsed, PLAYBOOK_CATEGORIES);
-      if (window.location.hash !== canonicalHash) {
+
+      if (currentRawHash !== canonicalHash) {
         window.history.replaceState(null, '', canonicalHash);
       }
 
+      // Skip redundant duplicate events (e.g. popstate followed immediately by hashchange for same hash)
+      if (lastCommittedHashRef.current === canonicalHash) {
+        return;
+      }
+      lastCommittedHashRef.current = canonicalHash;
+
       setRoute(parsed);
+      setSamplePromptOverride(null);
       if (parsed.view === 'guide') {
         if (parsed.promptId) {
           setSelectedPromptByGuide((prev) => ({
@@ -302,7 +310,14 @@ export default function App() {
           }));
           setActiveTab('prompt');
         } else {
-          setActiveTab('workflow');
+          // Restore kickoff prompt when navigating Back from ?prompt=... to guide root
+          setSelectedPromptByGuide((prev) => {
+            if (!(parsed.guideId in prev)) return prev;
+            const next = { ...prev };
+            delete next[parsed.guideId];
+            return next;
+          });
+          setActiveTab(parsed.tab ?? 'workflow');
         }
       }
       if (
@@ -326,8 +341,12 @@ export default function App() {
       setLinkCopied(false);
     };
 
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', syncFromBrowserLocation);
+    window.addEventListener('hashchange', syncFromBrowserLocation);
+    return () => {
+      window.removeEventListener('popstate', syncFromBrowserLocation);
+      window.removeEventListener('hashchange', syncFromBrowserLocation);
+    };
   }, [showToast]);
 
   useEffect(() => {
@@ -394,20 +413,27 @@ export default function App() {
     return UTILITIES.find((u) => u.id === route.utilityId) ?? UTILITIES[0];
   }, [route]);
 
-  // Keep window.location.hash in sync with active route
+  // Keep browser history cleanly synchronized with explicit route navigation (zero self-triggered hashchange race)
   useEffect(() => {
     const targetHash = buildHashRoute(route, PLAYBOOK_CATEGORIES);
 
-    if (isInitialHashSyncRef.current) {
-      isInitialHashSyncRef.current = false;
+    // Initial mount normalization uses replaceState (never pushes a duplicate entry)
+    if (lastCommittedHashRef.current === null) {
+      lastCommittedHashRef.current = targetHash;
       if (window.location.hash !== targetHash) {
         window.history.replaceState(null, '', targetHash);
       }
       return;
     }
 
-    if (window.location.hash !== targetHash) {
-      window.location.hash = targetHash;
+    if (
+      lastCommittedHashRef.current !== targetHash &&
+      window.location.hash !== targetHash
+    ) {
+      lastCommittedHashRef.current = targetHash;
+      window.history.pushState(null, '', targetHash);
+    } else {
+      lastCommittedHashRef.current = targetHash;
     }
   }, [route]);
 
@@ -547,6 +573,12 @@ export default function App() {
         }));
         setActiveTab('prompt');
       } else {
+        setSelectedPromptByGuide((prev) => {
+          if (!(guide.id in prev)) return prev;
+          const next = { ...prev };
+          delete next[guide.id];
+          return next;
+        });
         setActiveTab('workflow');
       }
 
@@ -722,6 +754,46 @@ export default function App() {
     [activeGuide]
   );
 
+  const handleSelectWorkspaceTab = useCallback(
+    (nextTab: WorkspaceTab) => {
+      setActiveTab(nextTab);
+      if (route.view !== 'guide') return;
+      if (nextTab === 'prompt') {
+        const currentPromptId = activeGuide
+          ? selectedPromptByGuide[activeGuide.id]
+          : undefined;
+        const chosen = activeGuide?.prompts.find(
+          (p) => p.id === currentPromptId
+        );
+        const keepPromptId =
+          chosen && chosen.kind !== 'kickoff' ? chosen.id : undefined;
+        setRoute({
+          view: 'guide',
+          subCategoryId: route.subCategoryId,
+          guideId: route.guideId,
+          ...(route.sampleId ? { sampleId: route.sampleId } : {}),
+          ...(keepPromptId ? { promptId: keepPromptId } : { tab: 'prompt' }),
+        });
+      } else if (nextTab === 'cautions') {
+        setRoute({
+          view: 'guide',
+          subCategoryId: route.subCategoryId,
+          guideId: route.guideId,
+          ...(route.sampleId ? { sampleId: route.sampleId } : {}),
+          tab: 'cautions',
+        });
+      } else {
+        setRoute({
+          view: 'guide',
+          subCategoryId: route.subCategoryId,
+          guideId: route.guideId,
+          ...(route.sampleId ? { sampleId: route.sampleId } : {}),
+        });
+      }
+    },
+    [activeGuide, route, selectedPromptByGuide]
+  );
+
   const handleSelectPrompt = useCallback(
     (promptId: string) => {
       if (!activeGuide) return;
@@ -729,6 +801,7 @@ export default function App() {
         ...prev,
         [activeGuide.id]: promptId,
       }));
+      setActiveTab('prompt');
       if (route.view === 'guide') {
         const chosen = activeGuide.prompts.find((p) => p.id === promptId);
         const nextRoute: AppRoute = {
@@ -736,7 +809,9 @@ export default function App() {
           subCategoryId: route.subCategoryId,
           guideId: route.guideId,
           ...(route.sampleId ? { sampleId: route.sampleId } : {}),
-          ...(chosen && chosen.kind !== 'kickoff' ? { promptId } : {}),
+          ...(chosen && chosen.kind !== 'kickoff'
+            ? { promptId }
+            : { tab: 'prompt' }),
         };
         setRoute(nextRoute);
       }
@@ -1134,9 +1209,18 @@ export default function App() {
         }));
       }
       setActiveTab('prompt');
+      if (route.view === 'guide') {
+        setRoute({
+          view: 'guide',
+          subCategoryId: route.subCategoryId,
+          guideId: route.guideId,
+          sampleId: sample.id,
+          tab: 'prompt',
+        });
+      }
       showToast(ui.toasts.sampleApplied(sample.title));
     },
-    [activeGuide, resolvedWorkflow, showToast, ui.toasts]
+    [activeGuide, resolvedWorkflow, route, showToast, ui.toasts]
   );
 
   const handleClearSampleOverride = useCallback(() => {
@@ -1246,6 +1330,7 @@ export default function App() {
                 <SmartPromptPage
                   presetCategory={route.presetCategory}
                   lang={lang}
+                  onSelectCategory={(cat) => handleOpenSmartPrompt(cat)}
                   onShowToast={showToast}
                   onOpenPustaka={handleOpenPustaka}
                 />
@@ -1399,7 +1484,7 @@ export default function App() {
                           id="tab-workflow"
                           aria-selected={activeTab === 'workflow'}
                           aria-controls="panel-workflow"
-                          onClick={() => setActiveTab('workflow')}
+                          onClick={() => handleSelectWorkspaceTab('workflow')}
                           className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-center text-xs font-bold transition-all whitespace-nowrap md:w-full lg:w-auto xl:w-full ${
                             activeTab === 'workflow'
                               ? 'bg-[#7C3AED] text-white shadow-[0_6px_18px_-4px_rgba(124,58,237,0.5)] dark:bg-[#8B5CF6]'
@@ -1419,7 +1504,7 @@ export default function App() {
                           id="tab-prompt"
                           aria-selected={activeTab === 'prompt'}
                           aria-controls="panel-prompt"
-                          onClick={() => setActiveTab('prompt')}
+                          onClick={() => handleSelectWorkspaceTab('prompt')}
                           className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-center text-xs font-bold transition-all whitespace-nowrap md:w-full lg:w-auto xl:w-full ${
                             activeTab === 'prompt'
                               ? 'bg-[#7C3AED] text-white shadow-[0_6px_18px_-4px_rgba(124,58,237,0.5)] dark:bg-[#8B5CF6]'
@@ -1439,7 +1524,7 @@ export default function App() {
                           id="tab-cautions"
                           aria-selected={activeTab === 'cautions'}
                           aria-controls="panel-cautions"
-                          onClick={() => setActiveTab('cautions')}
+                          onClick={() => handleSelectWorkspaceTab('cautions')}
                           className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-center text-xs font-bold transition-all whitespace-nowrap md:w-full lg:w-auto xl:w-full ${
                             activeTab === 'cautions'
                               ? 'border border-amber-300/90 bg-amber-100 text-amber-950 shadow-sm dark:border-amber-500/40 dark:bg-amber-500/20 dark:text-amber-200'
@@ -1510,7 +1595,7 @@ export default function App() {
                             <button
                               key={stage.num}
                               type="button"
-                              onClick={() => setActiveTab(stage.tab)}
+                              onClick={() => handleSelectWorkspaceTab(stage.tab)}
                               className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${
                                 isStageActive
                                   ? stage.tab === 'cautions'
@@ -1709,7 +1794,7 @@ export default function App() {
                           pathways={activeGuide.pathways}
                           activePathwayId={resolvedWorkflow.activePathway?.id}
                           onSelectPathway={handleSelectPathway}
-                          onOpenPromptBuilder={() => setActiveTab('prompt')}
+                          onOpenPromptBuilder={() => handleSelectWorkspaceTab('prompt')}
                           onOpenTutorial={(tutorialId) =>
                             handleOpenPustaka('tutorial', tutorialId)
                           }
@@ -1724,6 +1809,8 @@ export default function App() {
                         <PromptBuilderTab
                           key={activeGuide.id}
                           subCategoryId={activeSubCategory.id}
+                          guideId={activeGuide.id}
+                          pathwayId={resolvedWorkflow.activePathway?.id}
                           workflowMode={activeGuide.workflowMode}
                           prompts={resolvedWorkflow.prompts}
                           activePrompt={resolvedWorkflow.activePrompt}
@@ -1765,6 +1852,7 @@ export default function App() {
                           onFillExample={handleFillExample}
                           onResetVariables={handleResetVariables}
                           onCopySuccess={handlePromptCopySuccess}
+                          onOpenPustaka={handleOpenPustaka}
                           copiedRecently={copiedRecently}
                         />
                       </div>

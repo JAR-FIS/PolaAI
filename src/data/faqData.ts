@@ -1,4 +1,28 @@
 import type { AppLanguage } from '../types/playbook';
+import { PILLARS, PLAYBOOK_CATEGORIES } from './playbooks';
+import { CHEAT_POINT_SHORTCUTS } from './cheatPointShortcuts';
+import { PUSTAKA_REPOSITORIES, PUSTAKA_TUTORIALS } from './pustakaPraktis';
+import shortcutCurationReport from './aiShortcuts/curationReport.json';
+import { getGuidePrompts } from '../utils/promptParser';
+
+export const LIVE_CATALOG_STATS = {
+  pillars: PILLARS.filter((p) => p.id !== 'quick-utilities').length,
+  subCategories: PLAYBOOK_CATEGORIES.length,
+  guides: PLAYBOOK_CATEGORIES.reduce((sum, cat) => sum + cat.guides.length, 0),
+  masterPrompts: PLAYBOOK_CATEGORIES.reduce(
+    (sum, cat) =>
+      sum +
+      cat.guides.reduce(
+        (gSum, guide) => gSum + getGuidePrompts(guide).length,
+        0
+      ),
+    0
+  ),
+  visualShortcuts: CHEAT_POINT_SHORTCUTS.length,
+  textShortcuts: shortcutCurationReport.totals.approvedPublicCount,
+  tutorials: PUSTAKA_TUTORIALS.length,
+  repositories: PUSTAKA_REPOSITORIES.length,
+};
 
 export type FaqCategoryId =
   | 'all'
@@ -58,8 +82,8 @@ export const FAQ_CATEGORIES: FaqCategoryDefinition[] = [
     id: 'all',
     label: { id: 'Semua Topik', en: 'All Topics' },
     description: {
-      id: 'Menampilkan seluruh 18 pertanyaan yang paling sering diajukan.',
-      en: 'Showing all 18 frequently asked questions.',
+      id: 'Menampilkan seluruh 21 pertanyaan yang paling sering diajukan.',
+      en: 'Showing all 21 frequently asked questions.',
     },
   },
   {
@@ -193,14 +217,14 @@ export const FAQ_ITEMS: FaqItem[] = [
       id: {
         paragraphs: [
           'PolaAI adalah buku panduan praktis (AI Workflow Playbook) yang membantu Anda menyelesaikan pekerjaan sehari-hari menggunakan AI secara lebih terarah, langkah demi langkah.',
-          'Di dalam PolaAI tersedia 5 pilar pekerjaan, 27 sub-kategori, 54 panduan terstruktur, 174 Master Prompt siap pakai, Kompleks Smart Prompt, Pustaka Praktis, serta 14 Pintasan Visual (Cheat Point GPT).',
+          `Di dalam PolaAI tersedia ${LIVE_CATALOG_STATS.pillars} pilar pekerjaan, ${LIVE_CATALOG_STATS.subCategories} sub-kategori, ${LIVE_CATALOG_STATS.guides} panduan terstruktur, ${LIVE_CATALOG_STATS.masterPrompts} Master Prompt siap pakai, ${LIVE_CATALOG_STATS.visualShortcuts} Pintasan Visual, ${LIVE_CATALOG_STATS.textShortcuts} Pintasan Teks & Kerja, Kompleks Smart Prompt, dan Pustaka Praktis.`,
         ],
         tip: 'Bayangkan PolaAI seperti buku resep kerja AI: Anda memilih hasil yang ingin dibuat, menyiapkan instruksinya, lalu menjalankannya di aplikasi AI pilihan Anda.',
       },
       en: {
         paragraphs: [
           'PolaAI is a practical AI Workflow Playbook designed to help you finish everyday tasks with AI clearly, step by step.',
-          'Inside PolaAI you will find 5 work pillars, 27 sub-categories, 54 structured guides, 174 ready-to-use Master Prompts, Complex Smart Prompt, the Practical Library, and 14 Visual Shortcuts (Cheat Point GPT).',
+          `Inside PolaAI you will find ${LIVE_CATALOG_STATS.pillars} work pillars, ${LIVE_CATALOG_STATS.subCategories} sub-categories, ${LIVE_CATALOG_STATS.guides} structured guides, ${LIVE_CATALOG_STATS.masterPrompts} ready-to-use Master Prompts, ${LIVE_CATALOG_STATS.visualShortcuts} Visual Shortcuts, ${LIVE_CATALOG_STATS.textShortcuts} Text & Work Shortcuts, Complex Smart Prompt, and the Practical Library.`,
         ],
         tip: 'Think of PolaAI as an AI cookbook: pick what you want to create, prepare your instruction, then run it in your preferred AI app.',
       },
@@ -251,24 +275,24 @@ export const FAQ_ITEMS: FaqItem[] = [
     number: '03',
     category: 'mengenal',
     question: {
-      id: 'Apakah PolaAI gratis dan apakah saya harus login atau membuat akun?',
-      en: 'Is PolaAI free, and do I need to sign up or log in?',
+      id: 'Apakah PolaAI gratis?',
+      en: 'Is PolaAI free?',
     },
     answer: {
       id: {
         paragraphs: [
-          'Ya, seluruh panduan, Master Prompt, Kompleks Smart Prompt, Pustaka Praktis, Cheat Point GPT, dan utilitas di PolaAI 100% gratis dan bisa langsung digunakan tanpa login atau registrasi akun.',
-          'Catatan: aplikasi AI eksternal yang Anda gunakan di luar PolaAI (seperti paket berbayar ChatGPT, Claude, atau tool video tertentu) mengikuti kebijakan harga dari penyedia masing-masing.',
+          'Ya, PolaAI 100% Gratis. Seluruh panduan, Master Prompt, Pintasan AI (Visual maupun Teks & Kerja), Kompleks Smart Prompt, Pustaka Praktis, dan utilitas di PolaAI dapat langsung digunakan tanpa login, tanpa registrasi akun, dan tanpa biaya langganan.',
+          'Catatan: aplikasi AI eksternal yang Anda gunakan di luar PolaAI (seperti paket berbayar ChatGPT, Claude, atau platform otomasi cloud tertentu) tetap mengikuti kebijakan harga dari penyedia masing-masing.',
         ],
       },
       en: {
         paragraphs: [
-          'Yes, all guides, Master Prompts, Complex Smart Prompt, Practical Library tutorials, Cheat Point GPT shortcuts, and utilities in PolaAI are 100% free and open without signing up or logging in.',
-          'Note: external AI tools you choose to run outside PolaAI (such as paid ChatGPT, Claude, or video platforms) follow their own provider pricing and limits.',
+          'Yes, PolaAI is 100% Free. All guides, Master Prompts, AI Shortcuts (Visual and Text & Work), Complex Smart Prompt, Practical Library tutorials, and utilities can be used immediately without signing up, logging in, or paying a subscription.',
+          'Note: external AI tools you choose to run outside PolaAI (such as paid ChatGPT tiers, Claude, or hosted automation platforms) follow their own provider pricing and limits.',
         ],
       },
     },
-    keywords: ['gratis', 'free', 'login', 'akun', 'daftar', 'bayar', 'langganan'],
+    keywords: ['gratis', 'free', '100% gratis', 'login', 'akun', 'daftar', 'bayar', 'langganan'],
   },
   {
     id: 'faq-04',
@@ -351,7 +375,7 @@ export const FAQ_ITEMS: FaqItem[] = [
         ],
         bullets: [
           'Pilih panduan yang sesuai dengan pekerjaan Anda, lalu buka tab Master Prompt Builder.',
-          'Isi kolom-kolom pendek yang tersedia dengan data proyek Anda (atau klik "Isi Contoh" untuk melihat cara pengisiannya).',
+          'Isi kolom-kolom pendek yang tersedia dengan data proyek Anda (atau klik "Gunakan Contoh Prompt" untuk melihat contoh pengisian yang relevan).',
           'Klik "Salin Prompt", lalu tempelkan ke aplikasi AI eksternal pilihan Anda (ChatGPT, Gemini, Claude, dll.).',
         ],
         tip: 'Anda tidak wajib mengisi semua kolom sekaligus, tetapi semakin spesifik konteks Anda, semakin jarang AI menebak-nebak.',
@@ -362,7 +386,7 @@ export const FAQ_ITEMS: FaqItem[] = [
         ],
         bullets: [
           'Open the guide matching your task and switch to the Master Prompt Builder tab.',
-          'Fill in the short input fields with your own details (or click "Fill Example" to see a working sample).',
+          'Fill in the short input fields with your own details (or click "Use Example Prompt" to see a realistic context-matched sample).',
           'Click "Copy Prompt", then paste it into your external AI tool (ChatGPT, Gemini, Claude, etc.).',
         ],
         tip: 'You do not have to overthink every field, though specific details help prevent the AI from guessing.',
@@ -374,6 +398,7 @@ export const FAQ_ITEMS: FaqItem[] = [
       'salin',
       'copy',
       'isi contoh',
+      'gunakan contoh prompt',
       'template',
     ],
   },
@@ -424,48 +449,52 @@ export const FAQ_ITEMS: FaqItem[] = [
     number: '08',
     category: 'prompt-ai',
     question: {
-      id: 'Apa itu Cheat Point GPT (Pintasan Visual) dan apakah kodenya langsung jalan di ChatGPT?',
-      en: 'What is Cheat Point GPT (Visual Shortcuts), and do the slash codes work directly inside ChatGPT?',
+      id: 'Apa itu Pintasan AI, dan apakah kode pintasan langsung berfungsi di semua AI?',
+      en: 'What are AI Shortcuts, and do shortcut codes work directly in every AI tool?',
     },
     answer: {
       id: {
         paragraphs: [
-          'Cheat Point GPT adalah katalog 14 pintasan gaya foto dan sudut kamera di PolaAI (seperti /GOLDENHOUR, /BLUEPRINT, /XRAY, /UPSCALE, dan /RESTORE) untuk mempercepat pencarian efek visual.',
-          'Penting diketahui: kode seperti /GOLDENHOUR adalah label katalog milik PolaAI, BUKAN perintah bawaan ChatGPT. Jika Anda hanya mengetik "/GOLDENHOUR" di ChatGPT tanpa instruksinya, ChatGPT tidak akan otomatis mengenalinya.',
+          `Pintasan AI adalah perpustakaan perintah ringkas siap salin di PolaAI yang terbagi menjadi ${LIVE_CATALOG_STATS.visualShortcuts} Pintasan Visual (efek foto & kamera seperti /GOLDENHOUR, /BLUEPRINT, /XRAY, /RESTORE) dan ${LIVE_CATALOG_STATS.textShortcuts} Pintasan Teks & Kerja (pola menulis, meringkas, analisis risiko, dan belajar seperti TLDR, ELI5, RISKMAP, /polish).`,
+          'Penting diketahui: kode pintasan seperti /GOLDENHOUR atau /polish adalah label katalog & pola instruksi, BUKAN perintah rahasia bawaan yang otomatis aktif di semua aplikasi AI. Jika Anda hanya mengetik kodenya saja tanpa kalimat instruksinya, banyak AI tidak akan mengenalinya.',
         ],
         bullets: [
-          'Buka halaman Cheat Point GPT lalu pilih kartu efek foto yang diinginkan.',
-          'Klik "Salin Instruksi Singkat" untuk instruksi cepat, atau klik "Lihat Instruksi Lengkap" untuk membuka Master Prompt penuhnya.',
-          'Unggah foto asli Anda di ChatGPT / Gemini / tool gambar AI, lalu tempel instruksi yang sudah disalin.',
+          'Buka halaman Pintasan AI lalu pilih tab Pintasan Visual atau Pintasan Teks & Kerja.',
+          'Klik tombol salin instruksi lengkap pada kartu yang Anda pilih (bukan hanya kodenya saja).',
+          'Tempel instruksi tersebut ke ChatGPT, Gemini, Claude, atau AI gambar pilihan Anda lalu tambahkan foto/teks milik Anda.',
         ],
       },
       en: {
         paragraphs: [
-          'Cheat Point GPT is PolaAI’s catalog of 14 photo-style and camera-angle shortcuts (such as /GOLDENHOUR, /BLUEPRINT, /XRAY, /UPSCALE, and /RESTORE) to help you find visual effects quickly.',
-          'Important: codes like /GOLDENHOUR are PolaAI catalog labels, NOT built-in ChatGPT commands. Typing only "/GOLDENHOUR" in ChatGPT will not trigger the effect automatically.',
+          `AI Shortcuts is PolaAI’s curated library of quick copy-ready commands split into ${LIVE_CATALOG_STATS.visualShortcuts} Visual Shortcuts (photo & camera effects such as /GOLDENHOUR, /BLUEPRINT, /XRAY, /RESTORE) and ${LIVE_CATALOG_STATS.textShortcuts} Text & Work Shortcuts (writing, summarizing, risk analysis, and learning patterns such as TLDR, ELI5, RISKMAP, /polish).`,
+          'Important: shortcut codes like /GOLDENHOUR or /polish are catalog labels and prompting patterns, NOT universal built-in commands recognized automatically by every AI app. Typing the bare code alone often will not work reliably.',
         ],
         bullets: [
-          'Open the Cheat Point GPT page and pick the visual effect card you want.',
-          'Click "Copy Short Instruction" for a quick prompt, or "View Full Instruction" to open its full Master Prompt.',
-          'Upload your photo in ChatGPT, Gemini, or your AI image editor, then paste the copied instruction.',
+          'Open the AI Shortcuts page and choose either the Visual Shortcuts or Text & Work Shortcuts tab.',
+          'Copy the full ready-to-use instruction from the card (not just the bare slash code).',
+          'Paste the instruction into ChatGPT, Gemini, Claude, or your image AI along with your photo or text.',
         ],
       },
     },
     keywords: [
+      'pintasan ai',
+      'ai shortcuts',
       'cheat point',
       'pintasan visual',
+      'pintasan teks',
       'goldenhour',
       'blueprint',
       'xray',
       'restore',
       'kode',
       'shortcut',
+      'berfungsi di semua ai',
     ],
     relatedLinks: [
       {
         label: {
-          id: 'Buka Cheat Point GPT (14 Pintasan)',
-          en: 'Open Cheat Point GPT (14 Shortcuts)',
+          id: 'Buka Perpustakaan Pintasan AI',
+          en: 'Open AI Shortcuts Library',
         },
         target: 'cheat-point',
       },
@@ -646,7 +675,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     answer: {
       id: {
         paragraphs: [
-          'Pustaka Praktis adalah ruang belajar terkurasi di PolaAI yang berisi 6 tutorial bertahap untuk pemula, 19 repository GitHub pilihan yang sudah diverifikasi tautannya, serta klasifikasi komponen AI Skills untuk Motion Graphics (Remotion) dan Claude Code / n8n.',
+          `Pustaka Praktis adalah ruang belajar terkurasi di PolaAI yang berisi ${LIVE_CATALOG_STATS.tutorials} tutorial bertahap untuk pemula, ${LIVE_CATALOG_STATS.repositories} repository GitHub pilihan yang sudah diverifikasi tautannya, serta klasifikasi komponen AI Skills untuk Motion Graphics (Remotion) dan Claude Code / n8n.`,
         ],
         bullets: [
           'Tutorial: panduan praktik langkah demi langkah dari persiapan hingga hasil akhir.',
@@ -656,7 +685,7 @@ export const FAQ_ITEMS: FaqItem[] = [
       },
       en: {
         paragraphs: [
-          'The Practical Library is PolaAI’s curated learning hub containing 6 beginner step-by-step tutorials, 19 link-verified GitHub repositories, and an honest classification of AI Skills for Motion Graphics (Remotion) and Claude Code / n8n.',
+          `The Practical Library is PolaAI’s curated learning hub containing ${LIVE_CATALOG_STATS.tutorials} beginner step-by-step tutorials, ${LIVE_CATALOG_STATS.repositories} link-verified GitHub repositories, and an honest classification of AI Skills for Motion Graphics (Remotion) and Claude Code / n8n.`,
         ],
         bullets: [
           'Tutorials: ordered hands-on guides from setup to final checklist.',
@@ -865,6 +894,154 @@ export const FAQ_ITEMS: FaqItem[] = [
       {
         label: { id: 'Buka Halaman Kritik & Saran', en: 'Open Feedback & Suggestions' },
         target: 'feedback',
+      },
+    ],
+  },
+  {
+    id: 'faq-19',
+    number: '19',
+    category: 'prompt-ai',
+    question: {
+      id: 'Apa bedanya Pintasan AI dan Master Prompt?',
+      en: 'What is the difference between AI Shortcuts and Master Prompts?',
+    },
+    answer: {
+      id: {
+        paragraphs: [
+          'Keduanya sama-sama membantu Anda memberi instruksi yang lebih baik ke AI, tetapi berbeda cakupan dan kedalaman tugasnya:',
+        ],
+        bullets: [
+          'Pintasan AI: instruksi ringkas untuk satu kebutuhan cepat (misalnya meringkas teks dengan TLDR, memperhalus tulisan dengan /polish, atau memberi efek pencahayaan /GOLDENHOUR pada satu foto).',
+          'Master Prompt: kerangka kerja lengkap dengan formulir variabel, aturan kualitas, dan alur bertahap untuk pekerjaan lebih utuh (misalnya membuat film pendek sinematik, membangun aplikasi web, menyusun pitch deck, atau merancang laporan keuangan).',
+        ],
+        tip: 'Pilih Pintasan AI saat butuh modifikasi cepat dalam hitungan detik; pilih Master Prompt saat butuh hasil terstruktur dari awal sampai akhir.',
+      },
+      en: {
+        paragraphs: [
+          'Both help you instruct AI more clearly, but they serve different task scopes:',
+        ],
+        bullets: [
+          'AI Shortcuts: compact instructions for fast, single-purpose tasks (such as summarizing with TLDR, polishing copy with /polish, or applying /GOLDENHOUR lighting to a photo).',
+          'Master Prompts: full structured blueprints with variable forms, quality guardrails, and staged workflows for larger projects (such as a cinematic short film, web app, pitch deck, or financial template).',
+        ],
+        tip: 'Use AI Shortcuts for quick adjustments in seconds; use Master Prompts when you want end-to-end structured output.',
+      },
+    },
+    keywords: [
+      'beda',
+      'perbedaan',
+      'pintasan ai',
+      'master prompt',
+      'difference',
+      'ai shortcuts',
+      'kapan pakai',
+    ],
+    relatedLinks: [
+      {
+        label: { id: 'Buka Pintasan AI', en: 'Open AI Shortcuts' },
+        target: 'cheat-point',
+      },
+      {
+        label: { id: 'Jelajahi Playbook Master Prompt', en: 'Explore Master Prompt Playbooks' },
+        target: 'home',
+      },
+    ],
+  },
+  {
+    id: 'faq-20',
+    number: '20',
+    category: 'prompt-ai',
+    question: {
+      id: 'Bagaimana menggunakan "Gunakan Contoh Prompt"?',
+      en: 'How do I use "Use Example Prompt"?',
+    },
+    answer: {
+      id: {
+        paragraphs: [
+          'Tombol "Gunakan Contoh Prompt" di Master Prompt Builder mengisi seluruh kolom variabel dengan satu skenario contoh yang selaras dengan topik panduan tersebut, sehingga Anda bisa langsung melihat bagaimana bentuk prompt lengkap sebelum menuliskan data Anda sendiri.',
+        ],
+        bullets: [
+          'Buka tab Master Prompt Builder pada panduan mana saja, lalu klik tombol "Gunakan Contoh Prompt".',
+          'Amati cara tiap kolom diisi sesuai konteks panduan — contoh ini langsung menyusun pratinjau Master Prompt secara real-time.',
+          'Ganti nilai contoh dengan detail nyata proyek Anda (atau klik "Kosongkan Form" untuk mulai mengetik dari awal), lalu klik "Salin Prompt".',
+        ],
+        tip: 'Jika Anda sudah mengetik sebagian kolom, PolaAI akan menampilkan konfirmasi sebelum menimpa isian Anda dengan contoh.',
+      },
+      en: {
+        paragraphs: [
+          'The "Use Example Prompt" button inside Master Prompt Builder populates every field with a coherent sample scenario tailored to that guide, letting you see how a well-structured prompt looks before typing your own details.',
+        ],
+        bullets: [
+          'Open the Master Prompt Builder tab on any guide and click "Use Example Prompt".',
+          'Review how each field matches the guide context while the live Master Prompt preview updates immediately.',
+          'Replace the sample entries with your real project details (or click "Clear Form" to start blank), then click "Copy Prompt".',
+        ],
+        tip: 'If you have already typed custom inputs, PolaAI asks for confirmation before replacing them with the sample.',
+      },
+    },
+    keywords: [
+      'gunakan contoh prompt',
+      'use example prompt',
+      'isi contoh',
+      'contoh form',
+      'prompt builder',
+      'reset',
+    ],
+  },
+  {
+    id: 'faq-21',
+    number: '21',
+    category: 'kompleks-agent',
+    question: {
+      id: 'Bagaimana menggunakan AI Perencana dan tool Pelaksana untuk otomasi n8n?',
+      en: 'How do I use an AI Planner and Executor tool for n8n automation?',
+    },
+    answer: {
+      id: {
+        paragraphs: [
+          'Otomasi n8n tidak dijalankan di dalam jendela chat AI. Anda menggunakan AI Perencana untuk merancang alur kerjanya terlebih dahulu, lalu mengeksekusinya di platform n8n yang sesungguhnya.',
+        ],
+        bullets: [
+          '1. AI Perencana (ChatGPT / Claude / Gemini): tempel Master Prompt atau hasil Kompleks Smart Prompt untuk menyusun arsitektur node, daftar trigger, rencana integrasi, atau draf workflow JSON.',
+          '2. Review & Persetujuan Anda: periksa alur data, penanganan error, dan node yang dipakai sebelum eksekusi.',
+          '3. Eksekusi di n8n (https://n8n.io/ — BUKAN chatbot): buka n8n Cloud atau n8n self-hosted, lalu susun node secara manual atau impor draf JSON sambil memeriksa kecocokan versi node di instance n8n Anda.',
+          '4. Uji Coba & Keamanan Kredensial: JANGAN pernah menempel API key, token, atau password asli ke chat AI. Masukkan kredensial asli hanya di panel Credentials milik n8n, lalu uji dengan data dummy lebih dulu.',
+        ],
+        tip: 'Butuh panduan langkah demi langkah instalasi & penggunaan n8n? Buka tutorial Otomasi Workflow n8n di Pustaka Praktis.',
+      },
+      en: {
+        paragraphs: [
+          'n8n automations do not run inside an AI chat window. You use an AI Planner to design the workflow blueprint first, then build and run it inside the actual n8n platform.',
+        ],
+        bullets: [
+          '1. AI Planner (ChatGPT / Claude / Gemini): paste your Master Prompt or Complex Smart Prompt to draft the node architecture, trigger plan, or initial workflow JSON.',
+          '2. Your Review & Approval: verify data flow, edge cases, and error handling before implementing anything.',
+          '3. Execute in n8n (https://n8n.io/ — NOT a chatbot): open n8n Cloud or self-hosted n8n, build the nodes or import the draft JSON, and verify node-version compatibility with your instance.',
+          '4. Testing & Credential Safety: NEVER paste real API keys, tokens, or passwords into an AI chat. Configure real credentials strictly inside n8n’s Credentials panel and test with dummy data first.',
+        ],
+        tip: 'Want a step-by-step n8n setup guide? Open the n8n Workflow Automation tutorial inside the Practical Library.',
+      },
+    },
+    keywords: [
+      'n8n',
+      'otomasi',
+      'automation',
+      'ai perencana',
+      'pelaksana',
+      'workflow json',
+      'kredensial',
+      'api key',
+      'planner',
+      'executor',
+    ],
+    relatedLinks: [
+      {
+        label: { id: 'Buka Kompleks Smart Prompt', en: 'Open Complex Smart Prompt' },
+        target: 'smart-prompt',
+      },
+      {
+        label: { id: 'Buka Tutorial n8n di Pustaka Praktis', en: 'Open n8n Tutorial in Practical Library' },
+        target: 'pustaka',
       },
     ],
   },

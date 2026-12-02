@@ -848,7 +848,7 @@ export function Sidebar({
             title={ui.nav.footerVersion}
             className="text-center text-[10px] font-medium text-white/50"
           >
-            v1.5.6
+            v1.5.7
           </p>
         ) : (
           <div className="space-y-0.5 text-center">

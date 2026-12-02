@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type {
   AppLanguage,
+  PustakaSectionId,
   SmartPromptCategoryId,
   SmartPromptSectionKey,
   ToastTone,
@@ -34,6 +35,8 @@ interface SmartPromptComposerProps {
   lang: AppLanguage;
   compact?: boolean;
   onShowToast: (message: string, tone?: ToastTone) => void;
+  onCategoryChange?: (category: SmartPromptCategoryId) => void;
+  onOpenPustaka?: (section?: PustakaSectionId, tutorialId?: string) => void;
 }
 
 const SECTION_BADGE_COLORS: Record<SmartPromptSectionKey, string> = {
@@ -51,8 +54,9 @@ const SECTION_BADGE_COLORS: Record<SmartPromptSectionKey, string> = {
 function mapSmartCategoryToDomain(category: SmartPromptCategoryId): ExternalAiDomain {
   switch (category) {
     case 'vibe-coding':
-    case 'automation-n8n':
       return 'coding';
+    case 'automation-n8n':
+      return 'automation';
     case 'video-production':
       return 'video';
     case 'finance':
@@ -67,6 +71,8 @@ export const SmartPromptComposer: React.FC<SmartPromptComposerProps> = ({
   lang,
   compact = false,
   onShowToast,
+  onCategoryChange,
+  onOpenPustaka,
 }) => {
   const ui = UI_STRINGS[lang];
   const [category, setCategory] = useState<SmartPromptCategoryId>(initialCategory);
@@ -274,7 +280,10 @@ export const SmartPromptComposer: React.FC<SmartPromptComposerProps> = ({
                   type="button"
                   aria-pressed={isSelected}
                   data-testid={`smart-category-${item.id}`}
-                  onClick={() => setCategory(item.id)}
+                  onClick={() => {
+                    setCategory(item.id);
+                    onCategoryChange?.(item.id);
+                  }}
                   className={`text-left rounded-xl border p-3.5 transition-all cursor-pointer ${
                     isSelected
                       ? 'border-[#7C3AED] bg-[#F3EEFF] dark:bg-[#231B42] dark:border-[#8B5CF6] shadow-sm'
@@ -735,9 +744,10 @@ export const SmartPromptComposer: React.FC<SmartPromptComposerProps> = ({
 
         <PostCopyNextSteps
           lang={lang}
-          visible={hasCopiedOnce}
+          visible={hasCopiedOnce || category === 'automation-n8n'}
           domain={externalDomain}
           workflowMode={effectiveWorkflowMode}
+          onOpenPustaka={onOpenPustaka}
         />
       </div>
     </div>

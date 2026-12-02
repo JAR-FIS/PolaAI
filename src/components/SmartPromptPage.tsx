@@ -12,6 +12,7 @@ import { SmartPromptComposer } from './SmartPromptComposer';
 interface SmartPromptPageProps {
   presetCategory?: SmartPromptCategoryId;
   lang: AppLanguage;
+  onSelectCategory?: (category: SmartPromptCategoryId) => void;
   onShowToast: (message: string, tone?: ToastTone) => void;
   onOpenPustaka: (section?: PustakaSectionId, tutorialId?: string) => void;
 }
@@ -19,6 +20,7 @@ interface SmartPromptPageProps {
 export const SmartPromptPage: React.FC<SmartPromptPageProps> = ({
   presetCategory = 'vibe-coding',
   lang,
+  onSelectCategory,
   onShowToast,
   onOpenPustaka,
 }) => {
@@ -59,7 +61,9 @@ export const SmartPromptPage: React.FC<SmartPromptPageProps> = ({
       <SmartPromptComposer
         initialCategory={presetCategory}
         lang={lang}
+        onCategoryChange={onSelectCategory}
         onShowToast={onShowToast}
+        onOpenPustaka={onOpenPustaka}
       />
     </div>
   );

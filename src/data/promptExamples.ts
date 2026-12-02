@@ -212,6 +212,470 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       en: 'Bulanan',
     },
   },
+
+  // =========================================================================
+  // CR-01: /GOLDENHOUR (mp12-owner-golden)
+  // =========================================================================
+  'mp12-owner-golden': {
+    'Foto Unggahan': {
+      id: 'Foto potret setengah badan diambil di luar ruangan saat sore berawan (JPG resolusi HD)',
+      en: 'Outdoor half-body portrait photo taken on an overcast afternoon (HD JPG)',
+    },
+    Lokasi: {
+      id: 'Taman terbuka dengan pepohonan dan cahaya matahari sore menjelang matahari terbenam.',
+      en: 'Open park with trees and warm late-afternoon sunlight just before sunset.',
+    },
+    'Arah Cahaya': {
+      id: 'Cahaya sore hangat dari kanan belakang membentuk rim light lembut pada rambut dan bahu',
+      en: 'Warm late-afternoon sun from back-right forming a soft golden rim light on hair and shoulders',
+    },
+    Rasio: {
+      id: '4:5',
+      en: '4:5',
+    },
+  },
+
+  // =========================================================================
+  // CR-02: /BLUEPRINT (mp12-owner-blueprint)
+  // =========================================================================
+  'mp12-owner-blueprint': {
+    'Foto Referensi': {
+      id: 'Foto kamera film klasik tampak samping-depan pada latar polos (JPG HD)',
+      en: 'Front three-quarter photo of a vintage film camera on a plain surface (HD JPG)',
+    },
+    'Detail Objek': {
+      id: 'Bodi kamera persegi, lensa putar di bagian depan, tombol shutter atas, dan tuas gulung film',
+      en: 'Rectangular camera body, front lens barrel, top shutter dial, and film advance lever',
+    },
+    'Style Blueprint': {
+      id: 'Blueprint teknis arsitektural klasik garis putih bersih di atas latar biru tua dengan grid halus',
+      en: 'Classic technical blueprint with crisp white linework over deep blueprint blue with a fine grid',
+    },
+    'Label Teknis': {
+      id: 'Tampak depan dan samping, garis proyeksi, penanda bagian utama objek, serta dimensi ilustratif jika diperlukan.',
+      en: 'Front and side projections, projection lines, main part callouts, and illustrative dimensions where needed.',
+    },
+  },
+
+  // =========================================================================
+  // CR-03: Upscale 4K Foto Properti & Interior
+  // =========================================================================
+  'upscale-properti-interior-kickoff': {
+    'Jenis Ruangan': {
+      id: 'Ruang tamu properti residensial dengan bukaan jendela besar',
+      en: 'Residential living room with floor-to-ceiling windows',
+    },
+    'Daftar Material': {
+      id: 'Lantai marmer krem, panel kayu oak, sofa kain linen, dan jendela kaca berbingkai hitam.',
+      en: 'Cream marble flooring, oak wood paneling, linen fabric sofa, and black-framed glass windows.',
+    },
+    'Sumber Cahaya': {
+      id: 'Cahaya siang alami dari jendela besar di sebelah kanan ruangan',
+      en: 'Natural daylight streaming through large windows on the right side',
+    },
+    'Kebutuhan Cetak / Digital': {
+      id: 'Listing properti, brosur cetak A4, dan katalog web 4K',
+      en: 'Property listing gallery, A4 print brochure, and 4K web catalog',
+    },
+  },
+
+  // =========================================================================
+  // CR-04: Sistem Repurposing: 1 Materi Jadi 10 Konten
+  // =========================================================================
+  'repurposing-1-jadi-10-kickoff': {
+    'Topik Materi Utama': {
+      id: 'Video edukasi berdurasi 10 menit tentang cara menyusun strategi konten pemasaran untuk bisnis kecil.',
+      en: 'A 10-minute educational video on building a practical content marketing strategy for small businesses.',
+    },
+    'Target Audiens': {
+      id: 'Kreator konten, social media specialist, dan tim pemasaran digital pemula',
+      en: 'Content creators, social media specialists, and beginner digital marketing teams',
+    },
+    'Poin Inti Materi': {
+      id: 'Menentukan target audiens, memilih pilar konten, membuat hook, menyesuaikan format dengan platform, dan mengukur performa.',
+      en: 'Defining target audience, picking content pillars, crafting hooks, adapting formats per platform, and tracking performance.',
+    },
+  },
+
+  // =========================================================================
+  // CR-05: Thumbnail YouTube (mp12-n01)
+  // =========================================================================
+  'mp12-n01': {
+    Topik: {
+      id: 'Tutorial membuat video cinematic menggunakan AI dari nol untuk pemula',
+      en: 'Beginner tutorial on creating cinematic videos using AI from scratch',
+    },
+    'Target Audiens': {
+      id: 'Penonton usia remaja akhir hingga dewasa yang ingin belajar membuat video cinematic menggunakan AI.',
+      en: 'Late-teen to adult YouTube viewers who want to learn how to make cinematic videos with AI.',
+    },
+    'Judul Video': {
+      id: 'Cara Membuat Video Cinematic dengan AI dari Nol dalam 15 Menit',
+      en: 'How to Make a Cinematic Video with AI from Scratch in 15 Minutes',
+    },
+    'Identitas Visual': {
+      id: 'Palet sinematik biru gelap dan amber hangat, ekspresi fokus memegang kamera/laptop, teks tebal kontras tinggi mudah dibaca di layar HP',
+      en: 'High-contrast deep teal and warm amber cinematic palette, focused expression, bold mobile-legible headline text',
+    },
+    'Batas Kata': {
+      id: 'Maksimal 3 kata singkat (contoh teks thumbnail: "FILM AI SINEMATIK")',
+      en: 'Maximum 3 punchy words (e.g., thumbnail text: "AI CINEMA GUIDE")',
+    },
+  },
+
+  // =========================================================================
+  // CR-06: Remaining 12 Visual Shortcuts (100% scenario-coherent in ID & EN)
+  // =========================================================================
+  'mp13-cheat-throughobject': {
+    'Foto Unggahan': {
+      id: 'Foto potret setengah badan seseorang duduk di dekat jendela kafe (JPG HD)',
+      en: 'Waist-up portrait photo of a person seated beside a cafe window (HD JPG)',
+    },
+    Objek: {
+      id: 'Bingkai jendela kaca berkabut ringan dan siluet dedaunan hijau di tepi frame',
+      en: 'Lightly misted glass window frame with soft green foliage silhouettes at the frame edge',
+    },
+    'Suasana Cahaya': {
+      id: 'Cahaya sore alami lembut yang masuk miring dengan bokeh foreground natural',
+      en: 'Soft angled afternoon daylight with organic foreground lens bokeh',
+    },
+    'Batas Edit': {
+      id: 'Pertahankan 100% wajah, ekspresi, dan pakaian asli; hanya tambahkan framing objek latar depan dan penyatuan cahaya',
+      en: 'Keep face, expression, and outfit 100% intact; add foreground object framing and matching light only',
+    },
+  },
+  'mp13-cheat-wormsview': {
+    'Foto Unggahan': {
+      id: 'Foto seluruh badan subjek berdiri di trotoar area gedung modern (JPG HD)',
+      en: 'Full-body photo of a subject standing on a sidewalk near modern city buildings (HD JPG)',
+    },
+    Lokasi: {
+      id: 'Jalanan kota modern dengan deretan gedung kaca tinggi dan langit sore berawan dramatis',
+      en: 'Modern city avenue lined with tall glass buildings under a dramatic late-afternoon sky',
+    },
+    'Sudut Kamera': {
+      id: 'Low-angle ekstrem dari dekat permukaan jalan menghadap ke atas dengan perspektif lensa lebar 20mm',
+      en: 'Extreme low-angle worm-eye perspective from near ground level looking upward with a 20mm wide lens',
+    },
+    'Batas Edit': {
+      id: 'Jaga identitas wajah, pakaian, dan proporsi tubuh tetap alami tanpa distorsi aneh pada tangan atau kaki',
+      en: 'Preserve facial identity, outfit, and realistic anatomy without warped hands or feet',
+    },
+  },
+  'mp13-cheat-freezeaction': {
+    'Foto Unggahan': {
+      id: 'Foto atlet muda mengenakan pakaian olahraga di lapangan terbuka (JPG HD)',
+      en: 'Photo of a young athlete wearing athletic gear on an outdoor court (HD JPG)',
+    },
+    Aksi: {
+      id: 'Melompat tinggi di udara saat melakukan smash bulu tangkis dengan percikan keringat halus',
+      en: 'Leaping mid-air during a badminton smash with crisp motion frozen in place',
+    },
+    Lighting: {
+      id: 'Cahaya stadion terang berkecepatan tinggi dengan rim light tajam memisahkan subjek dari latar',
+      en: 'Crisp high-shutter stadium lighting with sharp rim light separating the subject from the background',
+    },
+    Rasio: {
+      id: '4:5',
+      en: '4:5',
+    },
+  },
+  'mp13-cheat-cloneeffect': {
+    'Foto Unggahan': {
+      id: 'Foto satu orang subjek yang sama di ruang kerja kreatif berpencahayaan merata (JPG HD)',
+      en: 'Single clear photo of the same person inside a brightly lit creative studio (HD JPG)',
+    },
+    'Jumlah Subjek': {
+      id: '3 versi subjek yang sama dalam satu frame komposisi seimbang',
+      en: '3 versions of the same subject arranged evenly within one balanced frame',
+    },
+    Aktivitas: {
+      id: 'Satu membaca catatan di kiri, satu menunjuk papan ide di tengah, dan satu memegang cangkir kopi sambil tersenyum di kanan',
+      en: 'One reading notes on the left, one pointing at a whiteboard in the center, and one smiling with coffee on the right',
+    },
+    Lokasi: {
+      id: 'Ruang kerja studio minimalis bermeja kayu panjang dengan pencahayaan jendela yang seragam',
+      en: 'Minimalist studio workspace with a long wooden table and uniform window lighting',
+    },
+  },
+  'mp13-cheat-symmetricalshot': {
+    'Foto Unggahan': {
+      id: 'Foto potret atau arsitektur yang ingin dirapikan menjadi simetri tengah sempurna (JPG HD)',
+      en: 'Portrait or architectural photo to be reframed into exact center symmetry (HD JPG)',
+    },
+    Subjek: {
+      id: 'Satu orang berdiri tegak tepat di titik tengah koridor sambil menatap lurus ke kamera',
+      en: 'A single person standing upright at the exact center point of a corridor facing straight ahead',
+    },
+    Latar: {
+      id: 'Koridor museum bergaya klasik dengan lengkungan pilar, ubin lantai geometris, dan lampu dinding simetris kiri-kanan',
+      en: 'Classic museum corridor with arched pillars, geometric floor tiles, and mirrored wall sconces left and right',
+    },
+    'Palet Warna': {
+      id: 'Krem hangat, terakota lembut, dan aksen hijau zaitun bergaya sinematik rapi',
+      en: 'Warm cream, muted terracotta, and soft olive green with clean cinematic balance',
+    },
+  },
+  'mp13-cheat-24mmwide': {
+    'Foto Unggahan': {
+      id: 'Foto pelancong berdiri di sudut jalan kota tua atau tepi pantai saat sore hari (JPG HD)',
+      en: 'Photo of a traveler standing along a historic street corner or coastline at dusk (HD JPG)',
+    },
+    Lokasi: {
+      id: 'Dermaga kayu tepi danau pegunungan dengan perbukitan berkabut tipis dan langit senja yang luas',
+      en: 'Wooden lakeside pier surrounded by misty mountain hills under an expansive twilight sky',
+    },
+    'Posisi Subjek': {
+      id: 'Berdiri agak ke sepertiga kanan frame agar pemandangan luas dan kedalaman latar tetap dominan',
+      en: 'Positioned along the right rule-of-thirds line so the sweeping landscape and depth remain dominant',
+    },
+    'Suasana Cahaya': {
+      id: 'Cahaya senja alami yang jernih dengan pantulan langit lembut di permukaan air',
+      en: 'Crisp natural dusk light with soft sky reflections across the water surface',
+    },
+  },
+  'mp12-owner-xray': {
+    'Foto Unggahan': {
+      id: 'Foto kamera analog klasik tampak samping-depan di atas meja polos (JPG HD)',
+      en: 'Three-quarter photo of a vintage analog camera on a clean surface (HD JPG)',
+    },
+    Objek: {
+      id: 'Kamera analog klasik dengan bodi logam, lensa kaca berlapis, dan mekanisme roda gigi internal ilustratif',
+      en: 'Vintage analog camera showing its outer metal body, multi-element glass lens, and illustrative internal gears',
+    },
+    'Tingkat Transparansi': {
+      id: 'Semi-transparan 65% — siluet luar dan tombol tetap jelas sementara susunan lensa dan komponen dalam tampak bersih',
+      en: '65% semi-transparent — outer shell and dials stay crisp while inner lens elements and gears show clearly',
+    },
+    'Gaya Visual': {
+      id: 'Estetika X-Ray futuristik bersih beraksen biru cyan lembut pada latar studio gelap',
+      en: 'Clean futuristic X-Ray aesthetic with subtle cyan edge highlights on a dark studio backdrop',
+    },
+  },
+  'mp13-cheat-handwriter': {
+    'Teks Asli': {
+      id: 'Catatan Pagi: Fokus selesaikan 3 prioritas utama hari ini sebelum membuka pesan lainnya.',
+      en: 'Morning Note: Finish your top 3 priorities today before checking new messages.',
+    },
+    'Gaya Tulisan': {
+      id: 'Tulisan tangan pulpen tinta biru tua yang rapi, natural, dan sedikit miring di buku jurnal',
+      en: 'Neat, natural dark-blue ballpoint handwriting with a gentle slant in a personal journal',
+    },
+    'Media Kertas': {
+      id: 'Buku catatan kertas krem bergaris tipis di atas meja kayu hangat dekat cahaya jendela pagi',
+      en: 'Cream lightly-ruled notebook page resting on a warm wooden desk beside morning window light',
+    },
+    Rasio: {
+      id: '4:5',
+      en: '4:5',
+    },
+  },
+  'mp13-cheat-360view': {
+    'Foto Unggahan': {
+      id: 'Foto produk tampak depan sepatu lari / botol termos / tas kerja berlatar polos (JPG HD)',
+      en: 'Front-view product photo of a sneaker, insulated tumbler, or backpack on a clean backdrop (HD JPG)',
+    },
+    'Jumlah Sudut': {
+      id: '4 sudut utama yang konsisten (tampak depan, samping kiri, tampak belakang, dan serong 45 derajat)',
+      en: '4 consistent angles (front view, left profile, back view, and 45-degree three-quarter view)',
+    },
+    Latar: {
+      id: 'Latar studio putih abu-abu netral dengan bayangan kontak halus yang seragam di semua sudut',
+      en: 'Neutral light-gray studio seamless backdrop with matching soft contact shadows across all angles',
+    },
+    'Batas Perubahan': {
+      id: 'Pertahankan 100% bentuk, proporsi, warna, jahitan, dan logo produk asli tanpa menambah elemen baru',
+      en: 'Preserve 100% of original shape, proportions, colors, stitching, and branding without inventing new details',
+    },
+  },
+  'mp12-owner-restore': {
+    'Foto Arsip': {
+      id: 'Foto potret keluarga lawas cetak kertas tahun 1988 yang telah dipindai (JPG)',
+      en: 'Scanned 1988 printed family portrait photo with visible aging (JPG)',
+    },
+    'Jenis Kerusakan': {
+      id: 'Garis lipatan diagonal di sudut kanan, goresan tipis di latar, bintik debu, dan warna kertas menguning',
+      en: 'Diagonal paper crease on the right corner, fine surface scratches, dust specks, and yellowed paper cast',
+    },
+    'Tingkat Restorasi': {
+      id: 'Restorasi alami tingkat sedang — bersihkan kerusakan sambil menjaga grain film dan karakter foto asli',
+      en: 'Natural moderate restoration — repair physical damage while preserving authentic film grain and photo character',
+    },
+    'Detail yang Harus Dijaga': {
+      id: 'Bentuk wajah asli, ekspresi mata, gaya rambut, motif pakaian, dan latar rumah lama tetap setia pada foto asli',
+      en: 'Original facial geometry, eye expression, hairstyle, clothing patterns, and historic home background intact',
+    },
+  },
+  'mp12-owner-upscale': {
+    'Foto Sumber': {
+      id: 'Foto produk atau potret beresolusi rendah (720px) dengan sedikit blur kompresi (JPG)',
+      en: 'Low-resolution (720px) product or portrait photo with mild compression softness (JPG)',
+    },
+    'Resolusi Target': {
+      id: '4K tajam (3840x2160) siap cetak brosur A3 dan tampilan katalog layar retina',
+      en: 'Crisp 4K (3840x2160) ready for A3 print brochures and high-DPI web catalogs',
+    },
+    'Area Paling Rawan': {
+      id: 'Detail mata dan tekstur kulit alami, tulisan kecil pada label, serta garis lurus bingkai bangunan',
+      en: 'Eye sharpness and natural skin texture, small printed label lettering, and straight architectural lines',
+    },
+    'Kebutuhan Cetak / Digital': {
+      id: 'Materi cetak brosur A3 (300 DPI) dan galeri katalog web resolusi tinggi',
+      en: 'A3 print brochure (300 DPI) and high-resolution web catalog gallery',
+    },
+  },
+  'mp12-owner-colorize': {
+    'Foto Hitam Putih': {
+      id: 'Foto potret hitam-putih kakek dan nenek di teras rumah tahun 1970-an (JPG hasil scan)',
+      en: 'Scanned 1970s black-and-white portrait of grandparents standing on a home porch (JPG)',
+    },
+    'Era/Dekade': {
+      id: 'Dekade 1970-an di Indonesia dengan nuansa warna film analog klasik yang lembut dan alami',
+      en: '1970s era with understated, authentic analog film color tones',
+    },
+    'Gaya Warna': {
+      id: 'Warna kulit natural realistis, saturasi sedang tidak berlebihan, dan bayangan hangat sesuai era foto',
+      en: 'Realistic natural skin tones, restrained saturation, and period-accurate warm shadows',
+    },
+    'Bagian Tidak Pasti': {
+      id: 'Warna asli kemeja dan dinding teras tidak diketahui — gunakan palet netral klasik (krem, biru pudar, cokelat kayu)',
+      en: 'Exact original shirt and porch wall colors are unknown — apply restrained period-plausible neutrals',
+    },
+  },
+
+  // =========================================================================
+  // WS-06: Short Movie Cinematic (fictional story — zero ad/product wording)
+  // =========================================================================
+  'short-movie-cinematic-kickoff': {
+    'Judul / Tema Cerita': {
+      id: 'Surat Terakhir di Stasiun Hujan — Tentang penantian dan keberanian melepas masa lalu',
+      en: 'The Last Letter at Rain Station — A quiet story about waiting and finding the courage to let go',
+    },
+    Genre: {
+      id: 'Drama Sinematik',
+      en: 'Drama Sinematik',
+    },
+    'Sinopsis / Ide Cerita': {
+      id: 'Seorang penjaga jam stasiun tua menemukan amplop tanpa alamat yang tertinggal di bangku peron saat hujan deras. Ia berpacu dengan kereta terakhir malam itu untuk mengembalikannya kepada pemiliknya sebelum pintu gerbong tertutup.',
+      en: 'An aging station clockkeeper discovers an unaddressed envelope left on a rain-soaked platform bench. He races against the midnight train to return it before the doors close forever.',
+    },
+    'Karakter Utama': {
+      id: 'Bima (52 tahun, penjaga jam stasiun berjaket wol gelap, tenang namun penyayang) dan Nadia (26 tahun, pelukis muda bermantel krem yang hendak pindah kota)',
+      en: 'Bima (52, quiet station clockkeeper in a dark wool coat) and Nadia (26, young painter in a beige trench coat leaving town)',
+    },
+    'Latar Tempat & Waktu': {
+      id: 'Stasiun kereta api tua bergaya kolonial, peron berkanopi besi, malam hari saat hujan gerimis tahun 1998',
+      en: 'Historic colonial-era train station with iron-canopy platforms during a rainy late night in 1998',
+    },
+    'Suasana Visual': {
+      id: 'Moody, hangat lampu tungsten peron berpadu pantulan biru dingin hujan di rel, gaya lensa anamorphic 35mm',
+      en: 'Moody warm tungsten platform lamps against cool blue rain reflections on steel rails, 35mm anamorphic cinema look',
+    },
+    'Durasi Target': {
+      id: '90 detik',
+      en: '90 detik',
+    },
+    'Rasio Video': {
+      id: '16:9',
+      en: '16:9',
+    },
+    'Dialog / Narasi': {
+      id: 'Tanpa dialog panjang — hanya 2 baris narasi puitis lembut di awal dan akhir, sisanya bercerita lewat ekspresi dan bahasa tubuh',
+      en: 'Minimal dialogue — two gentle poetic voiceover lines opening and closing the film, relying on visual storytelling',
+    },
+    'Gaya Audio': {
+      id: 'Alunan piano lembut dan cello melankolis, dipadukan suara rintik hujan, detak jam stasiun, dan deru jauh kereta api',
+      en: 'Intimate solo piano and melancholic cello layered with rainfall, ticking station clocks, and distant train rumble',
+    },
+    'Referensi Visual (Opsional)': {
+      id: 'Pencahayaan sinematik ala film drama Asia berlatar hujan malam dengan komposisi tenang dan depth-of-field dangkal',
+      en: 'Atmospheric night-rain cinema lighting with composed wide shots and shallow depth of field',
+    },
+  },
+
+  // =========================================================================
+  // Additional visual/editorial prompts audited in WS-03
+  // =========================================================================
+  'mp12-proofread': {
+    'Teks Asli': {
+      id: 'Dengan ini kami informasikan bahwasanya rapat koordinasi bulanan akan dilaksanakan pada hari Senin mendatang jam 09.00 pagi secara online lewat link meeting.',
+      en: 'We hereby would like to inform you that the monthly coordination meeting will be held next Monday at 9:00 AM online via the meeting link.',
+    },
+    'Gaya Bahasa': {
+      id: 'Ringkas, jelas, dan profesional hangat',
+      en: 'Concise, clear, and warm professional',
+    },
+    Audiens: {
+      id: 'Tim internal dan mitra kerja lintas divisi',
+      en: 'Internal team members and cross-functional partners',
+    },
+  },
+  'mp12-notulen': {
+    'Transkrip / Catatan Mentah': {
+      id: 'Rapat produk 15 Mei: Fitur pencarian sudah siap uji beta Jumat ini; Raka cek performa mobile; Dina siapkan panduan pengguna; peluncuran diputuskan setelah uji coba selesai.',
+      en: 'May 15 product sync: Search update ready for Friday beta; Raka audits mobile performance; Dina prepares user guide; launch scheduled after beta sign-off.',
+    },
+    Peserta: {
+      id: 'Lead Produk (Budi), Frontend Engineer (Raka), Content & UX Writer (Dina)',
+      en: 'Product Lead (Budi), Frontend Engineer (Raka), UX Writer (Dina)',
+    },
+  },
+  'mp12-landscape': {
+    'Jenis Lanskap': {
+      id: 'Lembah pegunungan berkabut dengan sungai jernih dan hutan pinus bertingkat',
+      en: 'Misty alpine valley with a winding river and layered pine forests',
+    },
+    Waktu: {
+      id: 'Fajar pagi (sunrise) dengan kabut tipis keemasan dan cahaya matahari rendah',
+      en: 'Early sunrise with golden morning mist and low grazing sunlight',
+    },
+    'Gaya Visual': {
+      id: 'Fotografi lanskap sinematik resolusi tinggi dengan kedalaman atmosfer alami',
+      en: 'High-resolution cinematic landscape photography with natural atmospheric depth',
+    },
+  },
+  'mp12-city-lifestyle': {
+    Kota: {
+      id: 'Kawasan pejalan kaki Jakarta / Tokyo modern dengan kafe sudut jalan dan pepohonan rindang',
+      en: 'Walkable modern Tokyo / Jakarta street district with corner cafes and tree-lined sidewalks',
+    },
+    Waktu: {
+      id: 'Sore hari menjelang senja dengan cahaya hangat menyinari fasad gedung',
+      en: 'Late afternoon golden hour casting warm light across street facades',
+    },
+    Aktivitas: {
+      id: 'Pejalan kaki santai membawa tas kain melintasi zebra cross di depan kafe',
+      en: 'Casual pedestrians carrying tote bags crossing a sunlit street outside a corner cafe',
+    },
+  },
+  'mp12-cyberpunk-city': {
+    'Elemen Kota': {
+      id: 'Jalanan bertingkat basah oleh hujan, papan neon vertikal, jembatan pejalan kaki kaca, dan uap tipis dari kedai malam',
+      en: 'Rain-slicked multi-level street, vertical neon signage, glass skybridges, and steam rising from night stalls',
+    },
+    Waktu: {
+      id: 'Tengah malam selepas hujan gerimis dengan pantulan lampu neon di aspal basah',
+      en: 'Midnight after light rain with vivid neon reflections across wet asphalt',
+    },
+    'Palet Warna': {
+      id: 'Biru malam pekat, aksen cyan elektrik, magenta hangat, dan lampu jalan amber',
+      en: 'Deep midnight blue, electric cyan accents, warm magenta, and amber streetlamps',
+    },
+  },
+  'mp12-neon-desert': {
+    'Jenis Gurun': {
+      id: 'Bukit pasir luas bergelombang di bawah langit malam berbintang jernih',
+      en: 'Sweeping sand dunes beneath a crisp star-filled night sky',
+    },
+    Waktu: {
+      id: 'Senja biru (blue hour) menjelang malam dengan cahaya neon kontras di cakrawala',
+      en: 'Blue hour twilight transitioning to night with glowing neon light installations',
+    },
+    'Elemen Neon': {
+      id: 'Gerbang cahaya geometris berwarna ungu violet dan cyan lembut memantul di permukaan pasir',
+      en: 'Geometric light portals in violet and soft cyan casting glow across rippled sand',
+    },
+  },
 };
 
 /**
@@ -272,10 +736,22 @@ const CATEGORY_DOMAIN_SCENARIOS: Record<
     pesan: { id: 'Langkah praktis yang bisa langsung dicoba hari ini', en: 'Practical steps you can apply right away today' },
   },
   'thumbnail-youtube': {
-    produk: { id: 'Video Tutorial Excel Rekap Keuangan 10 Menit', en: '10-Minute Spreadsheet Finance Recap Tutorial' },
-    audiens: { id: 'Penonton YouTube pekerja kantor dan pemilik UMKM', en: 'YouTube viewers who are office workers and SME owners' },
-    topik: { id: 'Cara buat laporan otomatis tanpa rumus rumit', en: 'How to automate monthly reports without complex formulas' },
-    pesan: { id: 'Teks maksimal 3 kata kontras tinggi + ekspresi jelas', en: 'Max 3 high-contrast words + clear facial expression' },
+    produk: {
+      id: 'Video Tutorial Membuat Video Cinematic dengan AI dalam 15 Menit',
+      en: '15-Minute AI Cinematic Video Tutorial',
+    },
+    audiens: {
+      id: 'Penonton usia remaja akhir hingga dewasa yang ingin belajar membuat video cinematic menggunakan AI',
+      en: 'Late-teen to adult YouTube viewers interested in making cinematic videos with AI',
+    },
+    topik: {
+      id: 'Cara membuat video cinematic dengan AI dari nol tanpa peralatan mahal',
+      en: 'How to create cinematic videos with AI from scratch without expensive gear',
+    },
+    pesan: {
+      id: 'Teks maksimal 3 kata kontras tinggi + komposisi wajah dan visual utama yang langsung terbaca di layar HP',
+      en: 'Max 3 high-contrast words + bold focal visual that stays legible on mobile screens',
+    },
   },
   'bank-content': {
     produk: { id: 'Jasa Katering Sehat & Menu Diet Harian', en: 'Daily Healthy Meal-Prep & Catering Service' },
@@ -350,7 +826,7 @@ const CATEGORY_DOMAIN_SCENARIOS: Record<
     pesan: { id: 'Uji skrip di salinan spreadsheet uji coba dulu sebelum dijalankan pada data utama', en: 'Test the script on a duplicate sandbox sheet before touching live records' },
   },
   'deployment-hosting': {
-    produk: { id: 'Aplikasi Web Statis PolaAI / Katalog UMKM (React + Vite)', en: 'Static Web App (React + Vite)' },
+    produk: { id: 'Aplikasi Web Statis Katalog Produk (React + Vite)', en: 'Static Product Catalog Web App (React + Vite)' },
     audiens: { id: 'Pemilik proyek yang ingin mempublikasikan situs secara gratis dan aman', en: 'Project owners publishing a fast static site reliably at zero hosting cost' },
     topik: { id: 'Checklist build produksi, konfigurasi domain, dan verifikasi pasca-deploy', en: 'Production build checklist, domain setup, and post-deploy smoke verification' },
     pesan: { id: 'Pastikan tidak ada file .env atau kunci rahasia yang ikut masuk ke repository publik', en: 'Ensure no .env files or secret keys are ever committed to a public repository' },
@@ -490,56 +966,79 @@ function normalizeExampleForControl(
 }
 
 /**
- * Generates a concrete, domain-coherent example value for a free-text/textarea
- * variable using the category scenario first, then curated variable hints —
- * NEVER outputting generic "Contoh [Nama Variabel]" or "Detail spesifik ..." strings.
+ * Checks whether a string looks like an instructional prompt hint rather than a concrete example value.
+ */
+function isInstructionalHintText(value: string): boolean {
+  return /^(tempel|masukkan|isikan|tuliskan|jelaskan|sebutkan|pilih|unggah|paste|enter|input|describe|write|select|upload|detail spesifik|specific detail for)\b/i.test(
+    value.trim()
+  );
+}
+
+/**
+ * Generates a concrete, context-coherent example value for a free-text/textarea
+ * variable using the resolved context placeholder dictionary (never hazardous global
+ * regex leaks) and category domain scenarios — strictly rejecting instructional hints
+ * or generic fallback wording.
  */
 function buildDomainCoherentTextExample(
   def: PromptVariableDefinition,
-  categoryId: CategoryId | undefined,
+  context: ExamplePromptContext,
   lang: AppLanguage
 ): string {
+  const categoryId = context.categoryId;
   const scenario = categoryId ? CATEGORY_DOMAIN_SCENARIOS[categoryId] : undefined;
   const key = def.name.trim().toLowerCase();
 
+  // Prefer explicit context-resolved placeholder when it carries concrete domain phrasing
+  const rawHint = resolveVariablePlaceholder(
+    def.name,
+    lang,
+    lang === 'en' ? def.placeholderEn : def.placeholder,
+    context
+  );
+  const cleanedHint = rawHint
+    .replace(/^(mis\.|misalnya|contoh|e\.g\.|example)\s*[:\-]?\s*/i, '')
+    .trim();
+
+  // Category-scenario anchor for broad shared core fields when not overridden by prompt/guide
   if (scenario) {
-    if (/^(nama produk|produk|produk\/layanan|produk\/jasa|produk\/kampanye|brand\/produk|jenis produk)$/.test(key)) {
+    if (
+      /^(nama produk|produk|produk\/layanan|produk\/jasa|produk\/kampanye|brand\/produk|jenis produk)$/.test(
+        key
+      )
+    ) {
       return scenario.produk[lang];
     }
-    if (/^(audiens|target audiens|target pasar|target pengguna|target pembeli|target pelanggan|audiens presentasi|persona)$/.test(key)) {
+    if (
+      /^(audiens|target audiens|target pasar|target pengguna|target pembeli|target pelanggan|audiens presentasi|persona)$/.test(
+        key
+      )
+    ) {
       return scenario.audiens[lang];
     }
     if (/^(topik|topik video|topik materi|topik materi utama|judul|tema)$/.test(key)) {
       return scenario.topik[lang];
     }
-    if (/^(pesan utama|tujuan utama|tujuan proyek|tujuan konten|tujuan bisnis|manfaat utama)$/.test(key)) {
+    if (
+      /^(pesan utama|tujuan utama|tujuan proyek|tujuan konten|tujuan bisnis|manfaat utama)$/.test(
+        key
+      )
+    ) {
       return scenario.pesan[lang];
     }
   }
 
-  const rawHint = resolveVariablePlaceholder(
-    def.name,
-    lang,
-    lang === 'en' ? def.placeholderEn ?? def.placeholder : def.placeholder
-  );
-  const cleaned = rawHint
-    .replace(/^(mis\.|misalnya|contoh|e\.g\.|example)\s*[:\-]?\s*/i, '')
-    .trim();
-
-  if (
-    cleaned.length > 0 &&
-    !/^(detail spesifik|specific detail for)/i.test(cleaned)
-  ) {
-    return cleaned;
+  if (cleanedHint.length > 0 && !isInstructionalHintText(cleanedHint)) {
+    return cleanedHint;
   }
 
-  // Final domain-anchored fallback (never "Contoh [Var]")
+  // Final domain-anchored fallback (never UMKM by default, never "Contoh [Var]")
   if (scenario) {
     return `${scenario.produk[lang]} — ${scenario.topik[lang]}`;
   }
   return lang === 'en'
-    ? 'Small business daily operations workflow tailored to your actual team'
-    : 'Alur kerja operasional harian UMKM sesuai kebutuhan aktual tim Anda';
+    ? `Focused ${def.name} details matching the active scenario`
+    : `Detail ${def.name} yang relevan dengan skenario proyek aktif`;
 }
 
 /**
@@ -600,12 +1099,8 @@ export function resolveCuratedExampleVariables(
       }
     }
 
-    // 4. Domain-coherent text/textarea example (bilingual ID & EN)
-    result[def.name] = buildDomainCoherentTextExample(
-      def,
-      context.categoryId,
-      lang
-    );
+    // 4. Context-coherent text/textarea example (bilingual ID & EN)
+    result[def.name] = buildDomainCoherentTextExample(def, context, lang);
   }
 
   return result;

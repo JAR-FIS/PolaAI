@@ -35,7 +35,7 @@ export const V13_CHEAT_SHORTCUT_PROMPTS: V13ShortcutPromptAttachment[] = [
       ],
       template: `Bertindaklah sebagai Creative Commercial Photographer dan AI Photo Retoucher.
 
-Saya mengunggah [Foto Unggahan]. Saya ingin menerapkan efek framing kreatif bergaya pintasan PolaAI /THROUGHOBJECT:
+Saya mengunggah [Foto Unggahan]. Saya ingin menerapkan efek framing kreatif gaya /THROUGHOBJECT (memotret menembus objek foreground):
 - Objek Foreground yang Ditembus Kamera: [Objek]
 - Suasana & Arah Cahaya: [Suasana Cahaya]
 - Batas Preservasi Identitas: [Batas Edit]
@@ -67,7 +67,7 @@ Aturan Wajib:
       ],
       template: `Bertindaklah sebagai Editorial Photographer spesialis perspektif dramatis.
 
-Saya mengunggah [Foto Unggahan] dan ingin mengubah sudut pengambilan menjadi Worm's-Eye View (pintasan PolaAI /WORMSVIEW):
+Saya mengunggah [Foto Unggahan] dan ingin mengubah sudut pengambilan menjadi Worm's-Eye View (/WORMSVIEW):
 - Latar & Elemen Vertikal Pendukung: [Latar Tempat]
 - Pencahayaan & Langit: [Suasana Cahaya]
 - Batas Preservasi Subjek: [Batas Edit]
@@ -99,7 +99,7 @@ Aturan Wajib:
       ],
       template: `Bertindaklah sebagai High-Speed Action & Commercial Photographer.
 
-Saya mengunggah [Foto Unggahan] dan ingin menerapkan efek pintasan PolaAI /FREEZEACTION:
+Saya mengunggah [Foto Unggahan] dan ingin menerapkan efek high-speed shutter (/FREEZEACTION):
 - Gerakan / Elemen Dinamis yang Dibekukan: [Aksi Utama]
 - Pencahayaan Studio / Alam: [Suasana Cahaya]
 - Batas Preservasi Subjek/Produk: [Batas Edit]
@@ -131,7 +131,7 @@ Aturan Wajib:
       ],
       template: `Bertindaklah sebagai Creative Compositing Retoucher.
 
-Saya mengunggah [Foto Unggahan] untuk membuat efek multi-klon dalam satu adegan (pintasan PolaAI /CLONEEFFECT):
+Saya mengunggah [Foto Unggahan] untuk membuat efek multi-klon dalam satu adegan (/CLONEEFFECT):
 - Jumlah Kemunculan Subjek: [Jumlah Subjek]
 - Variasi Pose / Aktivitas Tiap Klon: [Aktivitas]
 - Latar Lokasi Konsisten: [Latar Tempat]
@@ -163,7 +163,7 @@ Aturan Wajib:
       ],
       template: `Bertindaklah sebagai Art Director spesialis komposisi simetris sinematik.
 
-Saya mengunggah [Foto Unggahan] dan ingin menerapkan komposisi pintasan PolaAI /SYMMETRICALSHOT:
+Saya mengunggah [Foto Unggahan] dan ingin menerapkan komposisi simetris presisi (/SYMMETRICALSHOT):
 - Latar Arsitektur / Ruang Simetris: [Latar Tempat]
 - Palet Warna Terkendali: [Palet Warna]
 - Batas Preservasi Subjek: [Batas Edit]
@@ -195,7 +195,7 @@ Aturan Wajib:
       ],
       template: `Bertindaklah sebagai Documentary & Environmental Photographer.
 
-Saya mengunggah [Foto Unggahan] dan ingin menerapkan perspektif lensa lebar 24mm (pintasan PolaAI /24MMWIDE):
+Saya mengunggah [Foto Unggahan] dan ingin menerapkan perspektif lensa lebar 24mm (/24MMWIDE):
 - Lingkungan Sekitar yang Diperluas: [Latar Tempat]
 - Suasana Pencahayaan: [Suasana Cahaya]
 - Batas Preservasi Subjek: [Batas Edit]
@@ -227,7 +227,7 @@ Aturan Wajib:
       ],
       template: `Bertindaklah sebagai Visual Editorial Designer & Calligrapher.
 
-Saya ingin membuat visual bergaya pintasan PolaAI /HANDWRITER berupa tulisan tangan natural di atas media fisik:
+Saya ingin membuat visual gaya tulisan tangan natural di atas media fisik (/HANDWRITER):
 - Teks Persis yang Harus Ditulis: [Teks Asli]
 - Gaya Tulisan & Tinta: [Gaya Tinta]
 - Jenis Kertas / Media Alas: [Tekstur Media]
@@ -260,7 +260,7 @@ Aturan Wajib:
       ],
       template: `Bertindaklah sebagai 3D Product & Character Turnaround Director.
 
-Saya melampirkan [Foto Referensi] untuk membuat lembar tampilan multi-sudut 360 derajat (pintasan PolaAI /360VIEW):
+Saya melampirkan [Foto Referensi] untuk membuat lembar tampilan multi-sudut 360 derajat (/360VIEW):
 - Detail Bentuk & Material Objek: [Detail Objek]
 - Latar Studio Netral: [Warna Latar]
 - Batas Konsistensi: [Batas Perubahan]

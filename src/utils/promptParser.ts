@@ -14,7 +14,10 @@ import type {
   WorkflowPathway,
   WorkflowStep,
 } from '../types/playbook';
-import { resolveVariablePlaceholder } from '../data/variablePlaceholders';
+import {
+  resolveVariablePlaceholder,
+  type PlaceholderContext,
+} from '../data/variablePlaceholders';
 import { applyCuratedVariableControl } from '../data/smartVariableControls';
 import {
   resolveCuratedExampleVariables,
@@ -134,8 +137,14 @@ export function getPromptVariableDefinitions(
   template: string,
   explicitVariables?: PromptVariableDefinition[],
   lang: AppLanguage = 'id',
-  categoryId?: CategoryId
+  categoryId?: CategoryId,
+  context?: PlaceholderContext
 ): PromptVariableDefinition[] {
+  const resolvedContext: PlaceholderContext = {
+    categoryId,
+    ...context,
+  };
+
   if (explicitVariables && explicitVariables.length > 0) {
     const seen = new Set<string>();
     const deduped: PromptVariableDefinition[] = [];
@@ -143,6 +152,8 @@ export function getPromptVariableDefinitions(
       const normalized = def.name.trim();
       if (normalized && !seen.has(normalized)) {
         seen.add(normalized);
+        const explicitHint =
+          lang === 'en' ? def.placeholderEn : def.placeholder;
         deduped.push(
           applyCuratedVariableControl(
             {
@@ -151,7 +162,8 @@ export function getPromptVariableDefinitions(
               placeholder: resolveVariablePlaceholder(
                 normalized,
                 lang,
-                def.placeholder
+                explicitHint,
+                resolvedContext
               ),
             },
             lang,
@@ -167,7 +179,12 @@ export function getPromptVariableDefinitions(
     applyCuratedVariableControl(
       {
         name,
-        placeholder: resolveVariablePlaceholder(name, lang),
+        placeholder: resolveVariablePlaceholder(
+          name,
+          lang,
+          undefined,
+          resolvedContext
+        ),
       },
       lang,
       categoryId
@@ -373,7 +390,13 @@ export function resolveGuidePromptContext(
     activePrompt.template,
     activePrompt.variables,
     lang,
-    categoryId
+    categoryId,
+    {
+      categoryId,
+      guideId: guide.id,
+      promptId: activePrompt.id,
+      pathwayId: activePathway?.id,
+    }
   );
   const variableNames = variableDefinitions.map((v) => v.name);
 

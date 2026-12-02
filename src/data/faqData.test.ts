@@ -4,13 +4,29 @@ import {
   COMPLEX_WORKFLOW_STEPS,
   FAQ_CATEGORIES,
   FAQ_ITEMS,
+  LIVE_CATALOG_STATS,
   filterFaqItems,
 } from './faqData';
 
-test('FAQ catalog contains all 18 mandatory bilingual items across 4 categories', () => {
-  assert.equal(FAQ_ITEMS.length, 18);
+test('FAQ catalog contains all 21 mandatory bilingual items across 4 categories with live stats', () => {
+  assert.equal(FAQ_ITEMS.length, 21);
   assert.equal(FAQ_CATEGORIES.length, 5); // All + 4 topic categories
   assert.equal(COMPLEX_WORKFLOW_STEPS.length, 6);
+
+  // Live catalog stats must stay synchronized with playbooks & shortcut sources
+  assert.equal(LIVE_CATALOG_STATS.pillars, 5);
+  assert.equal(LIVE_CATALOG_STATS.subCategories, 27);
+  assert.equal(LIVE_CATALOG_STATS.guides, 56);
+  assert.equal(LIVE_CATALOG_STATS.masterPrompts, 176);
+  assert.equal(LIVE_CATALOG_STATS.visualShortcuts, 14);
+  assert.ok(LIVE_CATALOG_STATS.textShortcuts >= 400);
+
+  const faq01 = FAQ_ITEMS.find((item) => item.id === 'faq-01');
+  assert.ok(faq01);
+  assert.ok(faq01.answer.id.paragraphs.join(' ').includes('56 panduan'));
+  assert.ok(faq01.answer.id.paragraphs.join(' ').includes('176 Master Prompt'));
+  assert.ok(faq01.answer.en.paragraphs.join(' ').includes('56 structured guides'));
+  assert.ok(faq01.answer.en.paragraphs.join(' ').includes('176 ready-to-use Master Prompts'));
 
   const seenIds = new Set<string>();
   const categoryCounts: Record<string, number> = {
@@ -44,13 +60,20 @@ test('FAQ catalog contains all 18 mandatory bilingual items across 4 categories'
 
   // Every category has at least 4 FAQs
   assert.ok(categoryCounts.mengenal >= 4);
-  assert.ok(categoryCounts['prompt-ai'] >= 4);
-  assert.ok(categoryCounts['kompleks-agent'] >= 4);
+  assert.ok(categoryCounts['prompt-ai'] >= 6);
+  assert.ok(categoryCounts['kompleks-agent'] >= 5);
   assert.ok(categoryCounts['keamanan-bantuan'] >= 4);
+
+  // Required v1.5.7 FAQ topics exist in both ID and EN
+  assert.ok(FAQ_ITEMS.some((i) => /Apakah PolaAI gratis/i.test(i.question.id)));
+  assert.ok(FAQ_ITEMS.some((i) => /Pintasan AI/i.test(i.question.id) && /berfungsi di semua AI/i.test(i.question.id)));
+  assert.ok(FAQ_ITEMS.some((i) => /bedanya Pintasan AI dan Master Prompt/i.test(i.question.id)));
+  assert.ok(FAQ_ITEMS.some((i) => /Gunakan Contoh Prompt/i.test(i.question.id)));
+  assert.ok(FAQ_ITEMS.some((i) => /n8n/i.test(i.question.id) && /Perencana/i.test(i.question.id)));
 });
 
 test('filterFaqItems filters cleanly by category and bilingual search query', () => {
-  assert.equal(filterFaqItems(FAQ_ITEMS, 'all', '').length, 18);
+  assert.equal(filterFaqItems(FAQ_ITEMS, 'all', '').length, 21);
 
   const mengenalOnly = filterFaqItems(FAQ_ITEMS, 'mengenal', '');
   assert.ok(mengenalOnly.length >= 4);
@@ -61,6 +84,9 @@ test('filterFaqItems filters cleanly by category and bilingual search query', ()
 
   const plannerMatchesEn = filterFaqItems(FAQ_ITEMS, 'all', 'Planner');
   assert.ok(plannerMatchesEn.some((item) => item.id === 'faq-11'));
+
+  const n8nMatches = filterFaqItems(FAQ_ITEMS, 'all', 'n8n');
+  assert.ok(n8nMatches.some((item) => item.id === 'faq-21'));
 
   const noMatches = filterFaqItems(FAQ_ITEMS, 'all', 'zzznonexistentquery999');
   assert.equal(noMatches.length, 0);

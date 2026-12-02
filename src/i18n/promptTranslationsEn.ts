@@ -157,12 +157,24 @@ const FULL_SENTENCE_AND_CLAUSE_MAP: Array<[RegExp, string]> = [
     'Input fields stay intentionally empty so your project is never locked to a sample; use placeholders purely as inspiration.',
   ],
   [
-    /Jangan membuat video di PolaAI\./gi,
-    'Do not attempt to render video inside PolaAI.',
+    /Jangan mengarang dimensi, ukuran teknis, maupun spesifikasi rekayasa\. Tandai ukuran yang tidak diketahui sebagai ilustratif atau belum terukur\./gi,
+    'Never fabricate dimensions, technical measurements, or engineering specifications. Clearly label any unknown measurements as illustrative or unmeasured.',
   ],
   [
-    /Tidak ada proses generate di PolaAI\./gi,
-    'No AI generation happens inside PolaAI.',
+    /ATURAN KEJUJURAN TEKNIS/g,
+    'TECHNICAL HONESTY RULES',
+  ],
+  [
+    /AI Perencana hanya menyusun konsep, storyboard, dan prompt eksekusi \(bukan merender video langsung\)\./gi,
+    'The AI Planner only drafts the concept, storyboard, and execution prompts (not direct video rendering).',
+  ],
+  [
+    /Eksekusi dan generasi video dilakukan di AI Pelaksana \(Agent B\) setelah persetujuan Owner\./gi,
+    'Video generation and execution happen in the AI Executor (Agent B) after Owner approval.',
+  ],
+  [
+    /Susun prompt siap tempel untuk dijalankan di AI image generator eksternal pilihan pengguna\./gi,
+    'Prepare ready-to-paste prompts to run in the user’s preferred external AI image generator.',
   ],
 
   // Common prompt role openings
@@ -593,11 +605,11 @@ const PHRASE_MAP: Array<[RegExp, string]> = [
   [/nomor urut/gi, 'sequence number'],
 
   // Dev, UI/UX, Office, Finance & Education phrases
-  [/Master Prompt Builder di PolaAI/gi, 'Master Prompt Builder in PolaAI'],
+  [/Master Prompt Builder di PolaAI/gi, 'Master Prompt Builder'],
   [/Buka tab Master Prompt Builder/gi, 'Open the Master Prompt Builder tab'],
   [/Buka Master Prompt Builder/gi, 'Open Master Prompt Builder'],
-  [/Master Prompt dari PolaAI/gi, 'Master Prompt from PolaAI'],
-  [/pintasan PolaAI/gi, 'PolaAI shortcut'],
+  [/Master Prompt dari PolaAI/gi, 'Master Prompt'],
+  [/pintasan PolaAI/gi, 'visual shortcut'],
   [/fitur Text-to-Speech/gi, 'Text-to-Speech tool'],
   [/Uji baca naskah/gi, 'Test-read the script'],
   [/uji tampil di proyektor/gi, 'test on a projector'],

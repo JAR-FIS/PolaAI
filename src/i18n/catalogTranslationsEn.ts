@@ -284,6 +284,13 @@ export const GUIDE_TITLE_EN: Record<
     description:
       'Transform your brand origin story into a cohesive 3-act cinematic storyboard and AI video scene prompt pack.',
   },
+  'short-movie-cinematic': {
+    title: 'Cinematic Short Film',
+    subtitle:
+      'Plan a cinema-grade short film for fiction, drama, epic, or fantasy stories—independent of any brand or ad',
+    description:
+      'End-to-end guide to planning a story-driven cinematic short film with a 14-point AI Planner blueprint, character & environment anchors, human approval gate, and staged multi-scene execution in Google Flow / Veo or compatible AI video tools.',
+  },
   'jingle-brand-iklan': {
     title: '15–30s Brand Ad Jingle',
     subtitle: 'Catchy hook melody, clear vocal slogan, and broadcast loudness',

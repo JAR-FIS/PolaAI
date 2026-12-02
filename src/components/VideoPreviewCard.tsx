@@ -497,7 +497,10 @@ export function VideoPreviewCard({
               );
             })}
           </div>
-          {activeFrame && (media.type === 'youtube' || media.type === 'none') && (
+          {activeFrame &&
+            (media.type === 'youtube' ||
+              media.type === 'google-drive' ||
+              media.type === 'none') && (
             <div className="mt-2.5 rounded-xl border border-purple-100/80 bg-[#F6F4FF]/70 px-3 py-2 text-[11px] leading-relaxed text-slate-600 dark:border-purple-900/40 dark:bg-[#161229] dark:text-slate-300">
               <span className="font-bold text-[#523596] dark:text-purple-200">
                 {activeFrame.label} ({activeFrame.timecode}):

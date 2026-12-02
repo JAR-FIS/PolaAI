@@ -627,6 +627,8 @@ export interface ClaudeSkillRepoItem {
   keywords: string[];
 }
 
+export type WorkspaceTab = 'workflow' | 'prompt' | 'cautions';
+
 export type AppRoute =
   | { view: 'home' }
   | { view: 'category'; pillarId: PlaybookPillarId }
@@ -637,6 +639,7 @@ export type AppRoute =
       guideId: string;
       sampleId?: string;
       promptId?: string;
+      tab?: WorkspaceTab;
     }
   | { view: 'cheat-point'; tab?: 'visual' | 'text'; query?: string }
   | { view: 'smart-prompt'; presetCategory?: SmartPromptCategoryId }

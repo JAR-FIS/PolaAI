@@ -878,20 +878,16 @@ Buatkan:
         ],
         previewType: 'video',
         videoPreview: {
-          thumbnailUrl: '/media/film-pendek-thumbnail.png',
-          thumbnailAlt: 'Thumbnail Film Pendek Brand Storytelling — Video Referensi Eksternal',
+          thumbnailUrl: '',
+          thumbnailAlt: 'Belum ada video referensi khusus Film Pendek Brand Storytelling',
           aspectRatio: '16:9',
-          provenance: 'external-reference',
+          provenance: 'unavailable',
           media: {
-            type: 'google-drive',
-            fileId: '18_nhPJxQVFM0OXohIb_DN6Wsvllg2a0Q',
-            url: 'https://drive.google.com/file/d/18_nhPJxQVFM0OXohIb_DN6Wsvllg2a0Q/view',
+            type: 'none',
             title: 'Film Pendek Brand Storytelling',
-            sourcePlatform: 'Google Drive',
-            thumbnailUrl: '/media/film-pendek-thumbnail.png',
-            aspectRatio: '16:9',
-            provenance: 'external-reference',
-            note: 'Video referensi eksternal yang disediakan Owner melalui Google Drive; bukan hasil generate website PolaAI.',
+            provenance: 'unavailable',
+            reason:
+              'Video contoh khusus brand storytelling belum tersedia. Kamu tetap dapat menggunakan alur 3 babak dan Master Prompt di panduan ini sebagai kerangka produksi.',
           },
           storyboard: [],
         },
@@ -942,6 +938,366 @@ Hasilkan:
           'Profil Tokoh': 'Perajin sangrai kopi muda usia 29 tahun mengenakan celemek kanvas cokelat',
           'Latar Tempat': 'Kebun kopi berkabut Kintamani hingga kedai kopi kayu hangat',
           Tagline: 'Setiap Tegukan Menyimpan Perjalanan Panjang',
+        },
+      },
+      {
+        id: 'short-movie-cinematic',
+        title: 'Short Movie Cinematic',
+        subtitle:
+          'Rancang film pendek sinematik bergaya layar lebar untuk cerita fiksi, drama, epik, atau fantasi',
+        description:
+          'Panduan lengkap merancang film pendek sinematik berbasis cerita murni (tanpa terikat produk atau iklan). Mulai dari penyusunan treatment, Character & Environment Anchor, hingga breakdown prompt per adegan di AI Perencana sebelum dieksekusi bertahap di Google Flow / Veo atau AI video generator yang kompatibel.',
+        difficulty: 'Lanjutan',
+        estimatedTime: '45–60 menit',
+        workflowMode: 'multi-role',
+        toolStack: [
+          'AI Perencana (ChatGPT / Claude / Gemini)',
+          'Anda (Review & Persetujuan)',
+          'AI Video Generator (Google Flow / Veo atau Tool Video AI Kompatibel)',
+        ],
+        previewType: 'video',
+        videoPreview: {
+          thumbnailUrl: '/media/film-pendek-thumbnail.png',
+          thumbnailAlt: 'Thumbnail Short Movie Cinematic — Video Referensi Eksternal',
+          aspectRatio: '16:9',
+          provenance: 'external-reference',
+          media: {
+            type: 'google-drive',
+            fileId: '18_nhPJxQVFM0OXohIb_DN6Wsvllg2a0Q',
+            url: 'https://drive.google.com/file/d/18_nhPJxQVFM0OXohIb_DN6Wsvllg2a0Q/view',
+            title: 'Short Movie Cinematic',
+            sourcePlatform: 'Google Drive',
+            thumbnailUrl: '/media/film-pendek-thumbnail.png',
+            aspectRatio: '16:9',
+            provenance: 'external-reference',
+            note: 'Video referensi eksternal Short Movie Cinematic dari Google Drive; bukan hasil generate website PolaAI.',
+          },
+          storyboard: [],
+        },
+        workflowSteps: [
+          {
+            stepNumber: 1,
+            title: 'Isi Brief Cerita & Jalankan Master Prompt di AI Perencana',
+            tool: 'ChatGPT / Claude / Gemini (AI Perencana)',
+            description:
+              'Lengkapi detail cerita pada Prompt Builder (judul, genre, sinopsis, karakter utama, latar, suasana visual, durasi, rasio, dialog, dan gaya audio), lalu salin instruksi ke AI Perencana untuk menyusun treatment 14 poin dan breakdown adegan.',
+            proTip:
+              'Jika kamu punya referensi gaya film atau lukisan tertentu, cantumkan pada kolom Referensi Visual agar arahan lensa dan pencahayaan jauh lebih presisi.',
+          },
+          {
+            stepNumber: 2,
+            title: 'Review & Setujui Rencana Cerita, Character Anchor & Shot List',
+            tool: 'Anda (Gate Persetujuan)',
+            description:
+              'Periksa kesesuaian alur cerita, konsistensi ciri fisik karakter (Character Anchor), transisi antaradegan, dan panjang tiap klip. Minta AI Perencana merevisi bagian yang kurang pas sebelum meminta paket prompt eksekusi final.',
+            proTip:
+              'Pastikan setiap adegan berdurasi 5–8 detik dengan 1 aksi utama yang jelas agar hasil render video AI tidak cepat pecah atau berubah bentuk.',
+          },
+          {
+            stepNumber: 3,
+            title: 'Eksekusi Bertahap per Adegan di AI Video Generator',
+            tool: 'Google Flow / Veo atau AI Video Generator Kompatibel',
+            description:
+              'Film pendek berdurasi panjang umumnya tidak dihasilkan dalam satu kali permintaan. Render tiap adegan secara bertahap (multi-scene) di Google Flow / Veo atau tool video AI pilihanmu sambil mempertahankan Character & Environment Anchor yang sama.',
+            proTip:
+              'Gunakan frame akhir dari adegan sebelumnya sebagai referensi visual (image-to-video / scene extend) saat berpindah shot agar warna dan wajah tetap seragam.',
+          },
+          {
+            stepNumber: 4,
+            title: 'Rangkai Adegan, Cek Audio & Kualitas Akhir',
+            tool: 'Anda (QA & Finalisasi)',
+            description:
+              'Tonton urutan adegan secara menyeluruh: pastikan kontinuitas kostum, pencahayaan, ritme emosi, suara ambien/musik, dan keterbacaan dialog/narasi sudah solid sebelum diekspor atau dibagikan.',
+            proTip:
+              'Bila satu klip mengalami distorsi gerak atau ekspresi, cukup render ulang klip tersebut menggunakan variasi seed atau kalimat aksi yang lebih sederhana.',
+          },
+        ],
+        prompts: [
+          {
+            id: 'short-movie-cinematic-kickoff',
+            title: 'Kickoff Utama — Perencana Short Movie Cinematic (14 Poin)',
+            intent:
+              'Menyusun treatment film pendek sinematik lengkap, Character & Environment Anchor, shot list multi-adegan, dan paket prompt eksekusi video AI dengan gate persetujuan.',
+            kind: 'kickoff',
+            template: `Bertindaklah sebagai Sutradara Film Pendek, Sinematografer, dan AI Video Planner profesional. Rancang paket perencanaan lengkap untuk film pendek sinematik berdasarkan brief berikut:
+
+BRIEF CERITA:
+- Judul / Tema Cerita: [Judul / Tema Cerita]
+- Genre: [Genre]
+- Sinopsis / Ide Cerita: [Sinopsis / Ide Cerita]
+- Karakter Utama: [Karakter Utama]
+- Latar Tempat & Waktu: [Latar Tempat & Waktu]
+- Suasana Visual: [Suasana Visual]
+- Durasi Target: [Durasi Target]
+- Rasio Video: [Rasio Video]
+- Dialog / Narasi: [Dialog / Narasi]
+- Gaya Audio: [Gaya Audio]
+- Referensi Visual (Opsional): [Referensi Visual (Opsional)]
+
+TAHAP 1 — RENCANA PRODUKSI 14 POIN (WAJIB DISUSUN LENGKAP SEBELUM EKSEKUSI):
+1. Logline & Premis Emosional (1–2 kalimat kuat yang merangkum konflik dan taruhan cerita).
+2. Struktur Cerita 3 Babak (Pembuka / Konflik / Klimaks & Penutup) sesuai [Durasi Target].
+3. Character Anchor Konsisten (deskripsi fisik detail, usia, kostum, properti khas, dan ekspresi inti dalam Bahasa Indonesia & ringkasan Bahasa Inggris agar identitas karakter tidak berubah antaradegan).
+4. Environment & World Anchor (arsitektur, cuaca, waktu hari, elemen latar depan/belakang, dan atmosfer lokasi).
+5. Palet Warna & Arahan Pencahayaan (key light, rim light, kontras, dan tone warna sesuai [Suasana Visual]).
+6. Bahasa Kamera & Lensa (jenis lensa, depth of field, pergerakan kamera khas seperti slow dolly, tracking shot, atau wide establishing shot untuk rasio [Rasio Video]).
+7. Breakdown Adegan Multi-Scene (pecah film menjadi segmen 5–8 detik yang realistis untuk produksi video AI bertahap; cantumkan nomor adegan, durasi, tujuan naratif, dan aksi utama).
+8. Strategi Kontinuitas Antaradegan (bagaimana menjaga kesinambungan pose, pencahayaan, arah pandangan, dan transisi dari satu klip ke klip berikutnya).
+9. Naskah Dialog / Narasi & Pacing (penempatan kalimat atau jeda hening sesuai [Dialog / Narasi] tanpa membuat adegan terburu-buru).
+10. Arahan Audio, Foley & Musik Latar (rincian efek suara lingkungan, foley, dan dinamika skor sesuai [Gaya Audio]).
+11. Draf Prompt Eksekusi per Adegan untuk Google Flow / Veo atau Tool Video AI Kompatibel (tulis dalam Bahasa Inggris sinematik yang spesifik: Subject Anchor, Action, Environment, Camera Movement, Lighting, Aspect Ratio [Rasio Video], dan Audio Cue).
+12. Alternatif Pengambilan Gambar Bila Terjadi Distorsi AI (opsi shot cadangan seperti over-the-shoulder, silhouette, atau detail insert shot bila wajah/tangan sulit konsisten).
+13. Catatan Produksi Multi-Scene & Perakitan (jelaskan secara realistis urutan render bertahap dan penyatuan klip karena film pendek umumnya dibuat per adegan, bukan 1 kali generate).
+14. Checklist Quality Assurance Sebelum Final (kontinuitas karakter, arah cahaya, ritme emosi, sinkronisasi audio, dan bebas artefak visual).
+
+ATURAN GATE PERSETUJUAN (WAJIB):
+- Sajikan poin 1 sampai 10 terlebih dahulu bersama ringkasan daftar adegan, lalu BERHENTI dan tanyakan persetujuan atau revisi saya sebelum menyusun paket final prompt eksekusi lengkap (poin 11–14) untuk semua adegan.
+- Jangan mengarang detail cerita yang bertentangan dengan brief; bila ada bagian brief yang kosong atau ambigu, ajukan maksimal 3 pertanyaan klarifikasi singkat.`,
+            variables: [
+              {
+                name: 'Judul / Tema Cerita',
+                controlType: 'text',
+                placeholder:
+                  'Contoh: Penjaga Mercusuar Terakhir di Tengah Badai Senja',
+              },
+              {
+                name: 'Genre',
+                controlType: 'select',
+                allowCustomOption: true,
+                options: [
+                  {
+                    value: 'Petualangan / Epik',
+                    label: { id: 'Petualangan / Epik', en: 'Adventure / Epic' },
+                  },
+                  {
+                    value: 'Drama Emosional',
+                    label: { id: 'Drama Emosional', en: 'Emotional Drama' },
+                  },
+                  {
+                    value: 'Fantasi Sinematik',
+                    label: { id: 'Fantasi Sinematik', en: 'Cinematic Fantasy' },
+                  },
+                  {
+                    value: 'Sci-Fi / Futuristik',
+                    label: { id: 'Sci-Fi / Futuristik', en: 'Sci-Fi / Futuristic' },
+                  },
+                  {
+                    value: 'Thriller / Misteri',
+                    label: { id: 'Thriller / Misteri', en: 'Thriller / Mystery' },
+                  },
+                  {
+                    value: 'Slice of Life',
+                    label: { id: 'Slice of Life', en: 'Slice of Life' },
+                  },
+                ],
+                placeholder: 'Pilih genre film pendek',
+              },
+              {
+                name: 'Sinopsis / Ide Cerita',
+                controlType: 'textarea',
+                multiline: true,
+                placeholder:
+                  'Contoh: Seorang pengembara muda melintasi padang berkabut bersama rekannya untuk menyalakan kembali menara suar kuno sebelum malam tiba.',
+              },
+              {
+                name: 'Karakter Utama',
+                controlType: 'textarea',
+                multiline: true,
+                placeholder:
+                  'Contoh: Anak laki-laki berusia 8 tahun berjubah merah tua dan zirah perunggu berukir singa, berwajah teguh dan penuh tekad.',
+              },
+              {
+                name: 'Latar Tempat & Waktu',
+                controlType: 'text',
+                placeholder:
+                  'Contoh: Dataran berdebu di kaki gunung berkabut saat senja badai berawan gelap dengan percikan bara api',
+              },
+              {
+                name: 'Suasana Visual',
+                controlType: 'select',
+                allowCustomOption: true,
+                options: [
+                  {
+                    value: 'Epik, dramatis, kontras tinggi dengan cahaya senja keemasan',
+                    label: {
+                      id: 'Epik & Dramatis (Senja Keemasan)',
+                      en: 'Epic & Dramatic (Golden Dusk)',
+                    },
+                  },
+                  {
+                    value: 'Hangat golden hour & puitis realistis',
+                    label: {
+                      id: 'Hangat Golden Hour & Puitis',
+                      en: 'Warm Golden Hour & Poetic',
+                    },
+                  },
+                  {
+                    value: 'Gelap, berkabut & atmosferik (moody noir)',
+                    label: {
+                      id: 'Gelap & Atmosferik (Moody Noir)',
+                      en: 'Dark & Atmospheric (Moody Noir)',
+                    },
+                  },
+                  {
+                    value: 'Natural sinematik bergaya film dokumenter',
+                    label: {
+                      id: 'Natural Realistis Sinematik',
+                      en: 'Natural Cinematic Realism',
+                    },
+                  },
+                  {
+                    value: 'Futuristik neon dengan refleksi hujan malam',
+                    label: {
+                      id: 'Futuristik Neon & Hujan Malam',
+                      en: 'Futuristic Neon & Night Rain',
+                    },
+                  },
+                ],
+                placeholder: 'Pilih suasana visual utama',
+              },
+              {
+                name: 'Durasi Target',
+                controlType: 'select',
+                allowCustomOption: true,
+                options: [
+                  {
+                    value: '30–45 detik (5–6 adegan)',
+                    label: {
+                      id: '30–45 detik (5–6 adegan)',
+                      en: '30–45 seconds (5–6 scenes)',
+                    },
+                  },
+                  {
+                    value: '60–90 detik (8–12 adegan)',
+                    label: {
+                      id: '60–90 detik (8–12 adegan)',
+                      en: '60–90 seconds (8–12 scenes)',
+                    },
+                  },
+                  {
+                    value: '2–3 menit (14–20 adegan bertahap)',
+                    label: {
+                      id: '2–3 menit (14–20 adegan bertahap)',
+                      en: '2–3 minutes (14–20 staged scenes)',
+                    },
+                  },
+                ],
+                placeholder: 'Pilih perkiraan durasi film pendek',
+              },
+              {
+                name: 'Rasio Video',
+                controlType: 'radio',
+                options: [
+                  {
+                    value: '16:9 (Layar Lebar)',
+                    label: { id: '16:9 (Layar Lebar)', en: '16:9 (Widescreen)' },
+                  },
+                  {
+                    value: '9:16 (Vertikal)',
+                    label: { id: '9:16 (Vertikal)', en: '9:16 (Vertical)' },
+                  },
+                  {
+                    value: '2.39:1 (Cinemascope)',
+                    label: {
+                      id: '2.39:1 (Cinemascope)',
+                      en: '2.39:1 (Cinemascope)',
+                    },
+                  },
+                ],
+              },
+              {
+                name: 'Dialog / Narasi',
+                controlType: 'textarea',
+                multiline: true,
+                placeholder:
+                  'Contoh: Tanpa dialog panjang — hanya 2 baris narasi pembuka dan 1 kalimat penutup yang tegas dengan jeda hening dramatis.',
+              },
+              {
+                name: 'Gaya Audio',
+                controlType: 'select',
+                allowCustomOption: true,
+                options: [
+                  {
+                    value: 'Skor orkestra epik, perkusi dalam, dan foley langkah serta angin',
+                    label: {
+                      id: 'Skor Orkestra Epik + Foley Sinematik',
+                      en: 'Epic Orchestral Score + Cinematic Foley',
+                    },
+                  },
+                  {
+                    value: 'Piano lembut, strings hangat, dan suara alam realistis',
+                    label: {
+                      id: 'Piano Lembut + Ambien Realistis',
+                      en: 'Soft Piano + Realistic Ambience',
+                    },
+                  },
+                  {
+                    value: 'Synth atmosferik rendah dan sound design penuh ketegangan',
+                    label: {
+                      id: 'Synth Atmosferik & Sound Design Tegang',
+                      en: 'Atmospheric Synth & Tense Sound Design',
+                    },
+                  },
+                  {
+                    value: 'Minimalis fokus pada suara lingkungan dan jeda hening',
+                    label: {
+                      id: 'Minimalis Fokus Ambien & Dialog',
+                      en: 'Minimalist Ambience & Dialogue Focus',
+                    },
+                  },
+                ],
+                placeholder: 'Pilih arahan audio dan musik latar',
+              },
+              {
+                name: 'Referensi Visual (Opsional)',
+                controlType: 'text',
+                placeholder:
+                  'Contoh: Lensa anamorphic 35mm, partikel debu & bara di udara, gradasi warna amber-teal bergaya film epik kolosal',
+              },
+            ],
+            defaultVariables: {
+              'Judul / Tema Cerita': 'Panji Fajar di Lembah Bara',
+              Genre: 'Petualangan / Epik',
+              'Sinopsis / Ide Cerita':
+                'Seorang pemimpin muda memimpin barisan penjelajah melintasi dataran berdebu di tengah langit badai untuk mengangkat panji perdamaian di puncak bukit sebelum matahari terbenam.',
+              'Karakter Utama':
+                'Anak laki-laki berusia 7–8 tahun berambut pendek gelap, mengenakan zirah perunggu klasik berukir emblem singa dan jubah merah marun yang berkibar, memegang tongkat panji merah dengan tatapan teguh.',
+              'Latar Tempat & Waktu':
+                'Padang terbuka berdebu dengan asap tipis, percikan bara hangat, dan langit awan badai keemasan menjelang senja',
+              'Suasana Visual':
+                'Epik, dramatis, kontras tinggi dengan cahaya senja keemasan',
+              'Durasi Target': '60–90 detik (8–12 adegan)',
+              'Rasio Video': '16:9 (Layar Lebar)',
+              'Dialog / Narasi':
+                'Narasi suara rendah di pembuka ("Ketika kabut menutup arah, keberanian menjadi kompas terakhir") dan penutup singkat tanpa dialog padat.',
+              'Gaya Audio':
+                'Skor orkestra epik, perkusi dalam, dan foley langkah serta angin',
+              'Referensi Visual (Opsional)':
+                'Sinematografi lensa 35mm anamorphic, gerak kamera slow dolly-in, kedalaman ruang film layar lebar, partikel debu bercahaya',
+            },
+            status: 'published',
+          },
+        ],
+        promptTemplate: '',
+        defaultVariables: {
+          'Judul / Tema Cerita': 'Panji Fajar di Lembah Bara',
+          Genre: 'Petualangan / Epik',
+          'Sinopsis / Ide Cerita':
+            'Seorang pemimpin muda memimpin barisan penjelajah melintasi dataran berdebu di tengah langit badai untuk mengangkat panji perdamaian di puncak bukit sebelum matahari terbenam.',
+          'Karakter Utama':
+            'Anak laki-laki berusia 7–8 tahun berambut pendek gelap, mengenakan zirah perunggu klasik berukir emblem singa dan jubah merah marun yang berkibar, memegang tongkat panji merah dengan tatapan teguh.',
+          'Latar Tempat & Waktu':
+            'Padang terbuka berdebu dengan asap tipis, percikan bara hangat, dan langit awan badai keemasan menjelang senja',
+          'Suasana Visual':
+            'Epik, dramatis, kontras tinggi dengan cahaya senja keemasan',
+          'Durasi Target': '60–90 detik (8–12 adegan)',
+          'Rasio Video': '16:9 (Layar Lebar)',
+          'Dialog / Narasi':
+            'Narasi suara rendah di pembuka ("Ketika kabut menutup arah, keberanian menjadi kompas terakhir") dan penutup singkat tanpa dialog padat.',
+          'Gaya Audio':
+            'Skor orkestra epik, perkusi dalam, dan foley langkah serta angin',
+          'Referensi Visual (Opsional)':
+            'Sinematografi lensa 35mm anamorphic, gerak kamera slow dolly-in, kedalaman ruang film layar lebar, partikel debu bercahaya',
         },
       },
     ],
@@ -1356,10 +1712,10 @@ Buatkan paket eksekusi AI-only:
 2. Rekomendasi pengaturan konservatif (Scale, Creativity rendah, Resemblance tinggi) agar tidak ada detail palsu.
 3. Checklist verifikasi kejujuran foto properti sebelum publikasi.`,
         defaultVariables: {
-          'Jenis Ruangan': 'Ruang tamu vila tropis menghadap taman dan kolam',
-          'Daftar Material': 'Plafon bilah kayu jati, sofa kain linen krem, karpet anyaman goni, bingkai kaca aluminium hitam',
-          'Sumber Cahaya': 'Cahaya siang alami dari pintu kaca geser sebelah kanan',
-          'Kebutuhan Cetak / Digital': 'Listing Airbnb, brosur cetak A4, dan situs properti',
+          'Jenis Ruangan': 'Ruang tamu properti residensial dengan bukaan jendela besar',
+          'Daftar Material': 'Lantai marmer krem, panel kayu oak, sofa kain linen, dan jendela kaca berbingkai hitam.',
+          'Sumber Cahaya': 'Cahaya siang alami dari jendela besar sebelah kanan',
+          'Kebutuhan Cetak / Digital': 'Listing properti, brosur cetak A4, dan katalog web 4K',
         },
       },
       {
@@ -1898,10 +2254,10 @@ Pecah materi ini menjadi 10 aset konten siap pakai yang bahasanya disesuaikan ti
 - 2 Utas Singkat / Threads pemicu diskusi.
 - 1 Draf Email Newsletter ringkas dengan subjek menarik.`,
         defaultVariables: {
-          'Topik Materi Utama': 'Panduan Praktis Memulai Otomatisasi Administrasi Toko Online dengan AI',
-          'Target Audiens': 'Pemilik toko online & tim operasional e-commerce Indonesia',
+          'Topik Materi Utama': 'Video edukasi berdurasi 10 menit tentang cara menyusun strategi konten pemasaran untuk bisnis kecil.',
+          'Target Audiens': 'Kreator konten, social media specialist, dan tim pemasaran digital pemula',
           'Poin Inti Materi':
-            '1) Template balas chat cepat; 2) Rekap pesanan otomatis ke Excel; 3) Analisis ulasan pelanggan bulanan untuk perbaikan produk.',
+            'Menentukan target audiens, memilih pilar konten, membuat hook, menyesuaikan format dengan platform, dan mengukur performa.',
         },
       },
     ],
@@ -4645,6 +5001,12 @@ const GUIDE_PRIMARY_SAMPLE_META: Record<
     title: 'Kisah Pengrajin Tenun Lokal',
     subtitle: 'Narasi emosional 3 babak dari bengkel tradisi ke panggung modern',
     contextNote: 'Brand storytelling budaya & craft Nusantara',
+  },
+  'short-movie-cinematic': {
+    id: 'short-movie-cinematic-referensi',
+    title: 'Short Movie Cinematic — Video Referensi Eksternal',
+    subtitle: 'Contoh film pendek sinematik bergaya epik & atmosfer layar lebar (16:9)',
+    contextNote: 'Video referensi eksternal dari Google Drive untuk inspirasi gaya & ritme sinematik',
   },
   'jingle-brand-iklan': {
     id: 'jingle-kopi-pagi',

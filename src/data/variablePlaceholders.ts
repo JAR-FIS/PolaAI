@@ -1,9 +1,22 @@
-import type { AppLanguage } from '../types/playbook';
+import type { AppLanguage, CategoryId } from '../types/playbook';
+import {
+  ADDITIONAL_EXACT_PLACEHOLDERS,
+  CATEGORY_PLACEHOLDER_OVERRIDES,
+  GUIDE_PLACEHOLDER_OVERRIDES,
+  PROMPT_PLACEHOLDER_OVERRIDES,
+} from './variableContextOverrides';
 
 export interface VariablePlaceholderPair {
   id: string;
   en: string;
   labelEn?: string;
+}
+
+export interface PlaceholderContext {
+  categoryId?: CategoryId;
+  guideId?: string;
+  promptId?: string;
+  pathwayId?: string;
 }
 
 /**
@@ -37,8 +50,8 @@ const EXACT_VARIABLE_PLACEHOLDERS: Record<string, VariablePlaceholderPair> = {
     labelEn: 'Primary Action',
   },
   Aktivitas: {
-    id: 'Contoh: Rapat evaluasi mingguan tim operasional dan rekap penjualan',
-    en: 'e.g., Weekly operations review and sales recap meeting',
+    id: 'Contoh: Aktivitas utama yang sedang dilakukan sesuai konteks skenario Anda',
+    en: 'e.g., Primary activity taking place in your scenario',
     labelEn: 'Activity',
   },
   'Aktivitas Bisnis': {
@@ -147,8 +160,8 @@ const EXACT_VARIABLE_PLACEHOLDERS: Record<string, VariablePlaceholderPair> = {
     labelEn: 'Reset Rule',
   },
   Audiens: {
-    id: 'Contoh: Pemilik UMKM kuliner dan pekerja muda usia 25–45 tahun',
-    en: 'e.g., Small business owners and young professionals aged 25–45',
+    id: 'Contoh: Pembaca, penonton, atau peserta utama yang ingin Anda jangkau',
+    en: 'e.g., Primary readers, viewers, or participants you want to reach',
     labelEn: 'Audience',
   },
   'Audiens Presentasi': {
@@ -217,8 +230,8 @@ const EXACT_VARIABLE_PLACEHOLDERS: Record<string, VariablePlaceholderPair> = {
     labelEn: 'Character Limit',
   },
   'Batas Kata': {
-    id: 'Contoh: Maksimal 80 kata, 2 paragraf pendek siap baca',
-    en: 'e.g., Maximum 80 words across 2 short readable paragraphs',
+    id: 'Contoh: 2–4 kata singkat untuk judul visual, atau maksimal 60–80 kata untuk paragraf ringkas',
+    en: 'e.g., 2–4 short words for visual titles, or up to 60–80 words for concise copy',
     labelEn: 'Word Limit',
   },
   'Batas Modal': {
@@ -232,8 +245,8 @@ const EXACT_VARIABLE_PLACEHOLDERS: Record<string, VariablePlaceholderPair> = {
     labelEn: 'Length Limit',
   },
   'Batas Perubahan': {
-    id: 'Contoh: Pertahankan wajah asli 100%, ubah hanya latar dan pencahayaan',
-    en: 'e.g., Preserve original face 100%, change only background and lighting',
+    id: 'Contoh: Pertahankan struktur, identitas, dan detail asli; ubah hanya bagian yang diminta',
+    en: 'e.g., Preserve original structure, identity, and details; change only the requested areas',
     labelEn: 'Change Boundaries',
   },
   'Batas yang Tak Bisa Ditawar': {
@@ -486,10 +499,10 @@ const EXACT_VARIABLE_PLACEHOLDERS: Record<string, VariablePlaceholderPair> = {
     en: 'e.g., Artisanal Cold Brew 500ml / Practical Spreadsheet Kit',
     labelEn: 'Product Name',
   },
-  'Objek': {
-    id: 'Contoh: Gelas kaca bening, bingkai jendela kafe, atau lengkungan dedaunan',
-    en: 'e.g., Clear glass cup, cafe window frame, or foreground foliage arch',
-    labelEn: 'Foreground Object',
+  Objek: {
+    id: 'Contoh: Objek utama yang difokuskan pada foto (mis. kamera, gelas kaca, atau produk)',
+    en: 'e.g., Main object featured in the image (e.g., camera, glassware, or product)',
+    labelEn: 'Object',
   },
   'Palet Warna': {
     id: 'Contoh: Putih bersih, ungu royal #7C3AED, dan abu-abu lembut',
@@ -542,8 +555,8 @@ const EXACT_VARIABLE_PLACEHOLDERS: Record<string, VariablePlaceholderPair> = {
     labelEn: 'Tagline',
   },
   'Target Audiens': {
-    id: 'Contoh: Pemilik UMKM usia 25–45 tahun yang aktif berjualan online',
-    en: 'e.g., Small business owners aged 25–45 selling online',
+    id: 'Contoh: Audiens utama sesuai topik Anda (mis. kreator pemula, pekerja muda, pelajar, atau pelanggan bisnis)',
+    en: 'e.g., Primary audience matching your topic (e.g., beginner creators, young professionals, students, or customers)',
     labelEn: 'Target Audience',
   },
   'Target Pasar': {
@@ -557,8 +570,8 @@ const EXACT_VARIABLE_PLACEHOLDERS: Record<string, VariablePlaceholderPair> = {
     labelEn: 'Paste NotebookLM Summary',
   },
   'Teks Asli': {
-    id: 'Contoh: Tempel paragraf, catatan rapat, atau naskah mentah Anda di sini',
-    en: 'e.g., Paste your raw paragraph, meeting notes, or draft text here',
+    id: 'Contoh: "Kami akan merilis pembaruan fitur minggu depan agar pengguna lebih mudah mengatur jadwal harian."',
+    en: 'e.g., "We are releasing a feature update next week to help users organize their daily schedules more easily."',
     labelEn: 'Source Text',
   },
   Tone: {
@@ -677,8 +690,8 @@ const EXACT_VARIABLE_PLACEHOLDERS: Record<string, VariablePlaceholderPair> = {
     labelEn: 'Object Details',
   },
   'Label Teknis': {
-    id: 'Contoh: Diameter 85mm, daya 1200W, bahan baja tahan karat, garansi 2 tahun',
-    en: 'e.g., 85mm diameter, 1200W power, stainless steel body, 2-year warranty',
+    id: 'Contoh: Tampak depan, tampak samping, garis ukur ilustratif, dan nama bagian objek.',
+    en: 'e.g., Front view, side view, illustrative dimension lines, and object part callouts.',
     labelEn: 'Technical Callouts',
   },
   'Kebutuhan Cetak / Digital': {
@@ -1008,143 +1021,83 @@ const EXACT_VARIABLE_PLACEHOLDERS: Record<string, VariablePlaceholderPair> = {
   },
 };
 
-interface PatternPlaceholderRule {
-  test: RegExp;
-  id: string;
-  en: string;
-}
-
-const PATTERN_RULES: PatternPlaceholderRule[] = [
-  {
-    test: /nama bisnis|nama brand|brand|nama toko|nama perusahaan|nama instansi|nama layanan/i,
-    id: 'Contoh: Kedai Kopi Nusantara / Studio Karya Mandiri',
-    en: 'e.g., Nusantara Coffee / Craft Mandiri Studio',
-  },
-  {
-    test: /nama produk|produk unggulan|produk\/jasa|produk\/kampanye|produk|hidangan|menu/i,
-    id: 'Contoh: Kopi Cold Brew 250ml / Paket Kelas Praktik Excel',
-    en: 'e.g., 250ml Cold Brew Coffee / Practical Spreadsheet Course',
-  },
-  {
-    test: /nama aplikasi|nama dashboard|jenis aplikasi/i,
-    id: 'Contoh: Aplikasi pencatatan iuran warga berbasis web',
-    en: 'e.g., Web-based neighborhood dues tracking application',
-  },
-  {
-    test: /audiens|pelanggan|pembeli|konsumen|peserta|pembaca|pengunjung|pengguna|klien|pasar|market/i,
-    id: 'Contoh: Pemilik UMKM & pekerja profesional usia 25–45 tahun',
-    en: 'e.g., Small business owners & professionals aged 25–45',
-  },
-  {
-    test: /tujuan|objective|goal|kpi|metrik|hasil|target hasil|target efisiensi/i,
-    id: 'Contoh: Membuat rekap pemasukan bulanan otomatis & menghemat 3 jam kerja',
-    en: 'e.g., Automate monthly income summaries and save 3 hours per week',
-  },
-  {
-    test: /harga|biaya|anggaran|budget|hpp|omzet|pendapatan|modal|saldo|tagihan|invoice|fee|komisi|margin|diskon|kas|neraca|p&l|transaksi|mutasi|rasio keuangan|pajak/i,
-    id: 'Contoh: Harga jual Rp 45.000, HPP Rp 18.000, target margin bersih 40%',
-    en: 'e.g., Retail price $25, COGS $10, target net margin 40%',
-  },
-  {
-    test: /foto|gambar|referensi visual|referensi kemasan|identitas visual|aset/i,
-    id: 'Contoh: 1 foto asli jelas (JPG/PNG) yang diunggah bersama prompt',
-    en: 'e.g., 1 clear source photo (JPG/PNG) uploaded alongside this prompt',
-  },
-  {
-    test: /cahaya|lighting|mood|suasana|cuaca|warna|palet|colour|grade/i,
-    id: 'Contoh: Cahaya matahari sore golden hour hangat, warna natural seimbang',
-    en: 'e.g., Warm late-afternoon golden hour lighting with balanced natural color',
-  },
-  {
-    test: /gaya|style|estetika|tema|nuansa|tone|bahasa|voice/i,
-    id: 'Contoh: Minimalis modern, hangat, bersih, dan mudah dipahami pemula',
-    en: 'e.g., Clean modern minimalism, warm, clear, and beginner-friendly',
-  },
-  {
-    test: /lokasi|latar|ruang|bangunan|lingkungan|lanskap|gurun|destinasi|setting|wilayah|negara|yurisdiksi|jurisdiksi|kota/i,
-    id: 'Contoh: Kafe kayu minimalis di Jakarta saat pagi hari berjendela besar',
-    en: 'e.g., Minimalist wooden cafe in Jakarta beside sunlit morning windows',
-  },
-  {
-    test: /kamera|angle|sudut|gerakan|adegan|karakter|tokoh|subjek|figur|maskot|outfit|busana|pakaian|properti/i,
-    id: 'Contoh: Pengusaha muda berkemeja linen, sudut kamera eye-level 50mm',
-    en: 'e.g., Young founder in a linen shirt, 50mm eye-level camera framing',
-  },
-  {
-    test: /durasi|waktu|periode|tanggal|deadline|horizon|tahun|dekade|rentang|frekuensi|toleransi|cutoff|jatuh tempo/i,
-    id: 'Contoh: Periode Q2 2027 (30 hari kerja / 3 bulan proyeksi)',
-    en: 'e.g., Q2 2027 period (30 working days / 3-month projection)',
-  },
-  {
-    test: /platform|channel|kanal|marketplace|hosting|vercel|netlify|repository|stack|backend|database|vendor|sdk|tool|editor/i,
-    id: 'Contoh: Instagram, TikTok, Google Sheets, atau Vercel (web statis)',
-    en: 'e.g., Instagram, TikTok, Google Sheets, or Vercel (static web)',
-  },
-  {
-    test: /fitur|fungsi|skema|kolom|tabel|entitas|formula|query|kode|log|reproduksi|error|crud|integrasi|chatbot|prompt/i,
-    id: 'Contoh: Filter tanggal, tambah/ubah data, validasi input, dan ekspor CSV',
-    en: 'e.g., Date filter, create/edit records, input validation, and CSV export',
-  },
-  {
-    test: /jenjang|kelas|mapel|pelajaran|soal|kurikulum|siswa|belajar|pelatihan|materi|notebooklm|buku/i,
-    id: 'Contoh: SMP Kelas VIII — IPA Terpadu (5 soal pilihan ganda + 2 uraian)',
-    en: 'e.g., Grade 8 Science — 5 analytical multiple-choice + 2 short essays',
-  },
-  {
-    test: /masalah|keluhan|kendala|tantangan|risiko|kerusakan|pengecualian|sensitif/i,
-    id: 'Contoh: Proses manual memakan waktu lama dan sering terjadi salah catat',
-    en: 'e.g., Manual workflow takes too long and frequently causes entry errors',
-  },
-  {
-    test: /kebijakan|aturan|kontrak|perjanjian|sop|status|klasifikasi|divisi|posisi|tanggung jawab|tim|stakeholder|pihak|penerima|role|profil|keahlian|pengalaman|portofolio/i,
-    id: 'Contoh: SOP layanan pelanggan, PIC Admin Operasional, respon maks 2 jam',
-    en: 'e.g., Customer service SOP, Operations Admin owner, 2-hour max response',
-  },
-  {
-    test: /jumlah|skala|dimensi|rasio|resolusi|panjang|kapasitas|stok|yield|waste|bobot|kriteria/i,
-    id: 'Contoh: 5 variasi hasil, rasio 4:5 (1080x1350px), bobot penilaian 100%',
-    en: 'e.g., 5 output variations, 4:5 ratio (1080x1350px), 100% total weight',
-  },
-  {
-    test: /judul|topik|headline|pesan|tagline|promo|tawaran|kampanye|keyword|klaim|manfaat|solusi|keunggulan|bukti|ulasan|pertanyaan|percakapan|ringkasan|transkrip|catatan|dokumen|sumber|data|daftar|opsi|skenario/i,
-    id: 'Contoh: Hemat waktu 50% dengan alur kerja otomatis yang mudah dicek',
-    en: 'e.g., Cut manual work by 50% with an auditable step-by-step workflow',
-  },
-];
-
 /**
- * Resolves a concrete, domain-specific placeholder hint for ANY runtime variable.
- * Guaranteed NEVER to return a generic "Masukkan ..." or "Enter ..." string.
+ * Resolves a concrete, context-aware placeholder hint for ANY runtime variable
+ * using strict 6-level precedence without hazardous global substring regex rules:
+ * 1. promptId::pathwayId + variableName
+ * 2. promptId + variableName
+ * 3. guideId + variableName
+ * 4. Valid non-generic explicit placeholder on the variable definition
+ * 5. categoryId + variableName
+ * 6. Exact variable dictionary (EXACT_VARIABLE_PLACEHOLDERS / ADDITIONAL_EXACT_PLACEHOLDERS)
+ * 7. Neutral instructional fallback (never cross-domain guesses)
  */
 export function resolveVariablePlaceholder(
   variableName: string,
   lang: AppLanguage = 'id',
-  explicitPlaceholder?: string
+  explicitPlaceholder?: string,
+  context?: PlaceholderContext
 ): string {
+  const normalized = variableName.trim();
+
+  // Level 1: promptId::pathwayId + variableName
+  if (context?.promptId && context?.pathwayId) {
+    const pathwayEntry =
+      PROMPT_PLACEHOLDER_OVERRIDES[`${context.promptId}::${context.pathwayId}`]?.[
+        normalized
+      ];
+    if (pathwayEntry) {
+      return lang === 'en' ? pathwayEntry.en : pathwayEntry.id;
+    }
+  }
+
+  // Level 2: promptId + variableName
+  if (context?.promptId) {
+    const promptEntry = PROMPT_PLACEHOLDER_OVERRIDES[context.promptId]?.[normalized];
+    if (promptEntry) {
+      return lang === 'en' ? promptEntry.en : promptEntry.id;
+    }
+  }
+
+  // Level 3: guideId + variableName
+  if (context?.guideId) {
+    const guideEntry = GUIDE_PLACEHOLDER_OVERRIDES[context.guideId]?.[normalized];
+    if (guideEntry) {
+      return lang === 'en' ? guideEntry.en : guideEntry.id;
+    }
+  }
+
+  // Level 4: Explicit placeholder declared directly on the variable definition
   const trimmedExplicit = explicitPlaceholder?.trim();
   if (
     trimmedExplicit &&
-    !/^(masukkan|isikan|enter|input)\s+/i.test(trimmedExplicit)
+    !/^(masukkan|isikan|enter|input)\s+/i.test(trimmedExplicit) &&
+    !(lang === 'en' && /^contoh\s*:/i.test(trimmedExplicit))
   ) {
     return trimmedExplicit;
   }
 
-  const normalized = variableName.trim();
-  const exact = EXACT_VARIABLE_PLACEHOLDERS[normalized];
+  // Level 5: categoryId + variableName
+  if (context?.categoryId) {
+    const categoryEntry =
+      CATEGORY_PLACEHOLDER_OVERRIDES[context.categoryId]?.[normalized];
+    if (categoryEntry) {
+      return lang === 'en' ? categoryEntry.en : categoryEntry.id;
+    }
+  }
+
+  // Level 6: Exact variable dictionary (safe domain-matched definitions, zero substring guessing)
+  const exact =
+    EXACT_VARIABLE_PLACEHOLDERS[normalized] ??
+    ADDITIONAL_EXACT_PLACEHOLDERS[normalized];
   if (exact) {
     return lang === 'en' ? exact.en : exact.id;
   }
 
-  for (const rule of PATTERN_RULES) {
-    if (rule.test.test(normalized)) {
-      return lang === 'en' ? rule.en : rule.id;
-    }
-  }
-
-  // Contextual fallback still concrete & specific (never "Masukkan ...")
+  // Level 7: Neutral instructional fallback (strictly no cross-domain assumptions)
   return lang === 'en'
-    ? `e.g., Specific detail for ${normalized} tailored to your actual project`
-    : `Contoh: Detail spesifik ${normalized} sesuai proyek nyata Anda`;
+    ? `e.g., Describe ${normalized} tailored to your project context`
+    : `Contoh: Tuliskan ${normalized} sesuai konteks proyek Anda`;
 }
 
 /**
@@ -1159,7 +1112,9 @@ export function resolveVariableDisplayLabel(
   const baseLabel = explicitLabel?.trim() || variableName.trim();
   if (lang === 'id') return baseLabel;
 
-  const exact = EXACT_VARIABLE_PLACEHOLDERS[variableName.trim()];
+  const key = variableName.trim();
+  const exact =
+    EXACT_VARIABLE_PLACEHOLDERS[key] ?? ADDITIONAL_EXACT_PLACEHOLDERS[key];
   if (exact?.labelEn) {
     return exact.labelEn;
   }

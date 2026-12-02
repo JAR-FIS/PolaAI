@@ -5,6 +5,7 @@ import type {
   PlaybookPillarId,
   PustakaSectionId,
   SmartPromptCategoryId,
+  WorkspaceTab,
 } from '../types/playbook';
 import { getPustakaTutorialById } from '../data/pustakaPraktis';
 
@@ -52,6 +53,9 @@ export function parseHashRouteWithMeta(
   const [pathPart, queryPart] = cleanedRaw.split('?');
   const searchParams = new URLSearchParams(queryPart ?? '');
   const requestedPromptId = searchParams.get('prompt')?.trim() || undefined;
+  const rawTab = searchParams.get('tab')?.trim().toLowerCase();
+  const requestedGuideTab: WorkspaceTab | undefined =
+    rawTab === 'prompt' || rawTab === 'cautions' ? rawTab : undefined;
 
   let malformed = false;
   const segments = (pathPart ?? '')
@@ -231,6 +235,7 @@ export function parseHashRouteWithMeta(
       matchedGuide.prompts.some((p) => p.id === requestedPromptId)
         ? requestedPromptId
         : undefined;
+    const effectiveTab = validPromptId ? undefined : requestedGuideTab;
 
     const requestedSampleId = segments[3];
     if (requestedSampleId) {
@@ -245,6 +250,7 @@ export function parseHashRouteWithMeta(
             guideId: matchedGuide.id,
             sampleId: matchedSample.id,
             ...(validPromptId ? { promptId: validPromptId } : {}),
+            ...(effectiveTab ? { tab: effectiveTab } : {}),
           },
         };
       }
@@ -255,6 +261,7 @@ export function parseHashRouteWithMeta(
           subCategoryId: matchedSub.id,
           guideId: matchedGuide.id,
           ...(validPromptId ? { promptId: validPromptId } : {}),
+          ...(effectiveTab ? { tab: effectiveTab } : {}),
         },
         notice:
           'Sampel pada tautan tidak ditemukan, menampilkan panduan utama tanpa sampel spesifik.',
@@ -267,6 +274,7 @@ export function parseHashRouteWithMeta(
         subCategoryId: matchedSub.id,
         guideId: matchedGuide.id,
         ...(validPromptId ? { promptId: validPromptId } : {}),
+        ...(effectiveTab ? { tab: effectiveTab } : {}),
       },
     };
   }
@@ -366,20 +374,25 @@ export function buildHashRoute(
           matchedGuide.prompts.some((p) => p.id === route.promptId))
           ? route.promptId
           : undefined;
-      const promptQuery = validPromptId
-        ? `?prompt=${encodeURIComponent(validPromptId)}`
-        : '';
+      const queryParams = new URLSearchParams();
+      if (validPromptId) {
+        queryParams.set('prompt', validPromptId);
+      } else if (route.tab === 'prompt' || route.tab === 'cautions') {
+        queryParams.set('tab', route.tab);
+      }
+      const queryString = queryParams.toString();
+      const suffix = queryString ? `?${queryString}` : '';
 
       if (route.sampleId) {
         const validSampleId = matchedGuide
           ? matchedGuide.samples.find((s) => s.id === route.sampleId)?.id
           : route.sampleId;
         if (validSampleId) {
-          return `#/panduan/${encodeURIComponent(route.subCategoryId)}/${encodeURIComponent(resolvedGuideId)}/${encodeURIComponent(validSampleId)}${promptQuery}`;
+          return `#/panduan/${encodeURIComponent(route.subCategoryId)}/${encodeURIComponent(resolvedGuideId)}/${encodeURIComponent(validSampleId)}${suffix}`;
         }
       }
 
-      return `#/panduan/${encodeURIComponent(route.subCategoryId)}/${encodeURIComponent(resolvedGuideId)}${promptQuery}`;
+      return `#/panduan/${encodeURIComponent(route.subCategoryId)}/${encodeURIComponent(resolvedGuideId)}${suffix}`;
     }
   }
 }

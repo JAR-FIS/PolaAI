@@ -459,6 +459,75 @@ test('hashRouter v1.5.5 supports #/cheat-point/teks, #/cheat-point/text, and ?q=
   );
 });
 
+test('hashRouter v1.5.7 preserves optional guide workspace ?tab= and ?prompt= precedence cleanly', () => {
+  assert.deepEqual(
+    parseHashRoute(
+      '#/panduan/edit-photo/color-grading-potret-editorial?tab=prompt',
+      PLAYBOOK_CATEGORIES,
+      PILLARS
+    ),
+    {
+      view: 'guide',
+      subCategoryId: 'edit-photo',
+      guideId: 'color-grading-potret-editorial',
+      tab: 'prompt',
+    }
+  );
+  assert.deepEqual(
+    parseHashRoute(
+      '#/panduan/edit-photo/color-grading-potret-editorial?tab=cautions',
+      PLAYBOOK_CATEGORIES,
+      PILLARS
+    ),
+    {
+      view: 'guide',
+      subCategoryId: 'edit-photo',
+      guideId: 'color-grading-potret-editorial',
+      tab: 'cautions',
+    }
+  );
+  // ?prompt= takes precedence over ?tab= so canonical URLs stay clean
+  assert.deepEqual(
+    parseHashRoute(
+      '#/panduan/edit-photo/color-grading-potret-editorial?prompt=mp12-owner-golden&tab=cautions',
+      PLAYBOOK_CATEGORIES,
+      PILLARS
+    ),
+    {
+      view: 'guide',
+      subCategoryId: 'edit-photo',
+      guideId: 'color-grading-potret-editorial',
+      promptId: 'mp12-owner-golden',
+    }
+  );
+  assert.equal(
+    buildHashRoute(
+      {
+        view: 'guide',
+        subCategoryId: 'edit-photo',
+        guideId: 'color-grading-potret-editorial',
+        tab: 'prompt',
+      },
+      PLAYBOOK_CATEGORIES
+    ),
+    '#/panduan/edit-photo/color-grading-potret-editorial?tab=prompt'
+  );
+  // Default workflow tab omits ?tab= to preserve canonical guide URLs
+  assert.equal(
+    buildHashRoute(
+      {
+        view: 'guide',
+        subCategoryId: 'edit-photo',
+        guideId: 'color-grading-potret-editorial',
+        tab: 'workflow',
+      },
+      PLAYBOOK_CATEGORIES
+    ),
+    '#/panduan/edit-photo/color-grading-potret-editorial'
+  );
+});
+
+
 
 
 

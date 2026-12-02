@@ -157,7 +157,7 @@ test('PolaAI v1.2 dataset maintains 5 playbook pillars, 27 published sub-categor
     }
   }
 
-  assert.equal(publishedGuides, 55);
+  assert.equal(publishedGuides, 56);
   // 19 new v1.2 guides + 1 existing 0-sample Vibe Coding guide + 1 v1.5.5 Universal UI/UX guide = 21 zero-sample guides
   assert.equal(zeroSampleGuides, 21);
 
@@ -309,11 +309,11 @@ test('Owner static configurations for Produk Digital and Donasi match exact appr
 });
 
 test('PolaAI v1.3 F01-F11 acceptance checks: 174 prompts, 14 Cheat Point shortcuts, honest media, concrete placeholders, operational steps, AI-only photo/video, and bilingual token preservation', () => {
-  // 1. Total prompts === 175 (174 v1.3 baseline + 1 v1.5.5 Universal UI/UX guide kickoff)
+  // 1. Total prompts === 176 (175 v1.5.6 baseline + 1 v1.5.7 Short Movie Cinematic kickoff)
   const allPrompts = PLAYBOOK_CATEGORIES.flatMap((c) =>
     c.guides.flatMap((g) => g.prompts)
   );
-  assert.equal(allPrompts.length, 175);
+  assert.equal(allPrompts.length, 176);
 
   // 2. All 14 exact Cheat Point GPT shortcuts exist and resolve to valid prompts
   const expectedCodes = [
@@ -375,25 +375,24 @@ test('PolaAI v1.3 F01-F11 acceptance checks: 174 prompts, 14 Cheat Point shortcu
   assert.ok(cinematicAd);
   assert.equal(cinematicAd.samples[0]?.videoPreview?.media?.type, 'storyboard');
 
+  // WS-06: film-pendek-brand-story stays intact WITHOUT Google Drive video / thumbnail
   const brandStory = getGuideById('video-cinematic', 'film-pendek-brand-story');
   assert.ok(brandStory);
   const brandStoryMedia = brandStory.samples[0]?.videoPreview?.media;
   assert.ok(brandStoryMedia);
-  assert.equal(brandStoryMedia.type, 'google-drive');
-  if (brandStoryMedia.type === 'google-drive') {
-    assert.equal(brandStoryMedia.fileId, '18_nhPJxQVFM0OXohIb_DN6Wsvllg2a0Q');
-    assert.equal(
-      brandStoryMedia.url,
-      'https://drive.google.com/file/d/18_nhPJxQVFM0OXohIb_DN6Wsvllg2a0Q/view'
-    );
-    assert.equal(brandStoryMedia.title, 'Film Pendek Brand Storytelling');
-    assert.equal(brandStoryMedia.thumbnailUrl, '/media/film-pendek-thumbnail.png');
-    assert.equal(brandStoryMedia.provenance, 'external-reference');
-  }
+  assert.equal(brandStoryMedia.type, 'none');
   assert.equal(brandStory.samples[0]?.videoPreview?.duration, undefined);
   assert.equal(brandStory.samples[0]?.videoPreview?.fps, undefined);
   assert.equal(brandStory.samples[0]?.videoPreview?.resolution, undefined);
   assert.equal(brandStory.samples[1]?.videoPreview?.media?.type, 'none');
+  assert.equal(
+    JSON.stringify(brandStory.samples).includes('18_nhPJxQVFM0OXohIb_DN6Wsvllg2a0Q'),
+    false
+  );
+  assert.equal(
+    JSON.stringify(brandStory.samples).includes('film-pendek-thumbnail.png'),
+    false
+  );
   assert.equal(
     JSON.stringify(brandStory.samples).includes('video_cinematic_parfum'),
     false
@@ -402,6 +401,50 @@ test('PolaAI v1.3 F01-F11 acceptance checks: 174 prompts, 14 Cheat Point shortcu
     JSON.stringify(brandStory.samples).includes('JcpIolOH52Q'),
     false
   );
+
+  // WS-06: short-movie-cinematic exclusively owns the Google Drive video & thumbnail + 11 inputs + 14-point AI Planner prompt
+  const shortMovie = getGuideById('video-cinematic', 'short-movie-cinematic');
+  assert.ok(shortMovie, 'short-movie-cinematic guide must exist in video-cinematic');
+  const shortMovieMedia = shortMovie.samples[0]?.videoPreview?.media;
+  assert.ok(shortMovieMedia);
+  assert.equal(shortMovieMedia.type, 'google-drive');
+  if (shortMovieMedia.type === 'google-drive') {
+    assert.equal(shortMovieMedia.fileId, '18_nhPJxQVFM0OXohIb_DN6Wsvllg2a0Q');
+    assert.equal(
+      shortMovieMedia.url,
+      'https://drive.google.com/file/d/18_nhPJxQVFM0OXohIb_DN6Wsvllg2a0Q/view'
+    );
+    assert.equal(shortMovieMedia.thumbnailUrl, '/media/film-pendek-thumbnail.png');
+    assert.equal(shortMovieMedia.provenance, 'external-reference');
+  }
+  const shortMovieResolved = resolveGuidePromptContext(
+    shortMovie,
+    undefined,
+    undefined,
+    'id',
+    'video-cinematic'
+  );
+  assert.equal(shortMovieResolved.variableNames.length, 11);
+  for (const requiredVar of [
+    'Judul / Tema Cerita',
+    'Genre',
+    'Sinopsis / Ide Cerita',
+    'Karakter Utama',
+    'Latar Tempat & Waktu',
+    'Suasana Visual',
+    'Durasi Target',
+    'Rasio Video',
+    'Dialog / Narasi',
+    'Gaya Audio',
+    'Referensi Visual (Opsional)',
+  ]) {
+    assert.ok(
+      shortMovieResolved.variableNames.includes(requiredVar),
+      `short-movie-cinematic must include variable [${requiredVar}]`
+    );
+  }
+  assert.ok(shortMovieResolved.promptTemplate.includes('14.'));
+  assert.ok(/persetujuan|approval/i.test(shortMovieResolved.promptTemplate));
 
   // 4. F05 Concrete variable placeholders for 100% of variables in ID & EN
   for (const prompt of allPrompts) {

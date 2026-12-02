@@ -13,6 +13,13 @@ import {
   searchWorkspace,
 } from '../utils/promptParser';
 import { parseCheckboxSelections } from './smartVariableControls';
+import { CHEAT_POINT_SHORTCUTS } from './cheatPointShortcuts';
+import { resolveVariablePlaceholder } from './variablePlaceholders';
+import { translateMasterPromptToEn } from '../i18n/promptTranslationsEn';
+import {
+  getExternalAiLinksForDomain,
+  getPostCopySteps,
+} from '../components/PostCopyNextSteps';
 import type { AppLanguage, CategoryId } from '../types/playbook';
 
 interface AuditedContext {
@@ -386,4 +393,284 @@ test('WS-06 / UAT-09: Global workspace search covers Playbooks, visual shortcuts
     'xyz_tidak_ada_sama_sekali_999'
   );
   assert.equal(emptyResults.length, 0);
+});
+
+test('WS-09 Layer 2 Semantic Quality Gate: 0 cross-domain leaks, 0 instructional examples, 0 PolaAI in copied prompts across all 178 contexts (ID & EN)', () => {
+  const contexts = collectAllPromptContexts();
+  assert.equal(contexts.length, 178);
+
+  const FINANCE_CATS = new Set<CategoryId>([
+    'keuangan-akuntansi',
+    'tugas-harian-excel',
+    'strategi-bisnis-riset',
+    'presentasi-pitching',
+    'presentasi-produk',
+    'poster-selling',
+    'produktivitas-operasional',
+  ]);
+  const SCHOOL_CATS = new Set<CategoryId>([
+    'asisten-guru',
+    'presentasi-bahan-ajar',
+  ]);
+
+  const semanticIssues: string[] = [];
+
+  for (const lang of ['id', 'en'] as const) {
+    for (const ctxMeta of contexts) {
+      const cat = PLAYBOOK_CATEGORIES.find((c) => c.id === ctxMeta.categoryId)!;
+      const guide = cat.guides.find((g) => g.id === ctxMeta.guideId)!;
+      const resolved = resolveGuidePromptContext(
+        guide,
+        ctxMeta.promptId,
+        ctxMeta.pathwayId,
+        lang,
+        cat.id
+      );
+      const examples = buildExampleVariablesForPrompt(
+        resolved.variableDefinitions,
+        resolved.defaultVariables,
+        lang,
+        {
+          categoryId: cat.id,
+          guideId: guide.id,
+          promptId: resolved.activePrompt.id,
+          pathwayId: resolved.activePathway?.id,
+        }
+      );
+
+      const localizedTemplate =
+        lang === 'en'
+          ? translateMasterPromptToEn(resolved.promptTemplate)
+          : resolved.promptTemplate;
+      const compiled = compilePrompt(
+        localizedTemplate,
+        examples,
+        resolved.variableNames
+      );
+
+      // WS-07: Zero internal "PolaAI" wording inside copied Master Prompts
+      if (/\bpolaai\b/i.test(compiled)) {
+        semanticIssues.push(
+          `[${lang}] ${ctxMeta.guideId}/${ctxMeta.promptId} :: compiled Master Prompt still mentions "PolaAI"`
+        );
+      }
+
+      for (const def of resolved.variableDefinitions) {
+        const ph = (def.placeholder ?? '').trim();
+        const ex = (examples[def.name] ?? '').trim();
+        const combined = `${ph} || ${ex}`;
+
+        if (
+          /Tuliskan .* sesuai konteks proyek Anda|Describe .* tailored to your project context/i.test(
+            ph
+          )
+        ) {
+          semanticIssues.push(
+            `[${lang}] ${ctxMeta.guideId}/${ctxMeta.promptId} :: unmapped fallback placeholder on "${def.name}"`
+          );
+        }
+        if (lang === 'en' && /^Contoh\s*:/i.test(ph)) {
+          semanticIssues.push(
+            `[en] ${ctxMeta.guideId}/${ctxMeta.promptId} :: Indonesian "Contoh:" leaked into EN placeholder for "${def.name}"`
+          );
+        }
+        if (
+          !FINANCE_CATS.has(cat.id) &&
+          /(Harga jual Rp|HPP Rp|margin bersih 40%|Retail price \$25|COGS \$10)/i.test(
+            combined
+          )
+        ) {
+          semanticIssues.push(
+            `[${lang}] ${ctxMeta.guideId}/${ctxMeta.promptId} :: finance leak on "${def.name}": ${combined}`
+          );
+        }
+        if (
+          !SCHOOL_CATS.has(cat.id) &&
+          /(SMP Kelas VIII|IPA Terpadu|Grade 8 Science|pilihan ganda)/i.test(
+            combined
+          )
+        ) {
+          semanticIssues.push(
+            `[${lang}] ${ctxMeta.guideId}/${ctxMeta.promptId} :: school leak on "${def.name}": ${combined}`
+          );
+        }
+        if (/Q2 2027/i.test(combined)) {
+          semanticIssues.push(
+            `[${lang}] ${ctxMeta.guideId}/${ctxMeta.promptId} :: hardcoded Q2 2027 leak on "${def.name}"`
+          );
+        }
+        if (
+          /^(tempel|masukkan|isikan|tuliskan|paste|enter|input|describe)\s/i.test(
+            ex
+          )
+        ) {
+          semanticIssues.push(
+            `[${lang}] ${ctxMeta.guideId}/${ctxMeta.promptId} :: instructional text in example for "${def.name}": ${ex}`
+          );
+        }
+      }
+    }
+  }
+
+  assert.deepEqual(
+    semanticIssues.slice(0, 15),
+    [],
+    `Found ${semanticIssues.length} Layer 2 semantic issues:\n${semanticIssues.slice(0, 15).join('\n')}`
+  );
+});
+
+test('WS-04 & WS-09 Mandatory Regression Fixtures: CR-01..CR-06, Substring Collision Protection, Conditional Non-Leakage & WS-05 n8n Steps', () => {
+  const getCtx = (categoryId: CategoryId, guideId: string, promptId?: string) => {
+    const cat = PLAYBOOK_CATEGORIES.find((c) => c.id === categoryId)!;
+    const guide = cat.guides.find((g) => g.id === guideId)!;
+    const resolved = resolveGuidePromptContext(guide, promptId, undefined, 'id', categoryId);
+    const examples = buildExampleVariablesForPrompt(
+      resolved.variableDefinitions,
+      resolved.defaultVariables,
+      'id',
+      {
+        categoryId,
+        guideId,
+        promptId: resolved.activePrompt.id,
+        pathwayId: resolved.activePathway?.id,
+      }
+    );
+    return { resolved, examples };
+  };
+
+  // CR-01: /GOLDENHOUR (mp12-owner-golden)
+  const cr01 = getCtx('edit-photo', 'color-grading-potret-editorial', 'mp12-owner-golden');
+  const cr01LokasiPh = cr01.resolved.variableDefinitions.find((v) => v.name === 'Lokasi')?.placeholder ?? '';
+  assert.equal(
+    cr01LokasiPh,
+    'Contoh: Taman terbuka saat sore hari, dengan pepohonan dan cahaya hangat.'
+  );
+  assert.equal(
+    cr01.examples['Lokasi'],
+    'Taman terbuka dengan pepohonan dan cahaya matahari sore menjelang matahari terbenam.'
+  );
+  assert.equal(/harga|hpp|margin|kas/i.test(cr01LokasiPh + cr01.examples['Lokasi']), false);
+
+  // CR-02: /BLUEPRINT (mp12-owner-blueprint)
+  const cr02 = getCtx('edit-photo', 'color-grading-potret-editorial', 'mp12-owner-blueprint');
+  const cr02LabelPh = cr02.resolved.variableDefinitions.find((v) => v.name === 'Label Teknis')?.placeholder ?? '';
+  assert.equal(
+    cr02LabelPh,
+    'Contoh: Tampak depan, tampak samping, garis ukur ilustratif, dan nama bagian objek.'
+  );
+  assert.equal(
+    cr02.examples['Label Teknis'],
+    'Tampak depan dan samping, garis proyeksi, penanda bagian utama objek, serta dimensi ilustratif jika diperlukan.'
+  );
+  assert.ok(
+    cr02.resolved.promptTemplate.includes(
+      'Jangan mengarang dimensi, ukuran teknis, maupun spesifikasi rekayasa'
+    )
+  );
+  assert.equal(/85mm|1200W|baja tahan karat|garansi 2 tahun/i.test(cr02LabelPh + cr02.examples['Label Teknis']), false);
+
+  // CR-03: Upscale 4K Foto Properti & Interior
+  const cr03 = getCtx('upgrade-photo', 'upscale-properti-interior');
+  const cr03MatPh = cr03.resolved.variableDefinitions.find((v) => v.name === 'Daftar Material')?.placeholder ?? '';
+  assert.equal(
+    cr03MatPh,
+    'Contoh: Lantai marmer, panel kayu, sofa kain linen, dinding beton ekspos.'
+  );
+  assert.equal(
+    cr03.examples['Daftar Material'],
+    'Lantai marmer krem, panel kayu oak, sofa kain linen, dan jendela kaca berbingkai hitam.'
+  );
+  assert.equal(/smp|kelas|soal|ipa/i.test(cr03MatPh + cr03.examples['Daftar Material']), false);
+
+  // CR-04: Sistem Repurposing: 1 Materi Jadi 10 Konten
+  const cr04 = getCtx('bank-content', 'repurposing-1-jadi-10');
+  assert.equal(
+    cr04.examples['Topik Materi Utama'],
+    'Video edukasi berdurasi 10 menit tentang cara menyusun strategi konten pemasaran untuk bisnis kecil.'
+  );
+  assert.equal(
+    cr04.examples['Poin Inti Materi'],
+    'Menentukan target audiens, memilih pilar konten, membuat hook, menyesuaikan format dengan platform, dan mengukur performa.'
+  );
+  assert.equal(
+    /smp|kelas viii|ipa terpadu/i.test(
+      (cr04.resolved.variableDefinitions.find((v) => v.name === 'Topik Materi Utama')?.placeholder ?? '') +
+        cr04.examples['Topik Materi Utama'] +
+        cr04.examples['Poin Inti Materi']
+    ),
+    false
+  );
+
+  // CR-05: Thumbnail YouTube (mp12-n01)
+  const cr05 = getCtx('thumbnail-youtube', 'thumbnail-youtube-berbasis-tujuan', 'mp12-n01');
+  assert.equal(
+    cr05.examples['Target Audiens'],
+    'Penonton usia remaja akhir hingga dewasa yang ingin belajar membuat video cinematic menggunakan AI.'
+  );
+  assert.equal(/umkm/i.test(cr05.examples['Target Audiens']), false);
+  assert.equal(/80 kata/i.test(cr05.examples['Batas Kata']), false);
+
+  // CR-06: All 14 Visual Shortcuts coherent & zero PolaAI leak
+  for (const shortcut of CHEAT_POINT_SHORTCUTS) {
+    const sc = getCtx(shortcut.subcategoryId, shortcut.guideId, shortcut.promptId);
+    const compiled = compilePrompt(
+      sc.resolved.promptTemplate,
+      sc.examples,
+      sc.resolved.variableNames
+    );
+    assert.equal(/\bpolaai\b/i.test(compiled), false, `${shortcut.code} must not contain PolaAI in compiled prompt`);
+    assert.equal(/Harga jual Rp|SMP Kelas VIII|85mm|1200W/i.test(compiled), false, `${shortcut.code} must not have cross-domain leaks`);
+  }
+
+  // Substring collision protection (kas != lokasi/publikasi/ringkasan; materi != material)
+  assert.equal(
+    /harga|hpp|margin/i.test(
+      resolveVariablePlaceholder('Lokasi', 'id', undefined, { categoryId: 'edit-photo' }) +
+        resolveVariablePlaceholder('Platform Publikasi', 'id', undefined, { categoryId: 'poster-carousel' }) +
+        resolveVariablePlaceholder('Ringkasan Pengalaman', 'id', undefined, { categoryId: 'static-web-mobile' })
+    ),
+    false
+  );
+  assert.equal(
+    /smp|ipa|soal/i.test(
+      resolveVariablePlaceholder('Daftar Material', 'id', undefined, { categoryId: 'upgrade-photo' }) +
+        resolveVariablePlaceholder('Material', 'id', undefined, { categoryId: 'edit-photo' })
+    ),
+    false
+  );
+
+  // WS-03 C: Hidden conditional variable does NOT leak stale value into compiled prompt
+  const uiux = getCtx('uiux-design-upgrade', 'uiux-universal-website-aplikasi');
+  const staleRawValues: Record<string, string> = {
+    ...uiux.examples,
+    'Jenis Pekerjaan': 'Buat Desain Baru',
+    'Permasalahan Existing': 'STALE_HIDDEN_VALUE_MUST_NOT_APPEAR',
+  };
+  const visibleDefs = uiux.resolved.variableDefinitions.filter((d) =>
+    isVariableVisible(d, staleRawValues)
+  );
+  const visibleNames = new Set(visibleDefs.map((d) => d.name));
+  assert.equal(visibleNames.has('Permasalahan Existing'), false);
+  const effectiveValues: Record<string, string> = {};
+  for (const [k, v] of Object.entries(staleRawValues)) {
+    if (visibleNames.has(k)) effectiveValues[k] = v;
+  }
+  const compiledUiux = compilePrompt(
+    uiux.resolved.promptTemplate,
+    effectiveValues,
+    uiux.resolved.variableNames
+  );
+  assert.equal(compiledUiux.includes('STALE_HIDDEN_VALUE_MUST_NOT_APPEAR'), false);
+
+  // WS-05: automation-n8n executor guidance (4 exact steps, n8n.io link, NOT a chatbot, credential safety)
+  const n8nLinks = getExternalAiLinksForDomain('automation', 'multi-role');
+  assert.ok(n8nLinks.some((l) => l.id === 'n8n' && l.url === 'https://n8n.io/'));
+  for (const lang of ['id', 'en'] as const) {
+    const steps = getPostCopySteps('automation', 'multi-role', lang);
+    assert.equal(steps.length, 4);
+    const joined = steps.join(' ');
+    assert.ok(/bukan chatbot|not a chatbot/i.test(joined));
+    assert.ok(/json/i.test(joined));
+    assert.ok(/api key/i.test(joined));
+  }
 });

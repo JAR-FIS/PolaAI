@@ -197,7 +197,7 @@ test('CR-08 all 68 samples, 3 pathways, 26 outcomes, and 87 caution titles have 
     }
   }
 
-  assert.equal(sampleCount, 68);
+  assert.equal(sampleCount, 69);
   assert.equal(pathwayCount, 3);
 });
 
@@ -245,6 +245,6 @@ test('CR-08 all 174 Master Prompts and 195 workflow steps translate cleanly to E
     }
   }
 
-  assert.equal(promptCount, 175);
+  assert.equal(promptCount, 176);
   assert.ok(stepCount >= 195, `Expected >= 195 workflow steps, got ${stepCount}`);
 });

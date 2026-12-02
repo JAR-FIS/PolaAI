@@ -744,7 +744,8 @@ export const SmartPromptComposer: React.FC<SmartPromptComposerProps> = ({
 
         <PostCopyNextSteps
           lang={lang}
-          visible={hasCopiedOnce || category === 'automation-n8n'}
+          copied={hasCopiedOnce}
+          defaultExpanded={category === 'automation-n8n'}
           domain={externalDomain}
           workflowMode={effectiveWorkflowMode}
           onOpenPustaka={onOpenPustaka}

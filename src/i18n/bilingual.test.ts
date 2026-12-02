@@ -21,9 +21,9 @@ const FORBIDDEN_EN_HEADERS = [
   'Bertindaklah sebagai',
 ];
 
-test('all 55 published guides have curated English translations in GUIDE_TITLE_EN', () => {
+test('all 56 published guides have curated English translations in GUIDE_TITLE_EN', () => {
   const allGuides = PLAYBOOK_CATEGORIES.flatMap((cat) => cat.guides);
-  assert.equal(allGuides.length, 55);
+  assert.equal(allGuides.length, 56);
 
   for (const guide of allGuides) {
     const entry = GUIDE_TITLE_EN[guide.id];
@@ -37,13 +37,13 @@ test('all 55 published guides have curated English translations in GUIDE_TITLE_E
   }
 });
 
-test('all 175 Master Prompts translate to English without wrapper prefix while preserving 100% of [Variable] tokens verbatim', () => {
+test('all 176 Master Prompts translate to English without wrapper prefix while preserving 100% of [Variable] tokens verbatim', () => {
   const allPrompts = PLAYBOOK_CATEGORIES.flatMap((cat) =>
     cat.guides.flatMap((guide) =>
       guide.prompts.map((prompt) => ({ guideId: guide.id, prompt }))
     )
   );
-  assert.equal(allPrompts.length, 175);
+  assert.equal(allPrompts.length, 176);
 
   for (const { guideId, prompt } of allPrompts) {
     const origVars = extractVariables(prompt.template);

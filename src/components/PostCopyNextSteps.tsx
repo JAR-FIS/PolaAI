@@ -268,6 +268,7 @@ interface PostCopyNextStepsProps {
   domain?: ExternalAiDomain;
   copied?: boolean;
   visible?: boolean;
+  defaultExpanded?: boolean;
   needsPhotoUpload?: boolean;
   compact?: boolean;
   onOpenPustaka?: (section?: PustakaSectionId, tutorialId?: string) => void;
@@ -279,13 +280,14 @@ export function PostCopyNextSteps({
   domain = 'general',
   copied: copiedProp,
   visible,
+  defaultExpanded = false,
   needsPhotoUpload = false,
   compact = false,
   onOpenPustaka,
 }: PostCopyNextStepsProps) {
   const copied = Boolean(copiedProp ?? visible);
-  const [manualOpen, setManualOpen] = useState(false);
-  const isVisible = copied || manualOpen;
+  const [manualToggle, setManualToggle] = useState<boolean | null>(null);
+  const isVisible = manualToggle !== null ? manualToggle : copied || defaultExpanded;
   const links = getExternalAiLinksForDomain(domain, workflowMode);
   const steps = getPostCopySteps(domain, workflowMode, lang, needsPhotoUpload);
 
@@ -335,7 +337,7 @@ export function PostCopyNextSteps({
 
         <button
           type="button"
-          onClick={() => setManualOpen((prev) => !prev)}
+          onClick={() => setManualToggle(!isVisible)}
           aria-expanded={isVisible}
           className="inline-flex items-center gap-1 rounded-xl border border-purple-200/80 bg-white/90 px-3 py-1.5 text-xs font-bold text-[#523596] transition-colors hover:bg-purple-50 cursor-pointer dark:border-purple-800/60 dark:bg-[#1E1838] dark:text-purple-200"
         >

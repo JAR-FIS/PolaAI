@@ -1,21 +1,20 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertCircle,
   AlertTriangle,
   Check,
   CheckCircle2,
-  ClipboardCopy,
+  ChevronDown,
+  ChevronUp,
+  Circle,
+  Copy,
   Info,
-  Layers,
   RotateCcw,
-  ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
 import type {
   AppLanguage,
-  PustakaSectionId,
   SmartPromptCategoryId,
-  SmartPromptSectionKey,
   ToastTone,
 } from '../types/playbook';
 import {
@@ -27,73 +26,60 @@ import {
   hasMissingSmartPromptTokens,
   tokenizeSmartPromptText,
 } from '../utils/smartPromptComposer';
-import { UI_STRINGS } from '../i18n/uiTranslations';
-import { PostCopyNextSteps, type ExternalAiDomain } from './PostCopyNextSteps';
+import { SMART_PROMPT_PLAIN_LABELS } from '../v2/alatBantuPhase4Helpers';
+import { PostCopyNextSteps } from './PostCopyNextSteps';
 
 interface SmartPromptComposerProps {
-  initialCategory?: SmartPromptCategoryId;
   lang: AppLanguage;
+  initialCategory?: SmartPromptCategoryId;
   compact?: boolean;
-  onShowToast: (message: string, tone?: ToastTone) => void;
   onCategoryChange?: (category: SmartPromptCategoryId) => void;
-  onOpenPustaka?: (section?: PustakaSectionId, tutorialId?: string) => void;
+  onShowToast: (message: string, tone?: ToastTone) => void;
 }
 
-const SECTION_BADGE_COLORS: Record<SmartPromptSectionKey, string> = {
-  ROLE: 'bg-[#F3EEFF] text-[#5B21B6] border-[#DDD6FE] dark:bg-[#2A204A] dark:text-[#DDD6FE] dark:border-[#4C3A85]',
-  TASK: 'bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800/60',
-  CONTEXT:
-    'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60',
-  REASONING:
-    'bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800/60',
-  STOP: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60',
-  OUTPUT:
-    'bg-fuchsia-50 text-fuchsia-800 border-fuchsia-200 dark:bg-fuchsia-950/50 dark:text-fuchsia-300 dark:border-fuchsia-800/60',
-};
+const SMART_SECTION_ORDER = [
+  'ROLE',
+  'TASK',
+  'CONTEXT',
+  'REASONING',
+  'STOP',
+  'OUTPUT',
+] as const;
 
-function mapSmartCategoryToDomain(category: SmartPromptCategoryId): ExternalAiDomain {
-  switch (category) {
-    case 'vibe-coding':
-      return 'coding';
-    case 'automation-n8n':
-      return 'automation';
-    case 'video-production':
-      return 'video';
-    case 'finance':
-      return 'spreadsheet';
-    default:
-      return 'general';
-  }
-}
-
-export const SmartPromptComposer: React.FC<SmartPromptComposerProps> = ({
-  initialCategory = 'vibe-coding',
+export function SmartPromptComposer({
   lang,
-  compact = false,
-  onShowToast,
+  initialCategory = 'vibe-coding',
   onCategoryChange,
-  onOpenPustaka,
-}) => {
-  const ui = UI_STRINGS[lang];
-  const [category, setCategory] = useState<SmartPromptCategoryId>(initialCategory);
+  onShowToast,
+}: SmartPromptComposerProps) {
+  const [category, setCategory] =
+    useState<SmartPromptCategoryId>(initialCategory);
   const [brief, setBrief] = useState('');
   const [targetUsers, setTargetUsers] = useState('');
   const [constraints, setConstraints] = useState('');
   const [desiredOutput, setDesiredOutput] = useState('');
+
+  const [showOptionalDetails, setShowOptionalDetails] = useState(false);
+  const [showRulesChecklist, setShowRulesChecklist] = useState(false);
+  const [showAnatomyBreakdown, setShowAnatomyBreakdown] = useState(false);
   const [copied, setCopied] = useState(false);
   const [hasCopiedOnce, setHasCopiedOnce] = useState(false);
-  const [showExampleConfirm, setShowExampleConfirm] = useState(false);
+  const [highlightedField, setHighlightedField] = useState<
+    'brief' | 'targetUsers' | 'constraints' | null
+  >(null);
+
+  const briefInputRef = useRef<HTMLTextAreaElement | null>(null);
+  const usersInputRef = useRef<HTMLInputElement | null>(null);
+  const constraintsInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setCategory(initialCategory);
   }, [initialCategory]);
 
-  const activeTemplate =
+  const template =
     SMART_PROMPT_TEMPLATES[category] ?? SMART_PROMPT_TEMPLATES.neutral;
 
-  // Dynamic placeholders update immediately whenever category OR language changes,
-  // without ever overwriting text the user has already typed.
-  const dynamicPlaceholders = useMemo(
+  const placeholders = useMemo(
     () => getSmartPromptPlaceholders(category, lang),
     [category, lang]
   );
@@ -113,46 +99,33 @@ export const SmartPromptComposer: React.FC<SmartPromptComposerProps> = ({
     [category, brief, targetUsers, constraints, desiredOutput, lang]
   );
 
-  const briefFilled = brief.trim().length > 0;
-  const targetUsersFilled = targetUsers.trim().length > 0;
-  const constraintsFilled = constraints.trim().length > 0;
-  const desiredOutputFilled = desiredOutput.trim().length > 0;
-  const hasAnyInput =
-    briefFilled ||
-    targetUsersFilled ||
-    constraintsFilled ||
-    desiredOutputFilled;
+  const optionalFilledCount = useMemo(() => {
+    let count = 0;
+    if (targetUsers.trim().length > 0) count += 1;
+    if (constraints.trim().length > 0) count += 1;
+    if (desiredOutput.trim().length > 0) count += 1;
+    return count;
+  }, [targetUsers, constraints, desiredOutput]);
 
-  const missingCompiledCount = useMemo(
-    () => countMissingSmartPromptTokens(output.compiledPrompt),
-    [output.compiledPrompt]
-  );
-
-  const applyExampleValues = () => {
-    setBrief(
-      lang === 'en' ? activeTemplate.exampleBriefEn : activeTemplate.exampleBriefId
-    );
-    setTargetUsers(
-      lang === 'en' ? activeTemplate.exampleUsersEn : activeTemplate.exampleUsersId
-    );
-    setConstraints(
-      lang === 'en'
-        ? activeTemplate.exampleConstraintsEn
-        : activeTemplate.exampleConstraintsId
-    );
-    setDesiredOutput(
-      lang === 'en' ? activeTemplate.exampleOutputEn : activeTemplate.exampleOutputId
-    );
-    setShowExampleConfirm(false);
-    onShowToast(ui.toasts.exampleFilled, 'default');
+  const handleSelectCategory = (nextCat: SmartPromptCategoryId) => {
+    setCategory(nextCat);
+    onCategoryChange?.(nextCat);
   };
 
   const handleLoadExample = () => {
-    if (hasAnyInput) {
-      setShowExampleConfirm(true);
-      return;
-    }
-    applyExampleValues();
+    const t = SMART_PROMPT_TEMPLATES[category] ?? SMART_PROMPT_TEMPLATES.neutral;
+    setBrief(lang === 'en' ? t.exampleBriefEn : t.exampleBriefId);
+    setTargetUsers(lang === 'en' ? t.exampleUsersEn : t.exampleUsersId);
+    setConstraints(
+      lang === 'en' ? t.exampleConstraintsEn : t.exampleConstraintsId
+    );
+    setDesiredOutput(lang === 'en' ? t.exampleOutputEn : t.exampleOutputId);
+    setShowOptionalDetails(true);
+    onShowToast(
+      lang === 'en'
+        ? 'Example filled in! Review and edit it to match your real need.'
+        : 'Contoh isian dimasukkan. Silakan ubah sesuai kebutuhan aslimu.'
+    );
   };
 
   const handleClear = () => {
@@ -160,15 +133,71 @@ export const SmartPromptComposer: React.FC<SmartPromptComposerProps> = ({
     setTargetUsers('');
     setConstraints('');
     setDesiredOutput('');
-    setShowExampleConfirm(false);
-    onShowToast(ui.toasts.variablesReset, 'default');
+    setHasCopiedOnce(false);
+    onShowToast(
+      lang === 'en' ? 'Form cleared.' : 'Isian formulir dikosongkan.'
+    );
   };
 
+  const handleJumpToMissingField = (
+    fieldKey?: 'brief' | 'targetUsers' | 'constraints'
+  ) => {
+    if (!fieldKey) return;
+    if (fieldKey === 'targetUsers' || fieldKey === 'constraints') {
+      setShowOptionalDetails(true);
+    }
+    setHighlightedField(fieldKey);
+    window.setTimeout(() => {
+      const target =
+        fieldKey === 'brief'
+          ? briefInputRef.current
+          : fieldKey === 'targetUsers'
+            ? usersInputRef.current
+            : constraintsInputRef.current;
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.focus();
+      }
+    }, 60);
+    window.setTimeout(() => setHighlightedField(null), 1600);
+  };
+
+  const renderHighlightedPromptText = (text: string) => {
+    const tokens = tokenizeSmartPromptText(text);
+    return tokens.map((token, idx) =>
+      token.type === 'missing' ? (
+        <button
+          key={`missing-${idx}`}
+          type="button"
+          data-testid="smart-missing-token"
+          data-missing-field={token.fieldKey}
+          onClick={() => handleJumpToMissingField(token.fieldKey)}
+          title={
+            lang === 'en'
+              ? 'Click to fill this detail in the form above'
+              : 'Klik untuk mengisi detail ini pada formulir di atas'
+          }
+          className="inline rounded bg-amber-100/95 px-1.5 py-0.5 text-left font-semibold text-amber-900 ring-1 ring-amber-300/80 transition-colors hover:bg-amber-200/80 cursor-pointer dark:bg-amber-900/45 dark:text-amber-200 dark:ring-amber-600/50 dark:hover:bg-amber-800/55"
+        >
+          {token.content}
+        </button>
+      ) : (
+        <span key={`txt-${idx}`}>{token.content}</span>
+      )
+    );
+  };
+
+  const totalMissingTokens = useMemo(
+    () => countMissingSmartPromptTokens(output.compiledPrompt),
+    [output.compiledPrompt]
+  );
+
   const handleCopyCompiled = async () => {
+    const text = output.compiledPrompt;
     let ok = false;
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(output.compiledPrompt);
+        await navigator.clipboard.writeText(text);
         ok = true;
       }
     } catch {
@@ -178,7 +207,7 @@ export const SmartPromptComposer: React.FC<SmartPromptComposerProps> = ({
     if (!ok) {
       try {
         const temp = document.createElement('textarea');
-        temp.value = output.compiledPrompt;
+        temp.value = text;
         temp.setAttribute('readonly', '');
         temp.style.position = 'fixed';
         temp.style.opacity = '0';
@@ -195,398 +224,412 @@ export const SmartPromptComposer: React.FC<SmartPromptComposerProps> = ({
     if (ok) {
       setCopied(true);
       setHasCopiedOnce(true);
-      if (!briefFilled) {
-        onShowToast(
-          lang === 'en'
-            ? 'Prompt copied — primary need is still empty, fill it before pasting into your AI app.'
-            : 'Prompt disalin — kolom kebutuhan utama masih kosong, lengkapi dulu sebelum ditempel ke AI.',
-          'amber'
-        );
-      } else if (missingCompiledCount > 0) {
-        onShowToast(
-          lang === 'en'
-            ? 'Prompt copied (optional context fields are still empty — you can fill them anytime).'
-            : 'Prompt berhasil disalin (konteks opsional masih kosong dan bisa dilengkapi kapan saja).',
-          'default'
-        );
-      } else {
-        onShowToast(ui.smartPrompt.copiedToast, 'default');
-      }
+      onShowToast(
+        output.completeness.isAmbiguous
+          ? lang === 'en'
+            ? 'Instruction copied! Remember to review any highlighted placeholders before pasting into your AI app.'
+            : 'Instruksi disalin! Periksa bagian yang masih kosong sebelum menempel ke aplikasi AI.'
+          : lang === 'en'
+            ? 'Instruction copied! Paste it into your preferred external AI app.'
+            : 'Instruksi berhasil disalin! Tempelkan ke aplikasi AI pilihanmu.',
+        output.completeness.isAmbiguous ? 'amber' : 'default'
+      );
       window.setTimeout(() => setCopied(false), 2000);
     } else {
-      setHasCopiedOnce(true);
-      onShowToast(ui.promptBuilder.clipboardError, 'amber');
+      onShowToast(
+        lang === 'en'
+          ? 'Could not copy automatically. Select and copy the text manually.'
+          : 'Gagal menyalin otomatis. Pilih dan salin teks secara manual.',
+        'amber'
+      );
     }
   };
 
-  const renderHighlightedPromptText = (text: string) =>
-    tokenizeSmartPromptText(text).map((token, idx) =>
-      token.type === 'missing' ? (
-        <mark
-          key={idx}
-          data-testid="smart-missing-token"
-          data-field={token.fieldKey}
-          className="rounded-md bg-amber-100/90 px-1.5 py-0.5 font-semibold text-amber-950 ring-1 ring-amber-300/80 dark:bg-amber-500/20 dark:text-amber-200 dark:ring-amber-500/40"
-        >
-          {token.content}
-        </mark>
-      ) : (
-        <React.Fragment key={idx}>{token.content}</React.Fragment>
-      )
-    );
-
-  const emptyPrimaryFieldClass =
-    'border-amber-300/90 bg-amber-50/70 dark:border-amber-500/50 dark:bg-amber-950/25';
-  const emptyOptionalFieldClass =
-    'border-amber-200/90 bg-amber-50/45 dark:border-amber-600/40 dark:bg-amber-950/15';
-  const filledFieldClass =
-    'border-[#DCD6F2] bg-white dark:border-[#342B59] dark:bg-[#0E0B1A]';
-
-  const externalDomain = mapSmartCategoryToDomain(category);
-  const effectiveWorkflowMode =
-    category === 'vibe-coding' ||
-    category === 'video-production' ||
-    category === 'automation-n8n'
-      ? 'multi-role'
-      : 'single-agent';
+  const postCopyDomain =
+    category === 'vibe-coding'
+      ? 'coding'
+      : category === 'automation-n8n'
+        ? 'automation'
+        : category === 'finance'
+          ? 'spreadsheet'
+          : category === 'video-production'
+            ? 'video'
+            : 'general';
 
   return (
-    <div className="space-y-6">
-      {/* Deterministic transparency bar */}
-      <div className="flex items-start gap-3 rounded-2xl border border-[#DDD6FE] dark:border-[#3A2F63] bg-[#F8F5FF] dark:bg-[#191430] px-4 py-3.5 text-sm text-[#4C1D95] dark:text-[#DDD6FE]">
-        <ShieldCheck className="w-4 h-4 text-[#7C3AED] dark:text-[#A78BFA] shrink-0 mt-0.5" />
-        <p className="leading-relaxed font-medium">
-          {ui.smartPrompt.transparencyNotice}
+    <div className="space-y-6" data-testid="smart-prompt-composer">
+      {/* Explicit Deterministic Local Compilation Notice */}
+      <div
+        data-testid="smart-prompt-deterministic-notice"
+        className="flex items-start gap-3 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-4 py-3.5 text-[13px] leading-relaxed text-[var(--v2-text-secondary)]"
+      >
+        <Info
+          className="mt-0.5 h-4 w-4 shrink-0 text-[var(--v2-brand)]"
+          aria-hidden="true"
+        />
+        <p>
+          <strong className="font-semibold text-[var(--v2-text)]">
+            {lang === 'en'
+              ? 'Compiled locally from your input — not generated by external AI.'
+              : 'Disusun langsung dari isianmu di browser — bukan dihasilkan oleh AI eksternal.'}
+          </strong>{' '}
+          {lang === 'en'
+            ? 'PolaAI arranges your answers deterministically into 6 clear sections without inventing facts. Paste the result into ChatGPT, Claude, Gemini, or another AI app to run it.'
+            : 'PolaAI merapikan jawabanmu secara deterministik ke dalam 6 bagian tanpa mengarang data. Setelah disalin, tempelkan ke ChatGPT, Claude, Gemini, atau aplikasi AI lain untuk dijalankan.'}
         </p>
       </div>
 
-      {/* Step 1 + Step 2 Input Card */}
-      <div
-        className={`rounded-2xl border border-[#EAE6F8] dark:border-[#2A2347] bg-white dark:bg-[#120F21] shadow-[0_10px_30px_-10px_rgba(82,53,150,0.12)] dark:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.45)] ${
-          compact ? 'p-4 sm:p-5' : 'p-5 sm:p-7'
-        } space-y-5`}
+      {/* Step 1: Primary Entry Point (TASK prioritized first, then ROLE domain) */}
+      <section
+        aria-label={
+          lang === 'en' ? 'Step 1: Main need and AI role' : 'Langkah 1: Kebutuhan utama dan peran AI'
+        }
+        className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5 sm:p-7"
       >
-        {/* Domain / Category Picker */}
-        <div>
-          <label className="block text-sm sm:text-[15px] font-extrabold text-slate-900 dark:text-white mb-2.5">
-            {ui.smartPrompt.categoryLabel}
-          </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span className="inline-flex items-center rounded-md bg-[var(--v2-soft-accent)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--v2-brand)]">
+              TASK
+            </span>
+            <label
+              htmlFor="smart-prompt-brief-input"
+              className="mt-1.5 block text-[18px] font-bold tracking-[-0.015em] text-[var(--v2-text)] sm:text-[20px]"
+            >
+              {SMART_PROMPT_PLAIN_LABELS.TASK.question[lang]}
+              <span className="ml-1 text-rose-500" aria-hidden="true">
+                *
+              </span>
+            </label>
+            <p className="mt-1 text-[13px] text-[var(--v2-text-secondary)]">
+              {SMART_PROMPT_PLAIN_LABELS.TASK.shortHint[lang]}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-testid="smart-load-example-btn"
+              onClick={handleLoadExample}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-3 py-2 text-[13px] font-semibold text-[var(--v2-brand)] transition-colors hover:border-[var(--v2-action)]/50 hover:bg-[var(--v2-soft-accent)] cursor-pointer"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{lang === 'en' ? 'Fill Example' : 'Isi Contoh'}</span>
+            </button>
+            <button
+              type="button"
+              data-testid="smart-clear-btn"
+              onClick={handleClear}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-3 py-2 text-[13px] font-semibold text-[var(--v2-text-secondary)] transition-colors hover:text-[var(--v2-text)] cursor-pointer"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{lang === 'en' ? 'Reset' : 'Bersihkan'}</span>
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          id="smart-prompt-brief-input"
+          ref={briefInputRef}
+          data-testid="smart-prompt-brief-input"
+          rows={3}
+          value={brief}
+          onChange={(e) => setBrief(e.target.value)}
+          placeholder={placeholders.brief}
+          className={`mt-3.5 w-full resize-y rounded-xl border bg-[var(--v2-bg)] px-4 py-3 text-[15px] leading-relaxed text-[var(--v2-text)] placeholder:text-[var(--v2-text-secondary)]/70 focus:border-[var(--v2-action)] focus:bg-[var(--v2-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--v2-action)]/20 ${
+            highlightedField === 'brief'
+              ? 'border-amber-500 ring-2 ring-amber-400/50'
+              : 'border-[var(--v2-border)]'
+          }`}
+        />
+
+        {/* ROLE: Domain / Perspective Selector */}
+        <div className="mt-6 border-t border-[var(--v2-border)] pt-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center rounded-md bg-[var(--v2-soft-accent)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--v2-brand)]">
+              ROLE
+            </span>
+            <h2 className="text-[15px] font-semibold text-[var(--v2-text)]">
+              {SMART_PROMPT_PLAIN_LABELS.ROLE.question[lang]}
+            </h2>
+          </div>
+          <p className="mt-1 text-[13px] text-[var(--v2-text-secondary)]">
+            {lang === 'en' ? template.shortDescEn : template.shortDescId}
+          </p>
+
+          <div
+            role="group"
+            aria-label={SMART_PROMPT_PLAIN_LABELS.ROLE.question[lang]}
+            className="mt-3 flex flex-wrap gap-2"
+          >
             {SMART_PROMPT_CATEGORY_LIST.map((item) => {
-              const isSelected = category === item.id;
+              const active = item.id === category;
               return (
                 <button
                   key={item.id}
                   type="button"
-                  aria-pressed={isSelected}
                   data-testid={`smart-category-${item.id}`}
-                  onClick={() => {
-                    setCategory(item.id);
-                    onCategoryChange?.(item.id);
-                  }}
-                  className={`text-left rounded-xl border p-3.5 transition-all cursor-pointer ${
-                    isSelected
-                      ? 'border-[#7C3AED] bg-[#F3EEFF] dark:bg-[#231B42] dark:border-[#8B5CF6] shadow-sm'
-                      : 'border-[#EAE6F8] dark:border-[#2A2347] bg-[#FCFBFF] dark:bg-[#161229] hover:border-[#C4B5FD] dark:hover:border-[#4C3A85]'
+                  aria-pressed={active}
+                  onClick={() => handleSelectCategory(item.id)}
+                  className={`rounded-xl px-3.5 py-2 text-[13px] font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[var(--v2-action)] text-white'
+                      : 'border border-[var(--v2-border)] bg-[var(--v2-bg)] text-[var(--v2-text-secondary)] hover:border-[var(--v2-action)]/50 hover:text-[var(--v2-text)]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`text-sm font-extrabold leading-snug ${
-                        isSelected
-                          ? 'text-[#5B21B6] dark:text-[#DDD6FE]'
-                          : 'text-slate-800 dark:text-slate-100'
-                      }`}
-                    >
-                      {lang === 'en' ? item.labelEn : item.labelId}
-                    </span>
-                    {isSelected && (
-                      <CheckCircle2 className="w-4 h-4 text-[#7C3AED] dark:text-[#A78BFA] shrink-0" />
-                    )}
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                    {lang === 'en' ? item.shortDescEn : item.shortDescId}
-                  </p>
+                  {lang === 'en' ? item.labelEn : item.labelId}
                 </button>
               );
             })}
           </div>
         </div>
+      </section>
 
-        {/* Plain-Language Brief & Optional Context Fields */}
-        <div className="space-y-4 pt-3 border-t border-[#F1EEFA] dark:border-[#241E3D]">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <label
-                htmlFor="smart-prompt-brief"
-                className="text-sm sm:text-[15px] font-extrabold text-slate-900 dark:text-white"
-              >
-                {ui.smartPrompt.briefLabel}
-              </label>
-              {briefFilled ? (
-                <span
-                  data-testid="smart-brief-status-filled"
-                  className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/80 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-700/40"
-                >
-                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                  {lang === 'en' ? 'Filled' : 'Terisi'}
-                </span>
-              ) : (
-                <span
-                  data-testid="smart-brief-status-empty"
-                  className="inline-flex items-center gap-1 rounded-full bg-amber-100/90 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 ring-1 ring-amber-300/80 dark:bg-amber-500/20 dark:text-amber-200 dark:ring-amber-500/40"
-                >
-                  <AlertCircle className="h-3 w-3" aria-hidden="true" />
-                  {lang === 'en' ? 'Not filled yet' : 'Belum diisi'}
-                </span>
-              )}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                data-testid="smart-load-example-btn"
-                onClick={handleLoadExample}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD6FE] dark:border-[#3E316B] bg-[#F8F5FF] dark:bg-[#1E1838] px-3.5 py-2 text-xs font-bold text-[#6D28D9] dark:text-[#C4B5FD] hover:bg-[#EFEAFF] dark:hover:bg-[#29204A] transition-colors cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                {ui.smartPrompt.loadExampleBtn}
-              </button>
-              <button
-                type="button"
-                data-testid="smart-clear-btn"
-                onClick={handleClear}
-                disabled={!hasAnyInput}
-                title={
-                  !hasAnyInput
-                    ? lang === 'en'
-                      ? 'All fields are already empty'
-                      : 'Semua kolom sudah kosong'
-                    : undefined
-                }
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-[#2E264F] bg-white dark:bg-[#161229] px-3.5 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#221B3E] disabled:cursor-not-allowed disabled:opacity-45 transition-colors cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                {ui.smartPrompt.clearBtn}
-              </button>
+      {/* Step 2: Progressive Disclosure for Optional Context, Stop Limits & Output Format */}
+      <section
+        aria-label={
+          lang === 'en'
+            ? 'Optional details: context, limits, and output format'
+            : 'Detail tambahan opsional: konteks, batasan, dan hasil'
+        }
+        className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)]"
+      >
+        <button
+          type="button"
+          data-testid="smart-toggle-optional-btn"
+          aria-expanded={showOptionalDetails}
+          onClick={() => setShowOptionalDetails((prev) => !prev)}
+          className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[var(--v2-bg)]/60 cursor-pointer sm:px-7"
+        >
+          <div className="flex items-start gap-3">
+            <SlidersHorizontal
+              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--v2-brand)]"
+              aria-hidden="true"
+            />
+            <div>
+              <p className="text-[15px] font-semibold text-[var(--v2-text)]">
+                {lang === 'en'
+                  ? 'Add context, limits, and desired output (optional)'
+                  : 'Tambahkan konteks, batasan, dan format hasil (opsional)'}
+              </p>
+              <p className="mt-0.5 text-[13px] text-[var(--v2-text-secondary)]">
+                {optionalFilledCount > 0
+                  ? lang === 'en'
+                    ? `${optionalFilledCount} of 3 optional details filled`
+                    : `${optionalFilledCount} dari 3 detail tambahan sudah diisi`
+                  : lang === 'en'
+                    ? 'Leave blank if unsure—PolaAI will instruct the AI to ask clarifying questions first.'
+                    : 'Boleh dikosongkan jika belum yakin—PolaAI otomatis meminta AI bertanya dulu sebelum menebak.'}
+              </p>
             </div>
           </div>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--v2-border)] bg-[var(--v2-bg)] px-2.5 py-1 text-[12px] font-semibold text-[var(--v2-text-secondary)]">
+            {showOptionalDetails
+              ? lang === 'en'
+                ? 'Hide'
+                : 'Tutup'
+              : lang === 'en'
+                ? 'Open'
+                : 'Buka'}
+            {showOptionalDetails ? (
+              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+          </span>
+        </button>
 
-          {showExampleConfirm && (
-            <div
-              role="alertdialog"
-              aria-live="polite"
-              data-testid="smart-example-confirm-bar"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300/90 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-100"
-            >
-              <div className="flex items-start gap-2 min-w-0 flex-1">
-                <AlertTriangle
-                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
-                  aria-hidden="true"
-                />
-                <p className="font-semibold leading-relaxed">
-                  {lang === 'en'
-                    ? 'Loading the example will replace the text you already typed. Continue?'
-                    : 'Mengisi contoh akan mengganti teks yang sudah kamu tulis. Lanjutkan?'}
-                </p>
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  data-testid="smart-example-confirm-yes"
-                  onClick={applyExampleValues}
-                  className="rounded-lg bg-[#7C3AED] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#6D28D9] cursor-pointer dark:bg-[#8B5CF6]"
-                >
-                  {lang === 'en' ? 'Continue' : 'Lanjutkan'}
-                </button>
-                <button
-                  type="button"
-                  data-testid="smart-example-confirm-cancel"
-                  onClick={() => setShowExampleConfirm(false)}
-                  className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-bold text-amber-900 transition-colors hover:bg-amber-100/70 cursor-pointer dark:border-amber-600/40 dark:bg-[#1E1933] dark:text-amber-200"
-                >
-                  {lang === 'en' ? 'Cancel' : 'Batal'}
-                </button>
-              </div>
-            </div>
-          )}
-
-          <textarea
-            id="smart-prompt-brief"
-            data-testid="smart-prompt-brief-input"
-            data-field-state={briefFilled ? 'filled' : 'empty'}
-            rows={3}
-            value={brief}
-            onChange={(e) => setBrief(e.target.value)}
-            placeholder={dynamicPlaceholders.brief}
-            className={`w-full min-h-[92px] resize-y rounded-xl border px-4 py-3 text-sm sm:text-[15px] text-slate-900 dark:text-slate-100 placeholder:text-slate-500/80 dark:placeholder:text-slate-400/80 transition-colors focus:bg-white dark:focus:bg-[#0E0B1A] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/35 focus:border-[#7C3AED] ${
-              briefFilled ? filledFieldClass : emptyPrimaryFieldClass
-            }`}
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center justify-between gap-1.5">
+        {showOptionalDetails && (
+          <div
+            data-testid="smart-optional-fields-panel"
+            className="space-y-5 border-t border-[var(--v2-border)] px-5 py-5 sm:px-7 sm:py-6"
+          >
+            {/* CONTEXT */}
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-md bg-[var(--v2-soft-accent)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--v2-brand)]">
+                  CONTEXT
+                </span>
                 <label
-                  htmlFor="smart-prompt-users"
-                  className="text-sm font-bold text-slate-700 dark:text-slate-200"
+                  htmlFor="smart-prompt-users-input"
+                  className="text-[14px] font-semibold text-[var(--v2-text)]"
                 >
-                  {ui.smartPrompt.targetUsersLabel}
+                  {SMART_PROMPT_PLAIN_LABELS.CONTEXT.question[lang]}
                 </label>
-                <div className="flex items-center gap-1.5">
-                  <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300">
-                    {lang === 'en' ? 'Optional' : 'Opsional'}
-                  </span>
-                  {targetUsersFilled ? (
-                    <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-                      <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                      {lang === 'en' ? 'Filled' : 'Terisi'}
-                    </span>
-                  ) : (
-                    <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-                      {lang === 'en' ? 'Empty' : 'Belum diisi'}
-                    </span>
-                  )}
-                </div>
               </div>
+              <p className="mt-1 text-[12px] text-[var(--v2-text-secondary)]">
+                {SMART_PROMPT_PLAIN_LABELS.CONTEXT.shortHint[lang]}
+              </p>
               <input
-                id="smart-prompt-users"
+                id="smart-prompt-users-input"
+                ref={usersInputRef}
                 data-testid="smart-prompt-users-input"
-                data-field-state={targetUsersFilled ? 'filled' : 'empty'}
                 type="text"
                 value={targetUsers}
                 onChange={(e) => setTargetUsers(e.target.value)}
-                placeholder={dynamicPlaceholders.targetUsers}
-                className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500/80 dark:placeholder:text-slate-400/80 transition-colors focus:bg-white dark:focus:bg-[#0E0B1A] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/35 focus:border-[#7C3AED] ${
-                  targetUsersFilled ? filledFieldClass : emptyOptionalFieldClass
+                placeholder={placeholders.targetUsers}
+                className={`mt-2 w-full rounded-xl border bg-[var(--v2-bg)] px-3.5 py-2.5 text-[14px] text-[var(--v2-text)] placeholder:text-[var(--v2-text-secondary)]/70 focus:border-[var(--v2-action)] focus:bg-[var(--v2-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--v2-action)]/20 ${
+                  highlightedField === 'targetUsers'
+                    ? 'border-amber-500 ring-2 ring-amber-400/50'
+                    : 'border-[var(--v2-border)]'
                 }`}
               />
             </div>
 
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center justify-between gap-1.5">
+            {/* STOP / Constraints */}
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-md bg-[var(--v2-soft-accent)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--v2-brand)]">
+                  STOP
+                </span>
                 <label
-                  htmlFor="smart-prompt-constraints"
-                  className="text-sm font-bold text-slate-700 dark:text-slate-200"
+                  htmlFor="smart-prompt-constraints-input"
+                  className="text-[14px] font-semibold text-[var(--v2-text)]"
                 >
-                  {ui.smartPrompt.constraintsLabel}
+                  {SMART_PROMPT_PLAIN_LABELS.STOP.question[lang]}
                 </label>
-                <div className="flex items-center gap-1.5">
-                  <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300">
-                    {lang === 'en' ? 'Optional' : 'Opsional'}
-                  </span>
-                  {constraintsFilled ? (
-                    <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-                      <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                      {lang === 'en' ? 'Filled' : 'Terisi'}
-                    </span>
-                  ) : (
-                    <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-                      {lang === 'en' ? 'Empty' : 'Belum diisi'}
-                    </span>
-                  )}
-                </div>
               </div>
+              <p className="mt-1 text-[12px] text-[var(--v2-text-secondary)]">
+                {SMART_PROMPT_PLAIN_LABELS.STOP.shortHint[lang]}
+              </p>
               <input
-                id="smart-prompt-constraints"
+                id="smart-prompt-constraints-input"
+                ref={constraintsInputRef}
                 data-testid="smart-prompt-constraints-input"
-                data-field-state={constraintsFilled ? 'filled' : 'empty'}
                 type="text"
                 value={constraints}
                 onChange={(e) => setConstraints(e.target.value)}
-                placeholder={dynamicPlaceholders.constraints}
-                className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500/80 dark:placeholder:text-slate-400/80 transition-colors focus:bg-white dark:focus:bg-[#0E0B1A] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/35 focus:border-[#7C3AED] ${
-                  constraintsFilled ? filledFieldClass : emptyOptionalFieldClass
+                placeholder={placeholders.constraints}
+                className={`mt-2 w-full rounded-xl border bg-[var(--v2-bg)] px-3.5 py-2.5 text-[14px] text-[var(--v2-text)] placeholder:text-[var(--v2-text-secondary)]/70 focus:border-[var(--v2-action)] focus:bg-[var(--v2-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--v2-action)]/20 ${
+                  highlightedField === 'constraints'
+                    ? 'border-amber-500 ring-2 ring-amber-400/50'
+                    : 'border-[var(--v2-border)]'
                 }`}
               />
             </div>
 
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center justify-between gap-1.5">
+            {/* OUTPUT */}
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-md bg-[var(--v2-soft-accent)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--v2-brand)]">
+                  OUTPUT
+                </span>
                 <label
-                  htmlFor="smart-prompt-output"
-                  className="text-sm font-bold text-slate-700 dark:text-slate-200"
+                  htmlFor="smart-prompt-output-input"
+                  className="text-[14px] font-semibold text-[var(--v2-text)]"
                 >
-                  {ui.smartPrompt.desiredOutputLabel}
+                  {SMART_PROMPT_PLAIN_LABELS.OUTPUT.question[lang]}
                 </label>
-                <div className="flex items-center gap-1.5">
-                  <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300">
-                    {lang === 'en' ? 'Optional' : 'Opsional'}
-                  </span>
-                  {desiredOutputFilled ? (
-                    <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-                      <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                      {lang === 'en' ? 'Filled' : 'Terisi'}
-                    </span>
-                  ) : (
-                    <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-                      {lang === 'en' ? 'Empty' : 'Belum diisi'}
-                    </span>
-                  )}
-                </div>
               </div>
+              <p className="mt-1 text-[12px] text-[var(--v2-text-secondary)]">
+                {SMART_PROMPT_PLAIN_LABELS.OUTPUT.shortHint[lang]}
+              </p>
               <input
-                id="smart-prompt-output"
+                id="smart-prompt-output-input"
                 data-testid="smart-prompt-output-input"
-                data-field-state={desiredOutputFilled ? 'filled' : 'empty'}
                 type="text"
                 value={desiredOutput}
                 onChange={(e) => setDesiredOutput(e.target.value)}
-                placeholder={dynamicPlaceholders.desiredOutput}
-                className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500/80 dark:placeholder:text-slate-400/80 transition-colors focus:bg-white dark:focus:bg-[#0E0B1A] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/35 focus:border-[#7C3AED] ${
-                  desiredOutputFilled ? filledFieldClass : emptyOptionalFieldClass
-                }`}
+                placeholder={placeholders.desiredOutput}
+                className="mt-2 w-full rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-3.5 py-2.5 text-[14px] text-[var(--v2-text)] placeholder:text-[var(--v2-text-secondary)]/70 focus:border-[var(--v2-action)] focus:bg-[var(--v2-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--v2-action)]/20"
               />
             </div>
-          </div>
-        </div>
 
-        {/* Rule-Based Completeness Indicator (explicitly NOT an AI score) */}
-        <div className="rounded-xl border border-[#EAE6F8] dark:border-[#2C244D] bg-[#FAF8FF] dark:bg-[#17122B] p-4 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div>
-              <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">
-                {ui.smartPrompt.completenessHeading}
-              </h4>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                {ui.smartPrompt.completenessDisclaimer}
+            {/* REASONING automatic transparency note */}
+            <div className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-4 py-3 text-[13px] text-[var(--v2-text-secondary)]">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-md bg-[var(--v2-soft-accent)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--v2-brand)]">
+                  REASONING
+                </span>
+                <span className="font-semibold text-[var(--v2-text)]">
+                  {SMART_PROMPT_PLAIN_LABELS.REASONING.question[lang]}
+                </span>
+              </div>
+              <p className="mt-1 text-[12px] leading-relaxed">
+                {SMART_PROMPT_PLAIN_LABELS.REASONING.shortHint[lang]}
               </p>
             </div>
-            <span className="inline-flex items-center self-start sm:self-center rounded-lg bg-[#EDE7FF] dark:bg-[#2A204C] px-3 py-1 text-xs font-extrabold text-[#5B21B6] dark:text-[#DDD6FE] shrink-0">
-              {ui.smartPrompt.completenessCount(
-                output.completeness.passedCount,
-                output.completeness.totalCount
-              )}
+          </div>
+        )}
+      </section>
+
+      {/* Rule-Based Completeness Indicator (Explicitly NOT an AI Quality Score) */}
+      <section
+        aria-label={
+          lang === 'en'
+            ? 'Form completeness check'
+            : 'Indikator kelengkapan formulir'
+        }
+        data-testid="smart-completeness-card"
+        className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-[14px] font-semibold text-[var(--v2-text)]">
+              {lang === 'en'
+                ? `Form completeness: ${output.completeness.passedCount}/${output.completeness.totalCount} items (${output.completeness.percent}%)`
+                : `Kelengkapan isian formulir: ${output.completeness.passedCount}/${output.completeness.totalCount} bagian (${output.completeness.percent}%)`}
+            </p>
+            <p className="mt-0.5 text-[12px] text-[var(--v2-text-secondary)]">
+              {lang === 'en'
+                ? 'Rule-based checklist of filled form fields — not an AI quality score.'
+                : 'Pengecekan berbasis aturan isian formulir, bukan penilaian kualitas dari AI.'}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            aria-expanded={showRulesChecklist}
+            onClick={() => setShowRulesChecklist((prev) => !prev)}
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--v2-border)] bg-[var(--v2-bg)] px-3 py-1.5 text-[12px] font-semibold text-[var(--v2-text-secondary)] hover:text-[var(--v2-text)] cursor-pointer"
+          >
+            <span>
+              {showRulesChecklist
+                ? lang === 'en'
+                  ? 'Hide checklist'
+                  : 'Tutup rincian'
+                : lang === 'en'
+                  ? 'See checklist'
+                  : 'Lihat rincian'}
             </span>
-          </div>
+            {showRulesChecklist ? (
+              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
 
-          <div className="w-full h-2 rounded-full bg-[#E9E4FA] dark:bg-[#271F45] overflow-hidden">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] transition-all duration-300"
-              style={{ width: `${output.completeness.percent}%` }}
-            />
-          </div>
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--v2-bg)]">
+          <div
+            className="h-full rounded-full bg-[var(--v2-action)] transition-all duration-300"
+            style={{ width: `${output.completeness.percent}%` }}
+          />
+        </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+        {showRulesChecklist && (
+          <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {output.completeness.rules.map((rule) => (
               <div
                 key={rule.id}
-                className={`flex items-start gap-2 rounded-lg px-3 py-2 text-xs border ${
-                  rule.passed
-                    ? 'bg-emerald-50/70 dark:bg-emerald-950/25 border-emerald-200/80 dark:border-emerald-900/50 text-emerald-800 dark:text-emerald-300'
-                    : 'bg-white dark:bg-[#120F21] border-[#EAE6F8] dark:border-[#2B234A] text-slate-700 dark:text-slate-300'
-                }`}
+                className="flex items-start gap-2 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-3 py-2.5 text-[12px]"
               >
                 {rule.passed ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                  <CheckCircle2
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                    aria-hidden="true"
+                  />
                 ) : (
-                  <AlertCircle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                  <Circle
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--v2-text-secondary)]/50"
+                    aria-hidden="true"
+                  />
                 )}
-                <div className="min-w-0">
-                  <p className="font-bold leading-snug">
+                <div>
+                  <p className="font-semibold text-[var(--v2-text)]">
                     {lang === 'en' ? rule.labelEn : rule.labelId}
                   </p>
                   {!rule.passed && (
-                    <p className="text-xs opacity-85 mt-0.5 leading-snug">
+                    <p className="mt-0.5 text-[var(--v2-text-secondary)]">
                       {lang === 'en' ? rule.hintEn : rule.hintId}
                     </p>
                   )}
@@ -594,163 +637,210 @@ export const SmartPromptComposer: React.FC<SmartPromptComposerProps> = ({
               </div>
             ))}
           </div>
-        </div>
-      </div>
+        )}
 
-      {/* Neutral / Ambiguity Clarification Banner */}
-      {(output.usedNeutralFallback || output.completeness.isAmbiguous) && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/85 dark:bg-amber-950/30 px-4 py-3.5 text-sm text-amber-900 dark:text-amber-200">
-          <Info className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-          <p className="leading-relaxed font-medium">
-            {ui.smartPrompt.neutralFallbackNotice}
-          </p>
-        </div>
-      )}
-
-      {/* Inspectable 6-Component Anatomy Cards */}
-      <div className="space-y-3">
-        <div>
-          <h3 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#7C3AED] dark:text-[#A78BFA]" />
-            {ui.smartPrompt.anatomyHeading}
-          </h3>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            {ui.smartPrompt.anatomySubtitle}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          {output.sections.map((section) => {
-            const sectionHasMissing = hasMissingSmartPromptTokens(section.content);
-            return (
-              <div
-                key={section.key}
-                data-testid={`smart-section-card-${section.key}`}
-                data-has-missing={sectionHasMissing ? 'true' : 'false'}
-                className={`rounded-2xl border p-4 sm:p-5 shadow-[0_8px_24px_-12px_rgba(82,53,150,0.12)] flex flex-col gap-2.5 transition-colors ${
-                  sectionHasMissing
-                    ? 'border-amber-200/90 bg-white dark:border-amber-600/40 dark:bg-[#120F21]'
-                    : 'border-[#EAE6F8] bg-white dark:border-[#2A2347] dark:bg-[#120F21]'
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`inline-flex items-center rounded-lg border px-2.5 py-0.5 text-xs font-extrabold tracking-wide ${SECTION_BADGE_COLORS[section.key]}`}
-                    >
-                      {section.key}
-                    </span>
-                    {sectionHasMissing && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100/90 px-2 py-0.5 text-[11px] font-bold text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
-                        <AlertCircle className="h-3 w-3" aria-hidden="true" />
-                        {lang === 'en' ? 'Needs input' : 'Perlu dilengkapi'}
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
-                    {lang === 'en' ? section.labelEn : section.labelId}
-                  </span>
-                </div>
-                <p className="text-xs sm:text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
-                  {lang === 'en' ? section.purposeEn : section.purposeId}
-                </p>
-                {sectionHasMissing && (
-                  <p className="flex items-start gap-1.5 rounded-lg border border-amber-200/80 bg-amber-50/75 px-2.5 py-1.5 text-xs font-medium text-amber-900 dark:border-amber-600/35 dark:bg-amber-950/30 dark:text-amber-200">
-                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-                    <span>
-                      {section.key === 'TASK'
-                        ? lang === 'en'
-                          ? 'Fill the Primary Need field above to replace the highlighted placeholder.'
-                          : 'Isi kolom Kebutuhan Utama di atas untuk mengganti bagian bertanda amber.'
-                        : lang === 'en'
-                          ? 'Optional context not filled yet — highlighted parts will clear automatically once entered.'
-                          : 'Konteks opsional belum diisi — sorotan amber hilang otomatis saat kamu mengisinya.'}
-                    </span>
-                  </p>
-                )}
-                <pre className="mt-auto whitespace-pre-wrap break-words rounded-xl bg-[#F8F6FF] dark:bg-[#0D0A18] border border-[#EBE7FA] dark:border-[#261F42] p-3.5 font-mono text-xs leading-relaxed text-slate-800 dark:text-slate-200">
-                  {renderHighlightedPromptText(section.content)}
-                </pre>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Final Compiled Copy-Ready Prompt */}
-      <div className="rounded-2xl border border-[#DCD4F5] dark:border-[#342A5C] bg-white dark:bg-[#120F21] p-5 sm:p-6 shadow-[0_10px_30px_-10px_rgba(82,53,150,0.14)] space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
-              {ui.smartPrompt.compiledHeading}
-            </h3>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              {missingCompiledCount > 0
-                ? lang === 'en'
-                  ? `${missingCompiledCount} part(s) still need context (highlighted in amber below).`
-                  : `${missingCompiledCount} bagian masih belum diisi (ditandai amber di bawah).`
-                : lang === 'en'
-                  ? 'All key context placeholders are filled and ready to copy.'
-                  : 'Seluruh bagian konteks utama sudah terisi dan siap disalin.'}
+        {output.usedNeutralFallback && (
+          <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-300/60 bg-amber-50/75 px-3.5 py-2.5 text-[12px] text-amber-950 dark:border-amber-700/45 dark:bg-amber-950/30 dark:text-amber-200">
+            <AlertTriangle
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+              aria-hidden="true"
+            />
+            <p>
+              {lang === 'en'
+                ? 'Safe Neutral Mode active: because the main task is empty or set to Neutral, the instruction tells the external AI to ask clarifying questions first without assuming details.'
+                : 'Mode Netral Aman aktif: karena kebutuhan utama belum diisi atau kategori Netral dipilih, instruksi akan meminta AI eksternal bertanya dulu tanpa mengarang detail.'}
             </p>
           </div>
+        )}
+      </section>
+
+      {/* Step 3: Compiled Instruction Output & Primary CTA */}
+      <section
+        aria-label={
+          lang === 'en'
+            ? 'Compiled AI instruction'
+            : 'Hasil instruksi AI siap salin'
+        }
+        className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5 sm:p-7"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-[18px] font-bold tracking-[-0.015em] text-[var(--v2-text)]">
+              {lang === 'en'
+                ? 'Your Ready-to-Copy Instruction'
+                : 'Hasil Instruksi Siap Salin'}
+            </h2>
+            <p className="mt-0.5 text-[13px] text-[var(--v2-text-secondary)]">
+              {totalMissingTokens > 0
+                ? lang === 'en'
+                  ? `${totalMissingTokens} optional or main detail(s) highlighted in amber — click any highlight to fill it.`
+                  : `${totalMissingTokens} bagian masih kosong (ditandai kuning) — klik langsung untuk melengkapinya.`
+                : lang === 'en'
+                  ? 'All key details filled. Copy and paste this instruction into your external AI app.'
+                  : 'Semua bagian utama sudah terisi. Salin dan tempelkan ke aplikasi AI pilihanmu.'}
+            </p>
+          </div>
+
           <button
             type="button"
             data-testid="smart-copy-compiled-btn"
             onClick={handleCopyCompiled}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white px-5 py-2.5 text-sm font-extrabold shadow-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--v2-action)] px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--v2-action-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] focus-visible:ring-offset-2"
           >
             {copied ? (
-              <>
-                <Check className="w-4 h-4" aria-hidden="true" />
-                {ui.smartPrompt.copiedBtn}
-              </>
+              <Check className="h-4 w-4" aria-hidden="true" />
             ) : (
-              <>
-                <ClipboardCopy className="w-4 h-4" aria-hidden="true" />
-                {ui.smartPrompt.copyCompiledBtn}
-              </>
+              <Copy className="h-4 w-4" aria-hidden="true" />
             )}
+            <span>
+              {copied
+                ? lang === 'en'
+                  ? 'Instruction Copied!'
+                  : 'Instruksi Disalin!'
+                : lang === 'en'
+                  ? 'Copy Instruction'
+                  : 'Salin Instruksi'}
+            </span>
           </button>
         </div>
 
-        {missingCompiledCount > 0 && (
-          <div
-            data-testid="smart-compiled-missing-banner"
-            className="flex items-start gap-2.5 rounded-xl border border-amber-200/90 bg-amber-50/85 px-4 py-2.5 text-xs text-amber-950 dark:border-amber-500/35 dark:bg-amber-950/35 dark:text-amber-200"
-          >
-            <AlertTriangle
-              className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
-              aria-hidden="true"
-            />
-            <p className="leading-relaxed font-medium">
-              {!briefFilled
-                ? lang === 'en'
-                  ? 'Primary need is still empty (highlighted in amber). You can still copy this template, or fill your goal above first for the best result.'
-                  : 'Kebutuhan utama masih kosong (ditandai amber). Kamu tetap bisa menyalinnya, atau isi dulu kebutuhanmu di atas agar hasilnya jauh lebih tepat.'
-                : lang === 'en'
-                  ? 'Optional context fields highlighted in amber are still empty. Copying is allowed — the AI will ask you if it needs those details.'
-                  : 'Bagian konteks opsional bertanda amber masih kosong. Kamu tetap bebas menyalin prompt — AI akan bertanya dulu bila membutuhkan detail tersebut.'}
-            </p>
-          </div>
-        )}
-
+        {/* Compiled Prompt Monospace Box */}
         <pre
           data-testid="smart-compiled-prompt-output"
-          className="whitespace-pre-wrap break-words rounded-xl bg-[#F7F4FF] dark:bg-[#0B0914] border border-[#E6E0F8] dark:border-[#2A2247] p-4 sm:p-5 font-mono text-[13px] leading-7 text-slate-800 dark:text-slate-100 max-h-[420px] overflow-y-auto"
+          className="mt-4 max-h-[420px] overflow-y-auto whitespace-pre-wrap break-words rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-4 font-mono text-[13px] leading-relaxed text-[var(--v2-text)]"
         >
           {renderHighlightedPromptText(output.compiledPrompt)}
         </pre>
 
-        <PostCopyNextSteps
-          lang={lang}
-          copied={hasCopiedOnce}
-          defaultExpanded={category === 'automation-n8n'}
-          domain={externalDomain}
-          workflowMode={effectiveWorkflowMode}
-          onOpenPustaka={onOpenPustaka}
-        />
-      </div>
+        {/* Post-copy explanation: must be pasted into an external AI app */}
+        <div className="mt-4">
+          <PostCopyNextSteps
+            lang={lang}
+            visible={hasCopiedOnce}
+            domain={postCopyDomain}
+            workflowMode="single-agent"
+          />
+        </div>
+
+        {/* Inspectable 6-Part Technical Structure (ROLE, TASK, CONTEXT, REASONING, STOP, OUTPUT) */}
+        <div className="mt-6 border-t border-[var(--v2-border)] pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-[15px] font-semibold text-[var(--v2-text)]">
+                {lang === 'en'
+                  ? 'Inspect the 6 Instruction Parts'
+                  : 'Lihat Struktur 6 Bagian Instruksi'}
+              </h3>
+              <p className="mt-0.5 text-[12px] text-[var(--v2-text-secondary)]">
+                {lang === 'en'
+                  ? 'Each technical section maps directly to a simple question so you can review how the instruction works.'
+                  : 'Setiap bagian teknis terhubung dengan pertanyaan sederhana agar kamu memahami isi instruksi sebelum dipakai.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              data-testid="smart-toggle-anatomy-btn"
+              aria-expanded={showAnatomyBreakdown}
+              onClick={() => setShowAnatomyBreakdown((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-3.5 py-2 text-[13px] font-semibold text-[var(--v2-text)] transition-colors hover:border-[var(--v2-action)]/50 cursor-pointer"
+            >
+              <span>
+                {showAnatomyBreakdown
+                  ? lang === 'en'
+                    ? 'Hide 6 Parts'
+                    : 'Sembunyikan 6 Bagian'
+                  : lang === 'en'
+                    ? 'Show 6 Parts'
+                    : 'Tampilkan 6 Bagian'}
+              </span>
+              {showAnatomyBreakdown ? (
+                <ChevronUp className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+
+          {/* Always-visible compact 6-part overview chips so all 6 labels are immediately transparent */}
+          {!showAnatomyBreakdown && (
+            <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {SMART_SECTION_ORDER.map((key) => {
+                const plain = SMART_PROMPT_PLAIN_LABELS[key];
+                const sectionData = output.sections.find((s) => s.key === key);
+                const missing = sectionData
+                  ? hasMissingSmartPromptTokens(sectionData.content)
+                  : false;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    data-testid={`smart-section-pill-${key.toLowerCase()}`}
+                    onClick={() => setShowAnatomyBreakdown(true)}
+                    className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-3 text-left transition-colors hover:border-[var(--v2-action)]/45 cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] font-bold text-[var(--v2-brand)]">
+                        {key}
+                      </span>
+                      {missing && (
+                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
+                          {lang === 'en' ? 'Optional empty' : 'Belum diisi'}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-[13px] font-medium text-[var(--v2-text)]">
+                      {plain.question[lang]}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Full 6-Part Inspectable Cards */}
+          {showAnatomyBreakdown && (
+            <div className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-2">
+              {output.sections.map((section) => {
+                const plain = SMART_PROMPT_PLAIN_LABELS[section.key];
+                const sectionHasMissing = hasMissingSmartPromptTokens(
+                  section.content
+                );
+                return (
+                  <article
+                    key={section.key}
+                    data-testid={`smart-section-card-${section.key.toLowerCase()}`}
+                    className={`rounded-xl border p-4 ${
+                      sectionHasMissing
+                        ? 'border-amber-300/70 bg-amber-50/40 dark:border-amber-700/40 dark:bg-amber-950/15'
+                        : 'border-[var(--v2-border)] bg-[var(--v2-bg)]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-md bg-[var(--v2-soft-accent)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--v2-brand)]">
+                        {section.key}
+                      </span>
+                      {sectionHasMissing && (
+                        <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                          {lang === 'en' ? 'Needs input' : 'Perlu dilengkapi'}
+                        </span>
+                      )}
+                    </div>
+                    <h4 className="mt-2 text-[14px] font-semibold text-[var(--v2-text)]">
+                      {plain.question[lang]}
+                    </h4>
+                    <p className="mt-1 text-[12px] text-[var(--v2-text-secondary)]">
+                      {lang === 'en' ? section.purposeEn : section.purposeId}
+                    </p>
+                    <pre className="mt-2.5 whitespace-pre-wrap break-words rounded-lg border border-[var(--v2-border)] bg-[var(--v2-surface)] p-3 font-mono text-[12px] leading-relaxed text-[var(--v2-text)]">
+                      {renderHighlightedPromptText(section.content)}
+                    </pre>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
-};
+}

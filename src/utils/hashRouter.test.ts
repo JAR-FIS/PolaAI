@@ -377,6 +377,18 @@ test('hashRouter v1.4 supports #/smart-prompt and #/pustaka sections, tutorial d
 
   assert.deepEqual(
     parseHashRoute('#/pustaka', PLAYBOOK_CATEGORIES, PILLARS),
+    { view: 'pustaka', section: 'hub' }
+  );
+  assert.deepEqual(
+    parseHashRoute('#/pustaka/dasar', PLAYBOOK_CATEGORIES, PILLARS),
+    { view: 'pustaka', section: 'dasar' }
+  );
+  assert.deepEqual(
+    parseHashRoute('#/pustaka/dasar/concept-skill', PLAYBOOK_CATEGORIES, PILLARS),
+    { view: 'pustaka', section: 'dasar', itemId: 'concept-skill' }
+  );
+  assert.deepEqual(
+    parseHashRoute('#/pustaka/tutorial', PLAYBOOK_CATEGORIES, PILLARS),
     { view: 'pustaka', section: 'tutorial' }
   );
   assert.deepEqual(
@@ -384,8 +396,28 @@ test('hashRouter v1.4 supports #/smart-prompt and #/pustaka sections, tutorial d
     { view: 'pustaka', section: 'repo' }
   );
   assert.deepEqual(
+    parseHashRoute('#/pustaka/repo/opencut', PLAYBOOK_CATEGORIES, PILLARS),
+    { view: 'pustaka', section: 'repo', itemId: 'opencut' }
+  );
+  assert.deepEqual(
     parseHashRoute('#/pustaka/skills', PLAYBOOK_CATEGORIES, PILLARS),
     { view: 'pustaka', section: 'skills' }
+  );
+  assert.deepEqual(
+    parseHashRoute(
+      '#/pustaka/skills/remotion-official-agent-skill',
+      PLAYBOOK_CATEGORIES,
+      PILLARS
+    ),
+    {
+      view: 'pustaka',
+      section: 'skills',
+      itemId: 'remotion-official-agent-skill',
+    }
+  );
+  assert.deepEqual(
+    parseHashRoute('#/pustaka/cheat-sheet', PLAYBOOK_CATEGORIES, PILLARS),
+    { view: 'pustaka', section: 'cheat-sheet' }
   );
   assert.deepEqual(
     parseHashRoute(
@@ -409,6 +441,11 @@ test('hashRouter v1.4 supports #/smart-prompt and #/pustaka sections, tutorial d
   assert.deepEqual(invalidTut.route, { view: 'pustaka', section: 'tutorial' });
   assert.ok(invalidTut.notice);
 
+  assert.equal(buildHashRoute({ view: 'pustaka', section: 'hub' }), '#/pustaka');
+  assert.equal(
+    buildHashRoute({ view: 'pustaka', section: 'tutorial' }),
+    '#/pustaka/tutorial'
+  );
   assert.equal(
     buildHashRoute({
       view: 'pustaka',
@@ -420,6 +457,18 @@ test('hashRouter v1.4 supports #/smart-prompt and #/pustaka sections, tutorial d
   assert.equal(
     buildHashRoute({ view: 'pustaka', section: 'repo' }),
     '#/pustaka/repo'
+  );
+  assert.equal(
+    buildHashRoute({ view: 'pustaka', section: 'repo', itemId: 'opencut' }),
+    '#/pustaka/repo/opencut'
+  );
+  assert.equal(
+    buildHashRoute({
+      view: 'pustaka',
+      section: 'skills',
+      itemId: 'n8n-mcp',
+    }),
+    '#/pustaka/skills/n8n-mcp'
   );
 });
 

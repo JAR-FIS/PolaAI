@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Check,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Edit3,
   FileImage,
@@ -30,10 +32,6 @@ import {
   tokenizePrompt,
 } from '../utils/promptParser';
 import {
-  inferSmartPromptCategory,
-  isComplexSubCategory,
-} from '../utils/smartPromptComposer';
-import {
   resolveVariableDisplayLabel,
   resolveVariablePlaceholder,
 } from '../data/variablePlaceholders';
@@ -50,11 +48,14 @@ import {
   localizePromptTemplate,
   translatePromptMeta,
 } from '../i18n/catalogTranslationsEn';
-import { SmartPromptComposer } from './SmartPromptComposer';
 import {
   PostCopyNextSteps,
   inferExternalAiDomain,
 } from './PostCopyNextSteps';
+import {
+  getPromptSelectionTier,
+  groupPromptsByVerifiedUsage,
+} from '../v2/phase2Helpers';
 
 interface SampleExampleBanner {
   sampleTitle: string;
@@ -107,9 +108,7 @@ export function PromptBuilderTab({
   const { lang } = useLanguage();
   const ui = UI_STRINGS[lang];
   const [promptFilter, setPromptFilter] = useState('');
-  const [builderMode, setBuilderMode] = useState<'standard' | 'smart-anatomy'>(
-    'standard'
-  );
+  const [selectorOpen, setSelectorOpen] = useState(false);
   const [hasCopiedOnce, setHasCopiedOnce] = useState(false);
   const [showNextStepsManual, setShowNextStepsManual] = useState(false);
   const [showExampleConfirm, setShowExampleConfirm] = useState(false);
@@ -119,8 +118,6 @@ export function PromptBuilderTab({
   const [customCheckboxOpenByVar, setCustomCheckboxOpenByVar] = useState<
     Record<string, boolean>
   >({});
-  const standardTabRef = useRef<HTMLButtonElement>(null);
-  const complexTabRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setHasCopiedOnce(false);
@@ -130,31 +127,14 @@ export function PromptBuilderTab({
     setCustomCheckboxOpenByVar({});
   }, [activePrompt.id]);
 
-  const handleModeTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      e.preventDefault();
-      const nextMode =
-        builderMode === 'standard' ? 'smart-anatomy' : 'standard';
-      setBuilderMode(nextMode);
-      if (nextMode === 'standard') {
-        standardTabRef.current?.focus();
-      } else {
-        complexTabRef.current?.focus();
-      }
-    } else if (e.key === 'Home') {
-      e.preventDefault();
-      setBuilderMode('standard');
-      standardTabRef.current?.focus();
-    } else if (e.key === 'End') {
-      e.preventDefault();
-      setBuilderMode('smart-anatomy');
-      complexTabRef.current?.focus();
-    }
-  };
+  // Collapse selector when switching guides
+  useEffect(() => {
+    setSelectorOpen(false);
+    setPromptFilter('');
+  }, [guideId]);
 
-  const isComplexGuide = isComplexSubCategory(subCategoryId);
-  const suggestedSmartCategory = inferSmartPromptCategory(subCategoryId);
   const externalAiDomain = inferExternalAiDomain(subCategoryId);
+  const selectionTier = getPromptSelectionTier(prompts.length);
 
   const activePromptMeta = useMemo(
     () => translatePromptMeta(activePrompt, lang),
@@ -246,9 +226,12 @@ export function PromptBuilderTab({
     if (!q) return prompts;
     return prompts.filter((p) => {
       const sc = findShortcutByPromptId(p.id);
+      const loc = translatePromptMeta(p, lang);
       const text = [
         p.title,
         p.intent,
+        loc.title,
+        loc.intent,
         sc?.code ?? '',
         ...(p.keywords ?? []),
         ...(sc?.keywords ?? []),
@@ -257,7 +240,39 @@ export function PromptBuilderTab({
         .toLowerCase();
       return text.includes(q);
     });
-  }, [prompts, promptFilter]);
+  }, [prompts, promptFilter, lang]);
+
+  const groupedFilteredPrompts = useMemo(
+    () => groupPromptsByVerifiedUsage(filteredPrompts),
+    [filteredPrompts]
+  );
+
+  // Honest "When to use" line derived strictly from verified prompt metadata
+  const whenToUseText = useMemo(() => {
+    if (activePrompt.kind === 'kickoff') {
+      return activePathwayLabel
+        ? lang === 'en'
+          ? `Use as the starting instruction for the "${activePathwayLabel}" pathway.`
+          : `Gunakan sebagai instruksi awal untuk jalur "${activePathwayLabel}".`
+        : lang === 'en'
+          ? 'Use as the starting instruction to kick off this guide’s main workflow.'
+          : 'Gunakan sebagai instruksi awal untuk memulai alur utama panduan ini.';
+    }
+    if (activeShortcut) {
+      return lang === 'en'
+        ? `Use when you need the ${activeShortcut.code} visual/camera effect on your photo or visual asset.`
+        : `Gunakan saat kamu membutuhkan efek visual/kamera ${activeShortcut.code} pada foto atau aset visualmu.`;
+    }
+    return lang === 'en'
+      ? 'Use as an additional or specialized instruction when your task matches the purpose above.'
+      : 'Gunakan sebagai instruksi tambahan atau skenario khusus saat pekerjaanmu sesuai dengan kegunaan di atas.';
+  }, [activePrompt.kind, activePathwayLabel, activeShortcut, lang]);
+
+  const handleChoosePrompt = (promptId: string) => {
+    onSelectPrompt(promptId);
+    setSelectorOpen(false);
+    setPromptFilter('');
+  };
 
   const handleCopy = async () => {
     const feedback = getPromptCopyFeedback(visibleVariableNames, values, lang);
@@ -298,108 +313,23 @@ export function PromptBuilderTab({
   };
 
   return (
-    <div className="space-y-6">
-      {/* CR-06: Accessible Royal Purple Segmented Mode Switcher (Prompt Builder | Kompleks Smart Prompt) */}
-      <div
-        data-testid="prompt-builder-mode-bar"
-        className="space-y-2.5 rounded-2xl border border-purple-200/80 bg-[#F8F6FF] p-3 sm:p-3.5 dark:border-purple-900/45 dark:bg-[#161229]"
-      >
-        <div
-          role="tablist"
-          aria-label={
-            lang === 'en' ? 'Prompt Builder Mode' : 'Mode Prompt Builder'
-          }
-          className="grid grid-cols-2 gap-1.5 rounded-xl border border-purple-200/80 bg-white/95 p-1 shadow-2xs dark:border-purple-800/60 dark:bg-[#1E1933]"
-        >
-          <button
-            ref={standardTabRef}
-            type="button"
-            role="tab"
-            id="pb-mode-tab-standard"
-            data-testid="mode-standard-builder-btn"
-            aria-selected={builderMode === 'standard'}
-            aria-controls="pb-mode-panel-standard"
-            tabIndex={builderMode === 'standard' ? 0 : -1}
-            onClick={() => setBuilderMode('standard')}
-            onKeyDown={handleModeTabKeyDown}
-            className={`inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] ${
-              builderMode === 'standard'
-                ? 'bg-[#7C3AED] text-white shadow-[0_6px_16px_-4px_rgba(124,58,237,0.5)] dark:bg-[#8B5CF6]'
-                : 'text-slate-600 hover:bg-[#F6F4FF] hover:text-[#523596] dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white'
-            }`}
-          >
-            <TerminalSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{ui.smartPrompt.modeStandardBuilder}</span>
-          </button>
-          <button
-            ref={complexTabRef}
-            type="button"
-            role="tab"
-            id="pb-mode-tab-complex"
-            data-testid="mode-smart-anatomy-btn"
-            aria-selected={builderMode === 'smart-anatomy'}
-            aria-controls="pb-mode-panel-complex"
-            tabIndex={builderMode === 'smart-anatomy' ? 0 : -1}
-            onClick={() => setBuilderMode('smart-anatomy')}
-            onKeyDown={handleModeTabKeyDown}
-            className={`inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] ${
-              builderMode === 'smart-anatomy'
-                ? 'bg-[#7C3AED] text-white shadow-[0_6px_16px_-4px_rgba(124,58,237,0.5)] dark:bg-[#8B5CF6]'
-                : 'text-slate-600 hover:bg-[#F6F4FF] hover:text-[#523596] dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white'
-            }`}
-          >
-            <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{ui.smartPrompt.modeSmartAnatomy}</span>
-          </button>
-        </div>
-
-        {/* CR-06: Show optional/complex notice ONLY when Kompleks Smart Prompt tab is active */}
-        {builderMode === 'smart-anatomy' && (
-          <p
-            data-testid="complex-smart-prompt-note"
-            className="rounded-xl border border-purple-200/70 bg-white/80 px-3 py-2 text-xs font-semibold text-[#523596] dark:border-purple-800/50 dark:bg-[#1E1933]/80 dark:text-purple-200"
-          >
-            {isComplexGuide
-              ? `${ui.smartPrompt.recommendedForComplex}. ${ui.smartPrompt.optionalForLight}`
-              : ui.smartPrompt.optionalForLight}
-          </p>
-        )}
-      </div>
-
-      {builderMode === 'smart-anatomy' ? (
-        <div
-          id="pb-mode-panel-complex"
-          role="tabpanel"
-          aria-labelledby="pb-mode-tab-complex"
-        >
-          <SmartPromptComposer
-            initialCategory={suggestedSmartCategory}
-            lang={lang}
-            compact
-            onShowToast={(msg, tone) => onCopySuccess(msg, tone ?? 'default')}
-            onOpenPustaka={onOpenPustaka}
-          />
-        </div>
-      ) : (
-        <div
-          id="pb-mode-panel-standard"
-          role="tabpanel"
-          aria-labelledby="pb-mode-tab-standard"
-          className="space-y-6"
-        >
-      {/* Prompt Catalog Selector (Kickoff Utama + 0..n Supplementary Prompts) */}
+    <div data-testid="prompt-builder-root" className="space-y-6">
+      {/* One Active Instruction at a Time Card + Adaptive Instruction Picker */}
       <div
         data-testid="prompt-catalog-card"
-        className="rounded-2xl border border-purple-100/80 bg-[#FFFFFF] p-4 shadow-[0_10px_30px_-10px_rgba(82,53,150,0.14)] sm:p-6 dark:border-purple-900/40 dark:bg-[#161229] dark:shadow-[0_12px_32px_-10px_rgba(0,0,0,0.45)]"
+        data-selection-tier={selectionTier}
+        className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5 sm:p-6"
       >
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
+        {/* Active Instruction Summary */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold">
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                data-testid="active-prompt-kind-badge"
+                className={`inline-flex items-center rounded-lg px-2.5 py-0.5 ${
                   activePrompt.kind === 'kickoff'
-                    ? 'bg-[#7C3AED] text-white dark:bg-[#8B5CF6]'
-                    : 'bg-purple-100 text-[#523596] dark:bg-purple-500/20 dark:text-purple-200'
+                    ? 'bg-[var(--v2-action)] text-white'
+                    : 'bg-[var(--v2-soft-accent)] text-[var(--v2-brand)]'
                 }`}
               >
                 {activePrompt.kind === 'kickoff'
@@ -407,120 +337,280 @@ export function PromptBuilderTab({
                   : ui.promptBuilder.supplementaryBadge}
               </span>
               {activeShortcut && (
-                <span className="rounded-full bg-[#523596] px-2.5 py-0.5 font-mono text-[11px] font-bold text-white dark:bg-[#7C3AED]">
-                  {ui.promptBuilder.shortcutTag(activeShortcut.code)}
+                <span className="rounded-lg bg-[#523596] px-2 py-0.5 font-mono text-[11px] font-bold text-white">
+                  {activeShortcut.code}
                 </span>
               )}
               {activePathwayLabel && (
-                <span className="rounded-full bg-[#F6F4FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#7C3AED] dark:bg-[#1E1933] dark:text-purple-300">
-                  {activePathwayLabel}
+                <span className="text-[var(--v2-brand)]">
+                  · {activePathwayLabel}
                 </span>
               )}
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 tabular-nums dark:text-slate-400">
-                <Layers className="h-3 w-3" aria-hidden="true" />
-                {ui.promptBuilder.promptsAvailable(prompts.length)}
-              </span>
             </div>
 
-            <h2 className="mt-2 text-base font-bold text-slate-900 dark:text-white">
+            <h2
+              data-testid="active-prompt-title"
+              className="text-[19px] font-bold leading-snug text-[var(--v2-text)]"
+            >
               {activePromptMeta.title}
             </h2>
-            <p className="mt-1 text-xs sm:text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
-              {activePromptMeta.intent}
-            </p>
+
+            <div className="space-y-1.5 pt-0.5 text-[14px] leading-relaxed text-[var(--v2-text-secondary)]">
+              <p>
+                <span className="font-semibold text-[var(--v2-text)]">
+                  {lang === 'en' ? 'Purpose: ' : 'Kegunaan: '}
+                </span>
+                {activePromptMeta.intent}
+              </p>
+              <p>
+                <span className="font-semibold text-[var(--v2-text)]">
+                  {lang === 'en' ? 'When to use: ' : 'Kapan digunakan: '}
+                </span>
+                {whenToUseText}
+              </p>
+            </div>
           </div>
+
+          {/* Adaptive Toggle Button (ONLY rendered when guide has > 1 prompt) */}
+          {selectionTier !== 'direct' && (
+            <div className="shrink-0">
+              <button
+                type="button"
+                data-testid="toggle-prompt-picker-btn"
+                aria-expanded={selectorOpen}
+                onClick={() => setSelectorOpen((prev) => !prev)}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-3.5 py-2 text-[13px] font-semibold text-[var(--v2-brand)] transition-colors hover:border-[var(--v2-action)]/50 hover:bg-[var(--v2-soft-accent)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
+              >
+                <Layers className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {selectorOpen
+                    ? lang === 'en'
+                      ? 'Hide Instruction Choices'
+                      : 'Tutup Pilihan Instruksi'
+                    : selectionTier === 'compact-toggle'
+                      ? lang === 'en'
+                        ? `See Other Instructions (${prompts.length - 1})`
+                        : `Lihat Instruksi Lain (${prompts.length - 1})`
+                      : lang === 'en'
+                        ? `Instruction Choices (${prompts.length})`
+                        : `Pilihan Instruksi (${prompts.length})`}
+                </span>
+                {selectorOpen ? (
+                  <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Selectable Catalog when a guide has multiple prompts */}
-        {prompts.length > 1 && (
-          <div className="mt-4 border-t border-purple-100/80 pt-4 dark:border-purple-900/40">
-            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                {ui.promptBuilder.catalogHeading}
-              </p>
-              {prompts.length >= 6 && (
-                <div className="relative w-full sm:w-56">
+        {/* Adaptive Selector Panel (collapsed by default so only 1 active instruction shows) */}
+        {selectionTier !== 'direct' && selectorOpen && (
+          <div
+            data-testid="prompt-selector-panel"
+            className="mt-5 border-t border-[var(--v2-border)] pt-5 space-y-4"
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-[13px] font-semibold text-[var(--v2-text)]">
+                  {ui.promptBuilder.catalogHeading} ({prompts.length})
+                </p>
+                <p className="text-[12px] text-[var(--v2-text-secondary)]">
+                  {lang === 'en'
+                    ? 'Choose one instruction below. Any fields you already filled in other instructions stay saved.'
+                    : 'Pilih satu instruksi di bawah. Isian yang sudah kamu tulis pada instruksi lain tetap tersimpan.'}
+                </p>
+              </div>
+
+              {(selectionTier === 'searchable-picker' ||
+                selectionTier === 'grouped-searchable-picker') && (
+                <div className="relative w-full sm:w-64">
                   <Search
-                    className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--v2-text-secondary)]"
                     aria-hidden="true"
                   />
                   <input
                     type="text"
+                    data-testid="prompt-picker-search"
                     value={promptFilter}
                     onChange={(e) => setPromptFilter(e.target.value)}
                     placeholder={ui.promptBuilder.filterPlaceholder}
                     aria-label={ui.promptBuilder.filterPlaceholder}
-                    className="w-full rounded-lg border border-purple-100 bg-[#F6F4FF]/70 py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#7C3AED] focus:bg-white focus:outline-none dark:border-purple-900/40 dark:bg-[#1E1933] dark:text-slate-100"
+                    className="h-10 w-full rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] pl-9 pr-8 text-[13px] text-[var(--v2-text)] placeholder:text-[var(--v2-text-secondary)]/80 focus:border-[var(--v2-action)] focus:bg-[var(--v2-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--v2-action)]/20"
                   />
+                  {promptFilter && (
+                    <button
+                      type="button"
+                      onClick={() => setPromptFilter('')}
+                      aria-label={lang === 'en' ? 'Clear search' : 'Hapus pencarian'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--v2-text-secondary)] hover:text-[var(--v2-text)] cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
               )}
             </div>
 
-            <div
-              role="group"
-              aria-label={ui.promptBuilder.catalogHeading}
-              className={`grid grid-cols-1 gap-2 sm:grid-cols-2 ${
-                prompts.length >= 6 ? 'max-h-60 overflow-y-auto pr-1' : ''
-              }`}
-            >
-              {filteredPrompts.map((promptItem) => {
-                const isSelected = promptItem.id === activePrompt.id;
-                const sc = findShortcutByPromptId(promptItem.id);
-                const locItem = translatePromptMeta(promptItem, lang);
-                return (
-                  <button
-                    key={promptItem.id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => onSelectPrompt(promptItem.id)}
-                    className={`flex flex-col items-start rounded-xl border p-3 text-left transition-all ${
-                      isSelected
-                        ? 'border-[#7C3AED] bg-[#F6F4FF] shadow-sm dark:border-purple-400 dark:bg-[#231B3E]'
-                        : 'border-purple-100/80 bg-white hover:border-purple-300 hover:bg-[#FAF8FF] dark:border-purple-900/40 dark:bg-[#1E1933]/70 dark:hover:border-purple-600'
-                    }`}
+            {filteredPrompts.length === 0 ? (
+              <p className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] py-5 text-center text-[13px] text-[var(--v2-text-secondary)]">
+                {ui.promptBuilder.noFilterMatch(promptFilter)}
+              </p>
+            ) : selectionTier === 'grouped-searchable-picker' ? (
+              /* >10 prompts: Verified usage groups (never fabricated relationships) */
+              <div
+                data-testid="prompt-grouped-list"
+                className="max-h-[380px] space-y-5 overflow-y-auto pr-1"
+              >
+                {groupedFilteredPrompts.groups.map((group) => (
+                  <div
+                    key={group.id}
+                    data-testid={`prompt-group-${group.id}`}
+                    className="space-y-2.5"
                   >
-                    <div className="flex w-full items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span
-                          className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
-                            promptItem.kind === 'kickoff'
-                              ? 'bg-[#7C3AED]/15 text-[#7C3AED] dark:bg-purple-500/25 dark:text-purple-200'
-                              : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300'
-                          }`}
-                        >
-                          {promptItem.kind === 'kickoff'
-                            ? ui.subCategory.kickoffBadge
-                            : ui.subCategory.supplementaryBadge}
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 className="text-[13px] font-bold text-[var(--v2-text)]">
+                        {lang === 'en' ? group.labelEn : group.labelId}{' '}
+                        <span className="font-normal text-[var(--v2-text-secondary)] tabular-nums">
+                          ({group.prompts.length})
                         </span>
-                        {sc && (
-                          <span className="rounded bg-[#523596] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white dark:bg-[#7C3AED]">
-                            {sc.code}
+                      </h3>
+                      <span className="text-[12px] text-[var(--v2-text-secondary)]">
+                        {lang === 'en' ? group.descriptionEn : group.descriptionId}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {group.prompts.map((promptItem) => {
+                        const isSelected = promptItem.id === activePrompt.id;
+                        const sc = findShortcutByPromptId(promptItem.id);
+                        const locItem = translatePromptMeta(promptItem, lang);
+                        return (
+                          <button
+                            key={promptItem.id}
+                            type="button"
+                            data-testid={`prompt-option-${promptItem.id}`}
+                            aria-pressed={isSelected}
+                            onClick={() => handleChoosePrompt(promptItem.id)}
+                            className={`flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
+                              isSelected
+                                ? 'border-[var(--v2-brand)] bg-[var(--v2-soft-accent)]'
+                                : 'border-[var(--v2-border)] bg-[var(--v2-bg)] hover:border-[var(--v2-action)]/45 hover:bg-[var(--v2-surface)]'
+                            }`}
+                          >
+                            <div className="flex w-full items-center justify-between gap-2">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {sc && (
+                                  <span className="rounded bg-[#523596] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
+                                    {sc.code}
+                                  </span>
+                                )}
+                                <span className="text-[11px] font-semibold text-[var(--v2-brand)]">
+                                  {promptItem.kind === 'kickoff'
+                                    ? ui.promptBuilder.kickoffBadge
+                                    : ui.promptBuilder.supplementaryBadge}
+                                </span>
+                              </div>
+                              {isSelected && (
+                                <Check
+                                  className="h-4 w-4 shrink-0 text-[var(--v2-brand)]"
+                                  aria-hidden="true"
+                                />
+                              )}
+                            </div>
+                            <span className="mt-1.5 text-[14px] font-semibold leading-snug text-[var(--v2-text)]">
+                              {locItem.title}
+                            </span>
+                            <span className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-[var(--v2-text-secondary)]">
+                              {locItem.intent}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+
+                {groupedFilteredPrompts.hasUnmappedLargeAdditionalGroup && (
+                  <p className="flex items-start gap-2 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-3.5 py-2.5 text-[12px] text-[var(--v2-text-secondary)]">
+                    <Info
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--v2-brand)]"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {lang === 'en'
+                        ? 'Additional instructions above cover independent scenarios within this guide. Use the search box above to quickly find the exact task you need.'
+                        : 'Instruksi tambahan di atas mencakup berbagai skenario mandiri dalam panduan ini. Gunakan kotak pencarian di atas untuk menemukan instruksi yang paling sesuai.'}
+                    </span>
+                  </p>
+                )}
+              </div>
+            ) : (
+              /* 2–5 (compact-toggle) or 6–10 (searchable-picker) */
+              <div
+                role="group"
+                aria-label={ui.promptBuilder.catalogHeading}
+                className={`grid grid-cols-1 gap-2 sm:grid-cols-2 ${
+                  selectionTier === 'searchable-picker'
+                    ? 'max-h-[300px] overflow-y-auto pr-1'
+                    : ''
+                }`}
+              >
+                {filteredPrompts.map((promptItem) => {
+                  const isSelected = promptItem.id === activePrompt.id;
+                  const sc = findShortcutByPromptId(promptItem.id);
+                  const locItem = translatePromptMeta(promptItem, lang);
+                  return (
+                    <button
+                      key={promptItem.id}
+                      type="button"
+                      data-testid={`prompt-option-${promptItem.id}`}
+                      aria-pressed={isSelected}
+                      onClick={() => handleChoosePrompt(promptItem.id)}
+                      className={`flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'border-[var(--v2-brand)] bg-[var(--v2-soft-accent)]'
+                          : 'border-[var(--v2-border)] bg-[var(--v2-bg)] hover:border-[var(--v2-action)]/45 hover:bg-[var(--v2-surface)]'
+                      }`}
+                    >
+                      <div className="flex w-full items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`text-[11px] font-semibold ${
+                              promptItem.kind === 'kickoff'
+                                ? 'text-[var(--v2-brand)]'
+                                : 'text-[var(--v2-text-secondary)]'
+                            }`}
+                          >
+                            {promptItem.kind === 'kickoff'
+                              ? ui.promptBuilder.kickoffBadge
+                              : ui.promptBuilder.supplementaryBadge}
                           </span>
+                          {sc && (
+                            <span className="rounded bg-[#523596] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
+                              {sc.code}
+                            </span>
+                          )}
+                        </div>
+                        {isSelected && (
+                          <Check
+                            className="h-4 w-4 shrink-0 text-[var(--v2-brand)]"
+                            aria-hidden="true"
+                          />
                         )}
                       </div>
-                      {isSelected && (
-                        <Check
-                          className="h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </div>
-                    <span className="mt-1.5 text-xs font-bold leading-snug text-slate-900 dark:text-white">
-                      {locItem.title}
-                    </span>
-                    <span className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-                      {locItem.intent}
-                    </span>
-                  </button>
-                );
-              })}
-
-              {filteredPrompts.length === 0 && (
-                <p className="col-span-full py-3 text-center text-xs text-slate-500 dark:text-slate-400">
-                  {ui.promptBuilder.noFilterMatch(promptFilter)}
-                </p>
-              )}
-            </div>
+                      <span className="mt-1.5 text-[14px] font-semibold leading-snug text-[var(--v2-text)]">
+                        {locItem.title}
+                      </span>
+                      <span className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-[var(--v2-text-secondary)]">
+                        {locItem.intent}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -1314,17 +1404,18 @@ export function PromptBuilderTab({
                 <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
                   {lang === 'en'
-                    ? 'Where do I paste this prompt after copying?'
-                    : 'Ke mana prompt ini ditempel setelah disalin?'}
+                    ? 'Where do I paste this instruction after copying?'
+                    : 'Ke mana instruksi ini ditempel setelah disalin?'}
                 </span>
               </button>
             </div>
           )}
 
-          <div className="mt-4">
+          <div className="mt-5">
             <PostCopyNextSteps
               lang={lang}
-              visible={hasCopiedOnce || showNextStepsManual}
+              copied={hasCopiedOnce}
+              defaultExpanded={hasCopiedOnce || showNextStepsManual}
               domain={externalAiDomain}
               workflowMode={workflowMode}
               needsPhotoUpload={Boolean(
@@ -1335,8 +1426,6 @@ export function PromptBuilderTab({
           </div>
         </div>
       </div>
-        </div>
-      )}
     </div>
   );
 }

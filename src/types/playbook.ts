@@ -505,7 +505,13 @@ export interface SmartPromptOutput {
   completeness: SmartPromptCompletenessReport;
 }
 
-export type PustakaSectionId = 'tutorial' | 'repo' | 'skills' | 'cheat-sheet';
+export type PustakaSectionId =
+  | 'hub'
+  | 'dasar'
+  | 'tutorial'
+  | 'repo'
+  | 'skills'
+  | 'cheat-sheet';
 
 export type PustakaTutorialTrack = 'motion-graphics' | 'claude-n8n';
 
@@ -631,6 +637,7 @@ export type WorkspaceTab = 'workflow' | 'prompt' | 'cautions';
 
 export type AppRoute =
   | { view: 'home' }
+  | { view: 'catalog' }
   | { view: 'category'; pillarId: PlaybookPillarId }
   | { view: 'subcategory'; subCategoryId: CategoryId }
   | {
@@ -641,9 +648,15 @@ export type AppRoute =
       promptId?: string;
       tab?: WorkspaceTab;
     }
+  | { view: 'tools-hub' }
   | { view: 'cheat-point'; tab?: 'visual' | 'text'; query?: string }
   | { view: 'smart-prompt'; presetCategory?: SmartPromptCategoryId }
-  | { view: 'pustaka'; section?: PustakaSectionId; tutorialId?: string }
+  | {
+      view: 'pustaka';
+      section?: PustakaSectionId;
+      tutorialId?: string;
+      itemId?: string;
+    }
   | { view: 'utility'; utilityId: UtilityId }
   | { view: 'digital-products' }
   | { view: 'donation' }
@@ -677,6 +690,7 @@ export interface GlobalSearchResult {
   shortcutQuery?: string;
   tutorialId?: string;
   pustakaSection?: PustakaSectionId;
+  pustakaItemId?: string;
   externalUrl?: string;
   smartCategory?: SmartPromptCategoryId;
   matchedTools?: string[];

@@ -2,18 +2,59 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Nunito", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Nunito", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
+  :root,
+  .polaai-v2 {
+    --v2-brand: #523596;
+    --v2-action: #6d42c7;
+    --v2-action-hover: #5b35af;
+    --v2-soft-accent: #f3effb;
+    --v2-surface: #ffffff;
+    --v2-bg: #f8f9fc;
+    --v2-text: #182230;
+    --v2-text-secondary: #526071;
+    --v2-border: #e4e7ec;
+  }
+
+  .dark,
+  .dark .polaai-v2 {
+    --v2-brand: #9b7ef0;
+    --v2-action: #7d55d6;
+    --v2-action-hover: #8e68e4;
+    --v2-soft-accent: #231d3a;
+    --v2-surface: #161523;
+    --v2-bg: #0f0e17;
+    --v2-text: #f3f5f8;
+    --v2-text-secondary: #a4aebd;
+    --v2-border: #29273d;
+  }
+
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    background-color: var(--v2-bg);
+    color: var(--v2-text);
   }
 
   .dark body {
     letter-spacing: 0.005em;
+  }
+
+  .polaai-v2 {
+    font-family: var(--font-sans);
+    background-color: var(--v2-bg);
+    color: var(--v2-text);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .polaai-v2 :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--v2-action);
+    outline-offset: 2px;
   }
 }
 

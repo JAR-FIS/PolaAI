@@ -7,7 +7,14 @@ import type {
   SmartPromptCategoryId,
   WorkspaceTab,
 } from '../types/playbook';
-import { getPustakaTutorialById } from '../data/pustakaPraktis';
+import {
+  getPustakaRepoById,
+  getPustakaTutorialById,
+} from '../data/pustakaPraktis';
+import {
+  getPustakaBasicConceptById,
+  getPustakaComponentById,
+} from '../v2/pustakaPhase3Helpers';
 
 const VALID_SMART_CATEGORIES: SmartPromptCategoryId[] = [
   'vibe-coding',
@@ -19,6 +26,8 @@ const VALID_SMART_CATEGORIES: SmartPromptCategoryId[] = [
 ];
 
 const VALID_PUSTAKA_SECTIONS: PustakaSectionId[] = [
+  'hub',
+  'dasar',
   'tutorial',
   'repo',
   'skills',
@@ -106,11 +115,17 @@ export function parseHashRouteWithMeta(
     return { route: { view: 'smart-prompt' } };
   }
 
-  // Pustaka Praktis: #/pustaka, #/pustaka/{section}, #/pustaka/tutorial/{tutorialId}
+  // Pustaka Praktis (3-level architecture):
+  // #/pustaka (Learning Hub)
+  // #/pustaka/dasar[/{conceptId}]
+  // #/pustaka/tutorial[/{tutorialId}]
+  // #/pustaka/repo[/{repoId}]
+  // #/pustaka/skills[/{componentId}]
+  // #/pustaka/cheat-sheet (legacy compatible handoff)
   if (segments[0] === 'pustaka') {
     const requestedSection = segments[1] as PustakaSectionId | undefined;
-    if (!requestedSection) {
-      return { route: { view: 'pustaka', section: 'tutorial' } };
+    if (!requestedSection || requestedSection === 'hub') {
+      return { route: { view: 'pustaka', section: 'hub' } };
     }
     if (requestedSection === 'tutorial' && segments[2]) {
       const matchedTutorial = getPustakaTutorialById(segments[2]);
@@ -126,7 +141,58 @@ export function parseHashRouteWithMeta(
       return {
         route: { view: 'pustaka', section: 'tutorial' },
         notice:
-          'Tutorial tidak ditemukan, menampilkan daftar Pustaka Praktis.',
+          'Tutorial tidak ditemukan, menampilkan daftar Tutorial Praktik.',
+      };
+    }
+    if (requestedSection === 'dasar' && segments[2]) {
+      const matchedConcept = getPustakaBasicConceptById(segments[2]);
+      if (matchedConcept) {
+        return {
+          route: {
+            view: 'pustaka',
+            section: 'dasar',
+            itemId: matchedConcept.id,
+          },
+        };
+      }
+      return {
+        route: { view: 'pustaka', section: 'dasar' },
+        notice:
+          'Materi dasar tidak ditemukan, menampilkan daftar Mulai dari Dasar.',
+      };
+    }
+    if (requestedSection === 'repo' && segments[2]) {
+      const matchedRepo = getPustakaRepoById(segments[2]);
+      if (matchedRepo) {
+        return {
+          route: {
+            view: 'pustaka',
+            section: 'repo',
+            itemId: matchedRepo.id,
+          },
+        };
+      }
+      return {
+        route: { view: 'pustaka', section: 'repo' },
+        notice:
+          'Referensi alat tidak ditemukan, menampilkan daftar Referensi Alat.',
+      };
+    }
+    if (requestedSection === 'skills' && segments[2]) {
+      const matchedComp = getPustakaComponentById(segments[2]);
+      if (matchedComp) {
+        return {
+          route: {
+            view: 'pustaka',
+            section: 'skills',
+            itemId: matchedComp.id,
+          },
+        };
+      }
+      return {
+        route: { view: 'pustaka', section: 'skills' },
+        notice:
+          'Komponen AI tidak ditemukan, menampilkan daftar Komponen AI.',
       };
     }
     if (VALID_PUSTAKA_SECTIONS.includes(requestedSection)) {
@@ -134,7 +200,7 @@ export function parseHashRouteWithMeta(
         route: { view: 'pustaka', section: requestedSection },
       };
     }
-    return { route: { view: 'pustaka', section: 'tutorial' } };
+    return { route: { view: 'pustaka', section: 'hub' } };
   }
 
   // Static Owner Pages: #/produk-digital and #/donasi
@@ -154,8 +220,15 @@ export function parseHashRouteWithMeta(
     return { route: { view: 'feedback' } };
   }
 
-  // Utilities: #/tools/{utilityId}
+  // Alat Bantu Hub & Utilities: #/tools, #/alat-bantu, #/tools/{utilityId}
+  if (segments[0] === 'alat-bantu' && segments.length === 1) {
+    return { route: { view: 'tools-hub' } };
+  }
+
   if (segments[0] === 'tools') {
+    if (!segments[1]) {
+      return { route: { view: 'tools-hub' } };
+    }
     if (segments[1] === 'tts') {
       return { route: { view: 'utility', utilityId: 'tts' } };
     }
@@ -194,6 +267,14 @@ export function parseHashRouteWithMeta(
         subCategoryId: matchedSub.id,
       },
     };
+  }
+
+  // Unified Katalog Panduan directory: #/panduan or #/katalog
+  if (
+    (segments[0] === 'panduan' || segments[0] === 'katalog') &&
+    segments.length === 1
+  ) {
+    return { route: { view: 'catalog' } };
   }
 
   // Playbook Guide Detail Workspace:
@@ -327,6 +408,8 @@ export function buildHashRoute(
   switch (route.view) {
     case 'home':
       return '#/';
+    case 'catalog':
+      return '#/panduan';
     case 'cheat-point': {
       const base =
         route.tab === 'text' ? '#/cheat-point/teks' : '#/cheat-point';
@@ -339,11 +422,20 @@ export function buildHashRoute(
         ? `#/smart-prompt/${encodeURIComponent(route.presetCategory)}`
         : '#/smart-prompt';
     case 'pustaka': {
-      const section = route.section ?? 'tutorial';
+      const section = route.section ?? 'hub';
+      if (section === 'hub') {
+        return '#/pustaka';
+      }
       if (section === 'tutorial' && route.tutorialId) {
         return `#/pustaka/tutorial/${encodeURIComponent(route.tutorialId)}`;
       }
-      return section === 'tutorial' ? '#/pustaka' : `#/pustaka/${encodeURIComponent(section)}`;
+      if (
+        (section === 'dasar' || section === 'repo' || section === 'skills') &&
+        route.itemId
+      ) {
+        return `#/pustaka/${encodeURIComponent(section)}/${encodeURIComponent(route.itemId)}`;
+      }
+      return `#/pustaka/${encodeURIComponent(section)}`;
     }
     case 'digital-products':
       return '#/produk-digital';
@@ -353,6 +445,8 @@ export function buildHashRoute(
       return '#/faq';
     case 'feedback':
       return '#/kritik-saran';
+    case 'tools-hub':
+      return '#/tools';
     case 'utility':
       return `#/tools/${encodeURIComponent(route.utilityId)}`;
     case 'category':

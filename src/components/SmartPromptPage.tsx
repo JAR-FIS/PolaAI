@@ -1,12 +1,10 @@
-import React from 'react';
-import { Layers, ArrowRight } from 'lucide-react';
+import { ArrowRight, BookOpen } from 'lucide-react';
 import type {
   AppLanguage,
   PustakaSectionId,
   SmartPromptCategoryId,
   ToastTone,
 } from '../types/playbook';
-import { UI_STRINGS } from '../i18n/uiTranslations';
 import { SmartPromptComposer } from './SmartPromptComposer';
 
 interface SmartPromptPageProps {
@@ -17,54 +15,73 @@ interface SmartPromptPageProps {
   onOpenPustaka: (section?: PustakaSectionId, tutorialId?: string) => void;
 }
 
-export const SmartPromptPage: React.FC<SmartPromptPageProps> = ({
-  presetCategory = 'vibe-coding',
+export function SmartPromptPage({
+  presetCategory,
   lang,
   onSelectCategory,
   onShowToast,
   onOpenPustaka,
-}) => {
-  const ui = UI_STRINGS[lang];
-
+}: SmartPromptPageProps) {
   return (
-    <div className="space-y-6 pb-8">
-      {/* Soft lavender header card matching v1.3 visual rhythm */}
-      <section className="rounded-3xl border border-[#E5DDFB] dark:border-[#322857] bg-gradient-to-br from-[#F7F4FF] via-[#FBF9FF] to-[#F2ECFF] dark:from-[#1A1433] dark:via-[#151029] dark:to-[#1E173B] p-6 sm:p-8 shadow-[0_10px_30px_-10px_rgba(82,53,150,0.14)] dark:shadow-[0_14px_36px_-14px_rgba(0,0,0,0.5)]">
-        <div className="inline-flex items-center gap-2 rounded-xl bg-white/85 dark:bg-[#251D45] border border-[#DDD6FE] dark:border-[#3F3170] px-3 py-1.5 text-xs font-extrabold text-[#6D28D9] dark:text-[#C4B5FD]">
-          <Layers className="w-3.5 h-3.5" />
-          <span>{ui.smartPrompt.badge}</span>
-        </div>
-
-        <h1 className="mt-4 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          {ui.smartPrompt.title}
-        </h1>
-        <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-slate-600 dark:text-slate-300 max-w-3xl">
-          {ui.smartPrompt.subtitle}
+    <div className="space-y-8" data-testid="smart-prompt-page">
+      {/* Calm v2.0 Page Header */}
+      <header className="space-y-3">
+        <p className="text-[13px] font-semibold tracking-wide text-[var(--v2-brand)]">
+          {lang === 'en'
+            ? 'Tools · AI Instruction Builder'
+            : 'Alat Bantu · Penyusun Instruksi AI'}
         </p>
+        <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-[var(--v2-text)] sm:text-[36px]">
+          {lang === 'en'
+            ? 'Build AI instructions tailored to your need.'
+            : 'Buat instruksi AI sesuai kebutuhanmu.'}
+        </h1>
+        <p className="max-w-[66ch] text-[15px] leading-relaxed text-[var(--v2-text-secondary)] sm:text-[16px]">
+          {lang === 'en'
+            ? 'Write what you want to work on in plain language. PolaAI organizes your input into a clear 6-part instruction (ROLE, TASK, CONTEXT, REASONING, STOP, OUTPUT) ready to copy into your external AI app.'
+            : 'Tulis kebutuhanmu dengan bahasa sehari-hari. PolaAI akan menyusunnya secara rapi menjadi instruksi 6 bagian (ROLE, TASK, CONTEXT, REASONING, STOP, OUTPUT) yang siap kamu salin ke aplikasi AI pilihanmu.'}
+        </p>
+      </header>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => onOpenPustaka('tutorial', 'promaster-hemat-kredit')}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD6FE] dark:border-[#3E316B] bg-white/90 dark:bg-[#211A3D] px-3.5 py-2 text-xs font-bold text-[#5B21B6] dark:text-[#DDD6FE] hover:bg-white dark:hover:bg-[#2B224D] transition-colors cursor-pointer"
-          >
-            <span>
-              {lang === 'en'
-                ? 'Read Promaster Guide in Practical Library'
-                : 'Baca Tutorial Promaster di Pustaka Praktis'}
-            </span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </section>
-
+      {/* Main Composer Workspace */}
       <SmartPromptComposer
-        initialCategory={presetCategory}
         lang={lang}
+        initialCategory={presetCategory ?? 'vibe-coding'}
         onCategoryChange={onSelectCategory}
         onShowToast={onShowToast}
-        onOpenPustaka={onOpenPustaka}
       />
+
+      {/* Quiet Related Learning Link */}
+      <section
+        aria-label={lang === 'en' ? 'Related learning' : 'Materi terkait'}
+        className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5 sm:flex-row sm:items-center"
+      >
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--v2-soft-accent)] text-[var(--v2-brand)]">
+            <BookOpen className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h2 className="text-[15px] font-semibold text-[var(--v2-text)]">
+              {lang === 'en'
+                ? 'Want to learn how to work step by step with AI?'
+                : 'Ingin belajar langkah kerja AI secara bertahap?'}
+            </h2>
+            <p className="mt-0.5 text-[13px] text-[var(--v2-text-secondary)]">
+              {lang === 'en'
+                ? 'Explore beginner fundamentals and hands-on tutorials in Learn AI.'
+                : 'Pelajari dasar-dasar AI dan tutorial praktik di halaman Belajar AI.'}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => onOpenPustaka('hub')}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-4 py-2 text-[13px] font-semibold text-[var(--v2-text)] transition-colors hover:border-[var(--v2-action)]/50 hover:text-[var(--v2-brand)] cursor-pointer"
+        >
+          <span>{lang === 'en' ? 'Open Learn AI' : 'Buka Belajar AI'}</span>
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </section>
     </div>
   );
-};
+}

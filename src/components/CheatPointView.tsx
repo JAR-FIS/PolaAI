@@ -1,41 +1,38 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  AlertTriangle,
   ArrowRight,
-  Camera,
+  ArrowUpRight,
   Check,
-  ChevronDown,
-  ChevronUp,
   ClipboardCopy,
-  Command,
   FileText,
+  Image as ImageIcon,
   Info,
-  ListChecks,
   Search,
-  Sparkles,
-  TerminalSquare,
   X,
 } from 'lucide-react';
 import { CHEAT_POINT_SHORTCUTS } from '../data/cheatPointShortcuts';
-import { getGuideById } from '../data/playbooks';
-import type { CategoryId, ToastTone, UtilityId } from '../types/playbook';
+import type {
+  CategoryId,
+  CheatShortcutDefinition,
+  ToastTone,
+  UtilityId,
+} from '../types/playbook';
 import {
   WorkspaceBreadcrumb,
   type BreadcrumbSegment,
 } from './WorkspaceBreadcrumb';
-import { HomeInspectorContent } from './HomeMasterMenu';
-import { PostCopyNextSteps } from './PostCopyNextSteps';
+import { AiTextShortcutsPanel } from './AiTextShortcutsPanel';
 import { useLanguage } from '../i18n/LanguageContext';
-import { UI_STRINGS } from '../i18n/uiTranslations';
-import { localizePromptTemplate } from '../i18n/catalogTranslationsEn';
-
-const AiTextShortcutsPanel = lazy(() =>
-  import('./AiTextShortcutsPanel').then((mod) => ({
-    default: mod.AiTextShortcutsPanel,
-  }))
-);
-
-type ShortcutGroupFilter = 'all' | 'camera-angle' | 'visual-style' | 'restoration';
+import {
+  VISUAL_SHORTCUT_GROUP_META,
+  filterVisualShortcuts,
+  getVisualGroupLabel,
+  type VisualShortcutGroupFilter,
+} from '../v2/alatBantuPhase4Helpers';
+import {
+  ShortcutDetailView,
+  type SelectedShortcutDetail,
+} from '../v2/components/tools/ShortcutDetailView';
 
 interface CheatPointViewProps {
   breadcrumbSegments: BreadcrumbSegment[];
@@ -56,532 +53,459 @@ interface CheatPointViewProps {
   onShowToast: (message: string, tone?: ToastTone) => void;
 }
 
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fallback below
+  }
+  try {
+    const temp = document.createElement('textarea');
+    temp.value = text;
+    temp.setAttribute('readonly', '');
+    temp.style.position = 'fixed';
+    temp.style.opacity = '0';
+    temp.style.left = '-9999px';
+    document.body.appendChild(temp);
+    temp.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(temp);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 export function CheatPointView({
   breadcrumbSegments,
   activeTab,
-  initialQuery,
+  initialQuery = '',
   onChangeTab,
   onOpenPrompt,
-  onOpenGuide,
-  onOpenUtility,
   onShowToast,
 }: CheatPointViewProps) {
   const { lang } = useLanguage();
-  const ui = UI_STRINGS[lang];
-
-  const [query, setQuery] = useState('');
-  const [textQuery, setTextQuery] = useState(initialQuery ?? '');
-  const [group, setGroup] = useState<ShortcutGroupFilter>('all');
-  const [expandedCode, setExpandedCode] = useState<string | null>(null);
-  const [copiedCode, setCopiedCode] = useState<string | null>(null);
-  const [lastCopiedNextStepsCode, setLastCopiedNextStepsCode] = useState<string | null>(null);
+  const [visualQuery, setVisualQuery] = useState(
+    activeTab === 'visual' ? initialQuery : ''
+  );
+  const [textQuery, setTextQuery] = useState(
+    activeTab === 'text' ? initialQuery : ''
+  );
+  const [selectedGroup, setSelectedGroup] =
+    useState<VisualShortcutGroupFilter>('all');
+  const [selectedDetail, setSelectedDetail] =
+    useState<SelectedShortcutDetail | null>(null);
+  const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
   useEffect(() => {
-    if (typeof initialQuery === 'string' && initialQuery.length > 0) {
+    if (!initialQuery) return;
+    if (activeTab === 'text') {
       setTextQuery(initialQuery);
+    } else {
+      setVisualQuery(initialQuery);
     }
-  }, [initialQuery]);
+  }, [activeTab, initialQuery]);
 
-  const filteredShortcuts = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return CHEAT_POINT_SHORTCUTS.filter((item) => {
-      if (group !== 'all' && item.group !== group) return false;
-      if (!q) return true;
-      const haystack = [
-        item.code,
-        item.title,
-        item.titleEn,
-        item.summary,
-        item.summaryEn,
-        item.shortPrompt,
-        item.shortPromptEn,
-        item.exampleInput,
-        item.exampleInputEn,
-        ...item.keywords,
-      ]
-        .join(' ')
-        .toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [query, group]);
+  // Reset detail view if user switches top tab externally via hash route
+  useEffect(() => {
+    setSelectedDetail(null);
+  }, [activeTab]);
 
-  const handleCopyShortPrompt = async (code: string, text: string) => {
-    let ok = false;
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(text);
-        ok = true;
-      }
-    } catch {
-      ok = false;
-    }
+  const filteredVisual = useMemo(
+    () => filterVisualShortcuts(CHEAT_POINT_SHORTCUTS, visualQuery, selectedGroup),
+    [visualQuery, selectedGroup]
+  );
 
-    if (!ok) {
-      try {
-        const temp = document.createElement('textarea');
-        temp.value = text;
-        temp.setAttribute('readonly', '');
-        temp.style.position = 'fixed';
-        temp.style.opacity = '0';
-        temp.style.left = '-9999px';
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand('copy');
-        document.body.removeChild(temp);
-      } catch {
-        // Fallback: still reveal next steps guidance cleanly
-      }
-    }
-
-    setCopiedCode(code);
-    setLastCopiedNextStepsCode(code);
+  const handleQuickCopyVisual = async (item: CheatShortcutDefinition) => {
+    const text = lang === 'en' ? item.shortPromptEn : item.shortPrompt;
+    const ok = await copyText(text);
+    setCopiedSlug(item.slug);
+    onShowToast(
+      ok
+        ? lang === 'en'
+          ? `Instruction for ${item.code} copied! Paste it into your AI photo tool.`
+          : `Instruksi untuk ${item.code} disalin! Tempelkan ke aplikasi AI foto pilihanmu.`
+        : lang === 'en'
+          ? 'Could not copy automatically. Open Details to copy manually.'
+          : 'Gagal menyalin otomatis. Buka Detail untuk menyalin manual.',
+      ok ? 'default' : 'amber'
+    );
     window.setTimeout(() => {
-      setCopiedCode((prev) => (prev === code ? null : prev));
-    }, 2200);
+      setCopiedSlug((prev) => (prev === item.slug ? null : prev));
+    }, 2000);
+  };
+
+  const handleSelectDetail = (next: SelectedShortcutDetail) => {
+    setSelectedDetail(next);
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   return (
-    <main className="column-scroll min-w-0 flex-1 overflow-y-auto bg-[#FFFFFF] px-3.5 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7 dark:bg-[#0C0A15]">
-      <div className="mx-auto max-w-5xl space-y-6">
+    <main
+      className="mx-auto w-full max-w-[1040px] flex-1 px-4 py-8 sm:px-6 lg:px-8"
+      data-testid="cheat-point-page"
+    >
+      <div className="space-y-6">
         <WorkspaceBreadcrumb segments={breadcrumbSegments} />
 
-        {/* Unified Pintasan AI Top Switcher: Visual (14) vs Teks & Kerja (416) */}
-        <section
-          aria-label={lang === 'en' ? 'AI Shortcuts tabs' : 'Tab Pintasan AI'}
-          className="rounded-2xl border border-purple-200/80 bg-[#FAF8FF] p-3 shadow-[0_8px_24px_-12px_rgba(82,53,150,0.12)] sm:p-4 dark:border-purple-800/50 dark:bg-[#161229]"
+        {/* Calm Header */}
+        <header className="space-y-3">
+          <p className="text-[13px] font-semibold tracking-wide text-[var(--v2-brand)]">
+            {lang === 'en' ? 'Tools · AI Shortcuts' : 'Alat Bantu · Pintasan AI'}
+          </p>
+          <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-[var(--v2-text)] sm:text-[36px]">
+            {lang === 'en'
+              ? 'Ready-to-use AI shortcuts by task.'
+              : 'Pintasan AI siap pakai sesuai kebutuhanmu.'}
+          </h1>
+          <p className="max-w-[66ch] text-[15px] leading-relaxed text-[var(--v2-text-secondary)] sm:text-[16px]">
+            {lang === 'en'
+              ? 'Browse 416 everyday text & work shortcuts and 14 visual photo shortcuts. Pick the benefit you need, inspect how to use it, and copy the full instruction.'
+              : 'Temukan 416 pintasan teks & pekerjaan sehari-hari serta 14 pintasan visual foto. Pilih manfaat yang kamu cari, lihat cara pakainya, lalu salin instruksi lengkapnya.'}
+          </p>
+        </header>
+
+        {/* Honest Non-Native Command Disclaimer */}
+        <div
+          data-testid="cheat-point-honest-disclaimer"
+          className="flex items-start gap-3 rounded-xl border border-amber-300/60 bg-amber-50/75 px-4 py-3.5 text-[13px] leading-relaxed text-amber-950 dark:border-amber-700/40 dark:bg-amber-950/25 dark:text-amber-100"
         >
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#7C3AED] dark:text-purple-300">
-                {ui.nav.cheatPointTitle}
-              </p>
-              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
-                {lang === 'en'
-                  ? 'Choose between 14 AI photo/visual shortcuts or 416 everyday text & work shortcuts.'
-                  : 'Pilih antara 14 pintasan foto/visual AI atau 416 pintasan teks & kerja sehari-hari.'}
-              </p>
-            </div>
+          <Info
+            className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+            aria-hidden="true"
+          />
+          <p>
+            <strong className="font-semibold">
+              {lang === 'en'
+                ? 'Honest note:'
+                : 'Catatan jujur:'}
+            </strong>{' '}
+            {lang === 'en'
+              ? 'Shortcut codes (like TLDR or /GOLDENHOUR) are NOT universal built-in commands across all AI apps. Always copy the full instruction and include your text, photo, or context.'
+              : 'Kode pintasan (seperti TLDR atau /GOLDENHOUR) BUKAN perintah bawaan universal di semua aplikasi AI. Selalu salin instruksi lengkapnya dan sertakan teks, foto, atau konteks aslimu.'}
+          </p>
+        </div>
+
+        {/* Dedicated Detail View OR Catalog View */}
+        {selectedDetail ? (
+          <ShortcutDetailView
+            detail={selectedDetail}
+            lang={lang}
+            onBack={() => setSelectedDetail(null)}
+            onOpenPrompt={onOpenPrompt}
+            onShowToast={onShowToast}
+          />
+        ) : (
+          <div className="space-y-5">
+            {/* Clean 2-Tab Switcher: Teks & Pekerjaan (416) | Visual (14) */}
             <div
               role="tablist"
               aria-label={
                 lang === 'en'
-                  ? 'Choose AI shortcut collection'
-                  : 'Pilih koleksi Pintasan AI'
+                  ? 'AI Shortcuts collection'
+                  : 'Koleksi Pintasan AI'
               }
-              className="grid grid-cols-2 gap-1.5 rounded-xl bg-white p-1 ring-1 ring-purple-200/80 dark:bg-[#110D20] dark:ring-purple-800/50"
+              data-testid="cheat-point-collection-tabs"
+              className="grid grid-cols-1 gap-2 rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-1.5 sm:grid-cols-2"
             >
               <button
                 type="button"
                 role="tab"
-                data-testid="shortcuts-tab-visual"
-                aria-selected={activeTab === 'visual'}
-                onClick={() => onChangeTab('visual')}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-extrabold transition-all cursor-pointer sm:text-sm ${
-                  activeTab === 'visual'
-                    ? 'bg-[#7C3AED] text-white shadow-sm dark:bg-[#8B5CF6]'
-                    : 'text-slate-600 hover:bg-[#F6F4FF] hover:text-[#523596] dark:text-slate-300 dark:hover:bg-[#1E1933]'
-                }`}
-              >
-                <Camera className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>
-                  {lang === 'en' ? 'Visual (14)' : 'Pintasan Visual (14)'}
-                </span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                data-testid="shortcuts-tab-text"
+                data-testid="cheat-tab-text"
                 aria-selected={activeTab === 'text'}
                 onClick={() => onChangeTab('text')}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-extrabold transition-all cursor-pointer sm:text-sm ${
+                className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[14px] font-semibold transition-colors cursor-pointer ${
                   activeTab === 'text'
-                    ? 'bg-[#7C3AED] text-white shadow-sm dark:bg-[#8B5CF6]'
-                    : 'text-slate-600 hover:bg-[#F6F4FF] hover:text-[#523596] dark:text-slate-300 dark:hover:bg-[#1E1933]'
+                    ? 'bg-[var(--v2-action)] text-white'
+                    : 'text-[var(--v2-text-secondary)] hover:bg-[var(--v2-bg)] hover:text-[var(--v2-text)]'
                 }`}
               >
-                <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
                   {lang === 'en'
                     ? 'Text & Work (416)'
-                    : 'Pintasan Teks & Kerja (416)'}
+                    : 'Teks & Pekerjaan (416)'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                data-testid="cheat-tab-visual"
+                aria-selected={activeTab === 'visual'}
+                onClick={() => onChangeTab('visual')}
+                className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[14px] font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'visual'
+                    ? 'bg-[var(--v2-action)] text-white'
+                    : 'text-[var(--v2-text-secondary)] hover:bg-[var(--v2-bg)] hover:text-[var(--v2-text)]'
+                }`}
+              >
+                <ImageIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {lang === 'en'
+                    ? `Visual & Photo (${CHEAT_POINT_SHORTCUTS.length})`
+                    : `Visual & Foto (${CHEAT_POINT_SHORTCUTS.length})`}
                 </span>
               </button>
             </div>
-          </div>
-        </section>
 
-        {activeTab === 'text' ? (
-          <Suspense
-            fallback={
-              <div className="space-y-4">
-                <div className="h-36 animate-pulse rounded-2xl bg-[#F4F0FF] dark:bg-[#1A1530]" />
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="h-44 animate-pulse rounded-2xl bg-[#F4F0FF] dark:bg-[#1A1530]" />
-                  <div className="h-44 animate-pulse rounded-2xl bg-[#F4F0FF] dark:bg-[#1A1530]" />
-                </div>
-              </div>
-            }
-          >
-            <AiTextShortcutsPanel
-              lang={lang}
-              query={textQuery}
-              onChangeQuery={setTextQuery}
-              onShowToast={onShowToast}
-            />
-          </Suspense>
-        ) : (
-          <>
-        {/* Hero Card */}
-        <section
-          aria-label="Cheat Point GPT"
-          className="rounded-2xl border border-purple-200/80 bg-gradient-to-br from-[#F4F0FF] via-[#F7F4FF] to-[#EFEAFF] p-5 shadow-[0_12px_32px_-12px_rgba(82,53,150,0.16)] sm:p-7 dark:border-purple-700/45 dark:bg-gradient-to-br dark:from-[#211A3B] dark:via-[#1D1735] dark:to-[#18132E] dark:shadow-[0_12px_32px_-10px_rgba(0,0,0,0.5)]"
-        >
-          <div className="flex flex-wrap items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/95 text-[#7C3AED] shadow-xs ring-1 ring-purple-200/80 dark:bg-[#141026]/85 dark:text-purple-300 dark:ring-purple-700/50">
-              <Command className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-200/80 bg-white/90 px-3 py-0.5 text-xs font-bold text-[#7C3AED] dark:border-purple-700/50 dark:bg-[#141026]/80 dark:text-purple-300">
-                <Sparkles className="h-3 w-3" aria-hidden="true" />
-                {ui.cheatPoint.badge}
-              </span>
-              <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-                {ui.cheatPoint.title}
-              </h1>
-              <p className="mt-2 max-w-2xl text-sm sm:text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
-                {ui.cheatPoint.subtitle}
-              </p>
-            </div>
-          </div>
-
-          {/* Transparent Non-Native Command Disclaimer */}
-          <div
-            data-testid="cheat-point-disclaimer"
-            className="mt-5 flex items-start gap-3 rounded-xl border border-amber-200/90 bg-amber-50/90 px-4 py-3.5 text-sm text-amber-950 dark:border-amber-500/35 dark:bg-amber-950/35 dark:text-amber-100"
-          >
-            <Info
-              className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
-              aria-hidden="true"
-            />
-            <div className="min-w-0">
-              <p className="font-bold">{ui.cheatPoint.disclaimerTitle}</p>
-              <p className="mt-1 text-xs sm:text-sm leading-relaxed opacity-90">
-                {ui.cheatPoint.disclaimerBody}
-              </p>
-            </div>
-          </div>
-
-          {/* 6-Step Novice Usage Guide */}
-          <div className="mt-4 rounded-xl border border-purple-200/75 bg-white/90 p-4 dark:border-purple-800/50 dark:bg-[#141026]/85">
-            <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#523596] dark:text-purple-200">
-              <ListChecks className="h-4 w-4 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
-              <span>{ui.cheatPoint.quickGuideTitle}</span>
-            </h2>
-            <ol className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {ui.cheatPoint.quickGuideSteps.map((stepText, idx) => (
-                <li
-                  key={idx}
-                  className="flex items-start gap-2.5 rounded-lg bg-[#FAF8FF] px-3 py-2 text-xs sm:text-[13px] text-slate-700 dark:bg-[#1C1633] dark:text-slate-200"
-                >
-                  <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#7C3AED] text-[11px] font-extrabold text-white">
-                    {idx + 1}
-                  </span>
-                  <span className="leading-snug">{stepText}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* Search + Group Filter Card */}
-        <section
-          aria-label="Filter Cheat Point GPT"
-          className="rounded-2xl border border-purple-100/90 bg-[#FFFFFF] p-4 shadow-[0_8px_24px_-12px_rgba(82,53,150,0.12)] sm:p-5 dark:border-purple-900/40 dark:bg-[#161229]"
-        >
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex-1">
-              <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-purple-400"
-                aria-hidden="true"
+            {activeTab === 'text' ? (
+              <AiTextShortcutsPanel
+                lang={lang}
+                query={textQuery}
+                onChangeQuery={setTextQuery}
+                onSelectEntry={(entry) =>
+                  handleSelectDetail({ kind: 'text', entry })
+                }
+                onShowToast={onShowToast}
               />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={ui.cheatPoint.searchPlaceholder}
-                aria-label={ui.cheatPoint.searchPlaceholder}
-                className="h-11 w-full rounded-xl border border-purple-100 bg-[#F6F4FF]/70 pl-10 pr-9 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#7C3AED] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-purple-900/45 dark:bg-[#1E1933] dark:text-slate-100"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery('')}
-                  aria-label={ui.topBar.clearSearch}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+            ) : (
+              <div className="space-y-5" data-testid="visual-shortcuts-panel">
+                {/* Visual Search & Group Filter */}
+                <section
+                  aria-label={
+                    lang === 'en'
+                      ? 'Search and filter visual shortcuts'
+                      : 'Cari dan saring pintasan visual'
+                  }
+                  className="space-y-3.5 rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-4 sm:p-5"
                 >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              )}
-            </div>
-
-            <span className="text-xs sm:text-sm font-semibold text-slate-500 tabular-nums dark:text-slate-400">
-              {ui.cheatPoint.countLabel(
-                filteredShortcuts.length,
-                CHEAT_POINT_SHORTCUTS.length
-              )}
-            </span>
-          </div>
-
-          <div
-            role="group"
-            aria-label="Filter grup pintasan"
-            className="mt-3 flex flex-wrap gap-2"
-          >
-            {(
-              [
-                { id: 'all', label: ui.cheatPoint.groupAll },
-                { id: 'camera-angle', label: ui.cheatPoint.groupCamera },
-                { id: 'visual-style', label: ui.cheatPoint.groupStyle },
-                { id: 'restoration', label: ui.cheatPoint.groupRestore },
-              ] as const
-            ).map((btn) => {
-              const active = group === btn.id;
-              return (
-                <button
-                  key={btn.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setGroup(btn.id)}
-                  className={`rounded-full px-4 py-2 text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
-                    active
-                      ? 'bg-[#7C3AED] text-white shadow-sm dark:bg-[#8B5CF6]'
-                      : 'border border-purple-100 bg-[#F6F4FF] text-slate-700 hover:border-purple-300 hover:text-[#523596] dark:border-purple-900/45 dark:bg-[#1E1933] dark:text-slate-300'
-                  }`}
-                >
-                  {btn.label}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* 14 Shortcuts Grid */}
-        <section
-          aria-label="Daftar 14 Pintasan Cheat Point GPT"
-          data-testid="cheat-point-grid"
-          className="grid grid-cols-1 gap-5 md:grid-cols-2"
-        >
-          {filteredShortcuts.map((item) => {
-            const targetGuide = getGuideById(
-              item.subcategoryId,
-              item.guideId
-            );
-            const targetPrompt = targetGuide?.prompts.find(
-              (p) => p.id === item.promptId
-            );
-            const isExpanded = expandedCode === item.code;
-            const isCopied = copiedCode === item.code;
-            const showNextSteps = lastCopiedNextStepsCode === item.code;
-            const activeShortPrompt =
-              lang === 'en' ? item.shortPromptEn : item.shortPrompt;
-
-            return (
-              <article
-                key={item.code}
-                data-testid={`cheat-card-${item.code.replace('/', '')}`}
-                className="flex flex-col justify-between rounded-2xl border border-purple-100/90 bg-[#FFFFFF] p-5 sm:p-6 shadow-[0_10px_28px_-12px_rgba(82,53,150,0.14)] transition-all hover:border-purple-300 dark:border-purple-900/45 dark:bg-[#161229] dark:shadow-[0_10px_28px_-12px_rgba(0,0,0,0.45)]"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#523596] px-2.5 py-1 font-mono text-xs font-extrabold tracking-wide text-white shadow-2xs dark:bg-[#7C3AED]">
-                      {item.code}
-                    </span>
-                    <span className="rounded-full bg-[#F6F4FF] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#523596] dark:bg-[#1E1933] dark:text-purple-200">
-                      {item.group === 'camera-angle'
-                        ? lang === 'en'
-                          ? 'Camera Angle'
-                          : 'Sudut Kamera'
-                        : item.group === 'visual-style'
-                          ? lang === 'en'
-                            ? 'Visual Style'
-                            : 'Gaya Visual'
-                          : lang === 'en'
-                            ? 'Restore & Upgrade'
-                            : 'Restorasi & Upgrade'}
-                    </span>
-                  </div>
-
-                  <h2 className="mt-3 text-base sm:text-[17px] font-extrabold leading-snug text-slate-900 dark:text-white">
-                    {lang === 'en' ? item.titleEn : item.title}
-                  </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                    {lang === 'en' ? item.summaryEn : item.summary}
-                  </p>
-
-                  {/* Short Ready-to-Use Instruction Box */}
-                  <div className="mt-3.5 rounded-xl border border-purple-200/80 bg-[#F7F4FF] p-3.5 dark:border-purple-800/55 dark:bg-[#1B1533]">
-                    <p className="text-xs font-extrabold text-[#523596] dark:text-purple-200">
-                      {ui.cheatPoint.shortPromptLabel}
-                    </p>
-                    <p className="mt-1.5 font-mono text-xs leading-relaxed text-slate-800 dark:text-slate-100">
-                      {activeShortPrompt}
-                    </p>
-                    <p className="mt-2 border-t border-purple-200/60 pt-2 text-xs text-slate-600 dark:border-purple-800/50 dark:text-slate-300">
-                      <span className="font-bold text-slate-800 dark:text-slate-100">
-                        {ui.cheatPoint.howToUseLabel}:{' '}
-                      </span>
-                      {lang === 'en' ? item.howToUseEn : item.howToUse}
-                    </p>
-                  </div>
-
-                  <dl className="mt-3 space-y-2 rounded-xl border border-purple-100/80 bg-[#FAF9FF] p-3 text-xs dark:border-purple-900/40 dark:bg-[#1E1933]/80">
-                    <div className="flex items-start gap-2">
-                      <Camera
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300"
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="relative flex-1">
+                      <Search
+                        className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--v2-text-secondary)]"
                         aria-hidden="true"
                       />
-                      <div>
-                        <dt className="inline font-bold text-slate-700 dark:text-slate-200">
-                          {ui.cheatPoint.photoReqLabel}:{' '}
-                        </dt>
-                        <dd className="inline text-slate-600 dark:text-slate-300">
-                          {lang === 'en'
-                            ? item.photoRequirementsEn
-                            : item.photoRequirements}
-                        </dd>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-2">
-                      <TerminalSquare
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300"
-                        aria-hidden="true"
+                      <input
+                        type="text"
+                        data-testid="visual-shortcuts-search-input"
+                        value={visualQuery}
+                        onChange={(e) => setVisualQuery(e.target.value)}
+                        placeholder={
+                          lang === 'en'
+                            ? 'Search visual benefit or code (e.g. golden hour, restore photo, /BLUEPRINT)...'
+                            : 'Cari manfaat visual atau kode (mis. cahaya senja, restorasi foto, /BLUEPRINT)...'
+                        }
+                        aria-label={
+                          lang === 'en'
+                            ? 'Search visual shortcuts'
+                            : 'Cari pintasan visual'
+                        }
+                        className="h-11 w-full rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] pl-10 pr-9 text-[14px] text-[var(--v2-text)] placeholder:text-[var(--v2-text-secondary)]/75 focus:border-[var(--v2-action)] focus:bg-[var(--v2-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--v2-action)]/20"
                       />
-                      <div>
-                        <dt className="inline font-bold text-slate-700 dark:text-slate-200">
-                          {ui.cheatPoint.exampleInputLabel}:{' '}
-                        </dt>
-                        <dd className="inline text-slate-600 dark:text-slate-300">
-                          {lang === 'en'
-                            ? item.exampleInputEn
-                            : item.exampleInput}
-                        </dd>
-                      </div>
-                    </div>
-                  </dl>
-
-                  <div className="mt-2.5 flex items-start gap-2 rounded-xl border border-amber-200/70 bg-amber-50/70 px-3 py-2.5 text-xs text-amber-900 dark:border-amber-500/25 dark:bg-amber-950/25 dark:text-amber-200">
-                    <AlertTriangle
-                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400"
-                      aria-hidden="true"
-                    />
-                    <p className="leading-snug">
-                      {lang === 'en' ? item.cautionEn : item.caution}
-                    </p>
-                  </div>
-
-                  {/* Collapsible Full Prompt Preview */}
-                  {isExpanded && targetPrompt && (
-                    <pre className="mt-3 max-h-52 overflow-y-auto whitespace-pre-wrap break-words rounded-xl border border-purple-200/80 bg-[#F6F4FF] p-3.5 font-mono text-xs leading-relaxed text-slate-800 dark:border-purple-800/50 dark:bg-[#110D20] dark:text-slate-200">
-                      {localizePromptTemplate(targetPrompt, lang)}
-                    </pre>
-                  )}
-
-                  {/* Inline Post-Copy Next Steps after copying short prompt */}
-                  {showNextSteps && (
-                    <div className="mt-3">
-                      <PostCopyNextSteps
-                        lang={lang}
-                        visible
-                        domain="image"
-                        workflowMode="single-agent"
-                        needsPhotoUpload={item.code !== '/HANDWRITER'}
-                        compact
-                      />
-                    </div>
-                  )}
-                </div>
-
-                {/* Card Action Footer: Primary = Copy Short Instruction, Secondary = Open Full Prompt */}
-                <div className="mt-4 space-y-2.5 border-t border-purple-100/80 pt-3.5 dark:border-purple-900/40">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      data-testid={`copy-short-${item.code.replace('/', '')}`}
-                      onClick={() =>
-                        handleCopyShortPrompt(item.code, activeShortPrompt)
-                      }
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-sm transition-colors hover:bg-[#6D28D9] cursor-pointer dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED]"
-                    >
-                      {isCopied ? (
-                        <>
-                          <Check className="h-4 w-4" aria-hidden="true" />
-                          <span>{ui.cheatPoint.shortPromptCopiedBtn}</span>
-                        </>
-                      ) : (
-                        <>
-                          <ClipboardCopy className="h-4 w-4" aria-hidden="true" />
-                          <span>{ui.cheatPoint.copyShortPromptBtn}</span>
-                        </>
+                      {visualQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setVisualQuery('')}
+                          aria-label={
+                            lang === 'en'
+                              ? 'Clear visual search'
+                              : 'Hapus pencarian visual'
+                          }
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[var(--v2-text-secondary)] hover:text-[var(--v2-text)] cursor-pointer"
+                        >
+                          <X className="h-4 w-4" aria-hidden="true" />
+                        </button>
                       )}
-                    </button>
+                    </div>
 
-                    <button
-                      type="button"
-                      data-testid={`use-cheat-${item.code.replace('/', '')}`}
-                      onClick={() =>
-                        onOpenPrompt(
-                          item.subcategoryId,
-                          item.guideId,
-                          item.promptId
-                        )
-                      }
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-purple-200 bg-[#F6F4FF] px-3.5 py-2.5 text-xs sm:text-sm font-bold text-[#523596] transition-colors hover:border-purple-400 hover:bg-[#EFEAFF] cursor-pointer dark:border-purple-800/60 dark:bg-[#1E1933] dark:text-purple-200 dark:hover:bg-[#282047]"
+                    <span
+                      data-testid="visual-shortcuts-count"
+                      className="text-[13px] text-[var(--v2-text-secondary)] tabular-nums"
                     >
-                      <span>{ui.cheatPoint.usePromptBtn}</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
+                      {lang === 'en'
+                        ? `Showing ${filteredVisual.length} of ${CHEAT_POINT_SHORTCUTS.length} visual shortcuts`
+                        : `Menampilkan ${filteredVisual.length} dari ${CHEAT_POINT_SHORTCUTS.length} pintasan visual`}
+                    </span>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setExpandedCode(isExpanded ? null : item.code)
+                  {/* 3 Group Filters + All */}
+                  <div
+                    role="group"
+                    aria-label={
+                      lang === 'en'
+                        ? 'Visual shortcut groups'
+                        : 'Kelompok pintasan visual'
                     }
-                    className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-[#523596] cursor-pointer dark:text-slate-400 dark:hover:text-purple-200"
+                    className="flex flex-wrap gap-2"
                   >
-                    {isExpanded ? (
-                      <>
-                        <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{ui.cheatPoint.hidePromptBtn}</span>
-                      </>
-                    ) : (
-                      <>
-                        <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{ui.cheatPoint.previewPromptBtn}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </article>
-            );
-          })}
+                    {VISUAL_SHORTCUT_GROUP_META.map((grp) => {
+                      const active = selectedGroup === grp.id;
+                      const count =
+                        grp.id === 'all'
+                          ? CHEAT_POINT_SHORTCUTS.length
+                          : CHEAT_POINT_SHORTCUTS.filter(
+                              (item) => item.group === grp.id
+                            ).length;
+                      return (
+                        <button
+                          key={grp.id}
+                          type="button"
+                          data-testid={`visual-group-${grp.id}`}
+                          aria-pressed={active}
+                          onClick={() => setSelectedGroup(grp.id)}
+                          className={`rounded-xl px-3 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[var(--v2-action)] text-white'
+                              : 'border border-[var(--v2-border)] bg-[var(--v2-bg)] text-[var(--v2-text-secondary)] hover:border-[var(--v2-action)]/45 hover:text-[var(--v2-text)]'
+                          }`}
+                        >
+                          {grp.label[lang]} ({count})
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
 
-          {filteredShortcuts.length === 0 && (
-            <div className="col-span-full rounded-2xl border border-purple-100 bg-[#F6F4FF]/70 p-8 text-center text-sm text-slate-600 dark:border-purple-900/40 dark:bg-[#161229] dark:text-slate-300">
-              {ui.cheatPoint.noResults(query)}
-            </div>
-          )}
-        </section>
-          </>
+                {/* Compact Scannable Visual Shortcut Cards */}
+                <section
+                  aria-label={
+                    lang === 'en'
+                      ? 'Visual shortcuts list'
+                      : 'Daftar Pintasan Visual'
+                  }
+                  data-testid="visual-shortcuts-grid"
+                  className="grid grid-cols-1 gap-4 md:grid-cols-2"
+                >
+                  {filteredVisual.map((item) => {
+                    const isCopied = copiedSlug === item.slug;
+                    const benefitTitle =
+                      lang === 'en' ? item.titleEn : item.title;
+                    const benefitSummary =
+                      lang === 'en' ? item.summaryEn : item.summary;
+
+                    return (
+                      <article
+                        key={item.slug}
+                        data-testid={`visual-shortcut-card-${item.slug}`}
+                        className="flex flex-col justify-between rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5 transition-colors hover:border-[var(--v2-action)]/45"
+                      >
+                        <div>
+                          {/* Benefit Title Visually Dominant Over Code */}
+                          <div className="flex items-start justify-between gap-3">
+                            <h3 className="text-[16px] font-bold leading-snug text-[var(--v2-text)]">
+                              {benefitTitle}
+                            </h3>
+                            <code className="shrink-0 rounded-md border border-[var(--v2-border)] bg-[var(--v2-bg)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--v2-text-secondary)]">
+                              {item.code}
+                            </code>
+                          </div>
+
+                          <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[var(--v2-text-secondary)]">
+                            {benefitSummary}
+                          </p>
+
+                          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                            <span className="rounded-md bg-[var(--v2-soft-accent)] px-2 py-0.5 text-[11px] font-semibold text-[var(--v2-brand)]">
+                              {getVisualGroupLabel(item.group, lang)}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Clean Compact Card Actions */}
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--v2-border)] pt-3.5">
+                          <button
+                            type="button"
+                            data-testid={`open-visual-detail-${item.slug}`}
+                            onClick={() =>
+                              handleSelectDetail({ kind: 'visual', item })
+                            }
+                            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
+                          >
+                            <span>
+                              {lang === 'en' ? 'View Details' : 'Lihat Detail'}
+                            </span>
+                            <ArrowRight
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
+                          </button>
+
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              data-testid={`copy-visual-shortcut-${item.slug}`}
+                              onClick={() => handleQuickCopyVisual(item)}
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-3 py-1.5 text-[12px] font-semibold text-[var(--v2-text)] transition-colors hover:border-[var(--v2-action)]/50 hover:text-[var(--v2-brand)] cursor-pointer"
+                            >
+                              {isCopied ? (
+                                <>
+                                  <Check
+                                    className="h-3.5 w-3.5 text-emerald-600"
+                                    aria-hidden="true"
+                                  />
+                                  <span>
+                                    {lang === 'en' ? 'Copied' : 'Disalin'}
+                                  </span>
+                                </>
+                              ) : (
+                                <>
+                                  <ClipboardCopy
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                  />
+                                  <span>
+                                    {lang === 'en' ? 'Copy' : 'Salin'}
+                                  </span>
+                                </>
+                              )}
+                            </button>
+
+                            <button
+                              type="button"
+                              data-testid={`use-visual-in-guide-${item.slug}`}
+                              onClick={() =>
+                                onOpenPrompt(
+                                  item.subcategoryId,
+                                  item.guideId,
+                                  item.promptId
+                                )
+                              }
+                              className="inline-flex items-center gap-1 rounded-xl bg-[var(--v2-soft-accent)] px-3 py-1.5 text-[12px] font-semibold text-[var(--v2-brand)] transition-colors hover:bg-[var(--v2-action)] hover:text-white cursor-pointer"
+                            >
+                              <span>
+                                {lang === 'en'
+                                  ? 'Use in Guide'
+                                  : 'Gunakan di Panduan'}
+                              </span>
+                              <ArrowUpRight
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+
+                  {filteredVisual.length === 0 && (
+                    <div className="col-span-full rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-8 text-center text-[14px] text-[var(--v2-text-secondary)]">
+                      <p className="font-semibold text-[var(--v2-text)]">
+                        {lang === 'en'
+                          ? `No visual shortcuts matched "${visualQuery}".`
+                          : `Tidak ada pintasan visual yang cocok dengan "${visualQuery}".`}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setVisualQuery('');
+                          setSelectedGroup('all');
+                        }}
+                        className="mt-2 text-[13px] font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
+                      >
+                        {lang === 'en' ? 'Reset search' : 'Reset pencarian'}
+                      </button>
+                    </div>
+                  )}
+                </section>
+              </div>
+            )}
+          </div>
         )}
-
-        {/* Mobile/Tablet Quick Picks */}
-        <div className="lg:hidden">
-          <HomeInspectorContent
-            onOpenGuide={onOpenGuide}
-            onOpenUtility={onOpenUtility}
-          />
-        </div>
       </div>
     </main>
   );

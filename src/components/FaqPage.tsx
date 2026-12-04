@@ -34,24 +34,21 @@ interface FaqPageProps {
   onNavigateTarget: (target: FaqLinkTarget) => void;
 }
 
-function getActorBadgeStyles(actor: ComplexWorkflowStep['actor']) {
+function getActorStyles(actor: ComplexWorkflowStep['actor']) {
   switch (actor) {
     case 'user':
       return {
-        pill: 'bg-purple-100 text-[#523596] dark:bg-purple-900/60 dark:text-purple-200',
-        border: 'border-purple-200/80 dark:border-purple-800/60',
-        stepBg: 'bg-[#7C3AED] text-white dark:bg-[#8B5CF6]',
+        pill: 'bg-[var(--v2-soft-accent)] text-[var(--v2-brand)]',
+        stepBg: 'bg-[var(--v2-action)] text-white',
       };
     case 'planner':
       return {
-        pill: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-200',
-        border: 'border-indigo-200/80 dark:border-indigo-800/60',
+        pill: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-200',
         stepBg: 'bg-indigo-600 text-white dark:bg-indigo-500',
       };
     case 'executor':
       return {
-        pill: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200',
-        border: 'border-emerald-200/80 dark:border-emerald-800/60',
+        pill: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200',
         stepBg: 'bg-emerald-600 text-white dark:bg-emerald-500',
       };
   }
@@ -133,101 +130,108 @@ export function FaqPage({
         (activeCategory === 'all' || activeCategory === 'kompleks-agent')));
 
   return (
-    <main className="column-scroll min-w-0 flex-1 overflow-y-auto bg-[#FFFFFF] px-3.5 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7 dark:bg-[#0C0A15]">
-      <div className="mx-auto max-w-4xl space-y-6 sm:space-y-7">
+    <main
+      data-testid="v2-faq-page"
+      className="mx-auto w-full max-w-[860px] flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8"
+    >
+      <div className="space-y-7">
         <WorkspaceBreadcrumb segments={breadcrumbSegments} />
 
-        {/* Compact Hero */}
+        {/* Clean v2 Header + Search + Category Filters */}
         <section
           aria-label={ui.faq.title}
           data-testid="faq-hero"
-          className="rounded-3xl border border-purple-200/80 bg-gradient-to-br from-[#F7F4FF] via-[#FBF9FF] to-[#F1EBFF] p-5 shadow-[0_12px_34px_-12px_rgba(82,53,150,0.16)] sm:p-7 dark:border-purple-800/45 dark:bg-gradient-to-br dark:from-[#1B1433] dark:via-[#16112A] dark:to-[#1E173B]"
+          className="space-y-5"
         >
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-[#7C3AED] shadow-2xs ring-1 ring-purple-200/80 dark:bg-[#141026] dark:text-purple-300 dark:ring-purple-800/60">
-            <CircleHelp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{ui.faq.badge}</span>
+          <div className="space-y-2.5">
+            <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--v2-brand)]">
+              <CircleHelp className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{ui.faq.badge}</span>
+            </p>
+            <h1 className="text-balance text-[26px] font-bold leading-[1.2] tracking-[-0.02em] text-[var(--v2-text)] sm:text-[32px]">
+              {ui.faq.title}
+            </h1>
+            <p className="max-w-[660px] text-[15px] leading-[1.65] text-[var(--v2-text-secondary)] sm:text-[16px]">
+              {ui.faq.subtitle}
+            </p>
           </div>
-          <h1 className="mt-3 text-balance text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-            {ui.faq.title}
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-[15px] dark:text-slate-300">
-            {ui.faq.subtitle}
-          </p>
 
-          {/* Search Bar */}
-          <div className="mt-5">
-            <label htmlFor="faq-search-input" className="sr-only">
-              {ui.faq.searchPlaceholder}
-            </label>
-            <div className="relative flex items-center">
-              <Search
-                className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400 dark:text-purple-300/70"
-                aria-hidden="true"
-              />
-              <input
-                id="faq-search-input"
-                data-testid="faq-search-input"
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={ui.faq.searchPlaceholder}
-                className="w-full rounded-xl border border-purple-200/90 bg-white py-2.5 pr-10 pl-10 text-sm text-slate-800 placeholder:text-slate-400 shadow-xs transition-all focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/20 focus:outline-none dark:border-purple-800/60 dark:bg-[#120E22] dark:text-slate-100 dark:placeholder:text-slate-400"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label={ui.faq.clearSearch}
-                  className="absolute right-2.5 flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-purple-100 hover:text-[#523596] dark:hover:bg-purple-900/50 dark:hover:text-white"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              )}
+          {/* Search Bar & Topic Filter Card */}
+          <div className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-4 sm:p-5 space-y-4">
+            <div>
+              <label htmlFor="faq-search-input" className="sr-only">
+                {ui.faq.searchPlaceholder}
+              </label>
+              <div className="relative flex items-center">
+                <Search
+                  className="pointer-events-none absolute left-3.5 h-4 w-4 text-[var(--v2-text-secondary)]"
+                  aria-hidden="true"
+                />
+                <input
+                  id="faq-search-input"
+                  data-testid="faq-search-input"
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={ui.faq.searchPlaceholder}
+                  className="w-full rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] py-2.5 pr-10 pl-10 text-[14px] text-[var(--v2-text)] placeholder:text-[var(--v2-text-secondary)]/80 transition-colors focus:border-[var(--v2-action)] focus:bg-[var(--v2-surface)] focus:ring-2 focus:ring-[#6D42C7]/15 focus:outline-none"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label={ui.faq.clearSearch}
+                    className="absolute right-2.5 flex h-7 w-7 items-center justify-center rounded-lg text-[var(--v2-text-secondary)] transition-colors hover:bg-[var(--v2-soft-accent)] hover:text-[var(--v2-brand)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
 
-          {/* 4 Topic Filters + All */}
-          <div
-            role="group"
-            aria-label={ui.faq.title}
-            className="mt-4 flex flex-wrap gap-2"
-          >
-            {FAQ_CATEGORIES.map((cat) => {
-              const isSelected = activeCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  data-testid={`faq-cat-${cat.id}`}
-                  aria-pressed={isSelected}
-                  onClick={() => setActiveCategory(cat.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#7C3AED] text-white shadow-[0_6px_18px_-4px_rgba(124,58,237,0.5)] dark:bg-[#8B5CF6]'
-                      : 'border border-purple-200/80 bg-white/90 text-slate-700 hover:border-[#7C3AED]/60 hover:text-[#523596] dark:border-purple-800/60 dark:bg-[#141026] dark:text-slate-200 dark:hover:border-purple-500 dark:hover:text-white'
-                  }`}
-                >
-                  <span>{cat.label[lang]}</span>
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
+            {/* 4 Topic Filters + All */}
+            <div
+              role="group"
+              aria-label={ui.faq.title}
+              className="flex flex-wrap gap-2"
+            >
+              {FAQ_CATEGORIES.map((cat) => {
+                const isSelected = activeCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    data-testid={`faq-cat-${cat.id}`}
+                    aria-pressed={isSelected}
+                    onClick={() => setActiveCategory(cat.id)}
+                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] ${
                       isSelected
-                        ? 'bg-white/20 text-white'
-                        : 'bg-purple-100/80 text-[#523596] dark:bg-purple-900/60 dark:text-purple-200'
+                        ? 'bg-[var(--v2-action)] text-white'
+                        : 'border border-[var(--v2-border)] bg-[var(--v2-bg)] text-[var(--v2-text)] hover:border-[var(--v2-action)]/45 hover:text-[var(--v2-brand)]'
                     }`}
                   >
-                    {categoryCounts[cat.id]}
-                  </span>
-                </button>
-              );
-            })}
+                    <span>{cat.label[lang]}</span>
+                    <span
+                      className={`text-[12px] tabular-nums ${
+                        isSelected
+                          ? 'text-white/85'
+                          : 'text-[var(--v2-text-secondary)]'
+                      }`}
+                    >
+                      ({categoryCounts[cat.id]})
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </section>
 
         {/* Results Count & Accordion Quick Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <p
             data-testid="faq-results-count"
-            className="text-xs font-semibold text-slate-600 tabular-nums dark:text-slate-300"
+            className="text-[13px] font-medium text-[var(--v2-text-secondary)] tabular-nums"
           >
             {ui.faq.resultsCount(filteredItems.length, FAQ_ITEMS.length)}
           </p>
@@ -236,14 +240,14 @@ export function FaqPage({
               <button
                 type="button"
                 onClick={handleExpandAll}
-                className="rounded-lg border border-purple-200/80 bg-[#F7F4FF] px-2.5 py-1 text-xs font-bold text-[#523596] transition-colors hover:border-[#7C3AED] hover:bg-purple-100/70 cursor-pointer dark:border-purple-800/60 dark:bg-[#161229] dark:text-purple-200 dark:hover:bg-[#211A3D]"
+                className="rounded-lg border border-[var(--v2-border)] bg-[var(--v2-surface)] px-3 py-1.5 text-[12px] font-semibold text-[var(--v2-brand)] transition-colors hover:bg-[var(--v2-soft-accent)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
               >
                 {ui.faq.expandAll}
               </button>
               <button
                 type="button"
                 onClick={handleCollapseAll}
-                className="rounded-lg border border-purple-200/80 bg-white px-2.5 py-1 text-xs font-bold text-slate-600 transition-colors hover:border-purple-300 hover:text-slate-900 cursor-pointer dark:border-purple-800/60 dark:bg-[#120E22] dark:text-slate-300 dark:hover:text-white"
+                className="rounded-lg border border-[var(--v2-border)] bg-[var(--v2-surface)] px-3 py-1.5 text-[12px] font-semibold text-[var(--v2-text-secondary)] transition-colors hover:text-[var(--v2-text)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
               >
                 {ui.faq.collapseAll}
               </button>
@@ -255,22 +259,22 @@ export function FaqPage({
         {filteredItems.length === 0 ? (
           <section
             data-testid="faq-empty-state"
-            className="rounded-2xl border border-purple-200/80 bg-[#F8F6FF] p-6 text-center shadow-[0_10px_28px_-12px_rgba(82,53,150,0.12)] sm:p-8 dark:border-purple-800/50 dark:bg-[#161229]"
+            className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-6 text-center sm:p-8"
           >
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#7C3AED] shadow-xs dark:bg-[#231C40] dark:text-purple-300">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--v2-soft-accent)] text-[var(--v2-brand)]">
               <Search className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h2 className="mt-4 text-base font-extrabold text-slate-900 dark:text-white">
+            <h2 className="mt-4 text-[16px] font-semibold text-[var(--v2-text)]">
               {ui.faq.emptyTitle(searchQuery.trim())}
             </h2>
-            <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mx-auto mt-1.5 max-w-md text-[14px] leading-relaxed text-[var(--v2-text-secondary)]">
               {ui.faq.emptyDesc}
             </p>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-purple-200 bg-white px-4 py-2 text-xs font-bold text-[#523596] transition-colors hover:border-[#7C3AED] cursor-pointer dark:border-purple-700/60 dark:bg-[#120E22] dark:text-purple-200"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-4 py-2 text-[13px] font-semibold text-[var(--v2-text)] transition-colors hover:border-[var(--v2-action)]/45 hover:text-[var(--v2-brand)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{ui.faq.resetSearchBtn}</span>
@@ -278,7 +282,7 @@ export function FaqPage({
               <button
                 type="button"
                 onClick={() => onNavigateTarget('feedback')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#6D28D9] cursor-pointer dark:bg-[#8B5CF6]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[var(--v2-action)] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--v2-action-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
               >
                 <MessageSquareHeart className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{ui.faq.ctaButton}</span>
@@ -302,10 +306,10 @@ export function FaqPage({
                 <article
                   key={item.id}
                   data-testid={`faq-item-${item.number}`}
-                  className={`rounded-2xl border transition-all ${
+                  className={`rounded-2xl border bg-[var(--v2-surface)] transition-colors ${
                     isOpen
-                      ? 'border-[#7C3AED]/45 bg-[#FFFFFF] shadow-[0_12px_30px_-12px_rgba(82,53,150,0.18)] dark:border-purple-500/45 dark:bg-[#161229]'
-                      : 'border-purple-100/90 bg-[#FFFFFF] shadow-[0_6px_20px_-12px_rgba(82,53,150,0.1)] hover:border-purple-300/80 dark:border-purple-900/50 dark:bg-[#131022] dark:hover:border-purple-700/70'
+                      ? 'border-[var(--v2-action)]/45'
+                      : 'border-[var(--v2-border)] hover:border-[var(--v2-action)]/30'
                   }`}
                 >
                   <h3>
@@ -315,30 +319,30 @@ export function FaqPage({
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => toggleItem(item.id)}
-                      className="flex w-full items-start justify-between gap-3 rounded-2xl p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] sm:p-5 cursor-pointer"
+                      className="flex w-full items-start justify-between gap-3 rounded-2xl p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] sm:p-5 cursor-pointer"
                     >
                       <div className="flex min-w-0 flex-1 items-start gap-3">
                         <span
-                          className={`mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold tabular-nums ${
+                          className={`mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-mono text-[12px] font-semibold tabular-nums ${
                             isOpen
-                              ? 'bg-[#7C3AED] text-white dark:bg-[#8B5CF6]'
-                              : 'bg-[#F4F0FF] text-[#523596] dark:bg-[#231B40] dark:text-purple-200'
+                              ? 'bg-[var(--v2-action)] text-white'
+                              : 'bg-[var(--v2-soft-accent)] text-[var(--v2-brand)]'
                           }`}
                         >
                           {item.number}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <span className="block text-[11px] font-bold text-[#7C3AED] dark:text-purple-300">
+                          <span className="block text-[12px] font-medium text-[var(--v2-brand)]">
                             {catMeta?.label[lang]}
                           </span>
-                          <span className="mt-0.5 block text-sm font-extrabold leading-snug text-slate-900 sm:text-[15px] dark:text-white">
+                          <span className="mt-0.5 block text-[15px] font-semibold leading-snug text-[var(--v2-text)] sm:text-[16px]">
                             {item.question[lang]}
                           </span>
                         </div>
                       </div>
                       <ChevronDown
-                        className={`mt-1 h-5 w-5 shrink-0 text-slate-400 transition-transform duration-200 dark:text-purple-300 ${
-                          isOpen ? 'rotate-180 text-[#7C3AED]' : ''
+                        className={`mt-1 h-5 w-5 shrink-0 text-[var(--v2-text-secondary)] transition-transform duration-200 ${
+                          isOpen ? 'rotate-180 text-[var(--v2-brand)]' : ''
                         }`}
                         aria-hidden="true"
                       />
@@ -350,9 +354,9 @@ export function FaqPage({
                       id={panelId}
                       role="region"
                       aria-labelledby={buttonId}
-                      className="border-t border-purple-100/80 px-4 pt-4 pb-5 sm:px-5 sm:pl-15 dark:border-purple-900/50"
+                      className="border-t border-[var(--v2-border)] px-4 pt-4 pb-5 sm:px-5 sm:pl-15"
                     >
-                      <div className="max-w-3xl space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                      <div className="max-w-3xl space-y-3 text-[14px] leading-[1.7] text-[var(--v2-text-secondary)] sm:text-[15px]">
                         {content.paragraphs.map((para, idx) => (
                           <p key={idx}>{para}</p>
                         ))}
@@ -363,7 +367,7 @@ export function FaqPage({
                               <li key={idx} className="flex items-start gap-2.5">
                                 <span
                                   aria-hidden="true"
-                                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#7C3AED] dark:bg-purple-400"
+                                  className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--v2-brand)]"
                                 />
                                 <span>{bullet}</span>
                               </li>
@@ -372,13 +376,13 @@ export function FaqPage({
                         )}
 
                         {content.tip && (
-                          <div className="flex items-start gap-2.5 rounded-xl border border-purple-200/75 bg-[#F8F6FF] p-3.5 text-xs sm:text-[13px] text-[#4C1D95] dark:border-purple-800/55 dark:bg-[#1E173B] dark:text-purple-200">
+                          <div className="flex items-start gap-2.5 rounded-xl bg-[var(--v2-soft-accent)] p-3.5 text-[13px] leading-relaxed text-[var(--v2-text)]">
                             <Lightbulb
-                              className="mt-0.5 h-4 w-4 shrink-0 text-[#7C3AED] dark:text-purple-300"
+                              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--v2-brand)]"
                               aria-hidden="true"
                             />
                             <div>
-                              <span className="font-extrabold">
+                              <span className="font-semibold text-[var(--v2-brand)]">
                                 {ui.faq.tipLabel}:{' '}
                               </span>
                               <span>{content.tip}</span>
@@ -393,7 +397,7 @@ export function FaqPage({
                                 key={`${item.id}-${link.target}`}
                                 type="button"
                                 onClick={() => onNavigateTarget(link.target)}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-purple-200 bg-[#F7F4FF] px-3 py-1.5 text-xs font-bold text-[#523596] transition-all hover:border-[#7C3AED] hover:bg-[#EFEAFF] cursor-pointer dark:border-purple-700/60 dark:bg-[#1E173B] dark:text-purple-200 dark:hover:border-purple-400"
+                                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-3 py-1.5 text-[13px] font-semibold text-[var(--v2-brand)] transition-colors hover:border-[var(--v2-action)]/45 hover:bg-[var(--v2-soft-accent)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
                               >
                                 <span>{link.label[lang]}</span>
                                 <ArrowRight
@@ -418,46 +422,46 @@ export function FaqPage({
           <section
             aria-label={ui.faq.diagramTitle}
             data-testid="faq-complex-diagram"
-            className="rounded-3xl border border-purple-200/85 bg-[#F8F6FF] p-5 shadow-[0_12px_32px_-12px_rgba(82,53,150,0.14)] sm:p-7 dark:border-purple-800/50 dark:bg-[#161229]"
+            className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5 sm:p-7"
           >
-            <div className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#7C3AED] ring-1 ring-purple-200/80 dark:bg-[#221A3D] dark:text-purple-300 dark:ring-purple-700/60">
-              <Workflow className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--v2-brand)]">
+              <Workflow className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{ui.faq.diagramBadge}</span>
-            </div>
-            <h2 className="mt-3 text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl dark:text-white">
+            </p>
+            <h2 className="mt-2 text-[19px] font-bold tracking-[-0.015em] text-[var(--v2-text)] sm:text-[21px]">
               {ui.faq.diagramTitle}
             </h2>
-            <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-300">
+            <p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-[var(--v2-text-secondary)]">
               {ui.faq.diagramSubtitle}
             </p>
 
             {/* 6-Step Responsive Flow Grid */}
-            <ol className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ol className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
               {COMPLEX_WORKFLOW_STEPS.map((step) => {
-                const styles = getActorBadgeStyles(step.actor);
+                const styles = getActorStyles(step.actor);
                 return (
                   <li
                     key={step.id}
-                    className={`flex flex-col justify-between rounded-2xl border bg-white p-4 shadow-xs dark:bg-[#120E22] ${styles.border}`}
+                    className="flex flex-col justify-between rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-4"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className={`inline-flex h-6 w-6 items-center justify-center rounded-lg font-mono text-xs font-bold tabular-nums ${styles.stepBg}`}
+                          className={`inline-flex h-6 w-6 items-center justify-center rounded-md font-mono text-[12px] font-semibold tabular-nums ${styles.stepBg}`}
                         >
                           {step.stepNumber}
                         </span>
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${styles.pill}`}
+                          className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-semibold ${styles.pill}`}
                         >
                           {renderActorIcon(step.actor)}
                           <span>{getActorLabel(step.actor)}</span>
                         </span>
                       </div>
-                      <h3 className="mt-3 text-sm font-extrabold leading-snug text-slate-900 dark:text-white">
+                      <h3 className="mt-3 text-[14px] font-semibold leading-snug text-[var(--v2-text)]">
                         {step.title[lang]}
                       </h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                      <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--v2-text-secondary)]">
                         {step.detail[lang]}
                       </p>
                     </div>
@@ -467,27 +471,27 @@ export function FaqPage({
             </ol>
 
             {/* Explicit Approval Loop-Back Callout */}
-            <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-200/90 bg-amber-50/90 p-3.5 text-xs leading-relaxed text-amber-900 sm:text-[13px] dark:border-amber-500/35 dark:bg-amber-950/30 dark:text-amber-200">
+            <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-200/90 bg-amber-50/80 p-3.5 text-[13px] leading-relaxed text-amber-950 dark:border-amber-500/35 dark:bg-amber-950/25 dark:text-amber-100">
               <RotateCcw
                 className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300"
                 aria-hidden="true"
               />
-              <span className="font-semibold">{ui.faq.diagramLoopLabel}</span>
+              <span className="font-medium">{ui.faq.diagramLoopLabel}</span>
             </div>
           </section>
         )}
 
-        {/* Bottom CTA Card to Kritik & Saran */}
+        {/* Calm Bottom CTA Card to Kritik & Saran */}
         <section
           aria-label={ui.faq.ctaTitle}
           data-testid="faq-feedback-cta"
-          className="flex flex-col justify-between gap-4 rounded-3xl border border-purple-200/85 bg-gradient-to-r from-[#523596] to-[#6D28D9] p-6 text-white shadow-[0_14px_34px_-12px_rgba(82,53,150,0.4)] sm:flex-row sm:items-center sm:p-7 dark:border-purple-700/50 dark:from-[#2B1B59] dark:to-[#4C1D95]"
+          className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-6 sm:flex-row sm:items-center sm:p-7"
         >
           <div className="max-w-xl">
-            <h2 className="text-lg font-extrabold tracking-tight text-white">
+            <h2 className="text-[18px] font-bold tracking-[-0.015em] text-[var(--v2-text)]">
               {ui.faq.ctaTitle}
             </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-purple-100">
+            <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--v2-text-secondary)]">
               {ui.faq.ctaDesc}
             </p>
           </div>
@@ -495,7 +499,7 @@ export function FaqPage({
             type="button"
             data-testid="faq-open-feedback-btn"
             onClick={() => onNavigateTarget('feedback')}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#523596] shadow-sm transition-all hover:bg-purple-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--v2-action)] px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--v2-action-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] focus-visible:ring-offset-2"
           >
             <MessageSquareHeart className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{ui.faq.ctaButton}</span>

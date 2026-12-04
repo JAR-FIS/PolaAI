@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
+  AlertTriangle,
   ChevronDown,
   ChevronUp,
   Info,
@@ -15,12 +16,20 @@ import type {
   AppLanguage,
   PlaybookGuide,
   GuideSample,
+  PromptDefinition,
 } from '../../types/playbook';
 import { getV2ProvenanceMeta } from '../phase2Helpers';
+import {
+  describeSampleApplyImpact,
+  resolveSamplePromptAssociation,
+} from '../promptSampleAssociation';
 
 interface V2OptionalSampleSectionProps {
   guide: PlaybookGuide;
   activeSample: GuideSample | null;
+  activePrompt?: PromptDefinition;
+  kickoffPrompt?: PromptDefinition;
+  currentValues?: Record<string, string>;
   lang: AppLanguage;
   onSelectSample: (sampleId: string) => void;
   onOpenLightbox: (sample: GuideSample) => void;
@@ -30,12 +39,23 @@ interface V2OptionalSampleSectionProps {
 export function V2OptionalSampleSection({
   guide,
   activeSample,
+  activePrompt,
+  kickoffPrompt,
+  currentValues = {},
   lang,
   onSelectSample,
   onOpenLightbox,
   onUseSamplePrompt,
 }: V2OptionalSampleSectionProps) {
   const [expanded, setExpanded] = useState(true);
+  const [pendingApplySampleId, setPendingApplySampleId] = useState<string | null>(
+    null
+  );
+
+  // Reset confirmation dialog whenever active sample or active prompt changes
+  useEffect(() => {
+    setPendingApplySampleId(null);
+  }, [activeSample?.id, activePrompt?.id, guide.id]);
 
   // Zero-sample guides MUST NOT render an empty panel or fake placeholder
   if (guide.samples.length === 0) {
@@ -46,19 +66,65 @@ export function V2OptionalSampleSection({
   const localizedSample = translateSample(displayedSample, lang);
   const sampleProvenance = resolveSampleProvenance(displayedSample);
   const provenanceMeta = getV2ProvenanceMeta(sampleProvenance, lang);
+  const resolvedKickoff =
+    kickoffPrompt ??
+    guide.prompts.find((p) => p.kind === 'kickoff') ??
+    guide.prompts[0];
+  const resolvedActive = activePrompt ?? resolvedKickoff;
+  const association = resolveSamplePromptAssociation(
+    guide,
+    displayedSample,
+    resolvedActive,
+    lang
+  );
+  const applyImpact =
+    resolvedActive && resolvedKickoff
+      ? describeSampleApplyImpact({
+          guide,
+          sample: displayedSample,
+          activePrompt: resolvedActive,
+          kickoffPrompt: resolvedKickoff,
+          currentValues,
+          lang,
+        })
+      : null;
+
   const hasExamplePrompt = Boolean(
-    displayedSample.promptTemplate || displayedSample.defaultVariables
+    displayedSample.promptTemplate ||
+      (displayedSample.defaultVariables &&
+        Object.keys(displayedSample.defaultVariables).length > 0)
   );
 
+  const needsConfirmation = Boolean(
+    applyImpact &&
+      (applyImpact.willSwitchPrompt ||
+        applyImpact.willReplaceTemplate ||
+        applyImpact.willOverwriteUserInputs ||
+        applyImpact.unmatchedSampleVarKeys.length > 0)
+  );
+
+  const isConfirmOpen = pendingApplySampleId === displayedSample.id;
+
   const provenanceBadgeClasses =
-    provenanceMeta.tone === 'verified'
+    association.kind === 'active-prompt-output'
       ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-700/50'
-      : provenanceMeta.tone === 'concept'
-        ? 'bg-[var(--v2-soft-accent)] text-[var(--v2-brand)] border-[var(--v2-border)]'
-        : 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-700/50';
+      : association.kind === 'guide-general-visual'
+        ? 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-700/50'
+        : provenanceMeta.tone === 'concept'
+          ? 'bg-[var(--v2-soft-accent)] text-[var(--v2-brand)] border-[var(--v2-border)]'
+          : 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-700/50';
 
   const sectionHeading =
     lang === 'en' ? 'Visual Example' : 'Contoh Visual';
+
+  const handleRequestUseSample = () => {
+    if (!onUseSamplePrompt) return;
+    if (needsConfirmation) {
+      setPendingApplySampleId(displayedSample.id);
+      return;
+    }
+    onUseSamplePrompt(displayedSample);
+  };
 
   return (
     <section
@@ -66,7 +132,7 @@ export function V2OptionalSampleSection({
       data-testid="v2-optional-sample-section"
       className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5 sm:p-6"
     >
-      {/* Header row with honest provenance label + collapse toggle */}
+      {/* Header row with honest prompt-sample association label + collapse toggle */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <h2 className="text-[16px] font-semibold text-[var(--v2-text)]">
@@ -74,9 +140,10 @@ export function V2OptionalSampleSection({
           </h2>
           <span
             data-testid="v2-sample-provenance-badge"
+            data-association-kind={association.kind}
             className={`inline-flex items-center rounded-lg border px-2.5 py-0.5 text-[12px] font-semibold ${provenanceBadgeClasses}`}
           >
-            {provenanceMeta.label}
+            {association.badgeLabel}
           </span>
           {guide.samples.length > 1 && (
             <span className="text-[12px] font-medium text-[var(--v2-text-secondary)] tabular-nums">
@@ -177,8 +244,13 @@ export function V2OptionalSampleSection({
                   className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--v2-brand)]"
                   aria-hidden="true"
                 />
-                <span>{provenanceMeta.explanation}</span>
+                <span>{association.explanation}</span>
               </p>
+              {association.formInputExampleNote && (
+                <p className="pl-5 text-[12px] text-[var(--v2-text-secondary)]">
+                  {association.formInputExampleNote}
+                </p>
+              )}
             </div>
 
             <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -198,13 +270,13 @@ export function V2OptionalSampleSection({
                 <button
                   type="button"
                   data-testid="use-sample-prompt-btn"
-                  onClick={() => onUseSamplePrompt(displayedSample)}
+                  onClick={handleRequestUseSample}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--v2-action)] px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--v2-action-hover)] cursor-pointer"
                 >
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
                     {lang === 'en'
-                      ? 'Use Example Inputs'
+                      ? 'Use Form Example'
                       : 'Gunakan Isian Contoh'}
                   </span>
                 </button>
@@ -212,12 +284,64 @@ export function V2OptionalSampleSection({
             </div>
           </div>
 
+          {/* Non-blocking pre-apply confirmation whenever switching prompt / overwriting user inputs */}
+          {isConfirmOpen && applyImpact && onUseSamplePrompt && (
+            <div
+              role="alertdialog"
+              aria-live="polite"
+              data-testid="sample-apply-confirm-panel"
+              className="space-y-3 rounded-xl border border-amber-300/80 bg-amber-50/85 p-4 text-[13px] text-amber-950 dark:border-amber-600/45 dark:bg-amber-950/35 dark:text-amber-100"
+            >
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+                  aria-hidden="true"
+                />
+                <div className="space-y-1.5">
+                  <p className="font-semibold">
+                    {lang === 'en'
+                      ? 'Confirm before loading this form example:'
+                      : 'Konfirmasi sebelum menerapkan contoh isian ini:'}
+                  </p>
+                  <ul className="list-disc space-y-1 pl-4 text-[12px] leading-relaxed">
+                    {applyImpact.summaryPoints.map((point, idx) => (
+                      <li key={idx}>{point}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pl-6">
+                <button
+                  type="button"
+                  data-testid="sample-apply-confirm-yes"
+                  onClick={() => {
+                    setPendingApplySampleId(null);
+                    onUseSamplePrompt(displayedSample);
+                  }}
+                  className="rounded-lg bg-[var(--v2-action)] px-3.5 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-[var(--v2-action-hover)] cursor-pointer"
+                >
+                  {lang === 'en'
+                    ? 'Yes, Load Example'
+                    : 'Ya, Terapkan Contoh'}
+                </button>
+                <button
+                  type="button"
+                  data-testid="sample-apply-confirm-cancel"
+                  onClick={() => setPendingApplySampleId(null)}
+                  className="rounded-lg border border-amber-300 bg-white px-3.5 py-1.5 text-[12px] font-semibold text-amber-900 transition-colors hover:bg-amber-100/70 cursor-pointer dark:border-amber-600/50 dark:bg-[#1E1933] dark:text-amber-200"
+                >
+                  {lang === 'en' ? 'Cancel' : 'Batal'}
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Honest scope note when guide has multiple prompts */}
-          {hasExamplePrompt && guide.prompts.length > 1 && (
+          {hasExamplePrompt && guide.prompts.length > 1 && !isConfirmOpen && (
             <p className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-3.5 py-2.5 text-[12px] leading-relaxed text-[var(--v2-text-secondary)]">
               {lang === 'en'
-                ? 'Optional: clicking "Use Example Inputs" loads this sample into the instruction form. Guide-level examples do not automatically apply to every other instruction choice.'
-                : 'Opsional: klik "Gunakan Isian Contoh" bila ingin mencoba contoh ini pada formulir instruksi. Contoh pada panduan tidak otomatis berlaku untuk seluruh pilihan instruksi lainnya.'}
+                ? 'Note: "Use Form Example" applies to this guide’s Initial Instruction only. It never silently switches your active instruction or overwrites your inputs without confirmation.'
+                : 'Catatan: "Gunakan Isian Contoh" berlaku untuk Instruksi Awal panduan ini. PolaAI tidak memindahkan instruksi aktif atau menimpa isianmu tanpa konfirmasi.'}
             </p>
           )}
         </div>
@@ -225,3 +349,4 @@ export function V2OptionalSampleSection({
     </section>
   );
 }
+

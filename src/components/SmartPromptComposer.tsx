@@ -673,11 +673,11 @@ export function SmartPromptComposer({
             <p className="mt-0.5 text-[13px] text-[var(--v2-text-secondary)]">
               {totalMissingTokens > 0
                 ? lang === 'en'
-                  ? `${totalMissingTokens} optional or main detail(s) highlighted in amber — click any highlight to fill it.`
-                  : `${totalMissingTokens} bagian masih kosong (ditandai kuning) — klik langsung untuk melengkapinya.`
+                  ? `${totalMissingTokens} detail(s) still empty (highlighted in amber) — click to fill them, or paste as-is so the AI asks clarifying questions first.`
+                  : `${totalMissingTokens} bagian masih kosong (ditandai kuning) — klik untuk melengkapi, atau salin apa adanya agar AI bertanya klarifikasi lebih dulu.`
                 : lang === 'en'
-                  ? 'All key details filled. Copy and paste this instruction into your external AI app.'
-                  : 'Semua bagian utama sudah terisi. Salin dan tempelkan ke aplikasi AI pilihanmu.'}
+                  ? 'Form fields are filled. Review the text, paste it into your external AI app, and verify the AI output.'
+                  : 'Kolom formulir sudah terisi. Periksa kembali teksnya, tempel ke aplikasi AI eksternal, lalu cek hasil dari AI.'}
             </p>
           </div>
 

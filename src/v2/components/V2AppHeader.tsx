@@ -7,7 +7,6 @@ import {
   Layers,
   Menu,
   Moon,
-  PackageOpen,
   Search,
   Sparkles,
   Sun,
@@ -400,25 +399,8 @@ export function V2AppHeader({
             })}
           </nav>
 
-          {/* Secondary Highlight & Utility Controls: Produk Digital, Search, ID/EN, Theme, Mobile Menu */}
+          {/* Utility Controls: Search, ID/EN, Theme, Mobile Menu */}
           <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              data-testid="v2-header-digital-products-btn"
-              onClick={() => onOpenSecondaryPage('digital-products')}
-              aria-current={route.view === 'digital-products' ? 'page' : undefined}
-              className={`hidden h-10 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] md:inline-flex ${
-                route.view === 'digital-products'
-                  ? 'border-[var(--v2-brand)] bg-[var(--v2-soft-accent)] text-[var(--v2-brand)]'
-                  : 'border-[var(--v2-brand)]/30 bg-[var(--v2-soft-accent)]/70 text-[var(--v2-brand)] hover:border-[var(--v2-brand)] hover:bg-[var(--v2-soft-accent)]'
-              }`}
-            >
-              <PackageOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="whitespace-nowrap">
-                {lang === 'id' ? 'Produk Digital' : 'Digital Products'}
-              </span>
-            </button>
-
             <button
               ref={searchTriggerRef}
               type="button"
@@ -649,53 +631,33 @@ export function V2AppHeader({
               </div>
             </nav>
 
-            <div className="mt-4 border-t border-[var(--v2-border)] pt-4 space-y-3">
-              {/* Highlighted Produk Digital Entry on Mobile */}
-              <button
-                type="button"
-                data-testid="v2-mobile-digital-products-btn"
-                aria-current={route.view === 'digital-products' ? 'page' : undefined}
-                onClick={() => handleSecondaryClick('produk-digital')}
-                className={`flex min-h-[46px] w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-[14px] font-semibold transition-colors cursor-pointer ${
-                  route.view === 'digital-products'
-                    ? 'border-[var(--v2-brand)] bg-[var(--v2-soft-accent)] text-[var(--v2-brand)]'
-                    : 'border-[var(--v2-brand)]/30 bg-[var(--v2-soft-accent)]/70 text-[var(--v2-brand)] hover:bg-[var(--v2-soft-accent)]'
-                }`}
-              >
-                <span className="inline-flex items-center gap-2.5">
-                  <PackageOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{lang === 'id' ? 'Produk Digital' : 'Digital Products'}</span>
-                </span>
-                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </button>
-
-              <div>
-                <p className="mb-2 px-3.5 text-[12px] font-semibold text-[var(--v2-text-secondary)]">
-                  {lang === 'id' ? 'Informasi & Dukungan' : 'Resources & Support'}
-                </p>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {V2_SECONDARY_NAV.filter((sec) => sec.id !== 'produk-digital').map((sec) => {
-                    const isSecActive =
-                      (sec.id === 'faq' && route.view === 'faq') ||
-                      (sec.id === 'kritik-saran' && route.view === 'feedback') ||
-                      (sec.id === 'donasi' && route.view === 'donation');
-                    return (
-                      <button
-                        key={sec.id}
-                        type="button"
-                        aria-current={isSecActive ? 'page' : undefined}
-                        onClick={() => handleSecondaryClick(sec.id)}
-                        className={`min-h-[44px] rounded-lg px-3.5 py-2 text-left text-[14px] transition-colors ${
-                          isSecActive
-                            ? 'bg-[var(--v2-soft-accent)] font-semibold text-[var(--v2-brand)]'
-                            : 'font-medium text-[var(--v2-text-secondary)] hover:bg-[var(--v2-bg)] hover:text-[var(--v2-text)]'
-                        }`}
-                      >
-                        {lang === 'id' ? sec.labelId : sec.labelEn}
-                      </button>
-                    );
-                  })}
-                </div>
+            <div className="mt-4 border-t border-[var(--v2-border)] pt-4">
+              <p className="mb-2 px-3.5 text-[12px] font-semibold text-[var(--v2-text-secondary)]">
+                {lang === 'id' ? 'Informasi & Dukungan' : 'Resources & Support'}
+              </p>
+              <div className="grid grid-cols-2 gap-1.5">
+                {V2_SECONDARY_NAV.map((sec) => {
+                  const isSecActive =
+                    (sec.id === 'produk-digital' && route.view === 'digital-products') ||
+                    (sec.id === 'faq' && route.view === 'faq') ||
+                    (sec.id === 'kritik-saran' && route.view === 'feedback') ||
+                    (sec.id === 'donasi' && route.view === 'donation');
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      aria-current={isSecActive ? 'page' : undefined}
+                      onClick={() => handleSecondaryClick(sec.id)}
+                      className={`min-h-[44px] rounded-lg px-3.5 py-2 text-left text-[14px] transition-colors ${
+                        isSecActive
+                          ? 'bg-[var(--v2-soft-accent)] font-semibold text-[var(--v2-brand)]'
+                          : 'font-medium text-[var(--v2-text-secondary)] hover:bg-[var(--v2-bg)] hover:text-[var(--v2-text)]'
+                      }`}
+                    >
+                      {lang === 'id' ? sec.labelId : sec.labelEn}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>

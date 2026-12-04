@@ -312,6 +312,9 @@ export function V2GuideDetailView({
         <V2OptionalSampleSection
           guide={guide}
           activeSample={activeSample}
+          activePrompt={activePrompt}
+          kickoffPrompt={prompts.find((p) => p.kind === 'kickoff') ?? prompts[0]}
+          currentValues={variableValues}
           lang={lang}
           onSelectSample={onSelectSample}
           onOpenLightbox={onOpenLightbox}

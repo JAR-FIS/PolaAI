@@ -153,17 +153,23 @@ test('Phase 6A Product Digital Highlight & Navigation Guardrails: 4 primary nav 
     resolve(process.cwd(), 'src/v2/components/V2AppHeader.tsx'),
     'utf8'
   );
-  assert.ok(headerSrc.includes('v2-header-digital-products-btn'));
-  assert.ok(headerSrc.includes('v2-mobile-digital-products-btn'));
-  assert.ok(headerSrc.includes('PackageOpen'));
+  assert.ok(!headerSrc.includes('v2-header-digital-products-btn'));
 
   const homeSrc = readFileSync(
     resolve(process.cwd(), 'src/v2/components/V2HomeView.tsx'),
     'utf8'
   );
-  assert.ok(homeSrc.includes('Jelajahi Produk Digital'));
+  assert.ok(homeSrc.includes('Jelajahi 999++ Produk Digital'));
+  assert.ok(homeSrc.includes('produk digital gratis'));
   assert.ok(homeSrc.includes('Lihat Produk Digital'));
   assert.ok(homeSrc.includes('v2-home-digital-products-section'));
+
+  const footerSrc = readFileSync(
+    resolve(process.cwd(), 'src/v2/components/V2Footer.tsx'),
+    'utf8'
+  );
+  assert.ok(!footerSrc.includes('Statis'));
+  assert.ok(footerSrc.includes('100% Gratis'));
 
   const detailSrc = readFileSync(
     resolve(process.cwd(), 'src/v2/components/V2GuideDetailView.tsx'),

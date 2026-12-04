@@ -448,7 +448,7 @@ export function CheatPointView({
                                     aria-hidden="true"
                                   />
                                   <span>
-                                    {lang === 'en' ? 'Copy' : 'Salin'}
+                                    {lang === 'en' ? 'Copy Short' : 'Salin Singkat'}
                                   </span>
                                 </>
                               )}
@@ -468,8 +468,8 @@ export function CheatPointView({
                             >
                               <span>
                                 {lang === 'en'
-                                  ? 'Use in Guide'
-                                  : 'Gunakan di Panduan'}
+                                  ? 'Master Prompt'
+                                  : 'Master Prompt'}
                               </span>
                               <ArrowUpRight
                                 className="h-3.5 w-3.5"

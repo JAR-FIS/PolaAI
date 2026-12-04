@@ -52,10 +52,12 @@ import {
   PostCopyNextSteps,
   inferExternalAiDomain,
 } from './PostCopyNextSteps';
+import { getGuideById } from '../data/playbooks';
 import {
   getPromptSelectionTier,
   groupPromptsByVerifiedUsage,
 } from '../v2/phase2Helpers';
+import { resolvePromptOutputContract } from '../v2/promptOutputContract';
 
 interface SampleExampleBanner {
   sampleTitle: string;
@@ -638,6 +640,72 @@ export function PromptBuilderTab({
           </button>
         </div>
       )}
+
+      {/* Phase 6B.1: Verified Expected Output Contract (Factual, Reusable for Phase 6B.2) */}
+      {(() => {
+        const resolvedGuide =
+          subCategoryId && guideId ? getGuideById(subCategoryId, guideId) : undefined;
+        if (!resolvedGuide || !subCategoryId) return null;
+        const resolvedPathway =
+          pathwayId && resolvedGuide.pathways
+            ? resolvedGuide.pathways.find((p) => p.id === pathwayId) ?? null
+            : null;
+        const contract = resolvePromptOutputContract(
+          resolvedGuide,
+          subCategoryId,
+          activePrompt,
+          lang,
+          resolvedPathway
+        );
+        return (
+          <section
+            data-testid="prompt-output-contract-card"
+            aria-label={
+              lang === 'en'
+                ? 'Expected output and next step'
+                : 'Ekspektasi hasil dan tahap lanjutan'
+            }
+            className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-4 py-3.5 text-xs sm:px-5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--v2-border)] pb-2">
+              <span className="font-bold text-[var(--v2-text)]">
+                {lang === 'en'
+                  ? 'What this instruction produces'
+                  : 'Ekspektasi hasil instruksi ini'}
+              </span>
+              <span className="rounded-md bg-[var(--v2-soft-accent)] px-2 py-0.5 text-[11px] font-semibold text-[var(--v2-brand)]">
+                {contract.promptFunctionLabel}
+              </span>
+            </div>
+            <dl className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
+              <div>
+                <dt className="font-semibold text-[var(--v2-text)]">
+                  {lang === 'en' ? 'Expected output' : 'Hasil yang diperoleh'}
+                </dt>
+                <dd className="mt-0.5 leading-relaxed text-[var(--v2-text-secondary)]">
+                  {contract.expectedOutput}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-[var(--v2-text)]">
+                  {lang === 'en' ? 'AI app to use' : 'AI yang digunakan'}
+                </dt>
+                <dd className="mt-0.5 leading-relaxed text-[var(--v2-text-secondary)]">
+                  {contract.targetAiApp}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-[var(--v2-text)]">
+                  {lang === 'en' ? 'Follow-up stage' : 'Tahap lanjutan'}
+                </dt>
+                <dd className="mt-0.5 leading-relaxed text-[var(--v2-text-secondary)]">
+                  {contract.followUpStageNote}
+                </dd>
+              </div>
+            </dl>
+          </section>
+        );
+      })()}
 
       {/* Variable Inputs Card */}
       <div className="rounded-2xl border border-purple-100/80 bg-[#FFFFFF] p-4 shadow-[0_10px_30px_-10px_rgba(82,53,150,0.14)] sm:p-6 dark:border-purple-900/40 dark:bg-[#161229] dark:shadow-[0_12px_32px_-10px_rgba(0,0,0,0.45)]">

@@ -774,7 +774,7 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       copied: 'Instruksi Tersalin!',
       copyPrompt: 'Salin Instruksi',
       unfilledWarning: (remaining) =>
-        `Masih ada ${remaining} bagian [...] yang belum diisi. Kamu tetap bisa menyalin instruksi ini dan melengkapinya langsung di aplikasi AI eksternal.`,
+        `Masih ada ${remaining} bagian [...] yang belum diisi. Bila langsung disalin, hasil AI bisa kurang spesifik kecuali kamu mengganti tanda [...] atau melengkapinya di aplikasi AI eksternal.`,
       clipboardError:
         'Gagal mengakses clipboard otomatis. Silakan salin teks secara manual.',
       shortcutTag: (code) => `Pintasan ${code}`,
@@ -1459,7 +1459,7 @@ export const UI_STRINGS: Record<AppLanguage, UiStrings> = {
       copied: 'Instruction Copied!',
       copyPrompt: 'Copy Instruction',
       unfilledWarning: (remaining) =>
-        `${remaining} [...] field(s) are still empty. You can still copy the template and complete them inside your external AI app.`,
+        `${remaining} [...] field(s) are still empty. If copied as-is, AI output may be generic unless you replace [...] or complete those details inside your external AI app.`,
       clipboardError:
         'Could not access clipboard automatically. Please copy the text manually.',
       shortcutTag: (code) => `Shortcut ${code}`,

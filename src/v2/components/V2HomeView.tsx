@@ -559,13 +559,13 @@ export function V2HomeView({
                 className="text-[20px] font-bold tracking-[-0.015em] text-[var(--v2-text)] sm:text-[22px]"
               >
                 {lang === 'id'
-                  ? 'Jelajahi Produk Digital'
-                  : 'Explore Digital Products'}
+                  ? 'Jelajahi 999++ Produk Digital'
+                  : 'Explore 999++ Digital Products'}
               </h2>
               <p className="max-w-[540px] text-[15px] leading-[1.6] text-[var(--v2-text-secondary)]">
                 {lang === 'id'
-                  ? 'Temukan berbagai koleksi produk digital yang dapat membantu kebutuhan dan pekerjaanmu.'
-                  : 'Discover a curated collection of digital products to support your needs and daily work.'}
+                  ? 'Temukan berbagai koleksi produk digital gratis yang dapat membantu kebutuhan dan pekerjaanmu.'
+                  : 'Discover a curated collection of free digital products to support your needs and daily work.'}
               </p>
             </div>
           </div>

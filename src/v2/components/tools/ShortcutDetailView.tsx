@@ -24,6 +24,10 @@ import {
 import { getCategoryById, getGuideById } from '../../../data/playbooks';
 import { translateGuideSummary, translateSubCategory } from '../../../i18n/catalogTranslationsEn';
 import { getVisualGroupLabel } from '../../alatBantuPhase4Helpers';
+import {
+  resolveVerifiedVisualShortcutSample,
+  resolveVisualShortcutModeComparison,
+} from '../../visualShortcutAudit';
 import { PostCopyNextSteps } from '../../../components/PostCopyNextSteps';
 
 export type SelectedShortcutDetail =
@@ -86,8 +90,9 @@ export function ShortcutDetailView({
     const subCategory = getCategoryById(detail.item.subcategoryId);
     const guide = getGuideById(detail.item.subcategoryId, detail.item.guideId);
     const prompt = guide?.prompts.find((p) => p.id === detail.item.promptId);
-    const visualSample = guide?.samples.find((s) => Boolean(s.beforeAfter)) ?? null;
-    return { subCategory, guide, prompt, visualSample };
+    const { sample: visualSample, auditEntry: sampleAudit } =
+      resolveVerifiedVisualShortcutSample(detail.item, guide);
+    return { subCategory, guide, prompt, visualSample, sampleAudit };
   }, [detail]);
 
   const handleCopy = async (
@@ -371,7 +376,14 @@ export function ShortcutDetailView({
   const linkedSub = visualContext?.subCategory;
   const linkedGuide = visualContext?.guide;
   const linkedPrompt = visualContext?.prompt;
-  const visualSample = visualContext?.visualSample;
+  const visualSample = visualContext?.visualSample ?? null;
+  const sampleAudit = visualContext?.sampleAudit ?? null;
+  const modeComparison = resolveVisualShortcutModeComparison(
+    item,
+    linkedPrompt,
+    lang
+  );
+  const needsPhotoUpload = item.code !== '/HANDWRITER';
 
   return (
     <div className="space-y-6" data-testid="shortcut-detail-view" data-shortcut-kind="visual">
@@ -417,7 +429,7 @@ export function ShortcutDetailView({
             </code>
           </div>
 
-          {/* Distinct Actions: Salin Instruksi Lengkap, Salin Kode, Gunakan di Panduan */}
+          {/* Distinct Actions: Short Direct Prompt, Code, and Master Prompt in Guide */}
           <div className="flex flex-wrap items-center gap-2.5 pt-3">
             <button
               type="button"
@@ -433,11 +445,9 @@ export function ShortcutDetailView({
               <span>
                 {copiedMode === 'full'
                   ? lang === 'en'
-                    ? 'Instruction Copied!'
-                    : 'Instruksi Disalin!'
-                  : lang === 'en'
-                    ? 'Copy Full Instruction'
-                    : 'Salin Instruksi Lengkap'}
+                    ? 'Short Instruction Copied!'
+                    : 'Instruksi Singkat Disalin!'
+                  : modeComparison.shortPromptMode.primaryCtaLabel}
               </span>
             </button>
 
@@ -472,9 +482,7 @@ export function ShortcutDetailView({
                 }
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--v2-action)]/45 bg-[var(--v2-soft-accent)] px-4 py-2.5 text-[14px] font-semibold text-[var(--v2-brand)] transition-colors hover:bg-[var(--v2-action)] hover:text-white cursor-pointer"
               >
-                <span>
-                  {lang === 'en' ? 'Use in Guide' : 'Gunakan di Panduan'}
-                </span>
+                <span>{modeComparison.masterPromptMode.guideCtaLabel}</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
@@ -491,12 +499,77 @@ export function ShortcutDetailView({
           />
         )}
 
+        {/* Short Prompt vs Master Prompt Clear Functional Distinction */}
+        <section
+          data-testid="shortcut-mode-comparison"
+          className="grid grid-cols-1 gap-3 md:grid-cols-2"
+          aria-label={
+            lang === 'en'
+              ? 'Difference between Short Instruction and Master Prompt'
+              : 'Perbedaan Instruksi Singkat dan Master Prompt'
+          }
+        >
+          <div className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-4 text-[13px]">
+            <p className="font-semibold text-[var(--v2-brand)]">
+              {modeComparison.shortPromptMode.label}
+            </p>
+            <p className="mt-1.5 leading-relaxed text-[var(--v2-text-secondary)]">
+              {modeComparison.shortPromptMode.purpose}
+            </p>
+            <dl className="mt-2.5 space-y-1 text-[12px]">
+              <div>
+                <dt className="inline font-semibold text-[var(--v2-text)]">
+                  {lang === 'en' ? 'Paste into: ' : 'Tempel ke: '}
+                </dt>
+                <dd className="inline text-[var(--v2-text-secondary)]">
+                  {modeComparison.shortPromptMode.targetAiApp}
+                </dd>
+              </div>
+              <div>
+                <dt className="inline font-semibold text-[var(--v2-text)]">
+                  {lang === 'en' ? 'Actual output: ' : 'Output aktual: '}
+                </dt>
+                <dd className="inline text-[var(--v2-text-secondary)]">
+                  {modeComparison.shortPromptMode.actualOutput}
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-4 text-[13px]">
+            <p className="font-semibold text-[var(--v2-brand)]">
+              {modeComparison.masterPromptMode.label}
+            </p>
+            <p className="mt-1.5 leading-relaxed text-[var(--v2-text-secondary)]">
+              {modeComparison.masterPromptMode.purpose}
+            </p>
+            <dl className="mt-2.5 space-y-1 text-[12px]">
+              <div>
+                <dt className="inline font-semibold text-[var(--v2-text)]">
+                  {lang === 'en' ? 'Paste into: ' : 'Tempel ke: '}
+                </dt>
+                <dd className="inline text-[var(--v2-text-secondary)]">
+                  {modeComparison.masterPromptMode.targetAiApp}
+                </dd>
+              </div>
+              <div>
+                <dt className="inline font-semibold text-[var(--v2-text)]">
+                  {lang === 'en' ? 'Actual output: ' : 'Output aktual: '}
+                </dt>
+                <dd className="inline text-[var(--v2-text-secondary)]">
+                  {modeComparison.masterPromptMode.actualOutput}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
         {/* Ready-to-Use Short Instruction */}
         <section className="space-y-2">
           <h3 className="text-[15px] font-semibold text-[var(--v2-text)]">
             {lang === 'en'
-              ? 'Ready-to-Paste Visual Instruction'
-              : 'Instruksi Siap Pakai'}
+              ? 'Short Instruction (Direct to Image AI)'
+              : 'Instruksi Singkat (Langsung ke AI Gambar)'}
           </h3>
           <pre
             data-testid="shortcut-detail-instruction"
@@ -625,9 +698,7 @@ export function ShortcutDetailView({
                       ? lang === 'en'
                         ? 'Master Prompt Copied'
                         : 'Master Prompt Disalin'
-                      : lang === 'en'
-                        ? 'Copy Full Template'
-                        : 'Salin Template Lengkap'}
+                      : modeComparison.masterPromptMode.copyTemplateCtaLabel}
                   </span>
                 </button>
               </div>
@@ -635,14 +706,17 @@ export function ShortcutDetailView({
           </section>
         )}
 
-        {/* Existing Visual Reference from Related Guide (Strictly Verified, Never Fabricated) */}
-        {visualSample?.beforeAfter && (
-          <section className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-4">
+        {/* Strictly Verified Shortcut-Specific Sample ONLY — never falls back to unrelated guide samples */}
+        {visualSample?.beforeAfter ? (
+          <section
+            data-testid="shortcut-verified-sample"
+            className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-4"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-[14px] font-semibold text-[var(--v2-text)]">
                 {lang === 'en'
-                  ? 'Visual reference from related guide'
-                  : 'Contoh visual dari panduan terkait'}
+                  ? 'Verified visual sample for this shortcut'
+                  : 'Contoh visual terverifikasi untuk pintasan ini'}
               </h3>
               <span className="text-[12px] text-[var(--v2-text-secondary)]">
                 {visualSample.title}
@@ -659,6 +733,30 @@ export function ShortcutDetailView({
                 {visualSample.beforeAfter.afterCaption}
               </p>
             </div>
+          </section>
+        ) : (
+          <section
+            data-testid="shortcut-no-specific-sample-note"
+            className="flex items-start gap-2.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-4 py-3 text-[12px] leading-relaxed text-[var(--v2-text-secondary)]"
+          >
+            <Info
+              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--v2-brand)]"
+              aria-hidden="true"
+            />
+            <p>
+              <strong className="font-semibold text-[var(--v2-text)]">
+                {lang === 'en'
+                  ? 'No shortcut-specific visual sample yet: '
+                  : 'Belum ada contoh visual khusus untuk pintasan ini: '}
+              </strong>
+              {sampleAudit
+                ? lang === 'en'
+                  ? sampleAudit.auditReasonEn
+                  : sampleAudit.auditReasonId
+                : lang === 'en'
+                  ? 'PolaAI avoids showing unrelated images from other effects.'
+                  : 'PolaAI tidak menampilkan gambar efek lain yang tidak relevan.'}
+            </p>
           </section>
         )}
 
@@ -680,8 +778,12 @@ export function ShortcutDetailView({
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>
               {lang === 'en'
-                ? `Note: ${item.code} is a PolaAI shortcut label, NOT a universal built-in command in external AI apps. Paste the full instruction above along with your photo.`
-                : `Catatan: ${item.code} adalah nama pintasan di PolaAI, BUKAN perintah bawaan universal di aplikasi AI eksternal. Tempelkan instruksi lengkap di atas bersama foto unggahanmu.`}
+                ? needsPhotoUpload
+                  ? `Note: ${item.code} is a PolaAI shortcut label, NOT a universal built-in command in external AI apps. Paste the instruction above along with your photo.`
+                  : `Note: ${item.code} is a PolaAI shortcut label, NOT a universal built-in command in external AI apps. Paste the instruction above into your AI image generator.`
+                : needsPhotoUpload
+                  ? `Catatan: ${item.code} adalah nama pintasan di PolaAI, BUKAN perintah bawaan universal di aplikasi AI eksternal. Tempelkan instruksi di atas bersama foto unggahanmu.`
+                  : `Catatan: ${item.code} adalah nama pintasan di PolaAI, BUKAN perintah bawaan universal di aplikasi AI eksternal. Tempelkan instruksi di atas ke AI generator gambarmu.`}
             </span>
           </p>
         </section>

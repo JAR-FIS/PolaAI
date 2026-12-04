@@ -92,8 +92,8 @@ export function V2Footer({
                 ? 'Pratinjau Desain v2.0'
                 : 'Design Preview v2.0'
               : lang === 'id'
-                ? 'v2.0 · 100% Gratis & Statis'
-                : 'v2.0 · 100% Free & Static'}
+                ? 'v2.0 · 100% Gratis'
+                : 'v2.0 · 100% Free'}
           </p>
           <p className="text-[12px] text-[var(--v2-text-secondary)]">
             {lang === 'id'

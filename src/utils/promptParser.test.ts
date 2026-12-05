@@ -134,18 +134,18 @@ test('pathway switching updates workflow & preserves inputs when preserveInputsO
   const option0 = resolveGuidePromptContext(guide, undefined, 'claude-code-remotion');
   assert.equal(option0.activePathway?.id, 'claude-code-remotion');
   assert.ok(option0.promptTemplate.includes('[Rasio]'));
-  assert.ok(option0.promptTemplate.includes('[Durasi Video]'));
+  assert.ok(option0.promptTemplate.includes('[Durasi]'));
   assert.ok(option0.toolStack.some((t) => t.includes('Remotion')));
 
   const option1 = resolveGuidePromptContext(guide, undefined, 'google-gemini-neon');
   assert.equal(option1.activePathway?.id, 'google-gemini-neon');
   assert.ok(option1.toolStack.some((t) => t.includes('Gemini Neon')));
-  assert.ok(option1.promptTemplate.includes('[Durasi Video]'));
+  assert.ok(option1.promptTemplate.includes('[Durasi]'));
 
   const option2 = resolveGuidePromptContext(guide, undefined, 'ai-video-generator');
   assert.equal(option2.activePathway?.id, 'ai-video-generator');
   assert.ok(option2.toolStack.some((t) => t.includes('AI Video Generator')));
-  assert.ok(option2.promptTemplate.includes('[Durasi Video]'));
+  assert.ok(option2.promptTemplate.includes('[Durasi]'));
 
   // Workflow progress stays isolated per executor while Prompt Builder inputs persist across executors
   assert.notEqual(option0.workflowProgressKey, option1.workflowProgressKey);

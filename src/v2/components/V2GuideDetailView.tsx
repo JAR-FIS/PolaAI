@@ -312,7 +312,7 @@ export function V2GuideDetailView({
       id: 'prompt',
       stepNum: '2',
       label: lang === 'en' ? 'Fill AI Instruction' : 'Isi Instruksi AI',
-      shortLabel: 'Prompt',
+      shortLabel: lang === 'en' ? 'Instruction' : 'Instruksi',
     },
     {
       id: 'cautions',
@@ -327,10 +327,32 @@ export function V2GuideDetailView({
     navigateToStage('prompt', 'sample-apply');
   };
 
-  const primaryGoalText =
-    guide.outcomes && guide.outcomes.length > 0
-      ? translateOutcome(guide.outcomes[0], lang)
-      : localizedGuide.description;
+  // CR-15: Never repeat localizedGuide.description verbatim inside "Hasil akhir pekerjaan".
+  const primaryGoalText = useMemo(() => {
+    if (activePathway?.expectedOutcome?.[lang]) {
+      return activePathway.expectedOutcome[lang];
+    }
+    if (guide.outcomes && guide.outcomes.length > 0) {
+      const candidate = translateOutcome(guide.outcomes[0], lang).trim();
+      if (candidate && candidate !== localizedGuide.description.trim()) {
+        return candidate;
+      }
+    }
+    const cleanSubtitle = localizedGuide.subtitle?.trim();
+    if (cleanSubtitle && cleanSubtitle !== localizedGuide.description.trim()) {
+      return lang === 'en'
+        ? `Ready-to-use output focused on: ${cleanSubtitle}.`
+        : `Hasil akhir terstruktur dengan fokus: ${cleanSubtitle}.`;
+    }
+    return lang === 'en'
+      ? `Completed, review-ready deliverable for ${localizedGuide.title}.`
+      : `Hasil akhir siap pakai dan telah ditinjau untuk ${localizedGuide.title}.`;
+  }, [activePathway, guide.outcomes, lang, localizedGuide.description, localizedGuide.subtitle, localizedGuide.title]);
+
+  const requiresSourceFiles =
+    subCategory.id === 'edit-photo' ||
+    subCategory.id === 'upgrade-photo' ||
+    subCategory.id === 'poster-selling';
 
   const hasPathways = Boolean(guide.pathways && guide.pathways.length > 1);
 
@@ -540,6 +562,57 @@ export function V2GuideDetailView({
                   );
                 })}
               </div>
+
+              {/* Active Pathway Beginner Guidance: Setup/Device, Tools & Notes */}
+              {activePathway &&
+                (activePathway.preparation?.[lang] ||
+                  activePathway.limitations?.[lang]) && (
+                  <div
+                    data-testid="v2-active-pathway-guidance"
+                    className="mt-3 space-y-2 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-3.5 text-[12.5px] leading-relaxed text-[var(--v2-text-secondary)]"
+                  >
+                    {activePathway.preparation?.[lang] && (
+                      <p>
+                        <span className="font-semibold text-[var(--v2-text)]">
+                          {lang === 'en'
+                            ? 'Setup & tools needed: '
+                            : 'Setup & perangkat: '}
+                        </span>
+                        <span>{activePathway.preparation[lang]}</span>
+                      </p>
+                    )}
+                    {activePathway.limitations?.[lang] && (
+                      <p>
+                        <span className="font-semibold text-[var(--v2-text)]">
+                          {lang === 'en'
+                            ? 'Good to know: '
+                            : 'Catatan penting: '}
+                        </span>
+                        <span>{activePathway.limitations[lang]}</span>
+                      </p>
+                    )}
+                    {activePathway.tutorialLink && (
+                      <div className="pt-0.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenPustaka(
+                              'tutorial',
+                              activePathway.tutorialLink?.tutorialId
+                            )
+                          }
+                          className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
+                        >
+                          <BookOpen
+                            className="h-3.5 w-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>{activePathway.tutorialLink.label[lang]}</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
             </div>
           )}
 
@@ -681,20 +754,20 @@ export function V2GuideDetailView({
           }
           className="space-y-6"
         >
-          {/* Sticky Stage Navigation (Compact for desktop, tablet, mobile) */}
+          {/* Sticky Stage Navigation (Untruncated on 360px/390px mobile + desktop) */}
           <div
             data-testid="v2-guide-stage-nav"
             data-v2-sticky-stage-nav="true"
             className="sticky top-16 z-20 rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)]/95 p-2 shadow-xs backdrop-blur-sm sm:p-2.5"
           >
-            <div className="flex items-center justify-between gap-2">
-              {/* Primary 3-Stage Tabs */}
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              {/* Primary 3-Stage Tabs — full width on mobile so Alur / Instruksi / Periksa never truncate */}
               <div
                 role={readingMode === 'guided' ? 'tablist' : undefined}
                 aria-label={
                   lang === 'en' ? '3 guide stages' : '3 tahapan panduan'
                 }
-                className="grid flex-1 grid-cols-3 gap-1 sm:gap-1.5"
+                className="grid w-full grid-cols-3 gap-1.5 sm:flex-1"
               >
                 {stages.map((stage) => {
                   const isSelected =
@@ -709,19 +782,22 @@ export function V2GuideDetailView({
                         readingMode === 'guided' ? isSelected : undefined
                       }
                       onClick={() => navigateToStage(stage.id, 'tab-click')}
-                      className={`flex min-h-[42px] items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[12px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] sm:gap-1.5 sm:px-3 sm:text-[13px] ${
+                      className={`flex min-h-[42px] items-center justify-center gap-1 rounded-xl px-2 py-2 text-[12.5px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] sm:gap-1.5 sm:px-3 sm:text-[13px] ${
                         isSelected
                           ? 'bg-[var(--v2-action)] font-semibold text-white'
                           : 'bg-[var(--v2-bg)] font-medium text-[var(--v2-text-secondary)] hover:bg-[var(--v2-soft-accent)] hover:text-[var(--v2-brand)]'
                       }`}
                     >
-                      <span className="font-mono text-[11px] opacity-80">
+                      <span className="shrink-0 font-mono text-[11px] opacity-80">
                         {stage.stepNum}.
                       </span>
-                      <span className="hidden truncate sm:inline">
+                      <span className="hidden whitespace-nowrap sm:inline">
                         {stage.label}
                       </span>
-                      <span className="truncate sm:hidden">
+                      <span
+                        data-testid={`tab-short-label-${stage.id}`}
+                        className="whitespace-nowrap sm:hidden"
+                      >
                         {stage.shortLabel}
                       </span>
                     </button>
@@ -729,8 +805,8 @@ export function V2GuideDetailView({
                 })}
               </div>
 
-              {/* Visually Distinct Display Mode Toggle (NOT a 4th stage) */}
-              <div className="flex shrink-0 items-center border-l border-[var(--v2-border)] pl-2">
+              {/* Visually Distinct Display Mode Toggle (Cleanly separated from 3-stage tabs) */}
+              <div className="flex shrink-0 items-center justify-end border-t border-[var(--v2-border)] pt-2 sm:border-l sm:border-t-0 sm:pl-2 sm:pt-0">
                 <button
                   type="button"
                   data-testid="v2-toggle-full-guide-btn"
@@ -749,14 +825,14 @@ export function V2GuideDetailView({
                       prev === 'guided' ? 'full' : 'guided'
                     )
                   }
-                  className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-2.5 py-2 text-[12px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] sm:px-3 ${
+                  className={`inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] sm:min-h-[42px] sm:w-auto ${
                     readingMode === 'full'
                       ? 'border-[var(--v2-brand)] bg-[var(--v2-soft-accent)] text-[var(--v2-brand)]'
                       : 'border-[var(--v2-border)] bg-[var(--v2-surface)] text-[var(--v2-text-secondary)] hover:text-[var(--v2-text)]'
                   }`}
                 >
                   <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span className="hidden md:inline">
+                  <span className="whitespace-nowrap">
                     {readingMode === 'full'
                       ? lang === 'en'
                         ? 'Guided Mode'
@@ -764,15 +840,6 @@ export function V2GuideDetailView({
                       : lang === 'en'
                         ? 'View Full Guide'
                         : 'Lihat Seluruh Panduan'}
-                  </span>
-                  <span className="md:hidden">
-                    {readingMode === 'full'
-                      ? lang === 'en'
-                        ? 'Guided'
-                        : 'Bertahap'
-                      : lang === 'en'
-                        ? 'All'
-                        : 'Semua'}
                   </span>
                 </button>
               </div>
@@ -918,6 +985,50 @@ export function V2GuideDetailView({
                       : 'Master Prompt adalah template instruksi untuk membantu AI memahami pekerjaanmu.'}
                   </p>
                 </div>
+
+                {/* Stage 2 Preparation / Dependency Reminder (visible even when jumping directly to Stage 2) */}
+                {(requiresSourceFiles ||
+                  activePathway?.preparation?.[lang] ||
+                  effectiveWorkflowMode === 'multi-role') && (
+                  <div
+                    data-testid="v2-stage2-prep-note"
+                    className="flex items-start gap-2.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-4 py-3 text-[12.5px] leading-relaxed text-[var(--v2-text-secondary)]"
+                  >
+                    <ClipboardList
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--v2-brand)]"
+                      aria-hidden="true"
+                    />
+                    <p>
+                      {requiresSourceFiles ? (
+                        <>
+                          <span className="font-semibold text-[var(--v2-text)]">
+                            {lang === 'en'
+                              ? 'Source file needed: '
+                              : 'Bahan wajib: '}
+                          </span>
+                          {lang === 'en'
+                            ? 'Keep your original photo or product image ready to upload directly inside your external AI app when pasting this instruction.'
+                            : 'Siapkan file foto atau gambar produk aslimu untuk diunggah langsung di aplikasi AI eksternal saat menempelkan instruksi ini.'}
+                        </>
+                      ) : (
+                        <>
+                          <span className="font-semibold text-[var(--v2-text)]">
+                            {lang === 'en'
+                              ? 'Ready to start planning: '
+                              : 'Bisa langsung mulai merencanakan: '}
+                          </span>
+                          {activePathway?.preparation?.[lang]
+                            ? lang === 'en'
+                              ? `You can start planning with AI Planner right away. Production setup for ${translatePathway(activePathway, lang).label} is only needed after you approve the plan.`
+                              : `Kamu sudah bisa mulai menyusun rencana di AI Perencana sekarang. Persiapan produksi untuk ${translatePathway(activePathway, lang).label} baru dibutuhkan setelah rencana kamu setujui.`
+                            : lang === 'en'
+                              ? 'You can start planning with AI Planner right away; production tools are only needed after you review and approve the plan.'
+                              : 'Kamu sudah bisa mulai menyusun rencana di AI Perencana sekarang; alat produksi baru dibutuhkan setelah rencana kamu periksa dan setujui.'}
+                        </>
+                      )}
+                    </p>
+                  </div>
+                )}
 
                 <PromptBuilderTab
                   key={guide.id}

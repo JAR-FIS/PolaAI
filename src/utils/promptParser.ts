@@ -105,6 +105,16 @@ const LEGACY_VARIABLE_KEY_ALIASES_BY_PROMPT: Record<
   'film-pendek-brand-story-kickoff': {
     Tagline: 'Tagline Brand',
   },
+  'reels-promosi-produk-kickoff': {
+    'Nama Produk': 'Topik / Judul Cerita',
+    'Manfaat Utama': 'Ide & Isi Cerita',
+    'Target Audiens': 'Target Penonton',
+    'Gaya Visual': 'Gaya Animasi',
+    'Durasi Video': 'Durasi',
+    'Pesan Utama': 'Pesan Utama / Penutup',
+    CTA: 'Pesan Utama / Penutup',
+    'Warna Brand': 'Palet Warna (Opsional)',
+  },
 };
 
 export function normalizeLegacyPromptVariables(
@@ -363,7 +373,7 @@ export function getGuidePrompts(guide: PlaybookGuide): PromptDefinition[] {
   return [
     {
       id: `${guide.id}-kickoff`,
-      title: `Kickoff Utama — ${guide.title}`,
+      title: `Instruksi Awal — ${guide.title}`,
       intent: guide.subtitle || 'Prompt pembuka utama untuk menjalankan alur kerja panduan ini.',
       kind: 'kickoff',
       template: guide.promptTemplate,

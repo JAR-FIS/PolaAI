@@ -43,8 +43,8 @@ interface V2HomeViewProps {
 }
 
 const SEARCH_EXAMPLES = {
-  id: ['Vibe Coding', 'poster promosi', 'edit foto', 'laporan keuangan', 'video animasi'],
-  en: ['Vibe Coding', 'promo poster', 'edit photo', 'financial report', 'animated video'],
+  id: ['vibe coding', 'poster promosi', 'edit foto', 'laporan keuangan', 'video animasi'],
+  en: ['vibe coding', 'promo poster', 'edit photo', 'financial report', 'animated video'],
 };
 
 export function V2HomeView({
@@ -297,61 +297,34 @@ export function V2HomeView({
             </button>
           </div>
 
-          {/* Quiet text suggestions including Vibe Coding with beginner-friendly label */}
-          <div className="mt-3 flex flex-col items-center gap-1.5 text-[13px] text-[var(--v2-text-secondary)]">
-            <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-              <span>{lang === 'id' ? 'Coba cari:' : 'Try:'}</span>
-              {SEARCH_EXAMPLES[lang].map((example, idx) => (
-                <span key={example} className="inline-flex items-center gap-2">
-                  <button
-                    type="button"
-                    data-testid={
-                      example === 'Vibe Coding'
-                        ? 'v2-home-search-example-vibe-coding'
-                        : undefined
-                    }
-                    onClick={() => {
-                      setQuery(example);
-                      setResultsOpen(true);
-                      searchInputRef.current?.focus();
-                    }}
-                    className={`underline decoration-[var(--v2-border)] underline-offset-4 transition-colors hover:text-[var(--v2-brand)] hover:decoration-[var(--v2-brand)] cursor-pointer ${
-                      example === 'Vibe Coding'
-                        ? 'font-medium text-[var(--v2-text)]'
-                        : ''
-                    }`}
-                  >
-                    {example}
-                  </button>
-                  {idx < SEARCH_EXAMPLES[lang].length - 1 && (
-                    <span aria-hidden="true" className="opacity-50">
-                      ·
-                    </span>
-                  )}
-                </span>
-              ))}
-            </div>
-            <p className="text-[12px] text-[var(--v2-text-secondary)]/90">
-              <button
-                type="button"
-                data-testid="v2-home-vibe-coding-hint"
-                onClick={() => {
-                  setQuery('Vibe Coding');
-                  setResultsOpen(true);
-                  searchInputRef.current?.focus();
-                }}
-                className="transition-colors hover:text-[var(--v2-brand)] cursor-pointer"
-              >
-                <span className="font-semibold text-[var(--v2-text)]">
-                  Vibe Coding
-                </span>
-                <span>
-                  {lang === 'id'
-                    ? ' — Membuat website & aplikasi dengan AI'
-                    : ' — Build websites & apps with AI'}
-                </span>
-              </button>
-            </p>
+          {/* Quiet text suggestions */}
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px] text-[var(--v2-text-secondary)]">
+            <span>{lang === 'id' ? 'Coba cari:' : 'Try:'}</span>
+            {SEARCH_EXAMPLES[lang].map((example, idx) => (
+              <span key={example} className="inline-flex items-center gap-2">
+                <button
+                  type="button"
+                  data-testid={
+                    example === 'vibe coding'
+                      ? 'v2-home-search-example-vibe-coding'
+                      : undefined
+                  }
+                  onClick={() => {
+                    setQuery(example);
+                    setResultsOpen(true);
+                    searchInputRef.current?.focus();
+                  }}
+                  className="underline decoration-[var(--v2-border)] underline-offset-4 transition-colors hover:text-[var(--v2-brand)] hover:decoration-[var(--v2-brand)] cursor-pointer"
+                >
+                  {example}
+                </button>
+                {idx < SEARCH_EXAMPLES[lang].length - 1 && (
+                  <span aria-hidden="true" className="opacity-50">
+                    ·
+                  </span>
+                )}
+              </span>
+            ))}
           </div>
 
           {/* Live Grouped Search Results Dropdown */}

@@ -67,10 +67,6 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       id: 'Kopi Pagi Nusantara',
       en: 'Nusantara Morning Coffee',
     },
-    'Produk / Layanan': {
-      id: 'Kopi susu gula aren siap minum kemasan botol 250ml',
-      en: 'Ready-to-drink 250ml palm sugar milk coffee bottles',
-    },
     'Target Audiens': {
       id: 'Pekerja muda dan mahasiswa usia 20–35 tahun yang butuh semangat pagi praktis',
       en: 'Young professionals and students aged 20–35 looking for a quick morning boost',
@@ -91,33 +87,29 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       id: '30 detik (Jingle standar)',
       en: '30 detik (Jingle standar)',
     },
-    'Pesan Utama': {
-      id: 'Segarnya kopi lokal asli yang bikin pagi langsung siap beraksi',
-      en: 'Fresh local coffee flavor that kicks off your morning with energy',
-    },
     'Tagline Brand': {
       id: 'Mulai Harimu Penuh Rasa bersama Kopi Pagi',
       en: 'Start Your Day Full of Flavor with Morning Coffee',
     },
   },
   'reels-promosi-produk-kickoff': {
-    'Nama Produk': {
-      id: 'Serum Niacinamide 5% Luminara (kemasan botol pipet 30ml)',
-      en: 'Luminara 5% Niacinamide Serum (30ml dropper bottle)',
+    'Topik / Judul Cerita': {
+      id: 'Mengapa penting memisahkan uang usaha dan uang pribadi?',
+      en: 'Why is it important to separate business money from personal money?',
     },
-    'Target Audiens': {
-      id: 'Wanita pekerja usia 22–35 tahun yang mencari perawatan kulit praktis tanpa langkah rumit',
-      en: 'Working women aged 22–35 looking for simple, effective daily skincare',
+    'Ide & Isi Cerita': {
+      id: 'Karakter pemilik usaha kecil mengalami kesulitan mencatat pengeluaran karena uang usaha bercampur dengan uang pribadi.',
+      en: 'A small business owner character struggles to track expenses because business money is mixed with personal spending.',
     },
-    'Manfaat Utama': {
-      id: 'Membantu menjaga kelembapan kulit dan membuat tampilan wajah lebih cerah merata (sesuai uji pakai ringan)',
-      en: 'Helps maintain hydration and promotes a more even, refreshed look',
+    'Target Penonton': {
+      id: 'Pemilik usaha pemula',
+      en: 'First-time small business owners',
     },
-    'Gaya Visual': {
-      id: 'Minimalis Modern',
-      en: 'Minimalis Modern',
+    'Gaya Animasi': {
+      id: 'Animasi karakter 2D dengan infografis sederhana',
+      en: 'Animasi karakter 2D dengan infografis sederhana',
     },
-    'Durasi Video': {
+    Durasi: {
       id: '30 detik',
       en: '30 detik',
     },
@@ -125,23 +117,35 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       id: '9:16',
       en: '9:16',
     },
-    CTA: {
-      id: 'Simpan video ini dan cek link katalog resmi di bio',
-      en: 'Save this video and check the official catalog link in bio',
+    'Pesan Utama / Penutup': {
+      id: 'Pisahkan pencatatan uang usaha dan uang pribadi.',
+      en: 'Keep business money and personal expense records separate.',
+    },
+    'Referensi Visual (Opsional)': {
+      id: 'Ritme animasi karakter 2D ilustratif dengan transisi teks kinetik bersih (opsional)',
+      en: 'Illustrative 2D character animation rhythm with clean kinetic text transitions (optional)',
+    },
+    'Palet Warna (Opsional)': {
+      id: 'Ungu lembut, putih bersih, dan aksen kuning hangat (opsional)',
+      en: 'Soft violet, clean white, and warm amber accents (optional)',
+    },
+    'Detail Karakter / Narasi / Audio (Opsional)': {
+      id: 'Karakter pemilik usaha kecil ekspresif, narasi bahasa Indonesia santai, subtitle singkat per kalimat, SFX bunyi koin dan transisi lembut',
+      en: 'Expressive small-business owner character, conversational narration, concise subtitles, and soft coin/transition SFX',
     },
   },
   'explainer-fitur-saas-kickoff': {
-    'Nama Produk': {
+    'Nama Aplikasi': {
       id: 'KasirRapi — Aplikasi Rekap Penjualan & Stok UMKM',
       en: 'RapiPOS — Daily Sales & Inventory Tracker for SMEs',
     },
-    'Masalah Utama': {
+    'Masalah Pengguna': {
       id: 'Rekap pesanan harian dari 3 kanal masih dicatat manual sehingga sering selisih stok di akhir hari',
       en: 'Daily orders from 3 sales channels are logged manually, causing end-of-day stock discrepancies',
     },
-    'Fitur Utama': {
-      id: 'Input transaksi 1 klik, potong stok otomatis, dan ringkasan omzet harian siap ekspor CSV',
-      en: 'One-click order entry, automatic inventory deduction, and daily CSV revenue summary',
+    'Daftar Fitur': {
+      id: 'Catat transaksi 1 klik, potong stok otomatis, dan ringkasan omzet harian siap ekspor CSV',
+      en: 'One-click order logging, automatic inventory deduction, and daily CSV revenue summary',
     },
     'Gaya Bahasa': {
       id: 'Profesional & Jelas',
@@ -179,7 +183,7 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
     },
   },
   'carousel-edukasi-7-slide-kickoff': {
-    Topik: {
+    'Topik Carousel': {
       id: '5 Langkah Sederhana Merapikan Arus Kas Usaha Rumahan Setiap Minggu',
       en: '5 Simple Weekly Steps to Organize Home-Business Cash Flow',
     },
@@ -195,9 +199,9 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       id: 'Edukatif & Terstruktur',
       en: 'Edukatif & Terstruktur',
     },
-    CTA: {
-      id: 'Simpan postingan ini untuk evaluasi kas akhir pekan dan bagikan ke rekan usaha',
-      en: 'Save this post for your weekend cash review and share it with a fellow founder',
+    'Tujuan Konten': {
+      id: 'Meningkatkan simpan (Save) dan bagikan (Share) untuk evaluasi kas akhir pekan',
+      en: 'Increase saves and shares for weekend cash-flow review',
     },
   },
   'carousel-studi-kasus-klien-kickoff': {
@@ -365,23 +369,31 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       id: 'Pertahankan 100% wajah, ekspresi, dan pakaian asli; hanya tambahkan framing objek latar depan dan penyatuan cahaya',
       en: 'Keep face, expression, and outfit 100% intact; add foreground object framing and matching light only',
     },
+    Rasio: {
+      id: '4:5',
+      en: '4:5',
+    },
   },
   'mp13-cheat-wormsview': {
     'Foto Unggahan': {
       id: 'Foto seluruh badan subjek berdiri di trotoar area gedung modern (JPG HD)',
       en: 'Full-body photo of a subject standing on a sidewalk near modern city buildings (HD JPG)',
     },
-    Lokasi: {
+    'Latar Tempat': {
       id: 'Jalanan kota modern dengan deretan gedung kaca tinggi dan langit sore berawan dramatis',
       en: 'Modern city avenue lined with tall glass buildings under a dramatic late-afternoon sky',
     },
-    'Sudut Kamera': {
-      id: 'Low-angle ekstrem dari dekat permukaan jalan menghadap ke atas dengan perspektif lensa lebar 20mm',
-      en: 'Extreme low-angle worm-eye perspective from near ground level looking upward with a 20mm wide lens',
+    'Suasana Cahaya': {
+      id: 'Cahaya sore alami dengan kontras langit dramatis dan bayangan memanjang',
+      en: 'Natural late-afternoon light with dramatic sky contrast and elongated shadows',
     },
     'Batas Edit': {
       id: 'Jaga identitas wajah, pakaian, dan proporsi tubuh tetap alami tanpa distorsi aneh pada tangan atau kaki',
       en: 'Preserve facial identity, outfit, and realistic anatomy without warped hands or feet',
+    },
+    Rasio: {
+      id: '4:5',
+      en: '4:5',
     },
   },
   'mp13-cheat-freezeaction': {
@@ -389,13 +401,17 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       id: 'Foto atlet muda mengenakan pakaian olahraga di lapangan terbuka (JPG HD)',
       en: 'Photo of a young athlete wearing athletic gear on an outdoor court (HD JPG)',
     },
-    Aksi: {
+    'Aksi Utama': {
       id: 'Melompat tinggi di udara saat melakukan smash bulu tangkis dengan percikan keringat halus',
       en: 'Leaping mid-air during a badminton smash with crisp motion frozen in place',
     },
-    Lighting: {
+    'Suasana Cahaya': {
       id: 'Cahaya stadion terang berkecepatan tinggi dengan rim light tajam memisahkan subjek dari latar',
       en: 'Crisp high-shutter stadium lighting with sharp rim light separating the subject from the background',
+    },
+    'Batas Edit': {
+      id: 'Pertahankan wajah, seragam olahraga, dan proporsi tubuh tetap alami tanpa distorsi jari atau raket',
+      en: 'Preserve facial identity, jersey, and natural anatomy without warped fingers or racket',
     },
     Rasio: {
       id: '4:5',
@@ -415,9 +431,13 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       id: 'Satu membaca catatan di kiri, satu menunjuk papan ide di tengah, dan satu memegang cangkir kopi sambil tersenyum di kanan',
       en: 'One reading notes on the left, one pointing at a whiteboard in the center, and one smiling with coffee on the right',
     },
-    Lokasi: {
+    'Latar Tempat': {
       id: 'Ruang kerja studio minimalis bermeja kayu panjang dengan pencahayaan jendela yang seragam',
       en: 'Minimalist studio workspace with a long wooden table and uniform window lighting',
+    },
+    'Batas Edit': {
+      id: 'Pastikan identitas wajah dan pakaian konsisten di semua klon dengan arah bayangan yang selaras',
+      en: 'Keep face identity and outfit consistent across all clones with matching shadow direction',
     },
   },
   'mp13-cheat-symmetricalshot': {
@@ -425,11 +445,7 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       id: 'Foto potret atau arsitektur yang ingin dirapikan menjadi simetri tengah sempurna (JPG HD)',
       en: 'Portrait or architectural photo to be reframed into exact center symmetry (HD JPG)',
     },
-    Subjek: {
-      id: 'Satu orang berdiri tegak tepat di titik tengah koridor sambil menatap lurus ke kamera',
-      en: 'A single person standing upright at the exact center point of a corridor facing straight ahead',
-    },
-    Latar: {
+    'Latar Tempat': {
       id: 'Koridor museum bergaya klasik dengan lengkungan pilar, ubin lantai geometris, dan lampu dinding simetris kiri-kanan',
       en: 'Classic museum corridor with arched pillars, geometric floor tiles, and mirrored wall sconces left and right',
     },
@@ -437,27 +453,39 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       id: 'Krem hangat, terakota lembut, dan aksen hijau zaitun bergaya sinematik rapi',
       en: 'Warm cream, muted terracotta, and soft olive green with clean cinematic balance',
     },
+    'Batas Edit': {
+      id: 'Pertahankan subjek utama di sumbu tengah tanpa mengubah wajah atau detail pakaian asli',
+      en: 'Keep the main subject centered on the symmetry axis without altering original facial features or outfit',
+    },
+    Rasio: {
+      id: '4:5',
+      en: '4:5',
+    },
   },
   'mp13-cheat-24mmwide': {
     'Foto Unggahan': {
       id: 'Foto pelancong berdiri di sudut jalan kota tua atau tepi pantai saat sore hari (JPG HD)',
       en: 'Photo of a traveler standing along a historic street corner or coastline at dusk (HD JPG)',
     },
-    Lokasi: {
+    'Latar Tempat': {
       id: 'Dermaga kayu tepi danau pegunungan dengan perbukitan berkabut tipis dan langit senja yang luas',
       en: 'Wooden lakeside pier surrounded by misty mountain hills under an expansive twilight sky',
-    },
-    'Posisi Subjek': {
-      id: 'Berdiri agak ke sepertiga kanan frame agar pemandangan luas dan kedalaman latar tetap dominan',
-      en: 'Positioned along the right rule-of-thirds line so the sweeping landscape and depth remain dominant',
     },
     'Suasana Cahaya': {
       id: 'Cahaya senja alami yang jernih dengan pantulan langit lembut di permukaan air',
       en: 'Crisp natural dusk light with soft sky reflections across the water surface',
     },
+    'Batas Edit': {
+      id: 'Pertahankan wajah dan proporsi subjek tetap alami tanpa distorsi sudut lebar berlebihan di tepi frame',
+      en: 'Keep subject face and proportions natural without excessive wide-angle edge distortion',
+    },
+    Rasio: {
+      id: '16:9',
+      en: '16:9',
+    },
   },
   'mp12-owner-xray': {
-    'Foto Unggahan': {
+    'Foto Referensi': {
       id: 'Foto kamera analog klasik tampak samping-depan di atas meja polos (JPG HD)',
       en: 'Three-quarter photo of a vintage analog camera on a clean surface (HD JPG)',
     },
@@ -465,13 +493,13 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       id: 'Kamera analog klasik dengan bodi logam, lensa kaca berlapis, dan mekanisme roda gigi internal ilustratif',
       en: 'Vintage analog camera showing its outer metal body, multi-element glass lens, and illustrative internal gears',
     },
-    'Tingkat Transparansi': {
-      id: 'Semi-transparan 65% — siluet luar dan tombol tetap jelas sementara susunan lensa dan komponen dalam tampak bersih',
-      en: '65% semi-transparent — outer shell and dials stay crisp while inner lens elements and gears show clearly',
+    'Gaya X-Ray': {
+      id: 'Estetika X-Ray futuristik bersih semi-transparan beraksen biru cyan lembut pada latar studio gelap',
+      en: 'Clean semi-transparent futuristic X-Ray aesthetic with subtle cyan edge highlights on a dark studio backdrop',
     },
-    'Gaya Visual': {
-      id: 'Estetika X-Ray futuristik bersih beraksen biru cyan lembut pada latar studio gelap',
-      en: 'Clean futuristic X-Ray aesthetic with subtle cyan edge highlights on a dark studio backdrop',
+    Rasio: {
+      id: '4:5',
+      en: '4:5',
     },
   },
   'mp13-cheat-handwriter': {
@@ -479,13 +507,17 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       id: 'Catatan Pagi: Fokus selesaikan 3 prioritas utama hari ini sebelum membuka pesan lainnya.',
       en: 'Morning Note: Finish your top 3 priorities today before checking new messages.',
     },
-    'Gaya Tulisan': {
-      id: 'Tulisan tangan pulpen tinta biru tua yang rapi, natural, dan sedikit miring di buku jurnal',
-      en: 'Neat, natural dark-blue ballpoint handwriting with a gentle slant in a personal journal',
+    'Gaya Tinta': {
+      id: 'Tinta pulpen gel biru tua yang rapi, natural, dan sedikit miring di buku jurnal',
+      en: 'Neat, natural dark-blue gel-pen ink with a gentle slant in a personal journal',
     },
-    'Media Kertas': {
-      id: 'Buku catatan kertas krem bergaris tipis di atas meja kayu hangat dekat cahaya jendela pagi',
-      en: 'Cream lightly-ruled notebook page resting on a warm wooden desk beside morning window light',
+    'Tekstur Media': {
+      id: 'Kertas buku catatan krem bergaris tipis bertekstur serat halus di atas meja kayu hangat',
+      en: 'Cream lightly-ruled textured notebook paper resting on a warm wooden desk',
+    },
+    'Suasana Cahaya': {
+      id: 'Cahaya jendela pagi alami lembut dari samping kiri dengan bayangan halus',
+      en: 'Soft natural morning window light from the left with gentle paper shadows',
     },
     Rasio: {
       id: '4:5',
@@ -493,21 +525,25 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
     },
   },
   'mp13-cheat-360view': {
-    'Foto Unggahan': {
+    'Foto Referensi': {
       id: 'Foto produk tampak depan sepatu lari / botol termos / tas kerja berlatar polos (JPG HD)',
       en: 'Front-view product photo of a sneaker, insulated tumbler, or backpack on a clean backdrop (HD JPG)',
     },
-    'Jumlah Sudut': {
-      id: '4 sudut utama yang konsisten (tampak depan, samping kiri, tampak belakang, dan serong 45 derajat)',
-      en: '4 consistent angles (front view, left profile, back view, and 45-degree three-quarter view)',
+    'Detail Objek': {
+      id: 'Bentuk bodi utama, tekstur bahan, jahitan, tutup/sol, dan posisi label produk tampak 4 sudut seragam',
+      en: 'Main body silhouette, material texture, stitching, lid/sole, and label placement across 4 consistent angles',
     },
-    Latar: {
-      id: 'Latar studio putih abu-abu netral dengan bayangan kontak halus yang seragam di semua sudut',
-      en: 'Neutral light-gray studio seamless backdrop with matching soft contact shadows across all angles',
+    'Warna Latar': {
+      id: 'Putih abu-abu studio netral dengan bayangan kontak halus yang seragam di semua sudut',
+      en: 'Neutral light-gray studio backdrop with matching soft contact shadows across all angles',
     },
     'Batas Perubahan': {
       id: 'Pertahankan 100% bentuk, proporsi, warna, jahitan, dan logo produk asli tanpa menambah elemen baru',
       en: 'Preserve 100% of original shape, proportions, colors, stitching, and branding without inventing new details',
+    },
+    Rasio: {
+      id: '1:1',
+      en: '1:1',
     },
   },
   'mp12-owner-restore': {
@@ -523,13 +559,13 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       id: 'Restorasi alami tingkat sedang — bersihkan kerusakan sambil menjaga grain film dan karakter foto asli',
       en: 'Natural moderate restoration — repair physical damage while preserving authentic film grain and photo character',
     },
-    'Detail yang Harus Dijaga': {
+    'Batas Perubahan': {
       id: 'Bentuk wajah asli, ekspresi mata, gaya rambut, motif pakaian, dan latar rumah lama tetap setia pada foto asli',
       en: 'Original facial geometry, eye expression, hairstyle, clothing patterns, and historic home background intact',
     },
   },
   'mp12-owner-upscale': {
-    'Foto Sumber': {
+    'Foto Unggahan': {
       id: 'Foto produk atau potret beresolusi rendah (720px) dengan sedikit blur kompresi (JPG)',
       en: 'Low-resolution (720px) product or portrait photo with mild compression softness (JPG)',
     },
@@ -537,13 +573,13 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       id: '4K tajam (3840x2160) siap cetak brosur A3 dan tampilan katalog layar retina',
       en: 'Crisp 4K (3840x2160) ready for A3 print brochures and high-DPI web catalogs',
     },
-    'Area Paling Rawan': {
+    'Artefak yang Ditemukan': {
+      id: 'Blok kompresi JPEG di latar, tepi garis bergerigi, dan detail teks kecil agak kabur',
+      en: 'JPEG compression blocks in the backdrop, jagged edges, and soft small lettering',
+    },
+    'Detail yang Harus Dijaga': {
       id: 'Detail mata dan tekstur kulit alami, tulisan kecil pada label, serta garis lurus bingkai bangunan',
       en: 'Eye sharpness and natural skin texture, small printed label lettering, and straight architectural lines',
-    },
-    'Kebutuhan Cetak / Digital': {
-      id: 'Materi cetak brosur A3 (300 DPI) dan galeri katalog web resolusi tinggi',
-      en: 'A3 print brochure (300 DPI) and high-resolution web catalog gallery',
     },
   },
   'mp12-owner-colorize': {
@@ -551,11 +587,11 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       id: 'Foto potret hitam-putih kakek dan nenek di teras rumah tahun 1970-an (JPG hasil scan)',
       en: 'Scanned 1970s black-and-white portrait of grandparents standing on a home porch (JPG)',
     },
-    'Era/Dekade': {
+    'Era/Referensi Warna': {
       id: 'Dekade 1970-an di Indonesia dengan nuansa warna film analog klasik yang lembut dan alami',
       en: '1970s era with understated, authentic analog film color tones',
     },
-    'Gaya Warna': {
+    'Tingkat Realisme': {
       id: 'Warna kulit natural realistis, saturasi sedang tidak berlebihan, dan bayangan hangat sesuai era foto',
       en: 'Realistic natural skin tones, restrained saturation, and period-accurate warm shadows',
     },
@@ -623,23 +659,35 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       id: 'Dengan ini kami informasikan bahwasanya rapat koordinasi bulanan akan dilaksanakan pada hari Senin mendatang jam 09.00 pagi secara online lewat link meeting.',
       en: 'We hereby would like to inform you that the monthly coordination meeting will be held next Monday at 9:00 AM online via the meeting link.',
     },
-    'Gaya Bahasa': {
-      id: 'Ringkas, jelas, dan profesional hangat',
-      en: 'Concise, clear, and warm professional',
+    Bahasa: {
+      id: 'Bahasa Indonesia',
+      en: 'Bahasa Indonesia',
     },
-    Audiens: {
-      id: 'Tim internal dan mitra kerja lintas divisi',
-      en: 'Internal team members and cross-functional partners',
+    Tone: {
+      id: 'Profesional & Jelas',
+      en: 'Profesional & Jelas',
+    },
+    'Konteks Publikasi': {
+      id: 'Email pengumuman resmi untuk tim internal dan mitra kerja lintas divisi',
+      en: 'Official announcement email for internal teams and cross-functional partners',
     },
   },
   'mp12-notulen': {
-    'Transkrip / Catatan Mentah': {
+    'Transkrip/Catatan Rapat': {
       id: 'Rapat produk 15 Mei: Fitur pencarian sudah siap uji beta Jumat ini; Raka cek performa mobile; Dina siapkan panduan pengguna; peluncuran diputuskan setelah uji coba selesai.',
       en: 'May 15 product sync: Search update ready for Friday beta; Raka audits mobile performance; Dina prepares user guide; launch scheduled after beta sign-off.',
     },
-    Peserta: {
+    'Daftar Peserta': {
       id: 'Lead Produk (Budi), Frontend Engineer (Raka), Content & UX Writer (Dina)',
       en: 'Product Lead (Budi), Frontend Engineer (Raka), UX Writer (Dina)',
+    },
+    Tanggal: {
+      id: '15 Mei 2026',
+      en: 'May 15, 2026',
+    },
+    'Tujuan Rapat': {
+      id: 'Menyelaraskan kesiapan uji beta fitur pencarian dan pembagian tugas tim sebelum rilis',
+      en: 'Align on beta readiness for the search feature and finalize pre-release owners',
     },
   },
   'mp12-landscape': {
@@ -651,13 +699,21 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       id: 'Fajar pagi (sunrise) dengan kabut tipis keemasan dan cahaya matahari rendah',
       en: 'Early sunrise with golden morning mist and low grazing sunlight',
     },
-    'Gaya Visual': {
-      id: 'Fotografi lanskap sinematik resolusi tinggi dengan kedalaman atmosfer alami',
-      en: 'High-resolution cinematic landscape photography with natural atmospheric depth',
+    Cuaca: {
+      id: 'Cerah berkabut tipis dengan awan lembut di puncak pegunungan',
+      en: 'Clear with light morning mist and soft clouds above the mountain peaks',
+    },
+    Mood: {
+      id: 'Hangat & Natural',
+      en: 'Hangat & Natural',
+    },
+    Rasio: {
+      id: '16:9',
+      en: '16:9',
     },
   },
   'mp12-city-lifestyle': {
-    Kota: {
+    Lokasi: {
       id: 'Kawasan pejalan kaki Jakarta / Tokyo modern dengan kafe sudut jalan dan pepohonan rindang',
       en: 'Walkable modern Tokyo / Jakarta street district with corner cafes and tree-lined sidewalks',
     },
@@ -669,19 +725,35 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       id: 'Pejalan kaki santai membawa tas kain melintasi zebra cross di depan kafe',
       en: 'Casual pedestrians carrying tote bags crossing a sunlit street outside a corner cafe',
     },
+    'Demografi Subjek': {
+      id: 'Pekerja muda dan pengunjung kafe perkotaan usia 22–38 tahun',
+      en: 'Urban young professionals and cafe visitors aged 22–38',
+    },
+    'Gaya Dokumenter': {
+      id: 'Candid street photography natural dengan lensa 35mm dan warna film lembut',
+      en: 'Natural candid 35mm street photography with understated film tones',
+    },
   },
   'mp12-cyberpunk-city': {
-    'Elemen Kota': {
-      id: 'Jalanan bertingkat basah oleh hujan, papan neon vertikal, jembatan pejalan kaki kaca, dan uap tipis dari kedai malam',
-      en: 'Rain-slicked multi-level street, vertical neon signage, glass skybridges, and steam rising from night stalls',
+    'Skala Kota': {
+      id: 'Metropolis futuristik bertingkat padat dengan gedung pencakar langit dan jembatan pejalan kaki kaca',
+      en: 'Dense multi-level futuristic metropolis with towering skyscrapers and glass skybridges',
+    },
+    'Elemen Teknologi': {
+      id: 'Papan neon holografik vertikal, kereta layang magnetik, dan layar informasi jalanan yang memantul di aspal basah',
+      en: 'Vertical holographic neon signs, elevated maglev transit, and street displays reflecting on wet asphalt',
     },
     Waktu: {
-      id: 'Tengah malam selepas hujan gerimis dengan pantulan lampu neon di aspal basah',
-      en: 'Midnight after light rain with vivid neon reflections across wet asphalt',
+      id: 'Tengah malam selepas hujan gerimis dengan kabut tipis dan pantulan lampu neon',
+      en: 'Midnight after light rain with thin mist and vivid neon reflections',
     },
-    'Palet Warna': {
-      id: 'Biru malam pekat, aksen cyan elektrik, magenta hangat, dan lampu jalan amber',
-      en: 'Deep midnight blue, electric cyan accents, warm magenta, and amber streetlamps',
+    Mood: {
+      id: 'Sinematik & Dramatis',
+      en: 'Sinematik & Dramatis',
+    },
+    Rasio: {
+      id: '16:9',
+      en: '16:9',
     },
   },
   'mp12-neon-desert': {
@@ -689,13 +761,21 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       id: 'Bukit pasir luas bergelombang di bawah langit malam berbintang jernih',
       en: 'Sweeping sand dunes beneath a crisp star-filled night sky',
     },
-    Waktu: {
-      id: 'Senja biru (blue hour) menjelang malam dengan cahaya neon kontras di cakrawala',
-      en: 'Blue hour twilight transitioning to night with glowing neon light installations',
+    'Objek Futuristis': {
+      id: 'Gerbang cahaya geometris minimalis dan monolith kaca bercahaya lembut di puncak bukit pasir',
+      en: 'Minimalist geometric light portals and softly glowing glass monoliths atop the dunes',
     },
-    'Elemen Neon': {
-      id: 'Gerbang cahaya geometris berwarna ungu violet dan cyan lembut memantul di permukaan pasir',
-      en: 'Geometric light portals in violet and soft cyan casting glow across rippled sand',
+    Waktu: {
+      id: 'Senja biru (blue hour) menjelang malam dengan kontras cakrawala jernih',
+      en: 'Blue hour twilight transitioning to night against a crisp desert horizon',
+    },
+    'Palet Warna': {
+      id: 'Ungu violet, cyan lembut, biru malam pekat, dan pasir hangat berkilau tipis',
+      en: 'Violet, soft cyan, deep twilight blue, and warmly lit sand ripples',
+    },
+    Rasio: {
+      id: '16:9',
+      en: '16:9',
     },
   },
 };
@@ -1083,10 +1163,23 @@ export function resolveCuratedExampleVariables(
       : undefined) ??
     (context.promptId ? CURATED_PROMPT_EXAMPLES[context.promptId] : undefined);
 
+  // CR-13: Detect whether `promptOverrides` defines a full narrative/domain scenario
+  // (at least 2 free-text fields matching this prompt's variables) vs a lightweight
+  // control-value normalizer. When a full curated scenario is active, NEVER mix in
+  // unrelated free-text `explicitDefaults` from another scenario!
+  const curatedMatchedTextFieldCount = promptOverrides
+    ? variableDefinitions.filter(
+        (def) =>
+          Boolean(promptOverrides[def.name]?.[lang]) &&
+          !(def.options && def.options.length > 0)
+      ).length
+    : 0;
+  const isAtomicCuratedScenario = curatedMatchedTextFieldCount >= 2;
+
   const result: Record<string, string> = {};
 
   for (const def of variableDefinitions) {
-    // 1. Curated prompt-specific bilingual override
+    // 1. Curated prompt-specific bilingual override (primary coherent scenario source)
     const curatedOverride = promptOverrides?.[def.name]?.[lang];
     if (curatedOverride) {
       const normalized = normalizeExampleForControl(curatedOverride, def);
@@ -1096,10 +1189,11 @@ export function resolveCuratedExampleVariables(
       }
     }
 
-    // 2. Existing guide/prompt defaultVariables (for ID directly; for EN on structured options,
-    //    keep canonical option value so radio/select/checkbox always stays valid!)
+    // 2. Existing guide/prompt defaultVariables — ONLY used when no separate atomic
+    //    curated scenario is overriding this prompt's domain narrative (prevents mixed
+    //    context such as skincare fields combined with cashflow defaults!).
     const preset = explicitDefaults?.[def.name]?.trim();
-    if (preset) {
+    if (preset && (!isAtomicCuratedScenario || (def.options && def.options.length > 0))) {
       if (def.options && def.options.length > 0) {
         const normalized = normalizeExampleForControl(preset, def);
         if (normalized) {

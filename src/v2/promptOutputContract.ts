@@ -306,76 +306,76 @@ export const SPECIFIC_PROMPT_CONTRACTS: Record<
   'reels-promosi-produk-kickoff::claude-code-remotion': {
     deliverableType: 'planning-blueprint',
     expectedOutput: {
-      id: 'Konsep gaya motion graphic, tabel storyboard adegan + teks layar + narasi/SFX, dan prompt eksekusi siap tempel untuk Claude Code + Remotion (teks — bukan file video MP4 langsung).',
-      en: 'Motion graphic style concept, scene storyboard + on-screen text + narration/SFX table, and a ready-to-paste execution prompt for Claude Code + Remotion (text — not an MP4 video directly).',
+      id: 'Konsep cerita & gaya animasi, tabel storyboard per adegan + narasi/teks layar/SFX, titik persetujuan, dan draft prompt eksekusi plain text untuk Claude Code + Remotion (teks — bukan file video MP4 langsung).',
+      en: 'Story & animation style concept, scene-by-scene storyboard table + narration/on-screen text/SFX, approval checkpoint, and a ready-to-paste plain-text execution prompt for Claude Code + Remotion (text — not an MP4 video directly).',
     },
     targetAiApp: {
-      id: 'AI Perencana / Agent A (Gemini, Claude, atau ChatGPT) terlebih dahulu',
-      en: 'AI Planner / Agent A (Gemini, Claude, or ChatGPT) first',
+      id: 'AI Perencana (Gemini, Claude, atau ChatGPT) terlebih dahulu',
+      en: 'AI Planner (Gemini, Claude, or ChatGPT) first',
     },
     requiresFollowUpStage: true,
     followUpStageNote: {
-      id: 'Ya — setujui storyboard & cek fakta terlebih dahulu, lalu jalankan prompt eksekusi di Claude Code + Remotion untuk merender MP4.',
-      en: 'Yes — approve the storyboard and verify facts first, then execute the prompt in Claude Code + Remotion to render the MP4.',
+      id: 'Ya — setujui storyboard & cek teks layar terlebih dahulu, lalu jalankan prompt eksekusi di Claude Code + Remotion untuk merender MP4.',
+      en: 'Yes — approve the storyboard and verify on-screen text first, then run the execution prompt in Claude Code + Remotion to render the MP4.',
     },
   },
   'reels-promosi-produk-kickoff::google-gemini-neon': {
     deliverableType: 'planning-blueprint',
     expectedOutput: {
-      id: 'Konsep visual, storyboard adegan + narasi/SFX, dan prompt plain text siap tempel untuk Gemini Task Model Neon (teks — bukan file video MP4 langsung).',
-      en: 'Visual concept, scene storyboard + narration/SFX, and a ready-to-paste plain-text prompt for Gemini Task Model Neon (text — not an MP4 video directly).',
+      id: 'Konsep cerita & arah visual 2D/3D, storyboard per adegan + narasi/teks layar/SFX, titik persetujuan, dan prompt eksekusi plain text siap tempel untuk Google Gemini Neon / Gemini Task Model Neon (teks — bukan file video MP4 langsung).',
+      en: 'Story concept & 2D/3D visual direction, scene-by-scene storyboard + narration/on-screen text/SFX, approval checkpoint, and a ready-to-paste plain-text execution prompt for Google Gemini Neon / Gemini Task Model Neon (text — not an MP4 video directly).',
     },
     targetAiApp: {
-      id: 'AI Perencana / Agent A (Gemini, Claude, atau ChatGPT) terlebih dahulu',
-      en: 'AI Planner / Agent A (Gemini, Claude, or ChatGPT) first',
+      id: 'AI Perencana (Gemini, Claude, atau ChatGPT) terlebih dahulu',
+      en: 'AI Planner (Gemini, Claude, or ChatGPT) first',
     },
     requiresFollowUpStage: true,
     followUpStageNote: {
-      id: 'Ya — review storyboard dulu, lalu tempel prompt plain text hasil Agent A ke Gemini Task Model Neon dan audit video hasilnya.',
-      en: 'Yes — review the storyboard first, then paste Agent A’s plain-text prompt into Gemini Task Model Neon and audit the resulting video.',
+      id: 'Ya — review storyboard dulu, lalu tempel prompt plain text dari AI Perencana ke Google Gemini Neon / Gemini Task Model Neon dan audit video hasilnya.',
+      en: 'Yes — review the storyboard first, then paste the AI Planner’s plain-text prompt into Google Gemini Neon / Gemini Task Model Neon and audit the resulting video.',
     },
   },
   'reels-promosi-produk-kickoff::ai-video-generator': {
     deliverableType: 'planning-blueprint',
     expectedOutput: {
-      id: 'Konsep visual, storyboard multi-adegan, teks layar/narasi, dan prompt video per adegan untuk AI Video Generator (teks — bukan file video MP4 langsung).',
-      en: 'Visual concept, multi-scene storyboard, on-screen text/narration, and per-scene video prompts for an AI Video Generator (text — not an MP4 video directly).',
+      id: 'Pemecahan shot 5–8 detik, storyboard multi-adegan + narasi/subtitle/SFX, titik persetujuan, dan rangkaian prompt generasi video per shot untuk AI Video Generator (teks — bukan file video MP4 langsung).',
+      en: '5–8 second shot breakdown, multi-scene storyboard + narration/subtitles/SFX, approval checkpoint, and per-shot video generation prompts for an AI Video Generator (text — not an MP4 video directly).',
     },
     targetAiApp: {
-      id: 'AI Perencana / Agent A (Gemini, Claude, atau ChatGPT) terlebih dahulu',
-      en: 'AI Planner / Agent A (Gemini, Claude, or ChatGPT) first',
+      id: 'AI Perencana (Gemini, Claude, atau ChatGPT) terlebih dahulu',
+      en: 'AI Planner (Gemini, Claude, or ChatGPT) first',
     },
     requiresFollowUpStage: true,
     followUpStageNote: {
-      id: 'Ya — jalankan prompt per adegan di AI Video Generator (Google Flow / Veo / tool video pilihanmu) dan cek konsistensi tiap klip.',
-      en: 'Yes — run the per-scene prompts in your AI Video Generator (Google Flow / Veo / chosen tool) and inspect clip consistency.',
+      id: 'Ya — jalankan prompt per shot di AI Video Generator (Google Flow / Veo / Runway / Kling) dan cek konsistensi tiap klip.',
+      en: 'Yes — run the per-shot prompts in your AI Video Generator (Google Flow / Veo / Runway / Kling) and inspect clip consistency.',
     },
   },
   'reels-promosi-produk-kickoff': {
     deliverableType: 'planning-blueprint',
     expectedOutput: {
-      id: 'Konsep gaya motion graphic, tabel storyboard adegan + narasi/SFX, dan prompt eksekusi siap tempel sesuai jalur AI Pelaksana pilihanmu (teks — bukan file video MP4 langsung).',
-      en: 'Motion graphic style concept, scene storyboard + narration/SFX table, and ready-to-paste execution prompt for your chosen AI Executor pathway (text — not an MP4 video directly).',
+      id: 'Konsep cerita & gaya animasi, tabel storyboard per adegan + narasi/teks layar/SFX, titik persetujuan, dan prompt eksekusi siap tempel sesuai AI Pelaksana pilihanmu (teks — bukan file video MP4 langsung).',
+      en: 'Story & animation style concept, scene-by-scene storyboard + narration/on-screen text/SFX table, approval checkpoint, and ready-to-paste execution prompt for your chosen AI Executor (text — not an MP4 video directly).',
     },
     targetAiApp: {
-      id: 'AI Perencana / Agent A (Gemini, Claude, atau ChatGPT) terlebih dahulu',
-      en: 'AI Planner / Agent A (Gemini, Claude, or ChatGPT) first',
+      id: 'AI Perencana (Gemini, Claude, atau ChatGPT) terlebih dahulu',
+      en: 'AI Planner (Gemini, Claude, or ChatGPT) first',
     },
     requiresFollowUpStage: true,
     followUpStageNote: {
-      id: 'Ya — setujui storyboard dulu, lalu jalankan prompt eksekusi di jalur AI Pelaksana yang dipilih (Claude+Remotion, Gemini Task Model Neon, atau AI Video Generator).',
-      en: 'Yes — approve the storyboard first, then run the execution prompt in your chosen AI Executor pathway (Claude+Remotion, Gemini Task Model Neon, or AI Video Generator).',
+      id: 'Ya — setujui storyboard dulu, lalu jalankan prompt eksekusi di AI Pelaksana yang dipilih (Claude+Remotion, Google Gemini Neon, atau AI Video Generator).',
+      en: 'Yes — approve the storyboard first, then run the execution prompt in your chosen AI Executor (Claude+Remotion, Google Gemini Neon, or AI Video Generator).',
     },
   },
   'mp12-reels-edukasi::claude-code-remotion': {
     deliverableType: 'planning-blueprint',
     expectedOutput: {
-      id: 'Konsep ilustrasi/motion, storyboard 3–5 scene lengkap dengan teks layar/subtitle/SFX, dan prompt eksekusi untuk Claude + Remotion (teks — bukan file video MP4 langsung).',
-      en: 'Motion/illustration concept, 3–5 scene storyboard with on-screen text/subtitles/SFX, and execution prompt for Claude + Remotion (text — not an MP4 video directly).',
+      id: 'Konsep ilustrasi/motion, storyboard 3–5 scene lengkap dengan teks layar/subtitle/SFX, dan prompt eksekusi untuk Claude Code + Remotion (teks — bukan file video MP4 langsung).',
+      en: 'Motion/illustration concept, 3–5 scene storyboard with on-screen text/subtitles/SFX, and execution prompt for Claude Code + Remotion (text — not an MP4 video directly).',
     },
     targetAiApp: {
-      id: 'AI Perencana / Agent A (Gemini, Claude, atau ChatGPT) terlebih dahulu',
-      en: 'AI Planner / Agent A (Gemini, Claude, or ChatGPT) first',
+      id: 'AI Perencana (Gemini, Claude, atau ChatGPT) terlebih dahulu',
+      en: 'AI Planner (Gemini, Claude, or ChatGPT) first',
     },
     requiresFollowUpStage: true,
     followUpStageNote: {
@@ -386,17 +386,17 @@ export const SPECIFIC_PROMPT_CONTRACTS: Record<
   'mp12-reels-edukasi::google-gemini-neon': {
     deliverableType: 'planning-blueprint',
     expectedOutput: {
-      id: 'Konsep ilustrasi/motion, storyboard 3–5 scene + subtitle/SFX, dan prompt eksekusi untuk Gemini Task Model Neon (teks — bukan file video MP4 langsung).',
-      en: 'Motion/illustration concept, 3–5 scene storyboard + subtitles/SFX, and execution prompt for Gemini Task Model Neon (text — not an MP4 video directly).',
+      id: 'Konsep ilustrasi/motion, storyboard 3–5 scene + subtitle/SFX, dan prompt eksekusi untuk Google Gemini Neon (teks — bukan file video MP4 langsung).',
+      en: 'Motion/illustration concept, 3–5 scene storyboard + subtitles/SFX, and execution prompt for Google Gemini Neon (text — not an MP4 video directly).',
     },
     targetAiApp: {
-      id: 'AI Perencana / Agent A (Gemini, Claude, atau ChatGPT) terlebih dahulu',
-      en: 'AI Planner / Agent A (Gemini, Claude, or ChatGPT) first',
+      id: 'AI Perencana (Gemini, Claude, atau ChatGPT) terlebih dahulu',
+      en: 'AI Planner (Gemini, Claude, or ChatGPT) first',
     },
     requiresFollowUpStage: true,
     followUpStageNote: {
-      id: 'Ya — cek alur storyboard, lalu tempel prompt eksekusi ke Gemini Task Model Neon dan audit hasilnya.',
-      en: 'Yes — check the storyboard flow, then paste the execution prompt into Gemini Task Model Neon and audit the result.',
+      id: 'Ya — cek alur storyboard, lalu tempel prompt eksekusi ke Google Gemini Neon dan audit hasilnya.',
+      en: 'Yes — check the storyboard flow, then paste the execution prompt into Google Gemini Neon and audit the result.',
     },
   },
   'mp12-reels-edukasi::ai-video-generator': {
@@ -406,8 +406,8 @@ export const SPECIFIC_PROMPT_CONTRACTS: Record<
       en: 'Motion/illustration concept, 3–5 scene storyboard + subtitles/SFX, and execution prompt for your chosen AI Video Generator (text — not an MP4 video directly).',
     },
     targetAiApp: {
-      id: 'AI Perencana / Agent A (Gemini, Claude, atau ChatGPT) terlebih dahulu',
-      en: 'AI Planner / Agent A (Gemini, Claude, or ChatGPT) first',
+      id: 'AI Perencana (Gemini, Claude, atau ChatGPT) terlebih dahulu',
+      en: 'AI Planner (Gemini, Claude, or ChatGPT) first',
     },
     requiresFollowUpStage: true,
     followUpStageNote: {
@@ -427,8 +427,8 @@ export const SPECIFIC_PROMPT_CONTRACTS: Record<
     },
     requiresFollowUpStage: true,
     followUpStageNote: {
-      id: 'Ya — jalankan prompt eksekusi hasil AI Perencana di Claude + Remotion atau AI Video Generator pilihanmu lalu review hasil videonya.',
-      en: 'Yes — run the AI Planner’s execution prompt in Claude + Remotion or your chosen AI Video Generator and review the output video.',
+      id: 'Ya — jalankan prompt eksekusi hasil AI Perencana di Claude Code + Remotion, Google Gemini Neon, atau AI Video Generator pilihanmu lalu review hasil videonya.',
+      en: 'Yes — run the AI Planner’s execution prompt in Claude Code + Remotion, Google Gemini Neon, or your chosen AI Video Generator and review the output video.',
     },
   },
 

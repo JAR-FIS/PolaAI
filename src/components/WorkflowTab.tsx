@@ -293,8 +293,8 @@ export function WorkflowTab({
               </div>
               <p className="mt-3 rounded-xl border border-amber-200/75 bg-amber-50/75 px-3.5 py-2 text-xs font-semibold text-amber-900 dark:border-amber-800/50 dark:bg-amber-950/30 dark:text-amber-200">
                 {lang === 'en'
-                  ? 'Approval Gate: Always review AI Planner (Agent A) output first before pasting the execution prompt into AI Executor (Agent B).'
-                  : 'Titik Persetujuan: Selalu periksa dulu rencana dari AI Perencana (Agent A) sebelum menempelkan prompt eksekusi ke AI Pelaksana (Agent B).'}
+                  ? 'Your Approval: Always review AI Planner output first before pasting the execution prompt into AI Executor.'
+                  : 'Persetujuan Kamu: Selalu periksa dulu rencana dari AI Perencana sebelum menempelkan prompt eksekusi ke AI Pelaksana.'}
               </p>
             </section>
           )}

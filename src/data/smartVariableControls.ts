@@ -70,6 +70,51 @@ const VISUAL_STYLE_OPTIONS: PromptVariableOption[] = [
   { value: 'Infografis Korporat', label: { id: 'Infografis Korporat', en: 'Corporate Infographic' } },
 ];
 
+const MOTION_ANIMATION_STYLE_OPTIONS: PromptVariableOption[] = [
+  {
+    value: 'Animasi karakter 2D dengan infografis sederhana',
+    label: {
+      id: 'Animasi karakter 2D dengan infografis sederhana',
+      en: '2D character animation with simple infographics',
+    },
+  },
+  {
+    value: 'Infografis data & teks kinetik bersih',
+    label: {
+      id: 'Infografis data & teks kinetik bersih',
+      en: 'Clean data infographic & kinetic typography',
+    },
+  },
+  {
+    value: 'Video penjelasan ilustratif (Explainer 2D)',
+    label: {
+      id: 'Video penjelasan ilustratif (Explainer 2D)',
+      en: 'Illustrative explainer animation (2D)',
+    },
+  },
+  {
+    value: 'Motion graphic 3D modern bersih',
+    label: {
+      id: 'Motion graphic 3D modern bersih',
+      en: 'Clean modern 3D motion graphics',
+    },
+  },
+  {
+    value: 'Motion graphic promosi produk & teks kinetik',
+    label: {
+      id: 'Motion graphic promosi produk & teks kinetik',
+      en: 'Product promo motion graphics & kinetic text',
+    },
+  },
+  {
+    value: 'Ilustrasi 3D sinematik lembut',
+    label: {
+      id: 'Ilustrasi 3D sinematik lembut',
+      en: 'Soft cinematic 3D illustration',
+    },
+  },
+];
+
 const BACKGROUND_OPTIONS: PromptVariableOption[] = [
   { value: 'Studio Polos Minimalis', label: { id: 'Studio Polos Minimalis', en: 'Minimalist Solid Studio' } },
   { value: 'Meja Kayu Natural', label: { id: 'Meja Kayu Natural', en: 'Natural Wooden Table' } },
@@ -428,7 +473,15 @@ export const CURATED_VARIABLE_CONTROLS: Record<string, CuratedVariableControlSpe
   'gaya animasi': {
     controlType: 'select',
     allowCustomOption: true,
-    options: VISUAL_STYLE_OPTIONS,
+    customOptionPlaceholder: {
+      id: 'Tulis gaya animasi lain, mis. Animasi papan tulis, kolase kertas, atau 3D clay',
+      en: 'Enter another animation style, e.g. whiteboard animation, paper cut-out, or 3D clay',
+    },
+    helperText: {
+      id: 'Pilih gaya animasi yang sesuai dengan cerita atau tujuan videomu (bisa tulis sendiri lewat Lainnya).',
+      en: 'Choose the animation style that matches your story or video goal (or enter your own via Other).',
+    },
+    options: MOTION_ANIMATION_STYLE_OPTIONS,
   },
   'latar belakang': {
     controlType: 'select',
@@ -626,6 +679,8 @@ export const CURATED_VARIABLE_CONTROLS: Record<string, CuratedVariableControlSpe
   'konteks bisnis': { controlType: 'textarea' },
   'data mentah': { controlType: 'textarea' },
   'ringkasan materi': { controlType: 'textarea' },
+  'ide & isi cerita': { controlType: 'textarea' },
+  'detail karakter / narasi / audio (opsional)': { controlType: 'textarea' },
   'catatan tambahan': { controlType: 'textarea' },
   'daftar materi': { controlType: 'textarea' },
   naskah: { controlType: 'textarea' },

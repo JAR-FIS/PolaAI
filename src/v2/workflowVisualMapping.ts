@@ -2805,8 +2805,8 @@ const REELS_PATHWAY_OVERRIDES: Record<
         icon: 'lightbulb',
         title: { id: 'Referensi & konsep', en: 'Reference & concept' },
         detail: {
-          id: 'Siapkan video referensi gaya, tema, serta pesan utama promosi.',
-          en: 'Gather a style reference video, theme, and core promotional message.',
+          id: 'Siapkan topik/cerita, pesan utama video, serta referensi gaya (opsional).',
+          en: 'Prepare your story topic, key video message, and an optional style reference.',
         },
       },
       {

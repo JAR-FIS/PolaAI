@@ -310,6 +310,8 @@ const PHRASE_MAP: Array<[RegExp, string]> = [
   [/\buntuk\s+(__POLAAI_TOK_\d+__)\s+bagi\b/gi, 'for $1 targeting'],
 
   // Multi-role & workflow terms
+  [/\bInstruksi Awal\b/gi, 'Initial Instruction'],
+  [/\bAnalis & Arsitek\b/gi, 'Analyst & Architect'],
   [/AI Perencana \(Agent A\)/gi, 'AI Planner (Agent A)'],
   [/AI Pelaksana \(Agent B\)/gi, 'AI Executor (Agent B)'],
   [/AI Perencana \/ Agent A/gi, 'AI Planner / Agent A'],
@@ -321,6 +323,7 @@ const PHRASE_MAP: Array<[RegExp, string]> = [
   [/Anda \(Pemilik Proyek\)/gi, 'You (Project Owner)'],
   [/pemegang keputusan/gi, 'decision maker'],
   [/pemilik keputusan/gi, 'decision maker'],
+  [/Persetujuan Kamu/gi, 'Your Approval'],
   [/titik persetujuan/gi, 'approval checkpoint'],
   [/persetujuan Owner/gi, 'Owner approval'],
   [/izin Owner/gi, 'Owner permission'],
@@ -332,6 +335,16 @@ const PHRASE_MAP: Array<[RegExp, string]> = [
   [/bebas klaim hak cipta/gi, 'copyright-safe'],
   [/penggunaan komersial/gi, 'commercial use'],
   [/paket akun/gi, 'account plan'],
+  [/Gaya Animasi Pilihan/gi, 'Chosen Animation Style'],
+  [/Gaya Animasi & Visual/gi, 'Animation & Visual Style'],
+  [/Durasi & Rasio Layar/gi, 'Duration & Aspect Ratio'],
+  [/Durasi Total & Rasio Layar/gi, 'Total Duration & Aspect Ratio'],
+  [/Target Penonton/gi, 'Target Audience'],
+  [/Ide & Isi Cerita/gi, 'Story Idea & Content'],
+  [/Topik \/ Judul Cerita/gi, 'Topic / Story Title'],
+  [/Pesan Utama \/ Penutup/gi, 'Key Message / Closing'],
+  [/Palet Warna \(Opsional\)/gi, 'Color Palette (Optional)'],
+  [/Detail Karakter \/ Narasi \/ Audio \(Opsional\)/gi, 'Character / Narration / Audio Details (Optional)'],
 
   // Visual, Video, Motion Graphic & Photography phrases
   [/konsep & storyboard motion graphic/gi, 'motion graphic concept & storyboard'],

@@ -166,7 +166,7 @@ test('Motion Graphic reels-promosi-produk includes 3 AI-only executor pathways w
   ].join('\n');
 
   assert.ok(combinedText.includes('[Rasio]'), 'Missing [Rasio] variable');
-  assert.ok(combinedText.includes('[Durasi Video]'), 'Missing [Durasi Video] variable');
+  assert.ok(combinedText.includes('[Durasi]'), 'Missing [Durasi] variable');
   assert.equal(
     /\b(canva|figma|capcut|photoshop|lightroom)\b/i.test(combinedText),
     false,

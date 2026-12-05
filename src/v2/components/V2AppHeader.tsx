@@ -215,13 +215,13 @@ export function V2AppHeader({
         data-v2-sticky-header="true"
         className="sticky top-0 z-30 border-b border-[var(--v2-border)] bg-[var(--v2-surface)]/95 backdrop-blur-sm"
       >
-        <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-4 px-4 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center lg:px-8">
           {/* Brand Wordmark */}
           <button
             type="button"
             data-testid="v2-brand-home-btn"
             onClick={onGoHome}
-            className="inline-flex shrink-0 items-center gap-2.5 rounded-lg py-1 text-left transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
+            className="inline-flex shrink-0 items-center gap-2.5 justify-self-start rounded-lg py-1 text-left transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#523596] text-white">
               <Layers className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -231,11 +231,12 @@ export function V2AppHeader({
             </span>
           </button>
 
-          {/* 4 Main Horizontal Navigation Links */}
+          {/* 4 Main Horizontal Navigation Links (truly centered on desktop) */}
           <nav
             ref={dropdownRef}
+            data-testid="v2-desktop-primary-nav"
             aria-label={lang === 'id' ? 'Navigasi utama PolaAI' : 'PolaAI main navigation'}
-            className="hidden items-center gap-6 md:flex"
+            className="hidden items-center justify-self-center gap-5 md:flex lg:gap-6"
           >
             {V2_PRIMARY_NAV.map((item) => {
               const isActive = activeMenu === item.id;
@@ -401,7 +402,7 @@ export function V2AppHeader({
           </nav>
 
           {/* Utility Controls: Search, ID/EN, Theme, Mobile Menu */}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center justify-self-end gap-2">
             <button
               ref={searchTriggerRef}
               type="button"

@@ -190,8 +190,8 @@ test('Phase 6B.2 Beranda Vibe Coding search example, Smart Prompt ROLE label, Ka
     'utf8'
   );
   assert.ok(homeSrc.includes('v2-home-search-example-vibe-coding'));
-  assert.ok(homeSrc.includes('v2-home-vibe-coding-hint'));
-  assert.ok(homeSrc.includes('Membuat website & aplikasi dengan AI'));
+  assert.ok(!homeSrc.includes('v2-home-vibe-coding-hint'));
+  assert.ok(!homeSrc.includes('Membuat website & aplikasi dengan AI'));
 
   // 2. Smart Prompt ROLE label refined for beginners (ID + EN)
   assert.equal(

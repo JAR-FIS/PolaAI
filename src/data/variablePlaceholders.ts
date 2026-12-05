@@ -179,6 +179,36 @@ const EXACT_VARIABLE_PLACEHOLDERS: Record<string, VariablePlaceholderPair> = {
     en: 'e.g., Original clothing color in an archival 1980s black-and-white photo',
     labelEn: 'Uncertain Areas',
   },
+  'Topik / Judul Cerita': {
+    id: 'Contoh: Mengapa penting memisahkan uang usaha dan uang pribadi? (atau nama produk bila promosi)',
+    en: 'e.g., Why separate business money from personal money? (or product name if promotional)',
+    labelEn: 'Topic / Story Title',
+  },
+  'Ide & Isi Cerita': {
+    id: 'Contoh: Karakter pemilik usaha kecil kesulitan mencatat pengeluaran karena uang usaha dan pribadi tercampur',
+    en: 'e.g., A small business owner character struggles to track expenses because business and personal cash are mixed',
+    labelEn: 'Story Idea & Key Points',
+  },
+  'Target Penonton': {
+    id: 'Contoh: Pemilik usaha pemula, pelajar, atau penonton media sosial usia 20–35 tahun',
+    en: 'e.g., First-time business owners, students, or social media viewers aged 20–35',
+    labelEn: 'Target Audience',
+  },
+  'Pesan Utama / Penutup': {
+    id: 'Contoh: Pisahkan pencatatan uang usaha dan uang pribadi mulai hari ini',
+    en: 'e.g., Keep business cash and personal expenses recorded separately starting today',
+    labelEn: 'Core Message / Closing',
+  },
+  'Palet Warna (Opsional)': {
+    id: 'Opsional — contoh: Ungu lembut, putih bersih, dan aksen kuning hangat (boleh dikosongkan)',
+    en: 'Optional — e.g., Soft violet, clean white, and warm amber accents (may be left blank)',
+    labelEn: 'Color Palette (Optional)',
+  },
+  'Detail Karakter / Narasi / Audio (Opsional)': {
+    id: 'Opsional — contoh: Karakter 2D ekspresif, narasi santai bahasa Indonesia, subtitle ringkas, dan SFX transisi lembut',
+    en: 'Optional — e.g., Expressive 2D character, conversational narration, concise subtitles, and soft transition SFX',
+    labelEn: 'Character / Narration / Audio Notes (Optional)',
+  },
   'Bagian yang Bermasalah': {
     id: 'Contoh: Halaman checkout lambat saat pilih kurir dan total ongkir tidak muncul',
     en: 'e.g., Checkout page stalls when selecting courier and shipping total stays blank',

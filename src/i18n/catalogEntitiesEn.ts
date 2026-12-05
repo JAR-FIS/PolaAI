@@ -46,9 +46,13 @@ export const PATHWAY_EN: Record<string, { label: string; summary: string }> = {
 
 export const OUTCOME_EN: Record<string, string> = {
   'Storyboard Agent A dan eksekusi video AI eksternal':
-    'Agent A storyboard and external AI video execution prompts',
+    'AI Planner storyboard and external AI video execution prompts',
+  'Konsep cerita, tabel storyboard per adegan, naskah narasi/teks layar, dan prompt eksekusi siap tempel sesuai AI Pelaksana pilihanmu untuk menghasilkan video motion graphic.':
+    'Story concept, scene-by-scene storyboard table, narration/on-screen text script, and ready-to-paste execution prompts tailored to your chosen AI Executor to produce a motion graphic video.',
+  'Kontrol penuh atas gaya animasi (2D, infografis, teks kinetik, 3D, atau promosi), rasio layar, dan durasi melalui tahap review sebelum produksi.':
+    'Full control over animation style (2D, infographics, kinetic text, 3D, or product promotion), aspect ratio, and duration via a review checkpoint before production.',
   'Master Prompt kickoff siap disalin':
-    'Copy-ready kickoff Master Prompt',
+    'Copy-ready initial Master Prompt',
   'Workflow tool yang bisa dilanjutkan pengguna di AI eksternal':
     'Step-by-step workflow ready to run in external AI tools',
   'Perbaikan foto lama, kerusakan visual dan pewarnaan berbasis referensi tanpa mengarang detail sejarah':
@@ -110,17 +114,18 @@ export const SAMPLE_EN: Record<
   { title: string; subtitle: string; contextNote?: string }
 > = {
   'reels-sneaker-urban': {
-    title: 'Storytelling Motion Graphic Style Reference (YouTube Shorts)',
+    title: 'Storytelling Motion Graphic Style Reference — Milyty (YouTube Shorts)',
     subtitle:
-      'External style reference video (Milyty — YouTube) for kinetic text pacing & transitions',
+      'External style reference by Milyty on YouTube for studying animation pacing, kinetic text, and transitions',
     contextNote:
-      'External style reference (not a PolaAI output) — use for studying visual rhythm',
+      'External style reference (not a PolaAI Master Prompt output — final results depend on your AI tool and revisions)',
   },
   'reels-skincare-serum': {
-    title: '9:16 Skincare Serum Launch Reels',
+    title: 'Concept & Input Example: Skincare Serum Promotion Motion Graphic (9:16)',
     subtitle:
-      'Smooth kinetic typography highlighting 3 active ingredients & bundle offer',
-    contextNote: 'Local beauty & skincare brand campaign',
+      'Product-promotion use-case variation — form input example & storyboard notes (not a finished video)',
+    contextNote:
+      'Product-promotion concept/storyboard variation (separate from the Milyty storytelling reference video)',
   },
   'explainer-kasir-cloud': {
     title: 'Motion UI Storyboard: POS & Inventory App',
@@ -688,14 +693,22 @@ const TOOL_REPLACEMENTS_EN: Array<[RegExp, string]> = [
   [/\(Foto Produk Asli\)/gi, '(Original Product Photo)'],
   [/\(Foto Produk Mentah\)/gi, '(Raw Product Photo)'],
   [/\(Foto Unggahan Asli\)/gi, '(Original Uploaded Photo)'],
+  [/\(Konsep & Storyboard\)/gi, '(Concept & Storyboard)'],
   [/\(Logo Resmi & Persetujuan\)/gi, '(Official Logo & Approval)'],
   [/\(Nilai Brand & Cerita\)/gi, '(Brand Values & Story)'],
   [/\(Referensi Gaya\)/gi, '(Style Reference)'],
   [/\(Tujuan & Referensi\)/gi, '(Goal & References)'],
   [/\(Tujuan, Rasio & Gaya\)/gi, '(Goal, Ratio & Style)'],
   [/\(Ringkasan\)/gi, '(Summary)'],
-  [/AI Perencana \/ Agent A/gi, 'AI Planner / Agent A'],
-  [/AI Pelaksana \/ Agent B/gi, 'AI Executor / Agent B'],
+  [/Preview & Unduh MP4 \(jika tersedia\)/gi, 'Preview & Download MP4 (if available)'],
+  [/Review & Gabung Klip/gi, 'Review & Combine Clips'],
+  [/Review & Simpan/gi, 'Review & Save'],
+  [/Persetujuan Kamu/gi, 'Your Approval'],
+  [/Kamu \(Persetujuan\)/gi, 'You (Approval)'],
+  [/Kamu \(Review & Ekspor\)/gi, 'You (Review & Export)'],
+  [/Kamu \(Review\)/gi, 'You (Review)'],
+  [/AI Perencana \/ Agent A/gi, 'AI Planner'],
+  [/AI Pelaksana \/ Agent B/gi, 'AI Executor'],
   [/AI Perencana/gi, 'AI Planner'],
   [/AI Pelaksana/gi, 'AI Executor'],
   [/AI Riset Web/gi, 'AI Web Research'],
@@ -714,6 +727,7 @@ const TOOL_REPLACEMENTS_EN: Array<[RegExp, string]> = [
   [/Dokumen Kantor/gi, 'Office Document'],
   [/Catatan Kerja Anda/gi, 'Your Work Notes'],
   [/\bAnda\b/g, 'You'],
+  [/\bKamu\b/g, 'You'],
 ];
 
 export function translateToolLabel(tool: string, lang: AppLanguage): string {

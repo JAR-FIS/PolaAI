@@ -156,6 +156,28 @@ const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = 
       en: '60 detik',
     },
   },
+  'film-pendek-brand-story-kickoff': {
+    'Nama Brand': {
+      id: 'Kopi Lereng Nusantara',
+      en: 'Nusantara Slope Coffee',
+    },
+    'Nilai Brand': {
+      id: 'Kemitraan adil bersama petani kopi lokal generasi kedua',
+      en: 'Fair partnership with second-generation local coffee farmers',
+    },
+    'Profil Tokoh': {
+      id: 'Perajin sangrai kopi muda usia 29 tahun mengenakan celemek kanvas cokelat',
+      en: 'A 29-year-old coffee roaster wearing a brown canvas apron',
+    },
+    'Latar Tempat': {
+      id: 'Kebun kopi berkabut Kintamani hingga kedai kopi kayu hangat',
+      en: 'Misty Kintamani coffee hills leading to a warm wooden coffee bar',
+    },
+    'Tagline Brand': {
+      id: 'Setiap Tegukan Menyimpan Perjalanan Panjang',
+      en: 'Every Sip Carries a Long Journey',
+    },
+  },
   'carousel-edukasi-7-slide-kickoff': {
     Topik: {
       id: '5 Langkah Sederhana Merapikan Arus Kas Usaha Rumahan Setiap Minggu',

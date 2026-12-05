@@ -926,7 +926,7 @@ Konteks Cerita:
 - Nilai Utama Brand: [Nilai Brand]
 - Tokoh Utama: [Profil Tokoh]
 - Latar Budaya / Tempat: [Latar Tempat]
-- Tagline Penutup: [Tagline]
+- Tagline Penutup: [Tagline Brand]
 
 Hasilkan:
 1. "Character & Environment Anchor" (Bahasa Inggris) agar tampilan karakter dan lokasi konsisten di Google Flow.
@@ -937,7 +937,7 @@ Hasilkan:
           'Nilai Brand': 'Kemitraan adil bersama petani kopi lokal generasi kedua',
           'Profil Tokoh': 'Perajin sangrai kopi muda usia 29 tahun mengenakan celemek kanvas cokelat',
           'Latar Tempat': 'Kebun kopi berkabut Kintamani hingga kedai kopi kayu hangat',
-          Tagline: 'Setiap Tegukan Menyimpan Perjalanan Panjang',
+          'Tagline Brand': 'Setiap Tegukan Menyimpan Perjalanan Panjang',
         },
       },
       {
@@ -5249,6 +5249,7 @@ const GUIDE_EXTRA_SAMPLES: Record<string, ExtraSampleSpec[]> = {
         'Nilai Brand': 'Kesabaran fermentasi alami, kehangatan keluarga, dan bahan lokal jujur',
         'Profil Tokoh': 'Cucu perempuan usia 27 tahun yang memodernisasi toko roti sang kakek',
         'Latar Tempat': 'Dapur oven kayu tradisional pada pukul 04.30 pagi dan kedai sudut kota',
+        'Tagline Brand': 'Hangat dari Dapur Subuh, Menemani Setiap Generasi',
       },
       storyboardNotePrefix: 'Adegan drama keluarga bakery: ',
     },
@@ -5263,7 +5264,8 @@ const GUIDE_EXTRA_SAMPLES: Record<string, ExtraSampleSpec[]> = {
         'Nama Brand': 'KilatBersih Laundry',
         'Durasi Jingle': '15 detik',
         'Mood Musik': 'Segar, energik, ramah keluarga',
-        'Genre & Instrumen': 'Upbeat Pop dengan ukulele, tepuk tangan ritmis, dan synth bell',
+        'Genre Musik': 'Upbeat Pop',
+        Instrumen: 'Ukulele, tepuk tangan ritmis, dan synth bell.',
         'Tagline Brand': 'Bersih kilat, wangi seharian, tinggal klik langsung jemput!',
         'Target Audiens': 'Keluarga muda & mahasiswa sibuk di kawasan perkotaan',
       },

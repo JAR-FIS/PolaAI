@@ -8,6 +8,7 @@ import {
 } from './data/playbooks';
 import {
   buildExampleVariablesForPrompt,
+  normalizeLegacyPromptVariables,
   resolveGuidePromptContext,
 } from './utils/promptParser';
 import {
@@ -1208,9 +1209,13 @@ export default function App() {
   const effectivePromptTemplate =
     activeSampleOverride?.template ?? resolvedWorkflow?.promptTemplate ?? '';
 
-  const activeVariables = promptScopeKey
-    ? (promptVarsByKey[promptScopeKey] ?? {})
-    : {};
+  const activeVariables = useMemo(() => {
+    const raw = promptScopeKey ? (promptVarsByKey[promptScopeKey] ?? {}) : {};
+    return normalizeLegacyPromptVariables(
+      resolvedWorkflow?.activePrompt.id,
+      raw
+    );
+  }, [promptScopeKey, promptVarsByKey, resolvedWorkflow?.activePrompt.id]);
   const activeCompletedSteps = workflowProgressKey
     ? (completedStepsByKey[workflowProgressKey] ?? [])
     : [];

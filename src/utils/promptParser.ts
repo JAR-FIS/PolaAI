@@ -93,6 +93,46 @@ export function isNonVariableMarker(rawName: string): boolean {
 }
 
 /**
+ * CR-08: Backward-compatibility mapping for renamed prompt variable keys.
+ * Preserves previously stored/entered values (e.g., legacy `Tagline` -> `Tagline Brand`
+ * on `film-pendek-brand-story-kickoff`) without removing `tagline` from
+ * `NON_VARIABLE_BRACKET_MARKERS` (required by jingle lyric structure tags).
+ */
+const LEGACY_VARIABLE_KEY_ALIASES_BY_PROMPT: Record<
+  string,
+  Record<string, string>
+> = {
+  'film-pendek-brand-story-kickoff': {
+    Tagline: 'Tagline Brand',
+  },
+};
+
+export function normalizeLegacyPromptVariables(
+  promptId: string | undefined,
+  values: Record<string, string>
+): Record<string, string> {
+  if (!promptId) return values;
+  const aliases = LEGACY_VARIABLE_KEY_ALIASES_BY_PROMPT[promptId];
+  if (!aliases) return values;
+
+  let changed = false;
+  const next: Record<string, string> = { ...values };
+  for (const [legacyKey, canonicalKey] of Object.entries(aliases)) {
+    const legacyVal = values[legacyKey];
+    const currentCanonical = next[canonicalKey];
+    if (
+      typeof legacyVal === 'string' &&
+      legacyVal.trim().length > 0 &&
+      (!currentCanonical || currentCanonical.trim().length === 0)
+    ) {
+      next[canonicalKey] = legacyVal;
+      changed = true;
+    }
+  }
+  return changed ? next : values;
+}
+
+/**
  * Evaluates whether a conditional prompt variable should be shown given current form values.
  */
 export function isVariableVisible(

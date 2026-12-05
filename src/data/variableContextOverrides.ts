@@ -301,6 +301,15 @@ export const PROMPT_PLACEHOLDER_OVERRIDES: Record<
     },
   },
 
+  // CR-08: Brand Story Short Film closing tagline variable
+  'film-pendek-brand-story-kickoff': {
+    'Tagline Brand': {
+      id: 'Contoh: Setiap Tegukan Menyimpan Perjalanan Panjang',
+      en: 'e.g., Every Sip Carries a Long Journey',
+      labelEn: 'Closing Brand Tagline',
+    },
+  },
+
   // Other photo / creative / writing prompts that had collisions
   'mp12-owner-luxury': {
     Lokasi: {

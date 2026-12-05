@@ -85,6 +85,10 @@ const FULL_SENTENCE_AND_CLAUSE_MAP: Array<[RegExp, string]> = [
     'If live browsing is unavailable, never claim to have verified current market data or pricing.',
   ],
   [
+    /Pertahankan identitas wajah, komposisi, tekstur, dan detail historis foto sumber sejauh memungkinkan\. Jangan menambahkan objek atau detail fiktif\. Jika warna asli tidak diketahui, nyatakan bahwa warna hasil rekonstruksi merupakan perkiraan, bukan fakta historis\. Jelaskan batasan alat AI yang digunakan\./gi,
+    'Preserve the facial identity, composition, texture, and historical details of the source photo as closely as possible. Do not add fictional objects or details. If the original colors are unknown, explicitly state that the reconstructed colors are estimates rather than historical facts. Explain the limitations of the AI tool being used.',
+  ],
+  [
     /Gunakan fakta dan bukti dari pengguna\. Tanyakan hanya informasi material yang belum tersedia\. Hindari klaim sukses\/pasti viral serta hasil finansial yang tidak terverifikasi\. Berikan kritik profesional bila ada asumsi yang lemah\./gi,
     'Base everything on facts and evidence supplied by the user. Ask only for material details that are still missing. Avoid guaranteed success, viral promises, or unverified financial claims. Give candid professional feedback if any assumption is weak.',
   ],
@@ -2005,6 +2009,29 @@ export function translateMasterPromptToEn(template: string): string {
 }
 
 /**
+ * CR-10: Explicit EN titles for Master Prompts whose Indonesian/mixed titles were not
+ * localized by phrase rules alone. Preserves product names, technical terms, and prompt IDs.
+ */
+export const EXPLICIT_PROMPT_TITLE_EN: Record<string, string> = {
+  'mp12-owner-cinematic': 'Cinematic Portrait Photoshoot',
+  'mp12-owner-luxury': 'Luxury Lifestyle Portrait',
+  'mp12-owner-travel': 'Travel Portrait Composite',
+  'mp12-fantasy-karakter': 'Original Fantasy / Anime Character Design',
+  'mp12-poster-ilustratif': 'Educational & Motivational Illustrative Poster',
+  'mp12-dunia-fantasi': 'Fantasy & Sci-Fi Environment Worldbuilding',
+  'mp12-cyberpunk-city': 'Cyberpunk Cityscape & Megacity',
+  'mp12-stasiun-space': 'Conceptual Space Station Interior',
+  'mp12-neon-desert': 'Atmospheric Sci-Fi Neon Desert',
+  'mp12-n02': 'Multi-Role Affiliate Video (Planner → Flow → Editing)',
+  'mp12-riset-kompetitor': 'Competitive Landscape & Gap Analysis',
+  'mp12-artikel-edukasi-seo': 'Original SEO Educational Article',
+  'mp12-n04': 'Google Apps Script + Dashboard (Sheets → Web App)',
+  'mp12-f07': 'Unit COGS, Overhead, Yield & Waste',
+  'mp12-e03': 'Diagnostics, Remedial & Enrichment',
+  'mp12-todo': 'Daily Priority Work To-Do List',
+};
+
+/**
  * Localizes prompt title & intent for display in Prompt Catalog & Builder.
  */
 export function translatePromptMeta(
@@ -2015,7 +2042,9 @@ export function translatePromptMeta(
     return { title: prompt.title, intent: prompt.intent };
   }
   return {
-    title: translateIndonesianProseToEn(prompt.title),
+    title:
+      EXPLICIT_PROMPT_TITLE_EN[prompt.id] ??
+      translateIndonesianProseToEn(prompt.title),
     intent: translateIndonesianProseToEn(prompt.intent),
   };
 }

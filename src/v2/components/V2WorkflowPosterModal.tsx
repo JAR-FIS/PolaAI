@@ -129,6 +129,16 @@ export function V2WorkflowPosterModal({
             <p className="mt-0.5 text-[13px] text-[var(--v2-text-secondary)]">
               {poster.subtitle[lang]}
             </p>
+            {workflow.posterRelevance === 'alternative-reference' &&
+              workflow.posterRelationNote && (
+                <p
+                  data-testid="v2-poster-modal-alt-ref-note"
+                  className="mt-2 inline-flex items-start gap-1.5 rounded-lg border border-amber-300/60 bg-amber-50/80 px-2.5 py-1.5 text-[12px] leading-snug text-amber-950 dark:border-amber-700/40 dark:bg-amber-950/30 dark:text-amber-100"
+                >
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{workflow.posterRelationNote}</span>
+                </p>
+              )}
           </div>
           <button
             ref={closeBtnRef}

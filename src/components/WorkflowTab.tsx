@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -5,6 +6,8 @@ import {
   Bot,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Code2,
   ExternalLink,
   Film,
@@ -59,6 +62,10 @@ interface WorkflowTabProps {
   pathways?: WorkflowPathway[];
   activePathwayId?: string;
   onSelectPathway?: (pathwayId: string) => void;
+  /** When true, hides the pathway selector because the host view places it earlier before pathway-dependent blocks. */
+  hidePathwaySelector?: boolean;
+  /** When true, consolidates duplicate topology + 3-card role legend into a compact handoff summary with optional disclosure. */
+  consolidatedView?: boolean;
 }
 
 function ToolBadgeIcon({
@@ -127,9 +134,12 @@ export function WorkflowTab({
   pathways,
   activePathwayId,
   onSelectPathway,
+  hidePathwaySelector = false,
+  consolidatedView = false,
 }: WorkflowTabProps) {
   const { lang } = useLanguage();
   const ui = UI_STRINGS[lang];
+  const [showRoleDiagramDetail, setShowRoleDiagramDetail] = useState(false);
   const executorToolsExample = getExecutorExampleText(
     inferExternalAiDomain(subCategoryId),
     lang
@@ -148,67 +158,151 @@ export function WorkflowTab({
 
   return (
     <div className="space-y-6">
-      {/* Lightweight Static-Interactive Workflow Topology Diagram (F07) */}
-      <WorkflowTopologyDiagram workflowMode={workflowMode} lang={lang} />
+      {consolidatedView ? (
+        /* Phase 6B.2 Consolidated Role Handoff Note (zero repetition with visual workflow summary) */
+        workflowMode === 'multi-role' && (
+          <section
+            aria-label={ui.workflow.roleLegendTitle}
+            data-testid="multi-role-legend"
+            className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-4 sm:p-5 space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <h3 className="text-[14px] font-semibold text-[var(--v2-text)]">
+                  {lang === 'en'
+                    ? 'How AI Planner & AI Executor hand off work'
+                    : 'Serah terima antara AI Perencana & AI Pelaksana'}
+                </h3>
+                <p className="text-[13px] leading-relaxed text-[var(--v2-text-secondary)]">
+                  {lang === 'en'
+                    ? `Review and approve plans from AI Planner (ChatGPT, Gemini, or Claude) before pasting the execution prompt into AI Executor (${executorToolsExample}).`
+                    : `Periksa dan setujui dulu rencana dari AI Perencana (ChatGPT, Gemini, atau Claude) sebelum menempel prompt eksekusi ke AI Pelaksana (${executorToolsExample}).`}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-expanded={showRoleDiagramDetail}
+                onClick={() => setShowRoleDiagramDetail((prev) => !prev)}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--v2-border)] bg-[var(--v2-bg)] px-3 py-1.5 text-[12px] font-semibold text-[var(--v2-brand)] transition-colors hover:border-[var(--v2-action)]/45 cursor-pointer"
+              >
+                <span>
+                  {showRoleDiagramDetail
+                    ? lang === 'en'
+                      ? 'Hide role detail'
+                      : 'Tutup detail peran'
+                    : lang === 'en'
+                      ? 'See role breakdown'
+                      : 'Lihat detail peran'}
+                </span>
+                {showRoleDiagramDetail ? (
+                  <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
 
-      {/* Plain-Language Role Legend for Multi-Role Guides (F06 + v1.5 WS-02) */}
-      {workflowMode === 'multi-role' && (
-        <section
-          aria-label={ui.workflow.roleLegendTitle}
-          data-testid="multi-role-legend"
-          className="rounded-2xl border border-purple-100/90 bg-[#FFFFFF] p-4 shadow-[0_8px_24px_-12px_rgba(82,53,150,0.12)] sm:p-5 dark:border-purple-900/45 dark:bg-[#161229]"
-        >
-          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#523596] dark:text-purple-200">
-            {ui.workflow.roleLegendTitle}
-          </h3>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-purple-100 bg-[#F6F4FF]/70 p-3.5 dark:border-purple-900/40 dark:bg-[#1E1933]">
-              <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#523596] dark:text-purple-200">
-                <User className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{ui.workflow.roleYou}</span>
+            {showRoleDiagramDetail && (
+              <div className="space-y-3 border-t border-[var(--v2-border)] pt-3">
+                <WorkflowTopologyDiagram workflowMode={workflowMode} lang={lang} />
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
+                  <div className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-3">
+                    <div className="flex items-center gap-1.5 font-bold text-[var(--v2-brand)]">
+                      <User className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>{ui.workflow.roleYou}</span>
+                    </div>
+                    <p className="mt-1 leading-relaxed text-[var(--v2-text-secondary)]">
+                      {ui.workflow.roleYouDesc}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-3">
+                    <div className="flex items-center gap-1.5 font-bold text-[var(--v2-brand)]">
+                      <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>{ui.workflow.roleAgentA}</span>
+                    </div>
+                    <p className="mt-1 leading-relaxed text-[var(--v2-text-secondary)]">
+                      {ui.workflow.roleAgentADesc}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-3">
+                    <div className="flex items-center gap-1.5 font-bold text-[var(--v2-text)]">
+                      <Bot className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>{ui.workflow.roleAgentB}</span>
+                    </div>
+                    <p className="mt-1 leading-relaxed text-[var(--v2-text-secondary)]">
+                      {ui.workflow.roleAgentBDesc}
+                    </p>
+                  </div>
+                </div>
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                {ui.workflow.roleYouDesc}
-              </p>
-            </div>
-            <div className="rounded-xl border border-purple-100 bg-[#F6F4FF]/70 p-3.5 dark:border-purple-900/40 dark:bg-[#1E1933]">
-              <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#7C3AED] dark:text-purple-300">
-                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{ui.workflow.roleAgentA}</span>
+            )}
+          </section>
+        )
+      ) : (
+        <>
+          {/* Lightweight Static-Interactive Workflow Topology Diagram (F07) */}
+          <WorkflowTopologyDiagram workflowMode={workflowMode} lang={lang} />
+
+          {/* Plain-Language Role Legend for Multi-Role Guides (F06 + v1.5 WS-02) */}
+          {workflowMode === 'multi-role' && (
+            <section
+              aria-label={ui.workflow.roleLegendTitle}
+              data-testid="multi-role-legend"
+              className="rounded-2xl border border-purple-100/90 bg-[#FFFFFF] p-4 shadow-[0_8px_24px_-12px_rgba(82,53,150,0.12)] sm:p-5 dark:border-purple-900/45 dark:bg-[#161229]"
+            >
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#523596] dark:text-purple-200">
+                {ui.workflow.roleLegendTitle}
+              </h3>
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-xl border border-purple-100 bg-[#F6F4FF]/70 p-3.5 dark:border-purple-900/40 dark:bg-[#1E1933]">
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#523596] dark:text-purple-200">
+                    <User className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{ui.workflow.roleYou}</span>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    {ui.workflow.roleYouDesc}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-purple-100 bg-[#F6F4FF]/70 p-3.5 dark:border-purple-900/40 dark:bg-[#1E1933]">
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#7C3AED] dark:text-purple-300">
+                    <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{ui.workflow.roleAgentA}</span>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    {ui.workflow.roleAgentADesc}
+                  </p>
+                  <p className="mt-2 rounded-lg bg-white/85 dark:bg-[#141026] px-2.5 py-1 text-[11px] font-semibold text-[#5B21B6] dark:text-purple-200">
+                    {lang === 'en'
+                      ? 'Examples: ChatGPT, Gemini, or Claude'
+                      : 'Contoh: ChatGPT, Gemini, atau Claude'}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-purple-100 bg-[#F6F4FF]/70 p-3.5 dark:border-purple-900/40 dark:bg-[#1E1933]">
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-800 dark:text-white">
+                    <Bot className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{ui.workflow.roleAgentB}</span>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    {ui.workflow.roleAgentBDesc}
+                  </p>
+                  <p className="mt-2 rounded-lg bg-white/85 dark:bg-[#141026] px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                    {lang === 'en' ? 'Examples: ' : 'Contoh: '}
+                    {executorToolsExample}
+                  </p>
+                </div>
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                {ui.workflow.roleAgentADesc}
-              </p>
-              <p className="mt-2 rounded-lg bg-white/85 dark:bg-[#141026] px-2.5 py-1 text-[11px] font-semibold text-[#5B21B6] dark:text-purple-200">
+              <p className="mt-3 rounded-xl border border-amber-200/75 bg-amber-50/75 px-3.5 py-2 text-xs font-semibold text-amber-900 dark:border-amber-800/50 dark:bg-amber-950/30 dark:text-amber-200">
                 {lang === 'en'
-                  ? 'Examples: ChatGPT, Gemini, or Claude'
-                  : 'Contoh: ChatGPT, Gemini, atau Claude'}
+                  ? 'Approval Gate: Always review AI Planner (Agent A) output first before pasting the execution prompt into AI Executor (Agent B).'
+                  : 'Titik Persetujuan: Selalu periksa dulu rencana dari AI Perencana (Agent A) sebelum menempelkan prompt eksekusi ke AI Pelaksana (Agent B).'}
               </p>
-            </div>
-            <div className="rounded-xl border border-purple-100 bg-[#F6F4FF]/70 p-3.5 dark:border-purple-900/40 dark:bg-[#1E1933]">
-              <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-800 dark:text-white">
-                <Bot className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{ui.workflow.roleAgentB}</span>
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                {ui.workflow.roleAgentBDesc}
-              </p>
-              <p className="mt-2 rounded-lg bg-white/85 dark:bg-[#141026] px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
-                {lang === 'en' ? 'Examples: ' : 'Contoh: '}
-                {executorToolsExample}
-              </p>
-            </div>
-          </div>
-          <p className="mt-3 rounded-xl border border-amber-200/75 bg-amber-50/75 px-3.5 py-2 text-xs font-semibold text-amber-900 dark:border-amber-800/50 dark:bg-amber-950/30 dark:text-amber-200">
-            {lang === 'en'
-              ? 'Approval Gate: Always review AI Planner (Agent A) output first before pasting the execution prompt into AI Executor (Agent B).'
-              : 'Titik Persetujuan: Selalu periksa dulu rencana dari AI Perencana (Agent A) sebelum menempelkan prompt eksekusi ke AI Pelaksana (Agent B).'}
-          </p>
-        </section>
+            </section>
+          )}
+        </>
       )}
 
       {/* Multi-Pathway / Executor Selector */}
-      {hasMultiplePathways && pathways && onSelectPathway && (
+      {!hidePathwaySelector && hasMultiplePathways && pathways && onSelectPathway && (
         <section
           aria-label={pathwaySelectorTitle}
           data-testid="workflow-pathway-selector"

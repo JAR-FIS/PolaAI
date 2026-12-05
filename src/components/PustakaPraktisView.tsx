@@ -31,6 +31,8 @@ interface PustakaPraktisViewProps {
   onSelectPillar: (pillarId: PlaybookPillarId) => void;
   onSelectSubCategory: (subCategoryId: CategoryId) => void;
   onSelectGuide: (subCategoryId: CategoryId, guideId: string) => void;
+  onOpenCatalog?: () => void;
+  onOpenFaq?: () => void;
   onShowToast: (message: string) => void;
 }
 
@@ -59,6 +61,8 @@ export const PustakaPraktisView = ({
   onSelectPillar,
   onSelectSubCategory,
   onSelectGuide,
+  onOpenCatalog,
+  onOpenFaq,
   onShowToast,
 }: PustakaPraktisViewProps) => {
   const [checklists, setChecklists] = useState<Record<string, number[]>>(() =>
@@ -183,6 +187,9 @@ export const PustakaPraktisView = ({
         onOpenSection={(section, itemId) =>
           onChangeSection(section, undefined, itemId)
         }
+        onOpenCatalog={onOpenCatalog}
+        onOpenSmartPrompt={() => onOpenSmartPrompt()}
+        onOpenFaq={onOpenFaq}
       />
     );
   }

@@ -59,7 +59,11 @@ export function V2CatalogView({
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>('all');
   const [selectedRole, setSelectedRole] = useState<string>('all');
   const [query, setQuery] = useState('');
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [showSubCategoryIndex, setShowSubCategoryIndex] = useState(false);
+
+  const activeAdditionalFilterCount =
+    (selectedSubCategory !== 'all' ? 1 : 0) + (selectedRole !== 'all' ? 1 : 0);
 
   // Keep synced when navigating via #/kategori/{pillarId} or #/panduan
   useEffect(() => {
@@ -211,9 +215,9 @@ export function V2CatalogView({
         aria-label={lang === 'id' ? 'Cari dan saring panduan' : 'Search and filter guides'}
         className="mt-6 rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-4"
       >
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-          {/* Search Input */}
-          <div className="relative md:col-span-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          {/* Primary Search Input */}
+          <div className="relative flex-1">
             <Search
               className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--v2-text-secondary)]"
               aria-hidden="true"
@@ -225,8 +229,8 @@ export function V2CatalogView({
               onChange={(e) => setQuery(e.target.value)}
               placeholder={
                 lang === 'id'
-                  ? 'Cari pekerjaan (mis. poster, Excel, edit foto, video)...'
-                  : 'Search tasks (e.g. poster, Excel, photo edit, video)...'
+                  ? 'Cari pekerjaan (mis. poster, Excel, edit foto, video, Vibe Coding)...'
+                  : 'Search tasks (e.g. poster, Excel, photo edit, video, Vibe Coding)...'
               }
               aria-label={
                 lang === 'id' ? 'Cari panduan di katalog' : 'Search guides in catalog'
@@ -245,56 +249,89 @@ export function V2CatalogView({
             )}
           </div>
 
-          {/* Sub-Category Select */}
-          <div className="md:col-span-3">
-            <label htmlFor="v2-catalog-sub" className="sr-only">
-              {lang === 'id' ? 'Pilih topik' : 'Choose topic'}
-            </label>
-            <select
-              id="v2-catalog-sub"
-              data-testid="v2-catalog-sub-filter"
-              value={selectedSubCategory}
-              onChange={(e) => setSelectedSubCategory(e.target.value)}
-              className="h-11 w-full rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-3 text-[14px] text-[var(--v2-text)] focus:border-[var(--v2-action)] focus:bg-[var(--v2-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--v2-action)]/20"
-            >
-              <option value="all">
-                {lang === 'id'
-                  ? `Semua Topik (${pillarSubCategories.length})`
-                  : `All Topics (${pillarSubCategories.length})`}
-              </option>
-              {pillarSubCategories
-                .filter((c) => c.guides.length > 0)
-                .map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {translateSubCategory(cat, lang).title} ({cat.guides.length})
+          {/* Collapsible Additional Filters Toggle */}
+          <button
+            type="button"
+            data-testid="v2-catalog-more-filters-btn"
+            aria-expanded={showMoreFilters}
+            onClick={() => setShowMoreFilters((prev) => !prev)}
+            className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border px-3.5 text-[13px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] ${
+              showMoreFilters || activeAdditionalFilterCount > 0
+                ? 'border-[var(--v2-brand)]/45 bg-[var(--v2-soft-accent)] text-[var(--v2-brand)]'
+                : 'border-[var(--v2-border)] bg-[var(--v2-bg)] text-[var(--v2-text)] hover:border-[var(--v2-action)]/45'
+            }`}
+          >
+            <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{lang === 'id' ? 'Filter Tambahan' : 'More Filters'}</span>
+            {activeAdditionalFilterCount > 0 && (
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-[var(--v2-brand)] px-1.5 text-[11px] font-bold text-white tabular-nums">
+                {activeAdditionalFilterCount}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* Collapsible Topic & Profession Filters */}
+        {(showMoreFilters || activeAdditionalFilterCount > 0) && (
+          <div
+            data-testid="v2-catalog-more-filters-panel"
+            className="mt-3 grid grid-cols-1 gap-3 border-t border-[var(--v2-border)] pt-3 sm:grid-cols-2"
+          >
+            <div>
+              <label
+                htmlFor="v2-catalog-sub"
+                className="mb-1.5 block text-[12px] font-medium text-[var(--v2-text-secondary)]"
+              >
+                {lang === 'id' ? 'Saring menurut topik' : 'Filter by topic'}
+              </label>
+              <select
+                id="v2-catalog-sub"
+                data-testid="v2-catalog-sub-filter"
+                value={selectedSubCategory}
+                onChange={(e) => setSelectedSubCategory(e.target.value)}
+                className="h-11 w-full rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-3 text-[14px] text-[var(--v2-text)] focus:border-[var(--v2-action)] focus:bg-[var(--v2-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--v2-action)]/20"
+              >
+                <option value="all">
+                  {lang === 'id'
+                    ? `Semua Topik (${pillarSubCategories.length})`
+                    : `All Topics (${pillarSubCategories.length})`}
+                </option>
+                {pillarSubCategories
+                  .filter((c) => c.guides.length > 0)
+                  .map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {translateSubCategory(cat, lang).title} ({cat.guides.length})
+                    </option>
+                  ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="v2-catalog-role"
+                className="mb-1.5 block text-[12px] font-medium text-[var(--v2-text-secondary)]"
+              >
+                {lang === 'id' ? 'Saring menurut profesi' : 'Filter by role'}
+              </label>
+              <select
+                id="v2-catalog-role"
+                data-testid="v2-catalog-role-filter"
+                value={selectedRole}
+                onChange={(e) => setSelectedRole(e.target.value)}
+                className="h-11 w-full rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-3 text-[14px] text-[var(--v2-text)] focus:border-[var(--v2-action)] focus:bg-[var(--v2-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--v2-action)]/20"
+              >
+                <option value="all">
+                  {lang === 'id' ? 'Semua Profesi' : 'All Roles'}
+                </option>
+                {allRoles.map((role) => (
+                  <option key={role} value={role}>
+                    {translateProfession(role, lang)}
                   </option>
                 ))}
-            </select>
+              </select>
+            </div>
           </div>
-
-          {/* Profession / Role Select */}
-          <div className="md:col-span-3">
-            <label htmlFor="v2-catalog-role" className="sr-only">
-              {lang === 'id' ? 'Saring menurut pekerjaan' : 'Filter by role'}
-            </label>
-            <select
-              id="v2-catalog-role"
-              data-testid="v2-catalog-role-filter"
-              value={selectedRole}
-              onChange={(e) => setSelectedRole(e.target.value)}
-              className="h-11 w-full rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-3 text-[14px] text-[var(--v2-text)] focus:border-[var(--v2-action)] focus:bg-[var(--v2-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--v2-action)]/20"
-            >
-              <option value="all">
-                {lang === 'id' ? 'Semua Profesi' : 'All Roles'}
-              </option>
-              {allRoles.map((role) => (
-                <option key={role} value={role}>
-                  {translateProfession(role, lang)}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
+        )}
 
         {/* Result Count & Subcategory Directory Toggle */}
         <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--v2-border)] pt-3 text-[13px] text-[var(--v2-text-secondary)]">

@@ -23,6 +23,9 @@ interface PustakaDasarViewProps {
   onSelectConcept: (conceptId?: string) => void;
   onOpenTutorial: (tutorialId: string) => void;
   onOpenSection: (section: PustakaSectionId, itemId?: string) => void;
+  onOpenCatalog?: () => void;
+  onOpenSmartPrompt?: () => void;
+  onOpenFaq?: () => void;
 }
 
 export function PustakaDasarView({
@@ -32,6 +35,9 @@ export function PustakaDasarView({
   onSelectConcept,
   onOpenTutorial,
   onOpenSection,
+  onOpenCatalog,
+  onOpenSmartPrompt,
+  onOpenFaq,
 }: PustakaDasarViewProps) {
   const [query, setQuery] = useState('');
 
@@ -271,6 +277,154 @@ export function PustakaDasarView({
         </div>
       </div>
 
+      {/* Beginner Orientation FIRST (before technical terms like Skill, MCP, Library, Repository) */}
+      {query.trim().length === 0 && (
+        <section
+          aria-labelledby="pustaka-dasar-intro-heading"
+          data-testid="pustaka-dasar-beginner-intro"
+          className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5 sm:p-6 space-y-4"
+        >
+          <div className="max-w-[680px]">
+            <p className="text-[12px] font-semibold text-[var(--v2-brand)]">
+              {lang === 'en' ? 'Start Here First' : 'Pengantar untuk Pemula'}
+            </p>
+            <h2
+              id="pustaka-dasar-intro-heading"
+              className="mt-1 text-[18px] font-bold tracking-[-0.015em] text-[var(--v2-text)] sm:text-[20px]"
+            >
+              {lang === 'en'
+                ? '4 Essentials Before Working with AI'
+                : '4 Hal Dasar Sebelum Bekerja dengan AI'}
+            </h2>
+            <p className="mt-1 text-[14px] leading-relaxed text-[var(--v2-text-secondary)]">
+              {lang === 'en'
+                ? 'Before learning technical terms like Skill, MCP, Library, or Repository, understand these four basics first.'
+                : 'Sebelum mengenal istilah teknis seperti Skill, MCP, Library, atau Repository, pahami empat dasar singkat ini terlebih dahulu.'}
+            </p>
+          </div>
+
+          <ol className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <li className="flex flex-col justify-between gap-2.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-4">
+              <div>
+                <p className="font-mono text-[11px] font-bold text-[var(--v2-brand)]">
+                  01
+                </p>
+                <h3 className="mt-1 text-[14.5px] font-semibold text-[var(--v2-text)]">
+                  {lang === 'en' ? 'What PolaAI Does' : 'Fungsi PolaAI'}
+                </h3>
+                <p className="mt-1 text-[13px] leading-relaxed text-[var(--v2-text-secondary)]">
+                  {lang === 'en'
+                    ? 'PolaAI is a practical guide to design workflows and copy-ready AI instructions — not an AI generator or chatbot.'
+                    : 'PolaAI adalah panduan praktis merancang alur kerja dan instruksi AI siap salin — bukan AI generator atau chatbot.'}
+                </p>
+              </div>
+              {onOpenFaq && (
+                <button
+                  type="button"
+                  onClick={onOpenFaq}
+                  className="inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
+                >
+                  <span>{lang === 'en' ? 'Read PolaAI FAQ' : 'Lihat FAQ PolaAI'}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </li>
+
+            <li className="flex flex-col justify-between gap-2.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-4">
+              <div>
+                <p className="font-mono text-[11px] font-bold text-[var(--v2-brand)]">
+                  02
+                </p>
+                <h3 className="mt-1 text-[14.5px] font-semibold text-[var(--v2-text)]">
+                  {lang === 'en' ? 'What an AI Instruction Is' : 'Apa itu Instruksi AI'}
+                </h3>
+                <p className="mt-1 text-[13px] leading-relaxed text-[var(--v2-text-secondary)]">
+                  {lang === 'en'
+                    ? 'A clear written brief (Prompt) telling AI your goal, context, limits, and desired output format so it does not guess.'
+                    : 'Perintah tertulis (Prompt) yang menjelaskan tujuan, konteks, batasan, dan bentuk hasil yang kamu mau agar AI tidak asal menebak.'}
+                </p>
+              </div>
+              {onOpenSmartPrompt && (
+                <button
+                  type="button"
+                  onClick={onOpenSmartPrompt}
+                  className="inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
+                >
+                  <span>
+                    {lang === 'en'
+                      ? 'Try AI Instruction Builder'
+                      : 'Coba Penyusun Instruksi AI'}
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </li>
+
+            <li className="flex flex-col justify-between gap-2.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-4">
+              <div>
+                <p className="font-mono text-[11px] font-bold text-[var(--v2-brand)]">
+                  03
+                </p>
+                <h3 className="mt-1 text-[14.5px] font-semibold text-[var(--v2-text)]">
+                  {lang === 'en'
+                    ? 'How to Use an Instruction'
+                    : 'Cara Menggunakan Instruksi'}
+                </h3>
+                <p className="mt-1 text-[13px] leading-relaxed text-[var(--v2-text-secondary)]">
+                  {lang === 'en'
+                    ? 'Pick a guide, fill in your task details, copy the instruction, then paste it into ChatGPT, Gemini, or Claude.'
+                    : 'Pilih panduan sesuai pekerjaan, isi detail kebutuhanmu, salin instruksinya, lalu tempel di aplikasi AI seperti ChatGPT, Gemini, atau Claude.'}
+                </p>
+              </div>
+              {onOpenCatalog && (
+                <button
+                  type="button"
+                  onClick={onOpenCatalog}
+                  className="inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
+                >
+                  <span>
+                    {lang === 'en'
+                      ? 'Explore Guide Catalog'
+                      : 'Jelajahi Katalog Panduan'}
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </li>
+
+            <li className="flex flex-col justify-between gap-2.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-4">
+              <div>
+                <p className="font-mono text-[11px] font-bold text-[var(--v2-brand)]">
+                  04
+                </p>
+                <h3 className="mt-1 text-[14.5px] font-semibold text-[var(--v2-text)]">
+                  {lang === 'en'
+                    ? 'Why Review & Revision Matter'
+                    : 'Pentingnya Review dan Revisi'}
+                </h3>
+                <p className="mt-1 text-[13px] leading-relaxed text-[var(--v2-text-secondary)]">
+                  {lang === 'en'
+                    ? 'AI output is a starting draft. Always verify facts, numbers, and clarity, then give focused revision notes until it fits.'
+                    : 'Hasil AI adalah draf awal, bukan hasil akhir otomatis. Selalu cek fakta, angka, dan kesesuaiannya, lalu beri catatan revisi sampai tepat.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onOpenSection('tutorial')}
+                className="inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
+              >
+                <span>
+                  {lang === 'en'
+                    ? 'Open Practical Tutorials'
+                    : 'Lihat Tutorial Praktik'}
+                </span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </li>
+          </ol>
+        </section>
+      )}
+
       {filteredConcepts.length === 0 ? (
         <div className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-8 text-center">
           <p className="text-[15px] font-semibold text-[var(--v2-text)]">
@@ -287,8 +441,8 @@ export function PustakaDasarView({
               <div>
                 <h2 className="text-[18px] font-semibold text-[var(--v2-text)]">
                   {lang === 'en'
-                    ? '4 Core Concepts: Skill, Plugin, Library, and Repository'
-                    : '4 Konsep Utama: Skill, Plugin, Library, dan Repository'}
+                    ? '4 Technical Concepts: Skill, Plugin, Library, and Repository'
+                    : '4 Istilah Teknis Utama: Skill, Plugin, Library, dan Repository'}
                 </h2>
                 <p className="mt-1 text-[14px] text-[var(--v2-text-secondary)]">
                   {lang === 'en'

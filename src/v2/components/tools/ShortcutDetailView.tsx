@@ -579,63 +579,65 @@ export function ShortcutDetailView({
           </pre>
         </section>
 
-        {/* Practical Context Cards */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <section className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-4">
-            <h3 className="text-[13px] font-semibold text-[var(--v2-brand)]">
+        {/* Practical Context Details (Unified hairline layout — reduces nested card clutter) */}
+        <dl className="grid grid-cols-1 gap-x-8 gap-y-4 border-t border-[var(--v2-border)] pt-5 md:grid-cols-2">
+          <div>
+            <dt className="text-[12.5px] font-semibold text-[var(--v2-brand)]">
               {lang === 'en' ? 'How to use' : 'Kapan & cara digunakan'}
-            </h3>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--v2-text)]">
+            </dt>
+            <dd className="mt-1 text-[14px] leading-relaxed text-[var(--v2-text)]">
               {howToUse}
-            </p>
-          </section>
+            </dd>
+          </div>
 
-          <section className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-4">
-            <h3 className="text-[13px] font-semibold text-[var(--v2-brand)]">
+          <div>
+            <dt className="text-[12.5px] font-semibold text-[var(--v2-brand)]">
               {lang === 'en' ? 'Photo requirements' : 'Bahan foto yang disiapkan'}
-            </h3>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--v2-text)]">
+            </dt>
+            <dd className="mt-1 text-[14px] leading-relaxed text-[var(--v2-text)]">
               {photoReq}
-            </p>
-          </section>
+            </dd>
+          </div>
 
-          <section className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-4">
-            <h3 className="text-[13px] font-semibold text-[var(--v2-brand)]">
+          <div>
+            <dt className="text-[12.5px] font-semibold text-[var(--v2-brand)]">
               {lang === 'en' ? 'Usage example' : 'Contoh penggunaan'}
-            </h3>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--v2-text)]">
+            </dt>
+            <dd className="mt-1 text-[14px] leading-relaxed text-[var(--v2-text)]">
               {exampleInput}
-            </p>
-          </section>
+            </dd>
+          </div>
 
           {linkedGuide && (
-            <section className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-4">
-              <h3 className="text-[13px] font-semibold text-[var(--v2-brand)]">
+            <div>
+              <dt className="text-[12.5px] font-semibold text-[var(--v2-brand)]">
                 {lang === 'en' ? 'Related Guide' : 'Panduan terkait'}
-              </h3>
-              <p className="mt-1.5 text-[14px] font-semibold text-[var(--v2-text)]">
-                {translateGuideSummary(linkedGuide, lang).title}
-              </p>
-              {linkedSub && (
-                <p className="mt-0.5 text-[12px] text-[var(--v2-text-secondary)]">
-                  {translateSubCategory(linkedSub, lang).title}
+              </dt>
+              <dd className="mt-1">
+                <p className="text-[14px] font-semibold text-[var(--v2-text)]">
+                  {translateGuideSummary(linkedGuide, lang).title}
                 </p>
-              )}
-              {linkedGuide.toolStack.length > 0 && (
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {linkedGuide.toolStack.map((tool) => (
-                    <span
-                      key={tool}
-                      className="rounded-md border border-[var(--v2-border)] bg-[var(--v2-surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--v2-text-secondary)]"
-                    >
-                      {tool}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </section>
+                {linkedSub && (
+                  <p className="mt-0.5 text-[12px] text-[var(--v2-text-secondary)]">
+                    {translateSubCategory(linkedSub, lang).title}
+                  </p>
+                )}
+                {linkedGuide.toolStack.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {linkedGuide.toolStack.map((tool) => (
+                      <span
+                        key={tool}
+                        className="rounded-md border border-[var(--v2-border)] bg-[var(--v2-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--v2-text-secondary)]"
+                      >
+                        {tool}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </dd>
+            </div>
           )}
-        </div>
+        </dl>
 
         {/* Full Linked Master Prompt (Expandable) */}
         {linkedPrompt && (

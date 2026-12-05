@@ -358,6 +358,32 @@ export function CheatPointView({
                       );
                     })}
                   </div>
+
+                  <p className="border-t border-[var(--v2-border)] pt-3 text-[12.5px] leading-relaxed text-[var(--v2-text-secondary)]">
+                    {lang === 'en' ? (
+                      <>
+                        <strong className="font-semibold text-[var(--v2-text)]">
+                          Copy Short
+                        </strong>{' '}
+                        gives a quick instruction for your AI image editor directly.{' '}
+                        <strong className="font-semibold text-[var(--v2-text)]">
+                          Open Master Prompt
+                        </strong>{' '}
+                        opens the full customizable version with QA checks in the guide.
+                      </>
+                    ) : (
+                      <>
+                        <strong className="font-semibold text-[var(--v2-text)]">
+                          Salin Singkat
+                        </strong>{' '}
+                        langsung dipakai di AI editor foto/gambar.{' '}
+                        <strong className="font-semibold text-[var(--v2-text)]">
+                          Buka Master Prompt
+                        </strong>{' '}
+                        membuka versi lengkap dengan variabel dan cek kualitas di panduan.
+                      </>
+                    )}
+                  </p>
                 </section>
 
                 {/* Compact Scannable Visual Shortcut Cards */}
@@ -468,8 +494,8 @@ export function CheatPointView({
                             >
                               <span>
                                 {lang === 'en'
-                                  ? 'Master Prompt'
-                                  : 'Master Prompt'}
+                                  ? 'Open Master Prompt'
+                                  : 'Buka Master Prompt'}
                               </span>
                               <ArrowUpRight
                                 className="h-3.5 w-3.5"

@@ -336,6 +336,7 @@ export function groupGlobalSearchResults(
 
 export const PHASE5_SEARCH_SUGGESTIONS: Record<AppLanguage, readonly string[]> = {
   id: [
+    'Vibe Coding',
     'poster promosi',
     'edit foto',
     'laporan keuangan',
@@ -345,6 +346,7 @@ export const PHASE5_SEARCH_SUGGESTIONS: Record<AppLanguage, readonly string[]> =
     'TLDR',
   ],
   en: [
+    'Vibe Coding',
     'promo poster',
     'edit photo',
     'financial report',

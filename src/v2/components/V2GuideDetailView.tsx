@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -6,14 +6,19 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
+  ChevronDown,
   ClipboardList,
   Clock,
   Layers,
   Link2,
   MessageSquarePlus,
+  Route,
+  ShieldAlert,
+  Sparkles,
   Wrench,
 } from 'lucide-react';
 import {
+  translateCaution,
   translateDifficulty,
   translateEstimatedTime,
   translateGuideSummary,
@@ -44,8 +49,22 @@ import {
   WorkspaceBreadcrumb,
   type BreadcrumbSegment,
 } from '../../components/WorkspaceBreadcrumb';
+import {
+  extractPreActionEssentials,
+  GUIDE_COMPLETE_HEADING_IDS,
+  GUIDE_STAGE_HEADING_IDS,
+  scrollToAndFocusGuideTarget,
+  type StageNavigationReason,
+} from '../guideNavigationHelpers';
+import { resolvePromptOutputContract } from '../promptOutputContract';
 import { V2OptionalSampleSection } from './V2OptionalSampleSection';
 import { V2GuideVisualWorkflowSection } from './V2GuideVisualWorkflowSection';
+
+export interface GuideStageFocusRequest {
+  stage: WorkspaceTab;
+  reason: StageNavigationReason;
+  token: number;
+}
 
 interface V2GuideDetailViewProps {
   subCategory: PlaybookCategory;
@@ -70,6 +89,7 @@ interface V2GuideDetailViewProps {
   copiedRecently: boolean;
   lang: AppLanguage;
   breadcrumbSegments: BreadcrumbSegment[];
+  deepLinkStageRequest?: GuideStageFocusRequest | null;
   onCopyLink: () => void;
   onSelectTab: (tab: WorkspaceTab) => void;
   onSelectPathway: (pathwayId: string) => void;
@@ -111,6 +131,7 @@ export function V2GuideDetailView({
   copiedRecently,
   lang,
   breadcrumbSegments,
+  deepLinkStageRequest,
   onCopyLink,
   onSelectTab,
   onSelectPathway,
@@ -130,129 +151,230 @@ export function V2GuideDetailView({
 }: V2GuideDetailViewProps) {
   const ui = UI_STRINGS[lang];
   const [readingMode, setReadingMode] = useState<'guided' | 'full'>('guided');
+  const [prepOpen, setPrepOpen] = useState(false);
+  const lastHandledDeepLinkTokenRef = useRef<number | null>(null);
 
   const localizedGuide = translateGuideSummary(guide, lang);
-  const effectiveWorkflowMode = workflowMode ?? guide.workflowMode ?? 'single-agent';
+  const effectiveWorkflowMode =
+    workflowMode ?? guide.workflowMode ?? 'single-agent';
   const effectiveToolStack = toolStack;
   const effectiveWorkflowSteps = workflowSteps;
+
   const workflowModeLabel =
     effectiveWorkflowMode === 'multi-role'
       ? lang === 'en'
-        ? 'AI Planner + Executor'
-        : 'AI Perencana + Pelaksana'
+        ? '2 AI Roles (Planner + Executor)'
+        : '2 Peran AI (Perencana + Pelaksana)'
       : lang === 'en'
-        ? '1 AI Directly'
-        : '1 AI Langsung';
+        ? '1 AI App Directly'
+        : '1 Aplikasi AI Langsung';
 
-  // Derive honest preparation items strictly from real guide metadata (never fabricated)
-  const preparationItems: string[] = [];
-  if (effectiveWorkflowMode === 'multi-role') {
-    preparationItems.push(
-      lang === 'en'
-        ? 'Use 2 roles: an AI Planner (e.g., ChatGPT, Gemini, or Claude) to draft and review the plan, then an AI Executor to produce the final output.'
-        : 'Siapkan alur 2 peran: AI Perencana (ChatGPT, Gemini, atau Claude) untuk menyusun rencana, lalu AI Pelaksana untuk membuat hasil akhir.'
-    );
-  } else {
-    preparationItems.push(
-      lang === 'en'
-        ? 'Prepare your own project context or brief — you will fill it into the instruction form before pasting it into your external AI app.'
-        : 'Siapkan informasi dasar kebutuhanmu sendiri untuk diisi ke formulir instruksi sebelum ditempel ke aplikasi AI eksternal.'
-    );
-  }
-  if (guide.pathways && guide.pathways.length > 1) {
-    preparationItems.push(
-      lang === 'en'
-        ? `This guide offers ${guide.pathways.length} workflow pathways — choose the one matching the AI tool you want to use.`
-        : `Panduan ini memiliki ${guide.pathways.length} pilihan jalur kerja — pilih jalur yang sesuai dengan tool AI yang ingin kamu pakai.`
-    );
-  }
-  if (
-    subCategory.id === 'edit-photo' ||
-    subCategory.id === 'upgrade-photo' ||
-    subCategory.id === 'poster-selling'
-  ) {
-    preparationItems.push(
-      lang === 'en'
-        ? 'If working with your own photo or product image, keep the original file ready to upload directly inside your external AI app.'
-        : 'Bila mengolah foto atau gambar produk milikmu, siapkan file aslinya untuk diunggah langsung di aplikasi AI eksternal.'
-    );
-  }
+  // Active Master Prompt output contract (CR-11) — used to distinguish final work outcome
+  // from what this exact Master Prompt produces directly.
+  const activeOutputContract = useMemo(
+    () =>
+      resolvePromptOutputContract(
+        guide,
+        subCategory.id,
+        activePrompt,
+        lang,
+        activePathway
+      ),
+    [guide, subCategory.id, activePrompt, lang, activePathway]
+  );
+
+  // Honest preparation items strictly derived from real guide metadata
+  const preparationItems = useMemo(() => {
+    const items: string[] = [];
+    if (effectiveWorkflowMode === 'multi-role') {
+      items.push(
+        lang === 'en'
+          ? 'Use 2 roles: an AI Planner (ChatGPT, Gemini, or Claude) to draft and review the plan, then an AI Executor to produce the final output.'
+          : 'Gunakan 2 peran: AI Perencana (ChatGPT, Gemini, atau Claude) untuk menyusun rencana, lalu AI Pelaksana untuk membuat hasil akhir.'
+      );
+    } else {
+      items.push(
+        lang === 'en'
+          ? 'Prepare your own brief or context to fill into the instruction form before pasting into your external AI app.'
+          : 'Siapkan informasi dasar kebutuhanmu sendiri untuk diisi ke formulir instruksi sebelum ditempel ke aplikasi AI eksternal.'
+      );
+    }
+    if (
+      subCategory.id === 'edit-photo' ||
+      subCategory.id === 'upgrade-photo' ||
+      subCategory.id === 'poster-selling'
+    ) {
+      items.push(
+        lang === 'en'
+          ? 'Keep your original photo or product image ready to upload directly inside your external AI app.'
+          : 'Siapkan file foto atau gambar produk aslimu untuk diunggah langsung di aplikasi AI eksternal.'
+      );
+    }
+    return items;
+  }, [effectiveWorkflowMode, subCategory.id, lang]);
+
+  const translatedCautions = useMemo(
+    () =>
+      guide.cautions.map((c) => {
+        const loc = translateCaution(c, lang);
+        return `${loc.title}: ${loc.detail}`;
+      }),
+    [guide.cautions, lang]
+  );
+
+  const preActionEssentials = useMemo(
+    () =>
+      extractPreActionEssentials(
+        guide,
+        {
+          prerequisites: preparationItems,
+          cautions: translatedCautions,
+        },
+        activePrompt,
+        activeOutputContract,
+        lang
+      ),
+    [
+      guide,
+      preparationItems,
+      translatedCautions,
+      activePrompt,
+      activeOutputContract,
+      lang,
+    ]
+  );
+
+  // Centralized stage navigation: activates stage, waits for render, scrolls cleanly
+  // accounting for sticky header + sticky stage bar, and focuses the stage heading.
+  // NEVER scrolls to top: 0 and NEVER runs when editing form inputs.
+  const navigateToStage = useCallback(
+    (
+      targetStage: WorkspaceTab,
+      reason: StageNavigationReason,
+      options?: { forceGuided?: boolean }
+    ) => {
+      const nextMode =
+        options?.forceGuided && readingMode === 'full' ? 'guided' : readingMode;
+      if (nextMode !== readingMode) {
+        setReadingMode(nextMode);
+      }
+
+      if (nextMode === 'guided') {
+        onSelectTab(targetStage);
+        scrollToAndFocusGuideTarget(
+          GUIDE_STAGE_HEADING_IDS[targetStage],
+          reason
+        );
+      } else {
+        scrollToAndFocusGuideTarget(
+          GUIDE_COMPLETE_HEADING_IDS[targetStage],
+          reason
+        );
+      }
+    },
+    [onSelectTab, readingMode]
+  );
+
+  // Handle incoming deep-links (?prompt=..., ?tab=..., or Pintasan AI shortcut jumps)
+  useEffect(() => {
+    if (!deepLinkStageRequest) return;
+    if (lastHandledDeepLinkTokenRef.current === deepLinkStageRequest.token) {
+      return;
+    }
+    lastHandledDeepLinkTokenRef.current = deepLinkStageRequest.token;
+
+    const targetId =
+      readingMode === 'full'
+        ? GUIDE_COMPLETE_HEADING_IDS[deepLinkStageRequest.stage]
+        : GUIDE_STAGE_HEADING_IDS[deepLinkStageRequest.stage];
+
+    scrollToAndFocusGuideTarget(targetId, deepLinkStageRequest.reason);
+  }, [deepLinkStageRequest, readingMode]);
+
+  // Reset local disclosure when switching to a different guide
+  useEffect(() => {
+    setPrepOpen(false);
+  }, [guide.id]);
 
   const stages: Array<{
     id: WorkspaceTab;
     stepNum: string;
     label: string;
-    countHint?: string;
+    shortLabel: string;
   }> = [
     {
       id: 'workflow',
       stepNum: '1',
-      label: lang === 'en' ? 'Workflow' : 'Alur Pekerjaan',
-      countHint: `${completedSteps.length}/${effectiveWorkflowSteps.length}`,
+      label: lang === 'en' ? 'Workflow' : 'Alur Kerja',
+      shortLabel: lang === 'en' ? 'Workflow' : 'Alur',
     },
     {
       id: 'prompt',
       stepNum: '2',
       label: lang === 'en' ? 'Fill AI Instruction' : 'Isi Instruksi AI',
-      countHint: `${guide.prompts.length}`,
+      shortLabel: 'Prompt',
     },
     {
       id: 'cautions',
       stepNum: '3',
-      label: lang === 'en' ? 'Review & Check' : 'Periksa Hasil',
-      countHint: `${guide.cautions.length}`,
+      label: lang === 'en' ? 'Review Output' : 'Periksa Hasil',
+      shortLabel: lang === 'en' ? 'Review' : 'Periksa',
     },
   ];
 
   const handleUseSampleAndJump = (sample: GuideSample) => {
     onUseSamplePrompt(sample);
-    if (readingMode === 'guided') {
-      onSelectTab('prompt');
-    } else {
-      document
-        .getElementById('v2-guide-section-prompt')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    navigateToStage('prompt', 'sample-apply');
   };
+
+  const primaryGoalText =
+    guide.outcomes && guide.outcomes.length > 0
+      ? translateOutcome(guide.outcomes[0], lang)
+      : localizedGuide.description;
+
+  const hasPathways = Boolean(guide.pathways && guide.pathways.length > 1);
 
   return (
     <main
       data-testid="v2-guide-detail-page"
-      className="mx-auto w-full max-w-[820px] flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8"
+      className="mx-auto w-full max-w-[840px] flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8"
     >
       <div className="space-y-8">
-        {/* Top Row: Breadcrumb + Share Link */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0 flex-1">
-            <WorkspaceBreadcrumb segments={breadcrumbSegments} />
+        {/* ================================================================
+            ZONE A — PENGANTAR RINGKAS (ACTION-FIRST)
+            ================================================================ */}
+        <header data-testid="v2-guide-intro" className="space-y-5">
+          {/* Top Row: Breadcrumb + Share Link */}
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0 flex-1">
+              <WorkspaceBreadcrumb segments={breadcrumbSegments} />
+            </div>
+            <button
+              type="button"
+              onClick={onCopyLink}
+              aria-label={ui.guide.copyLink}
+              className="inline-flex shrink-0 self-start items-center gap-1.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--v2-text-secondary)] transition-colors hover:border-[var(--v2-action)]/45 hover:text-[var(--v2-text)] cursor-pointer"
+            >
+              {linkCopied ? (
+                <>
+                  <Check
+                    className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
+                    aria-hidden="true"
+                  />
+                  <span className="text-emerald-700 dark:text-emerald-300">
+                    {ui.guide.linkCopied}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{ui.guide.copyLink}</span>
+                </>
+              )}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onCopyLink}
-            aria-label={ui.guide.copyLink}
-            className="inline-flex shrink-0 self-start items-center gap-1.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-3 py-1.5 text-[13px] font-medium text-[var(--v2-text-secondary)] transition-colors hover:border-[var(--v2-action)]/45 hover:text-[var(--v2-text)] cursor-pointer"
-          >
-            {linkCopied ? (
-              <>
-                <Check
-                  className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
-                  aria-hidden="true"
-                />
-                <span className="text-emerald-700 dark:text-emerald-300">
-                  {ui.guide.linkCopied}
-                </span>
-              </>
-            ) : (
-              <>
-                <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{ui.guide.copyLink}</span>
-              </>
-            )}
-          </button>
-        </div>
 
-        {/* 1. Judul Pekerjaan + 2. Hasil yang Ingin Dicapai */}
-        <header className="space-y-4 border-b border-[var(--v2-border)] pb-7">
+          {/* Quiet Metadata Line */}
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] font-medium text-[var(--v2-text-secondary)]">
             <span className="font-semibold text-[var(--v2-brand)]">
               {workflowModeLabel}
@@ -274,434 +396,731 @@ export function V2GuideDetailView({
             )}
           </div>
 
-          <h1 className="text-balance text-[26px] font-bold leading-[1.2] tracking-[-0.02em] text-[var(--v2-text)] sm:text-[32px]">
-            {localizedGuide.title}
-          </h1>
-
-          <p className="text-[16px] leading-[1.65] text-[var(--v2-text-secondary)]">
-            {localizedGuide.description}
-          </p>
-
-          {/* Hasil yang ingin dicapai */}
-          {guide.outcomes && guide.outcomes.length > 0 && (
-            <div className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5">
-              <h2 className="text-[14px] font-semibold text-[var(--v2-text)]">
-                {lang === 'en'
-                  ? 'What you will achieve'
-                  : 'Hasil yang ingin dicapai'}
-              </h2>
-              <ul className="mt-3 space-y-2">
-                {guide.outcomes.map((outcome, idx) => (
-                  <li
-                    key={idx}
-                    className="flex items-start gap-2.5 text-[14px] leading-relaxed text-[var(--v2-text-secondary)]"
-                  >
-                    <CheckCircle2
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--v2-brand)]"
-                      aria-hidden="true"
-                    />
-                    <span>{translateOutcome(outcome, lang)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </header>
-
-        {/* 3. Contoh Hasil Jika Tersedia (Optional — renders null if 0 samples) */}
-        <V2OptionalSampleSection
-          guide={guide}
-          activeSample={activeSample}
-          activePrompt={activePrompt}
-          kickoffPrompt={prompts.find((p) => p.kind === 'kickoff') ?? prompts[0]}
-          currentValues={variableValues}
-          lang={lang}
-          onSelectSample={onSelectSample}
-          onOpenLightbox={onOpenLightbox}
-          onUseSamplePrompt={handleUseSampleAndJump}
-        />
-
-        {/* 4. Hal yang Perlu Disiapkan & 5. AI Tools yang Digunakan */}
-        <section
-          aria-label={
-            lang === 'en'
-              ? 'Preparation and AI tools'
-              : 'Persiapan dan AI yang digunakan'
-          }
-          className="grid grid-cols-1 gap-4 md:grid-cols-2"
-        >
-          {/* Hal yang perlu disiapkan */}
-          <div className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5">
-            <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--v2-text)]">
-              <ClipboardList
-                className="h-4 w-4 shrink-0 text-[var(--v2-brand)]"
-                aria-hidden="true"
-              />
-              <h2>
-                {lang === 'en'
-                  ? 'What to prepare'
-                  : 'Hal yang perlu disiapkan'}
-              </h2>
-            </div>
-            <ul className="mt-3 space-y-2 text-[14px] leading-relaxed text-[var(--v2-text-secondary)]">
-              {preparationItems.map((item, idx) => (
-                <li key={idx} className="flex items-start gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--v2-brand)]"
-                  />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
+          {/* Title + Clear Benefit Summary */}
+          <div className="space-y-2.5">
+            <h1 className="text-balance text-[26px] font-bold leading-[1.2] tracking-[-0.02em] text-[var(--v2-text)] sm:text-[32px]">
+              {localizedGuide.title}
+            </h1>
+            <p className="text-[15.5px] leading-[1.6] text-[var(--v2-text-secondary)]">
+              {localizedGuide.description}
+            </p>
           </div>
 
-          {/* AI tools yang digunakan */}
-          <div className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5">
-            <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--v2-text)]">
-              <Wrench
-                className="h-4 w-4 shrink-0 text-[var(--v2-brand)]"
+          {/* Action-First Primary & Secondary CTA Row */}
+          <div
+            data-testid="v2-guide-action-row"
+            className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center"
+          >
+            <button
+              type="button"
+              data-testid="v2-guide-start-prompt-cta"
+              onClick={() => navigateToStage('prompt', 'cta-start-prompt')}
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[var(--v2-action)] px-5 py-2.5 text-[14.5px] font-semibold text-white transition-colors hover:bg-[var(--v2-action-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] focus-visible:ring-offset-2"
+            >
+              <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>
+                {lang === 'en'
+                  ? 'Start Filling AI Instruction'
+                  : 'Mulai Isi Instruksi AI'}
+              </span>
+              <span className="rounded-md bg-white/15 px-1.5 py-0.5 text-[11px] font-medium tracking-wide text-white/95">
+                Master Prompt
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="v2-guide-learn-workflow-cta"
+              onClick={() => navigateToStage('workflow', 'cta-learn-workflow')}
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-4 py-2.5 text-[14px] font-semibold text-[var(--v2-text)] transition-colors hover:border-[var(--v2-brand)]/45 hover:bg-[var(--v2-soft-accent)] hover:text-[var(--v2-brand)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
+            >
+              <span>
+                {lang === 'en'
+                  ? 'Learn How It Works'
+                  : 'Pelajari Cara Kerjanya'}
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </button>
+          </div>
+
+          {/* Outcome Clarity Strip: Final Work Outcome vs Direct Output of Active Master Prompt */}
+          <div
+            data-testid="v2-guide-outcome-clarity"
+            className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] divide-y divide-[var(--v2-border)] sm:grid sm:grid-cols-2 sm:divide-x sm:divide-y-0"
+          >
+            <div className="p-4 sm:p-5">
+              <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--v2-text-secondary)]">
+                <CheckCircle2
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--v2-brand)]"
+                  aria-hidden="true"
+                />
+                <span>
+                  {lang === 'en'
+                    ? 'Final goal of this guide'
+                    : 'Hasil akhir pekerjaan'}
+                </span>
+              </div>
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--v2-text)]">
+                {primaryGoalText}
+              </p>
+            </div>
+
+            <div className="p-4 sm:p-5">
+              <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--v2-brand)]">
+                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {lang === 'en'
+                    ? 'Direct output of active Master Prompt'
+                    : 'Hasil langsung Master Prompt aktif'}
+                </span>
+              </div>
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--v2-text)]">
+                {activeOutputContract.expectedOutput}
+              </p>
+              <p className="mt-1 text-[12px] text-[var(--v2-text-secondary)]">
+                {lang === 'en' ? 'Paste into: ' : 'Tempel ke: '}
+                <span className="font-medium text-[var(--v2-text)]">
+                  {activeOutputContract.targetAiApp}
+                </span>
+              </p>
+            </div>
+          </div>
+
+          {/* Pathway Selector UPFRONT (before pathway-dependent workflow, poster, and instruction) */}
+          {hasPathways && guide.pathways && (
+            <div
+              data-testid="workflow-pathway-selector"
+              className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-4 sm:p-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Route
+                    className="h-4 w-4 shrink-0 text-[var(--v2-brand)]"
+                    aria-hidden="true"
+                  />
+                  <span className="text-[13.5px] font-semibold text-[var(--v2-text)]">
+                    {lang === 'en'
+                      ? 'Choose your AI workflow pathway'
+                      : 'Pilih jalur kerja AI yang kamu gunakan'}
+                  </span>
+                </div>
+                <span className="text-[12px] text-[var(--v2-text-secondary)]">
+                  {lang === 'en'
+                    ? 'Updates workflow & Master Prompt below'
+                    : 'Menyesuaikan alur & Master Prompt di bawah'}
+                </span>
+              </div>
+
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {guide.pathways.map((pw) => {
+                  const isActive = pw.id === activePathway?.id;
+                  const locPw = translatePathway(pw, lang);
+                  return (
+                    <button
+                      key={pw.id}
+                      type="button"
+                      data-testid={`pathway-btn-${pw.id}`}
+                      aria-pressed={isActive}
+                      onClick={() => onSelectPathway(pw.id)}
+                      className={`flex min-h-[44px] flex-col items-start justify-center rounded-xl border px-3.5 py-2.5 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] ${
+                        isActive
+                          ? 'border-[var(--v2-brand)] bg-[var(--v2-soft-accent)] text-[var(--v2-brand)]'
+                          : 'border-[var(--v2-border)] bg-[var(--v2-bg)] text-[var(--v2-text-secondary)] hover:border-[var(--v2-brand)]/40 hover:text-[var(--v2-text)]'
+                      }`}
+                    >
+                      <span className="text-[13px] font-semibold leading-snug text-[var(--v2-text)]">
+                        {locPw.label}
+                      </span>
+                      {locPw.summary && (
+                        <span className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug text-[var(--v2-text-secondary)]">
+                          {locPw.summary}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Mandatory Security / Privacy Notice (visible BEFORE action when present) */}
+          {preActionEssentials.securityCaution && (
+            <div
+              data-testid="v2-guide-preaction-caution"
+              className="flex items-start gap-2.5 rounded-xl border border-amber-300/80 bg-amber-50/70 px-4 py-3 text-[13px] leading-relaxed text-amber-950 dark:border-amber-500/35 dark:bg-amber-950/25 dark:text-amber-100"
+            >
+              <ShieldAlert
+                className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
                 aria-hidden="true"
               />
-              <h2>
-                {lang === 'en'
-                  ? 'AI tools used'
-                  : 'AI tools yang digunakan'}
-              </h2>
+              <div>
+                <span className="font-semibold">
+                  {lang === 'en' ? 'Important before starting: ' : 'Penting sebelum mulai: '}
+                </span>
+                <span>{preActionEssentials.securityCaution}</span>
+              </div>
             </div>
-            <ul className="mt-3 space-y-2 text-[14px] text-[var(--v2-text)]">
-              {effectiveToolStack.map((tool, idx) => (
-                <li key={`${tool}-${idx}`} className="flex items-start gap-2.5">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[var(--v2-soft-accent)] font-mono text-[11px] font-bold text-[var(--v2-brand)]">
-                    {idx + 1}
+          )}
+
+          {/* Compact Collapsible Preparation & AI Tools Strip (accessible before starting without crowding) */}
+          <div
+            data-testid="v2-guide-prep-disclosure"
+            className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)]"
+          >
+            <button
+              type="button"
+              aria-expanded={prepOpen}
+              onClick={() => setPrepOpen((prev) => !prev)}
+              className="flex min-h-[44px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-[13px] font-medium text-[var(--v2-text-secondary)] transition-colors hover:text-[var(--v2-text)] cursor-pointer"
+            >
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <ClipboardList
+                  className="h-4 w-4 shrink-0 text-[var(--v2-brand)]"
+                  aria-hidden="true"
+                />
+                <span className="font-semibold text-[var(--v2-text)]">
+                  {lang === 'en'
+                    ? 'What to prepare & AI apps used'
+                    : 'Yang perlu disiapkan & aplikasi AI'}
+                </span>
+                <span className="text-[12px] text-[var(--v2-text-secondary)]">
+                  (
+                  {effectiveToolStack
+                    .slice(0, 2)
+                    .map((t) => translateToolLabel(t, lang))
+                    .join(' · ')}
+                  {effectiveToolStack.length > 2
+                    ? ` +${effectiveToolStack.length - 2}`
+                    : ''}
+                  )
+                </span>
+              </span>
+              <ChevronDown
+                className={`h-4 w-4 shrink-0 transition-transform ${
+                  prepOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {prepOpen && (
+              <div className="grid grid-cols-1 gap-4 border-t border-[var(--v2-border)] p-4 sm:grid-cols-2">
+                <div>
+                  <h2 className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--v2-text)]">
+                    <ClipboardList
+                      className="h-3.5 w-3.5 text-[var(--v2-brand)]"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {lang === 'en' ? 'Preparation' : 'Hal yang perlu disiapkan'}
+                    </span>
+                  </h2>
+                  <ul className="mt-2 space-y-1.5 text-[13px] leading-relaxed text-[var(--v2-text-secondary)]">
+                    {preparationItems.map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--v2-brand)]"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                    {guide.outcomes && guide.outcomes.length > 1 && (
+                      <li className="flex items-start gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--v2-brand)]"
+                        />
+                        <span>
+                          {lang === 'en' ? 'Additional outcome: ' : 'Target tambahan: '}
+                          {translateOutcome(guide.outcomes[1], lang)}
+                        </span>
+                      </li>
+                    )}
+                  </ul>
+                </div>
+
+                <div>
+                  <h2 className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--v2-text)]">
+                    <Wrench
+                      className="h-3.5 w-3.5 text-[var(--v2-brand)]"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {lang === 'en' ? 'AI apps used' : 'Aplikasi AI yang digunakan'}
+                    </span>
+                  </h2>
+                  <ul className="mt-2 space-y-1.5 text-[13px] text-[var(--v2-text)]">
+                    {effectiveToolStack.map((tool, idx) => (
+                      <li
+                        key={`${tool}-${idx}`}
+                        className="flex items-start gap-2"
+                      >
+                        <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[var(--v2-soft-accent)] font-mono text-[10px] font-bold text-[var(--v2-brand)]">
+                          {idx + 1}
+                        </span>
+                        <span className="leading-snug">
+                          {translateToolLabel(tool, lang)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+          </div>
+        </header>
+
+        {/* ================================================================
+            ZONE B — AREA KERJA UTAMA (3 STAGES + DISPLAY MODE TOGGLE)
+            ================================================================ */}
+        <section
+          data-testid="v2-guide-workspace"
+          aria-label={
+            lang === 'en' ? 'Main guide workspace' : 'Area kerja utama panduan'
+          }
+          className="space-y-6"
+        >
+          {/* Sticky Stage Navigation (Compact for desktop, tablet, mobile) */}
+          <div
+            data-testid="v2-guide-stage-nav"
+            data-v2-sticky-stage-nav="true"
+            className="sticky top-16 z-20 rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)]/95 p-2 shadow-xs backdrop-blur-sm sm:p-2.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              {/* Primary 3-Stage Tabs */}
+              <div
+                role={readingMode === 'guided' ? 'tablist' : undefined}
+                aria-label={
+                  lang === 'en' ? '3 guide stages' : '3 tahapan panduan'
+                }
+                className="grid flex-1 grid-cols-3 gap-1 sm:gap-1.5"
+              >
+                {stages.map((stage) => {
+                  const isSelected =
+                    readingMode === 'guided' && activeTab === stage.id;
+                  return (
+                    <button
+                      key={stage.id}
+                      type="button"
+                      role={readingMode === 'guided' ? 'tab' : undefined}
+                      data-testid={`tab-${stage.id}`}
+                      aria-selected={
+                        readingMode === 'guided' ? isSelected : undefined
+                      }
+                      onClick={() => navigateToStage(stage.id, 'tab-click')}
+                      className={`flex min-h-[42px] items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[12px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] sm:gap-1.5 sm:px-3 sm:text-[13px] ${
+                        isSelected
+                          ? 'bg-[var(--v2-action)] font-semibold text-white'
+                          : 'bg-[var(--v2-bg)] font-medium text-[var(--v2-text-secondary)] hover:bg-[var(--v2-soft-accent)] hover:text-[var(--v2-brand)]'
+                      }`}
+                    >
+                      <span className="font-mono text-[11px] opacity-80">
+                        {stage.stepNum}.
+                      </span>
+                      <span className="hidden truncate sm:inline">
+                        {stage.label}
+                      </span>
+                      <span className="truncate sm:hidden">
+                        {stage.shortLabel}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Visually Distinct Display Mode Toggle (NOT a 4th stage) */}
+              <div className="flex shrink-0 items-center border-l border-[var(--v2-border)] pl-2">
+                <button
+                  type="button"
+                  data-testid="v2-toggle-full-guide-btn"
+                  aria-pressed={readingMode === 'full'}
+                  title={
+                    readingMode === 'full'
+                      ? lang === 'en'
+                        ? 'Back to 3-stage guided mode'
+                        : 'Kembali ke mode 3 tahap'
+                      : lang === 'en'
+                        ? 'Show all 3 stages on one page'
+                        : 'Tampilkan seluruh 3 tahap sekaligus'
+                  }
+                  onClick={() =>
+                    setReadingMode((prev) =>
+                      prev === 'guided' ? 'full' : 'guided'
+                    )
+                  }
+                  className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-2.5 py-2 text-[12px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] sm:px-3 ${
+                    readingMode === 'full'
+                      ? 'border-[var(--v2-brand)] bg-[var(--v2-soft-accent)] text-[var(--v2-brand)]'
+                      : 'border-[var(--v2-border)] bg-[var(--v2-surface)] text-[var(--v2-text-secondary)] hover:text-[var(--v2-text)]'
+                  }`}
+                >
+                  <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="hidden md:inline">
+                    {readingMode === 'full'
+                      ? lang === 'en'
+                        ? 'Guided Mode'
+                        : 'Mode Bertahap'
+                      : lang === 'en'
+                        ? 'View Full Guide'
+                        : 'Lihat Seluruh Panduan'}
                   </span>
-                  <span className="leading-snug">
-                    {translateToolLabel(tool, lang)}
+                  <span className="md:hidden">
+                    {readingMode === 'full'
+                      ? lang === 'en'
+                        ? 'Guided'
+                        : 'Bertahap'
+                      : lang === 'en'
+                        ? 'All'
+                        : 'Semua'}
                   </span>
-                </li>
-              ))}
-            </ul>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Stage Content Area */}
+          <div
+            data-testid={
+              readingMode === 'full'
+                ? 'v2-complete-guide-view'
+                : 'v2-guided-stage-view'
+            }
+            className="space-y-10"
+          >
+            {/* STAGE 1 — ALUR KERJA (Consolidated Visual Summary + Poster + Practice Steps) */}
+            {(readingMode === 'full' || activeTab === 'workflow') && (
+              <section
+                id="v2-guide-section-workflow"
+                data-testid="v2-guide-section-workflow"
+                aria-labelledby={
+                  readingMode === 'full'
+                    ? GUIDE_COMPLETE_HEADING_IDS.workflow
+                    : GUIDE_STAGE_HEADING_IDS.workflow
+                }
+                className="space-y-5"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--v2-border)] pb-3">
+                  <div className="flex items-center gap-2.5">
+                    <span className="font-mono text-[12px] font-bold text-[var(--v2-brand)]">
+                      01
+                    </span>
+                    <h2
+                      id={
+                        readingMode === 'full'
+                          ? GUIDE_COMPLETE_HEADING_IDS.workflow
+                          : GUIDE_STAGE_HEADING_IDS.workflow
+                      }
+                      tabIndex={-1}
+                      className="text-[19px] font-bold tracking-[-0.015em] text-[var(--v2-text)] focus:outline-none sm:text-[21px]"
+                    >
+                      {lang === 'en'
+                        ? 'Workflow & Practice Steps'
+                        : 'Alur Kerja & Langkah Praktik'}
+                    </h2>
+                  </div>
+                  <span className="text-[12.5px] font-medium text-[var(--v2-text-secondary)]">
+                    {completedSteps.length}/{effectiveWorkflowSteps.length}{' '}
+                    {lang === 'en' ? 'completed' : 'selesai'}
+                  </span>
+                </div>
+
+                {/* Consolidated Visual Workflow Summary & Optional Poster Reference */}
+                <V2GuideVisualWorkflowSection
+                  guide={guide}
+                  subCategory={subCategory}
+                  activePathway={activePathway}
+                  lang={lang}
+                />
+
+                {/* Practice Checklist (deduplicated: pathway selector is in Zone A, visual summary above) */}
+                <WorkflowTab
+                  workflowKey={workflowKey}
+                  subCategoryId={subCategory.id}
+                  workflowMode={effectiveWorkflowMode}
+                  steps={effectiveWorkflowSteps}
+                  completedSteps={completedSteps}
+                  onToggleStepComplete={onToggleStep}
+                  onResetProgress={onResetProgress}
+                  pathways={guide.pathways}
+                  activePathwayId={activePathway?.id}
+                  onSelectPathway={onSelectPathway}
+                  hidePathwaySelector={hasPathways}
+                  consolidatedView
+                  onOpenPromptBuilder={() =>
+                    navigateToStage('prompt', 'next-button')
+                  }
+                  onOpenTutorial={(tutorialId) =>
+                    onOpenPustaka('tutorial', tutorialId)
+                  }
+                />
+
+                {readingMode === 'guided' && (
+                  <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[var(--v2-border)] pt-5">
+                    <button
+                      type="button"
+                      data-testid="stage-next-to-prompt-btn"
+                      onClick={() => navigateToStage('prompt', 'next-button')}
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--v2-action)] px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--v2-action-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
+                    >
+                      <span>
+                        {lang === 'en'
+                          ? 'Next: Fill AI Instruction'
+                          : 'Lanjut: Isi Instruksi AI'}
+                      </span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* STAGE 2 — ISI INSTRUKSI AI (Master Prompt Workspace) */}
+            {(readingMode === 'full' || activeTab === 'prompt') && (
+              <section
+                id="v2-guide-section-prompt"
+                data-testid="v2-guide-section-prompt"
+                aria-labelledby={
+                  readingMode === 'full'
+                    ? GUIDE_COMPLETE_HEADING_IDS.prompt
+                    : GUIDE_STAGE_HEADING_IDS.prompt
+                }
+                className="space-y-5"
+              >
+                <div className="space-y-1 border-b border-[var(--v2-border)] pb-3.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-mono text-[12px] font-bold text-[var(--v2-brand)]">
+                        02
+                      </span>
+                      <h2
+                        id={
+                          readingMode === 'full'
+                            ? GUIDE_COMPLETE_HEADING_IDS.prompt
+                            : GUIDE_STAGE_HEADING_IDS.prompt
+                        }
+                        tabIndex={-1}
+                        className="text-[19px] font-bold tracking-[-0.015em] text-[var(--v2-text)] focus:outline-none sm:text-[21px]"
+                      >
+                        {lang === 'en'
+                          ? 'Prepare Your AI Instruction'
+                          : 'Siapkan Instruksi untuk AI'}
+                      </h2>
+                    </div>
+                    <span className="text-[12.5px] font-medium text-[var(--v2-text-secondary)]">
+                      {prompts.length}{' '}
+                      {lang === 'en' ? 'templates available' : 'template tersedia'}
+                    </span>
+                  </div>
+                  <p className="pl-7 text-[13.5px] leading-relaxed text-[var(--v2-text-secondary)]">
+                    {lang === 'en'
+                      ? 'A Master Prompt is a structured instruction template that helps AI understand your task clearly.'
+                      : 'Master Prompt adalah template instruksi untuk membantu AI memahami pekerjaanmu.'}
+                  </p>
+                </div>
+
+                <PromptBuilderTab
+                  key={guide.id}
+                  subCategoryId={subCategory.id}
+                  guideId={guide.id}
+                  pathwayId={activePathway?.id}
+                  workflowMode={effectiveWorkflowMode}
+                  prompts={prompts}
+                  activePrompt={activePrompt}
+                  onSelectPrompt={onSelectPrompt}
+                  variableDefinitions={variableDefinitions}
+                  promptTemplate={promptTemplate}
+                  defaultVariables={defaultVariables}
+                  activePathwayLabel={activePathwayLabel}
+                  sampleExampleBanner={sampleExampleBanner}
+                  values={variableValues}
+                  onChangeVariable={onChangeVariable}
+                  onFillExample={onFillExample}
+                  onResetVariables={onResetVariables}
+                  onCopySuccess={onCopySuccess}
+                  onOpenPustaka={onOpenPustaka}
+                  copiedRecently={copiedRecently}
+                  hideIntroHeading
+                />
+
+                {readingMode === 'guided' && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--v2-border)] pt-5">
+                    <button
+                      type="button"
+                      data-testid="stage-back-to-workflow-btn"
+                      onClick={() => navigateToStage('workflow', 'back-button')}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-[14px] font-medium text-[var(--v2-text-secondary)] hover:text-[var(--v2-text)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
+                    >
+                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                      <span>
+                        {lang === 'en'
+                          ? 'Back to Workflow'
+                          : 'Kembali ke Alur Kerja'}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="stage-next-to-cautions-btn"
+                      onClick={() => navigateToStage('cautions', 'next-button')}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--v2-soft-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--v2-brand)] transition-colors hover:bg-[var(--v2-brand)] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
+                    >
+                      <span>
+                        {lang === 'en'
+                          ? 'Next: Review Output'
+                          : 'Lanjut: Periksa Hasil'}
+                      </span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* STAGE 3 — PERIKSA HASIL (Review & Cautions) */}
+            {(readingMode === 'full' || activeTab === 'cautions') && (
+              <section
+                id="v2-guide-section-cautions"
+                data-testid="v2-guide-section-cautions"
+                aria-labelledby={
+                  readingMode === 'full'
+                    ? GUIDE_COMPLETE_HEADING_IDS.cautions
+                    : GUIDE_STAGE_HEADING_IDS.cautions
+                }
+                className="space-y-5"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--v2-border)] pb-3">
+                  <div className="flex items-center gap-2.5">
+                    <span className="font-mono text-[12px] font-bold text-[var(--v2-brand)]">
+                      03
+                    </span>
+                    <h2
+                      id={
+                        readingMode === 'full'
+                          ? GUIDE_COMPLETE_HEADING_IDS.cautions
+                          : GUIDE_STAGE_HEADING_IDS.cautions
+                      }
+                      tabIndex={-1}
+                      className="text-[19px] font-bold tracking-[-0.015em] text-[var(--v2-text)] focus:outline-none sm:text-[21px]"
+                    >
+                      {lang === 'en'
+                        ? 'Review Output & Quality Checks'
+                        : 'Periksa Hasil & Hal Penting'}
+                    </h2>
+                  </div>
+                  <span className="text-[12.5px] font-medium text-[var(--v2-text-secondary)]">
+                    {guide.cautions.length}{' '}
+                    {lang === 'en' ? 'check points' : 'poin pemeriksaan'}
+                  </span>
+                </div>
+
+                <CautionsTab
+                  cautions={guide.cautions}
+                  guideTitle={localizedGuide.title}
+                />
+
+                {readingMode === 'guided' && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--v2-border)] pt-5">
+                    <button
+                      type="button"
+                      data-testid="stage-back-to-prompt-btn"
+                      onClick={() => navigateToStage('prompt', 'back-button')}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-[14px] font-medium text-[var(--v2-text-secondary)] hover:text-[var(--v2-text)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
+                    >
+                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                      <span>
+                        {lang === 'en'
+                          ? 'Back to AI Instruction'
+                          : 'Kembali ke Isi Instruksi AI'}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="stage-back-to-workflow-from-cautions-btn"
+                      onClick={() => navigateToStage('workflow', 'back-button')}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-[13.5px] font-medium text-[var(--v2-text-secondary)] hover:text-[var(--v2-brand)] cursor-pointer"
+                    >
+                      <span>
+                        {lang === 'en'
+                          ? 'View Workflow Steps'
+                          : 'Lihat Alur Kerja'}
+                      </span>
+                    </button>
+                  </div>
+                )}
+              </section>
+            )}
           </div>
         </section>
 
-        {/* Platform choices specifically for static-web-mobile */}
-        {subCategory.id === 'static-web-mobile' && (
-          <StaticWebToolChoices lang={lang} />
-        )}
-
-        {/* Phase 6A: Visual Workflow Overview (before practical steps; full poster opens in modal) */}
-        <V2GuideVisualWorkflowSection
-          guide={guide}
-          subCategory={subCategory}
-          activePathway={activePathway}
-          lang={lang}
-        />
-
-        {/* Single Primary Stage Navigation + Guided vs Full View Toggle */}
+        {/* ================================================================
+            ZONE C — INFORMASI PENDUKUNG (Samples, Platform Choices, Help Strip)
+            ================================================================ */}
         <section
+          data-testid="v2-guide-supporting-info"
           aria-label={
-            lang === 'en' ? 'Guide navigation' : 'Navigasi tahapan panduan'
+            lang === 'en' ? 'Supporting information' : 'Informasi pendukung'
           }
-          data-testid="v2-guide-stage-nav"
-          className="sticky top-[65px] z-20 rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)]/95 p-3 shadow-xs backdrop-blur-sm"
+          className="space-y-6 border-t border-[var(--v2-border)] pt-8"
         >
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            {/* Primary 3-Stage Tabs (shown in Guided Mode; become anchor jump buttons in Full View) */}
-            <div
-              role={readingMode === 'guided' ? 'tablist' : undefined}
-              aria-label={
-                lang === 'en' ? 'Guide stages' : 'Tahapan panduan'
-              }
-              className="grid flex-1 grid-cols-3 gap-1.5"
-            >
-              {stages.map((stage) => {
-                const isSelected =
-                  readingMode === 'guided' && activeTab === stage.id;
-                return (
-                  <button
-                    key={stage.id}
-                    type="button"
-                    role={readingMode === 'guided' ? 'tab' : undefined}
-                    data-testid={`tab-${stage.id}`}
-                    aria-selected={
-                      readingMode === 'guided' ? isSelected : undefined
-                    }
-                    onClick={() => {
-                      if (readingMode === 'guided') {
-                        onSelectTab(stage.id);
-                      } else {
-                        document
-                          .getElementById(`v2-guide-section-${stage.id}`)
-                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                      }
-                    }}
-                    className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-[13px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] ${
-                      isSelected
-                        ? 'bg-[var(--v2-action)] font-semibold text-white'
-                        : 'bg-[var(--v2-bg)] font-medium text-[var(--v2-text-secondary)] hover:bg-[var(--v2-soft-accent)] hover:text-[var(--v2-brand)]'
-                    }`}
-                  >
-                    <span className="font-mono text-[11px] opacity-80">
-                      {stage.stepNum}.
-                    </span>
-                    <span className="truncate">{stage.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+          {/* Optional Visual / Result Samples (renders null cleanly on 0-sample guides) */}
+          <V2OptionalSampleSection
+            guide={guide}
+            activeSample={activeSample}
+            activePrompt={activePrompt}
+            kickoffPrompt={
+              prompts.find((p) => p.kind === 'kickoff') ?? prompts[0]
+            }
+            currentValues={variableValues}
+            lang={lang}
+            onSelectSample={onSelectSample}
+            onOpenLightbox={onOpenLightbox}
+            onUseSamplePrompt={handleUseSampleAndJump}
+          />
 
-            {/* Guided Mode vs Lihat Seluruh Panduan Toggle */}
-            <div className="flex shrink-0 items-center justify-end border-t border-[var(--v2-border)] pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3">
+          {/* Platform choices specifically for static-web-mobile */}
+          {subCategory.id === 'static-web-mobile' && (
+            <StaticWebToolChoices lang={lang} />
+          )}
+
+          {/* Quiet Help Footer Strip */}
+          <div
+            data-testid="guide-help-footer-strip"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-5 py-4 text-[13px]"
+          >
+            <span className="flex items-center gap-2 text-[var(--v2-text-secondary)]">
+              <AlertTriangle
+                className="h-4 w-4 shrink-0 text-[var(--v2-brand)]"
+                aria-hidden="true"
+              />
+              <span>{ui.faq.guideFooterPrompt}</span>
+            </span>
+            <div className="flex flex-wrap items-center gap-4">
               <button
                 type="button"
-                data-testid="v2-toggle-full-guide-btn"
-                aria-pressed={readingMode === 'full'}
-                onClick={() =>
-                  setReadingMode((prev) =>
-                    prev === 'guided' ? 'full' : 'guided'
-                  )
-                }
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[12px] font-semibold transition-colors cursor-pointer ${
-                  readingMode === 'full'
-                    ? 'border-[var(--v2-brand)] bg-[var(--v2-soft-accent)] text-[var(--v2-brand)]'
-                    : 'border-[var(--v2-border)] bg-[var(--v2-surface)] text-[var(--v2-text-secondary)] hover:text-[var(--v2-text)]'
-                }`}
+                onClick={() => onOpenPustaka('dasar')}
+                className="inline-flex items-center gap-1.5 font-semibold text-[var(--v2-text-secondary)] hover:text-[var(--v2-brand)] cursor-pointer"
               >
-                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  {readingMode === 'full'
-                    ? lang === 'en'
-                      ? 'Back to Guided Mode'
-                      : 'Mode Bertahap'
-                    : lang === 'en'
-                      ? 'View Full Guide'
-                      : 'Lihat Seluruh Panduan'}
-                </span>
+                <span>{lang === 'en' ? 'Learn AI Basics' : 'Mulai dari Dasar'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenFaq}
+                className="inline-flex items-center gap-1.5 font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
+              >
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{ui.faq.homeStripFaqLink}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenFeedback}
+                className="inline-flex items-center gap-1.5 font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
+              >
+                <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{ui.faq.homeStripFeedbackLink}</span>
               </button>
             </div>
           </div>
         </section>
-
-        {/* Stage Content: Guided Mode (focused active stage) OR Full View (all 3 stages in order) */}
-        <div className="space-y-10">
-          {/* Stage 1: Ringkasan Alur Pekerjaan & Langkah Praktik */}
-          {(readingMode === 'full' || activeTab === 'workflow') && (
-            <section
-              id="v2-guide-section-workflow"
-              data-testid="v2-guide-section-workflow"
-              aria-label={
-                lang === 'en' ? 'Workflow and steps' : 'Alur kerja dan langkah'
-              }
-              className="space-y-4 scroll-mt-36"
-            >
-              {readingMode === 'full' && (
-                <div className="flex items-center gap-2.5 border-b border-[var(--v2-border)] pb-2.5">
-                  <span className="font-mono text-[13px] font-semibold text-[var(--v2-brand)]">
-                    01
-                  </span>
-                  <h2 className="text-[20px] font-bold text-[var(--v2-text)]">
-                    {lang === 'en'
-                      ? 'Workflow Overview & Practice Steps'
-                      : 'Ringkasan Alur Pekerjaan & Langkah Praktik'}
-                  </h2>
-                </div>
-              )}
-
-              <WorkflowTab
-                workflowKey={workflowKey}
-                subCategoryId={subCategory.id}
-                workflowMode={effectiveWorkflowMode}
-                steps={effectiveWorkflowSteps}
-                completedSteps={completedSteps}
-                onToggleStepComplete={onToggleStep}
-                onResetProgress={onResetProgress}
-                pathways={guide.pathways}
-                activePathwayId={activePathway?.id}
-                onSelectPathway={onSelectPathway}
-                onOpenPromptBuilder={() => {
-                  if (readingMode === 'guided') {
-                    onSelectTab('prompt');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  } else {
-                    document
-                      .getElementById('v2-guide-section-prompt')
-                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }
-                }}
-                onOpenTutorial={(tutorialId) =>
-                  onOpenPustaka('tutorial', tutorialId)
-                }
-              />
-            </section>
-          )}
-
-          {/* Stage 2: Instruksi AI & Cara Menggunakan Instruksi */}
-          {(readingMode === 'full' || activeTab === 'prompt') && (
-            <section
-              id="v2-guide-section-prompt"
-              data-testid="v2-guide-section-prompt"
-              aria-label={
-                lang === 'en' ? 'AI instruction builder' : 'Isi instruksi AI'
-              }
-              className="space-y-4 scroll-mt-36"
-            >
-              {readingMode === 'full' && (
-                <div className="flex items-center gap-2.5 border-b border-[var(--v2-border)] pb-2.5">
-                  <span className="font-mono text-[13px] font-semibold text-[var(--v2-brand)]">
-                    02
-                  </span>
-                  <h2 className="text-[20px] font-bold text-[var(--v2-text)]">
-                    {lang === 'en'
-                      ? 'AI Instruction & How to Use It'
-                      : 'Instruksi AI & Cara Menggunakannya'}
-                  </h2>
-                </div>
-              )}
-
-              <PromptBuilderTab
-                key={guide.id}
-                subCategoryId={subCategory.id}
-                guideId={guide.id}
-                pathwayId={activePathway?.id}
-                workflowMode={effectiveWorkflowMode}
-                prompts={prompts}
-                activePrompt={activePrompt}
-                onSelectPrompt={onSelectPrompt}
-                variableDefinitions={variableDefinitions}
-                promptTemplate={promptTemplate}
-                defaultVariables={defaultVariables}
-                activePathwayLabel={activePathwayLabel}
-                sampleExampleBanner={sampleExampleBanner}
-                values={variableValues}
-                onChangeVariable={onChangeVariable}
-                onFillExample={onFillExample}
-                onResetVariables={onResetVariables}
-                onCopySuccess={onCopySuccess}
-                onOpenPustaka={onOpenPustaka}
-                copiedRecently={copiedRecently}
-              />
-
-              {readingMode === 'guided' && (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--v2-border)] pt-5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectTab('workflow');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[var(--v2-text-secondary)] hover:text-[var(--v2-text)] cursor-pointer"
-                  >
-                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                    <span>
-                      {lang === 'en'
-                        ? 'Back to Workflow & Steps'
-                        : 'Kembali ke Alur & Langkah'}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectTab('cautions');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--v2-soft-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--v2-brand)] transition-colors hover:bg-[var(--v2-brand)] hover:text-white cursor-pointer"
-                  >
-                    <span>
-                      {lang === 'en'
-                        ? 'Next: Review & Check Output'
-                        : 'Lanjut: Periksa Hasil & Hal Penting'}
-                    </span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              )}
-            </section>
-          )}
-
-          {/* Stage 3: Cara Memeriksa Hasil & Hal yang Perlu Diperhatikan */}
-          {(readingMode === 'full' || activeTab === 'cautions') && (
-            <section
-              id="v2-guide-section-cautions"
-              data-testid="v2-guide-section-cautions"
-              aria-label={
-                lang === 'en'
-                  ? 'Review output and cautions'
-                  : 'Periksa hasil dan hal penting'
-              }
-              className="space-y-4 scroll-mt-36"
-            >
-              {readingMode === 'full' && (
-                <div className="flex items-center gap-2.5 border-b border-[var(--v2-border)] pb-2.5">
-                  <span className="font-mono text-[13px] font-semibold text-[var(--v2-brand)]">
-                    03
-                  </span>
-                  <h2 className="text-[20px] font-bold text-[var(--v2-text)]">
-                    {lang === 'en'
-                      ? 'How to Review Output & Things to Watch'
-                      : 'Cara Memeriksa Hasil & Hal yang Perlu Diperhatikan'}
-                  </h2>
-                </div>
-              )}
-
-              <CautionsTab
-                cautions={guide.cautions}
-                guideTitle={localizedGuide.title}
-              />
-
-              {readingMode === 'guided' && (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--v2-border)] pt-5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectTab('prompt');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[var(--v2-text-secondary)] hover:text-[var(--v2-text)] cursor-pointer"
-                  >
-                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                    <span>
-                      {lang === 'en'
-                        ? 'Back to Fill AI Instruction'
-                        : 'Kembali ke Isi Instruksi AI'}
-                    </span>
-                  </button>
-                </div>
-              )}
-            </section>
-          )}
-        </div>
-
-        {/* Quiet Help Footer Strip */}
-        <div
-          data-testid="guide-help-footer-strip"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-5 py-4 text-[13px]"
-        >
-          <span className="flex items-center gap-2 text-[var(--v2-text-secondary)]">
-            <AlertTriangle
-              className="h-4 w-4 shrink-0 text-[var(--v2-brand)]"
-              aria-hidden="true"
-            />
-            <span>{ui.faq.guideFooterPrompt}</span>
-          </span>
-          <div className="flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              onClick={onOpenFaq}
-              className="inline-flex items-center gap-1.5 font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
-            >
-              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{ui.faq.homeStripFaqLink}</span>
-            </button>
-            <button
-              type="button"
-              onClick={onOpenFeedback}
-              className="inline-flex items-center gap-1.5 font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
-            >
-              <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{ui.faq.homeStripFeedbackLink}</span>
-            </button>
-          </div>
-        </div>
       </div>
     </main>
   );

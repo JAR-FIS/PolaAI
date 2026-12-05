@@ -175,7 +175,15 @@ test('Phase 6A Product Digital Highlight & Navigation Guardrails: 4 primary nav 
     resolve(process.cwd(), 'src/v2/components/V2GuideDetailView.tsx'),
     'utf8'
   );
-  const visualPos = detailSrc.indexOf('<V2GuideVisualWorkflowSection');
+  const startPromptCtaPos = detailSrc.indexOf('data-testid="v2-guide-start-prompt-cta"');
   const stageNavPos = detailSrc.indexOf('data-testid="v2-guide-stage-nav"');
-  assert.ok(visualPos > 0 && stageNavPos > visualPos, 'Visual workflow section must appear before guide stage navigation');
+  const visualPos = detailSrc.indexOf('<V2GuideVisualWorkflowSection');
+  assert.ok(
+    startPromptCtaPos > 0 && stageNavPos > startPromptCtaPos,
+    'Action-First Start Prompt CTA must appear before guide stage navigation'
+  );
+  assert.ok(
+    visualPos > stageNavPos,
+    'Visual workflow section must be consolidated inside Stage 1 workspace after stage navigation'
+  );
 });

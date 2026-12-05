@@ -84,6 +84,7 @@ interface PromptBuilderTabProps {
   onCopySuccess: (message: string, tone: ToastTone) => void;
   onOpenPustaka?: (section?: PustakaSectionId, tutorialId?: string) => void;
   copiedRecently: boolean;
+  hideIntroHeading?: boolean;
 }
 
 export function PromptBuilderTab({
@@ -106,6 +107,7 @@ export function PromptBuilderTab({
   onCopySuccess,
   onOpenPustaka,
   copiedRecently,
+  hideIntroHeading = false,
 }: PromptBuilderTabProps) {
   const { lang } = useLanguage();
   const ui = UI_STRINGS[lang];
@@ -114,6 +116,7 @@ export function PromptBuilderTab({
   const [hasCopiedOnce, setHasCopiedOnce] = useState(false);
   const [showNextStepsManual, setShowNextStepsManual] = useState(false);
   const [showExampleConfirm, setShowExampleConfirm] = useState(false);
+  const [previewExpanded, setPreviewExpanded] = useState(false);
   const [customSelectOpenByVar, setCustomSelectOpenByVar] = useState<
     Record<string, boolean>
   >({});
@@ -125,9 +128,27 @@ export function PromptBuilderTab({
     setHasCopiedOnce(false);
     setShowNextStepsManual(false);
     setShowExampleConfirm(false);
+    setPreviewExpanded(false);
     setCustomSelectOpenByVar({});
     setCustomCheckboxOpenByVar({});
   }, [activePrompt.id]);
+
+  const activeOutputContract = useMemo(() => {
+    if (!subCategoryId || !guideId) return null;
+    const resolvedGuide = getGuideById(subCategoryId, guideId);
+    if (!resolvedGuide) return null;
+    const resolvedPathway =
+      pathwayId && resolvedGuide.pathways
+        ? resolvedGuide.pathways.find((p) => p.id === pathwayId) ?? null
+        : null;
+    return resolvePromptOutputContract(
+      resolvedGuide,
+      subCategoryId,
+      activePrompt,
+      lang,
+      resolvedPathway
+    );
+  }, [subCategoryId, guideId, pathwayId, activePrompt, lang]);
 
   // Collapse selector when switching guides
   useEffect(() => {
@@ -316,6 +337,22 @@ export function PromptBuilderTab({
 
   return (
     <div data-testid="prompt-builder-root" className="space-y-6">
+      {/* Clear Master Prompt Workspace Heading */}
+      {!hideIntroHeading && (
+        <div data-testid="prompt-workspace-intro" className="space-y-1">
+          <h3 className="text-[19px] font-bold tracking-[-0.015em] text-[var(--v2-text)] sm:text-[21px]">
+            {lang === 'en'
+              ? 'Prepare Your AI Instruction'
+              : 'Siapkan Instruksi untuk AI'}
+          </h3>
+          <p className="text-[14px] leading-relaxed text-[var(--v2-text-secondary)]">
+            {lang === 'en'
+              ? 'A Master Prompt is a structured instruction template that helps AI understand your task clearly.'
+              : 'Master Prompt adalah template instruksi untuk membantu AI memahami pekerjaanmu.'}
+          </p>
+        </div>
+      )}
+
       {/* One Active Instruction at a Time Card + Adaptive Instruction Picker */}
       <div
         data-testid="prompt-catalog-card"
@@ -641,74 +678,64 @@ export function PromptBuilderTab({
         </div>
       )}
 
-      {/* Phase 6B.1: Verified Expected Output Contract (Factual, Reusable for Phase 6B.2) */}
-      {(() => {
-        const resolvedGuide =
-          subCategoryId && guideId ? getGuideById(subCategoryId, guideId) : undefined;
-        if (!resolvedGuide || !subCategoryId) return null;
-        const resolvedPathway =
-          pathwayId && resolvedGuide.pathways
-            ? resolvedGuide.pathways.find((p) => p.id === pathwayId) ?? null
-            : null;
-        const contract = resolvePromptOutputContract(
-          resolvedGuide,
-          subCategoryId,
-          activePrompt,
-          lang,
-          resolvedPathway
-        );
-        return (
-          <section
-            data-testid="prompt-output-contract-card"
-            aria-label={
-              lang === 'en'
-                ? 'Expected output and next step'
-                : 'Ekspektasi hasil dan tahap lanjutan'
-            }
-            className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-4 py-3.5 text-xs sm:px-5"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--v2-border)] pb-2">
-              <span className="font-bold text-[var(--v2-text)]">
-                {lang === 'en'
-                  ? 'What this instruction produces'
-                  : 'Ekspektasi hasil instruksi ini'}
-              </span>
-              <span className="rounded-md bg-[var(--v2-soft-accent)] px-2 py-0.5 text-[11px] font-semibold text-[var(--v2-brand)]">
-                {contract.promptFunctionLabel}
-              </span>
+      {/* Phase 6B.2: Compact Verified Output Contract Summary */}
+      {activeOutputContract && (
+        <section
+          data-testid="prompt-output-contract-card"
+          aria-label={
+            lang === 'en'
+              ? 'Expected output and next step'
+              : 'Ekspektasi hasil dan tahap lanjutan'
+          }
+          className={`rounded-2xl border px-4 py-3.5 text-xs sm:px-5 ${
+            activeOutputContract.verificationStatus === 'NEEDS REVIEW'
+              ? 'border-amber-300/80 bg-amber-50/75 dark:border-amber-700/45 dark:bg-amber-950/25'
+              : 'border-[var(--v2-border)] bg-[var(--v2-bg)]'
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--v2-border)] pb-2">
+            <span className="font-bold text-[var(--v2-text)]">
+              {lang === 'en'
+                ? 'What this instruction produces'
+                : 'Ringkasan hasil instruksi ini'}
+            </span>
+            <span className="rounded-md bg-[var(--v2-soft-accent)] px-2 py-0.5 text-[11px] font-semibold text-[var(--v2-brand)]">
+              {activeOutputContract.promptFunctionLabel}
+            </span>
+          </div>
+          <dl className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-4">
+            <div>
+              <dt className="font-semibold text-[var(--v2-text)]">
+                {lang === 'en' ? 'Expected output' : 'Hasil yang diperoleh'}
+              </dt>
+              <dd className="mt-0.5 leading-relaxed text-[var(--v2-text-secondary)]">
+                {activeOutputContract.expectedOutput}
+              </dd>
             </div>
-            <dl className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
-              <div>
-                <dt className="font-semibold text-[var(--v2-text)]">
-                  {lang === 'en' ? 'Expected output' : 'Hasil yang diperoleh'}
-                </dt>
-                <dd className="mt-0.5 leading-relaxed text-[var(--v2-text-secondary)]">
-                  {contract.expectedOutput}
-                </dd>
-              </div>
-              <div>
-                <dt className="font-semibold text-[var(--v2-text)]">
-                  {lang === 'en' ? 'AI app to use' : 'AI yang digunakan'}
-                </dt>
-                <dd className="mt-0.5 leading-relaxed text-[var(--v2-text-secondary)]">
-                  {contract.targetAiApp}
-                </dd>
-              </div>
-              <div>
-                <dt className="font-semibold text-[var(--v2-text)]">
-                  {lang === 'en' ? 'Follow-up stage' : 'Tahap lanjutan'}
-                </dt>
-                <dd className="mt-0.5 leading-relaxed text-[var(--v2-text-secondary)]">
-                  {contract.followUpStageNote}
-                </dd>
-              </div>
-            </dl>
-          </section>
-        );
-      })()}
+            <div>
+              <dt className="font-semibold text-[var(--v2-text)]">
+                {lang === 'en' ? 'Use in AI app' : 'Gunakan di aplikasi AI'}
+              </dt>
+              <dd className="mt-0.5 leading-relaxed text-[var(--v2-text-secondary)]">
+                {activeOutputContract.targetAiApp}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-[var(--v2-text)]">
+                {lang === 'en'
+                  ? 'Next stage if needed'
+                  : 'Tahap lanjutan jika perlu'}
+              </dt>
+              <dd className="mt-0.5 leading-relaxed text-[var(--v2-text-secondary)]">
+                {activeOutputContract.followUpStageNote}
+              </dd>
+            </div>
+          </dl>
+        </section>
+      )}
 
-      {/* Variable Inputs Card */}
-      <div className="rounded-2xl border border-purple-100/80 bg-[#FFFFFF] p-4 shadow-[0_10px_30px_-10px_rgba(82,53,150,0.14)] sm:p-6 dark:border-purple-900/40 dark:bg-[#161229] dark:shadow-[0_12px_32px_-10px_rgba(0,0,0,0.45)]">
+      {/* Variable Inputs Section */}
+      <div className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-4 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -1353,147 +1380,199 @@ export function PromptBuilderTab({
         </section>
       )}
 
-      {/* Live Master Prompt Preview */}
-      <div className="overflow-hidden rounded-2xl border border-purple-200/80 bg-[#FFFFFF] shadow-[0_12px_32px_-10px_rgba(82,53,150,0.16)] dark:border-purple-900/50 dark:bg-[#161229] dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.5)]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-purple-100 bg-[#F6F4FF]/90 px-4 py-3.5 sm:px-6 dark:border-purple-900/40 dark:bg-[#1E1933]">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#7C3AED]/15 text-[#7C3AED] dark:bg-purple-500/20 dark:text-purple-300">
-              <TerminalSquare className="h-4 w-4" aria-hidden="true" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                {ui.promptBuilder.previewHeading}
-              </h3>
-              <p className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
-                {ui.promptBuilder.varsFilledSummary(
-                  filledCount,
-                  visibleVariableNames.length
-                )}
-              </p>
-            </div>
-          </div>
+      {/* Live Master Prompt Preview (Compact by default for long templates, expandable to full text) */}
+      {(() => {
+        const isLongPreview =
+          compiledPrompt.length > 520 || compiledPrompt.split('\n').length > 10;
+        const shouldClampPreview = isLongPreview && !previewExpanded;
+        return (
+          <div className="overflow-hidden rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--v2-border)] bg-[var(--v2-bg)] px-4 py-3.5 sm:px-6">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--v2-soft-accent)] text-[var(--v2-brand)]">
+                  <TerminalSquare className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-[var(--v2-text)]">
+                    {ui.promptBuilder.previewHeading}
+                  </h3>
+                  <p className="text-xs text-[var(--v2-text-secondary)] tabular-nums">
+                    {ui.promptBuilder.varsFilledSummary(
+                      filledCount,
+                      visibleVariableNames.length
+                    )}
+                  </p>
+                </div>
+              </div>
 
-          <button
-            type="button"
-            data-testid="copy-prompt-btn"
-            onClick={handleCopy}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-xs font-bold text-white shadow-[0_8px_20px_-6px_rgba(124,58,237,0.55)] transition-all hover:bg-[#6D28D9] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] focus-visible:ring-offset-2 dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED]"
-          >
-            {copiedRecently ? (
-              <>
-                <Check className="h-4 w-4" aria-hidden="true" />
-                <span>{ui.promptBuilder.copied}</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-4 w-4" aria-hidden="true" />
-                <span>{ui.promptBuilder.copyPrompt}</span>
-              </>
-            )}
-          </button>
-        </div>
-
-        {/* WS-02: Friendly Preview/Copy Editing Guidance Box */}
-        <div
-          data-testid="prompt-edit-guidance-box"
-          className="flex items-start gap-2.5 border-b border-purple-100/90 bg-[#FAF8FF] px-4 py-3 text-xs text-slate-700 sm:px-6 dark:border-purple-900/45 dark:bg-[#1B1533] dark:text-slate-200"
-        >
-          <Edit3
-            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300"
-            aria-hidden="true"
-          />
-          <div className="min-w-0 space-y-1">
-            <p className="font-extrabold text-[#523596] dark:text-purple-200">
-              {lang === 'en'
-                ? 'Customize before using'
-                : 'Sesuaikan sebelum digunakan'}
-            </p>
-            <p className="leading-relaxed">
-              {lang === 'en'
-                ? 'You can still edit this instruction to fit your needs. Review the output, then copy and run it in the appropriate AI app.'
-                : 'Kamu masih bisa mengubah instruksi ini sesuai kebutuhanmu. Periksa hasilnya, lalu salin dan jalankan di aplikasi AI yang sesuai.'}
-            </p>
-            {workflowMode === 'multi-role' && (
-              <p className="font-semibold text-amber-800 dark:text-amber-200">
-                {lang === 'en'
-                  ? '2-AI Workflow: Run this first in AI Planner, review and approve the plan, then copy the execution prompt into AI Executor.'
-                  : 'Alur 2 AI: Jalankan dulu di AI Perencana, periksa dan setujui rencananya, baru salin prompt eksekusi ke AI Pelaksana.'}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Gentle Amber Indicator when placeholders are still unfilled */}
-        {hasUnfilledVariables && (
-          <div className="flex items-start gap-2 border-b border-amber-200/70 bg-amber-50/80 px-4 py-2.5 text-xs text-amber-800 sm:px-6 dark:border-amber-500/25 dark:bg-amber-950/35 dark:text-amber-200">
-            <AlertTriangle
-              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400"
-              aria-hidden="true"
-            />
-            <p className="leading-relaxed">
-              {ui.promptBuilder.unfilledWarning(
-                visibleVariableNames.length - filledCount
-              )}
-            </p>
-          </div>
-        )}
-
-        <div className="p-4 sm:p-6">
-          <pre
-            data-testid="prompt-preview-output"
-            className="whitespace-pre-wrap break-words font-mono text-[13px] leading-7 text-slate-800 dark:text-slate-200"
-          >
-            {segments.map((segment, index) => {
-              if (segment.type === 'text') {
-                return <span key={index}>{segment.content}</span>;
-              }
-              return (
-                <mark
-                  key={index}
-                  className={
-                    segment.filled
-                      ? 'rounded-md bg-emerald-100/90 px-1.5 py-0.5 font-semibold text-emerald-900 ring-1 ring-emerald-300/70 dark:bg-emerald-500/20 dark:text-emerald-200 dark:ring-emerald-500/40'
-                      : 'rounded-md bg-amber-100/90 px-1.5 py-0.5 font-semibold text-amber-950 ring-1 ring-amber-300/80 dark:bg-amber-500/20 dark:text-amber-200 dark:ring-amber-500/40'
-                  }
-                >
-                  {segment.content}
-                </mark>
-              );
-            })}
-          </pre>
-
-          {!hasCopiedOnce && !showNextStepsManual && (
-            <div className="mt-4 border-t border-purple-100/80 pt-3.5 dark:border-purple-900/40">
               <button
                 type="button"
-                onClick={() => setShowNextStepsManual(true)}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6D28D9] hover:underline cursor-pointer dark:text-purple-300"
+                data-testid="copy-prompt-btn"
+                onClick={handleCopy}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[var(--v2-action)] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--v2-action-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] focus-visible:ring-offset-2"
               >
-                <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  {lang === 'en'
-                    ? 'Where do I paste this instruction after copying?'
-                    : 'Ke mana instruksi ini ditempel setelah disalin?'}
-                </span>
+                {copiedRecently ? (
+                  <>
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                    <span>{ui.promptBuilder.copied}</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4" aria-hidden="true" />
+                    <span>
+                      {lang === 'en'
+                        ? 'Copy AI Instruction'
+                        : 'Salin Instruksi AI'}
+                    </span>
+                  </>
+                )}
               </button>
             </div>
-          )}
 
-          <div className="mt-5">
-            <PostCopyNextSteps
-              lang={lang}
-              copied={hasCopiedOnce}
-              defaultExpanded={hasCopiedOnce || showNextStepsManual}
-              domain={externalAiDomain}
-              workflowMode={workflowMode}
-              needsPhotoUpload={Boolean(
-                activeShortcut && activeShortcut.code !== '/HANDWRITER'
+            {/* Gentle Amber Indicator when placeholders are still unfilled */}
+            {hasUnfilledVariables && (
+              <div className="flex items-start gap-2 border-b border-amber-200/70 bg-amber-50/80 px-4 py-2.5 text-xs text-amber-800 sm:px-6 dark:border-amber-500/25 dark:bg-amber-950/35 dark:text-amber-200">
+                <AlertTriangle
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+                  aria-hidden="true"
+                />
+                <p className="leading-relaxed">
+                  {ui.promptBuilder.unfilledWarning(
+                    visibleVariableNames.length - filledCount
+                  )}
+                </p>
+              </div>
+            )}
+
+            <div className="p-4 sm:p-6">
+              <div className="relative">
+                <pre
+                  data-testid="prompt-preview-output"
+                  data-preview-expanded={previewExpanded ? 'true' : 'false'}
+                  className={`whitespace-pre-wrap break-words font-mono text-[13px] leading-7 text-[var(--v2-text)] ${
+                    shouldClampPreview ? 'max-h-[240px] overflow-hidden' : ''
+                  }`}
+                >
+                  {segments.map((segment, index) => {
+                    if (segment.type === 'text') {
+                      return <span key={index}>{segment.content}</span>;
+                    }
+                    return (
+                      <mark
+                        key={index}
+                        className={
+                          segment.filled
+                            ? 'rounded-md bg-emerald-100/90 px-1.5 py-0.5 font-semibold text-emerald-900 ring-1 ring-emerald-300/70 dark:bg-emerald-500/20 dark:text-emerald-200 dark:ring-emerald-500/40'
+                            : 'rounded-md bg-amber-100/90 px-1.5 py-0.5 font-semibold text-amber-950 ring-1 ring-amber-300/80 dark:bg-amber-500/20 dark:text-amber-200 dark:ring-amber-500/40'
+                        }
+                      >
+                        {segment.content}
+                      </mark>
+                    );
+                  })}
+                </pre>
+
+                {shouldClampPreview && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[var(--v2-surface)] to-transparent"
+                  />
+                )}
+              </div>
+
+              {isLongPreview && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--v2-border)] pt-3">
+                  <button
+                    type="button"
+                    data-testid="prompt-preview-toggle-btn"
+                    aria-expanded={previewExpanded}
+                    onClick={() => setPreviewExpanded((prev) => !prev)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
+                  >
+                    {previewExpanded ? (
+                      <>
+                        <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>
+                          {lang === 'en'
+                            ? 'Collapse preview'
+                            : 'Ringkas pratinjau'}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>
+                          {lang === 'en'
+                            ? 'View full instruction text'
+                            : 'Lihat teks instruksi lengkap'}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                  <span className="text-[11px] text-[var(--v2-text-secondary)]">
+                    {lang === 'en'
+                      ? 'Clicking Copy always copies the complete instruction.'
+                      : 'Tombol Salin selalu menyalin seluruh teks instruksi.'}
+                  </span>
+                </div>
               )}
-              onOpenPustaka={onOpenPustaka}
-            />
+
+              {/* Concise Edit Note */}
+              <p
+                data-testid="prompt-edit-guidance-box"
+                className="mt-3.5 flex items-start gap-2 text-xs leading-relaxed text-[var(--v2-text-secondary)]"
+              >
+                <Edit3
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--v2-brand)]"
+                  aria-hidden="true"
+                />
+                <span>
+                  {lang === 'en'
+                    ? 'You can still adjust the copied text before pasting it into your AI app.'
+                    : 'Kamu tetap bisa menyesuaikan teks setelah disalin sebelum ditempel ke aplikasi AI.'}
+                  {workflowMode === 'multi-role'
+                    ? lang === 'en'
+                      ? ' For 2-AI guides, run this in AI Planner first, review and approve, then paste the execution prompt into AI Executor.'
+                      : ' Pada panduan 2 AI, jalankan dulu di AI Perencana, review dan setujui, baru tempel prompt eksekusi ke AI Pelaksana.'
+                    : ''}
+                </span>
+              </p>
+
+              {!hasCopiedOnce && !showNextStepsManual && (
+                <div className="mt-3.5 border-t border-[var(--v2-border)] pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowNextStepsManual(true)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
+                  >
+                    <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {lang === 'en'
+                        ? 'Where do I paste this instruction after copying?'
+                        : 'Ke mana instruksi ini ditempel setelah disalin?'}
+                    </span>
+                  </button>
+                </div>
+              )}
+
+              <div className="mt-4">
+                <PostCopyNextSteps
+                  lang={lang}
+                  copied={hasCopiedOnce}
+                  defaultExpanded={hasCopiedOnce || showNextStepsManual}
+                  domain={externalAiDomain}
+                  workflowMode={workflowMode}
+                  outputContract={activeOutputContract}
+                  needsPhotoUpload={Boolean(
+                    activeShortcut && activeShortcut.code !== '/HANDWRITER'
+                  )}
+                  onOpenPustaka={onOpenPustaka}
+                />
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        );
+      })()}
     </div>
   );
 }

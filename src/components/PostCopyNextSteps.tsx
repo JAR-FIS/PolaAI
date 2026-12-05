@@ -17,6 +17,7 @@ import type {
   PustakaSectionId,
   WorkflowMode,
 } from '../types/playbook';
+import type { PromptOutputContract } from '../v2/promptOutputContract';
 
 export type ExternalAiDomain =
   | 'coding'
@@ -271,6 +272,7 @@ interface PostCopyNextStepsProps {
   defaultExpanded?: boolean;
   needsPhotoUpload?: boolean;
   compact?: boolean;
+  outputContract?: PromptOutputContract | null;
   onOpenPustaka?: (section?: PustakaSectionId, tutorialId?: string) => void;
 }
 
@@ -283,6 +285,7 @@ export function PostCopyNextSteps({
   defaultExpanded = false,
   needsPhotoUpload = false,
   compact = false,
+  outputContract = null,
   onOpenPustaka,
 }: PostCopyNextStepsProps) {
   const copied = Boolean(copiedProp ?? visible);
@@ -360,10 +363,44 @@ export function PostCopyNextSteps({
 
       {isVisible && (
         <div className="mt-3.5 space-y-3.5">
-          <ol className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+          {outputContract && (
+            <dl
+              data-testid="post-copy-contract-summary"
+              className="grid grid-cols-1 gap-2.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-3.5 text-xs sm:grid-cols-3"
+            >
+              <div>
+                <dt className="font-semibold text-[var(--v2-text)]">
+                  {lang === 'en' ? 'Paste into AI app' : 'Tempel di aplikasi AI'}
+                </dt>
+                <dd className="mt-0.5 leading-relaxed text-[var(--v2-text-secondary)]">
+                  {outputContract.targetAiApp}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-[var(--v2-text)]">
+                  {lang === 'en' ? 'Expected output' : 'Hasil yang akan keluar'}
+                </dt>
+                <dd className="mt-0.5 leading-relaxed text-[var(--v2-text-secondary)]">
+                  {outputContract.expectedOutput}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-[var(--v2-text)]">
+                  {lang === 'en'
+                    ? 'Next action & review'
+                    : 'Tindakan lanjut & review'}
+                </dt>
+                <dd className="mt-0.5 leading-relaxed text-[var(--v2-text-secondary)]">
+                  {outputContract.followUpStageNote}
+                </dd>
+              </div>
+            </dl>
+          )}
+
+          <ol className="space-y-2 text-sm leading-relaxed text-[var(--v2-text)]">
             {steps.map((stepText, idx) => (
               <li key={idx} className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#7C3AED] font-mono text-[11px] font-bold text-white dark:bg-[#8B5CF6]">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--v2-action)] font-mono text-[11px] font-bold text-white">
                   {idx + 1}
                 </span>
                 <span>{stepText}</span>

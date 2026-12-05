@@ -58,8 +58,13 @@ export interface VisualWorkflowStepSummary {
   detail: LocalizedText;
 }
 
+export type PosterRelevanceKind = 'primary' | 'alternative-reference';
+
 export interface GuideVisualWorkflowMappingEntry {
   posterId: WorkflowPosterId;
+  posterRelevance?: PosterRelevanceKind;
+  posterButtonLabel?: LocalizedText;
+  posterRelationNote?: LocalizedText;
   attributionKind: AttributionKind;
   patternTitle: LocalizedText;
   patternSummary: LocalizedText;
@@ -72,6 +77,9 @@ export interface ResolvedGuideVisualWorkflow {
   subCategoryId: CategoryId;
   workflowMode: WorkflowMode;
   poster: WorkflowPosterDefinition;
+  posterRelevance: PosterRelevanceKind;
+  posterButtonLabel: string;
+  posterRelationNote: string | null;
   attributionKind: AttributionKind;
   attributionText: string;
   patternTitle: string;
@@ -2757,6 +2765,295 @@ export const GUIDE_WORKFLOW_VISUAL_MAP: Record<
   }),
 };
 
+const REELS_PATHWAY_OVERRIDES: Record<
+  string,
+  {
+    posterRelevance: PosterRelevanceKind;
+    attributionKind: AttributionKind;
+    patternTitle: LocalizedText;
+    patternSummary: LocalizedText;
+    posterButtonLabel: LocalizedText;
+    posterRelationNote: LocalizedText | null;
+    toolFlexibilityNote: LocalizedText;
+    steps: VisualWorkflowStepSummary[];
+  }
+> = {
+  'google-gemini-neon': {
+    posterRelevance: 'primary',
+    attributionKind: 'owner-practice',
+    patternTitle: {
+      id: 'Pola Kerja Motion Graphic — Jalur Google Gemini Neon',
+      en: 'Motion Graphic Workflow — Google Gemini Neon Pathway',
+    },
+    patternSummary: {
+      id: 'Kamu siapkan referensi & konsep, AI Perencana membuat storyboard dan prompt plain text, lalu Gemini Task Model Neon merender video untuk kamu audit dan revisi.',
+      en: 'Prepare your reference and concept, AI Planner builds the storyboard and plain-text prompt, and Gemini Task Model Neon renders the video for your audit and revision.',
+    },
+    posterButtonLabel: {
+      id: 'Lihat Diagram Pola Kerja Lengkap',
+      en: 'View Full Workflow Diagram',
+    },
+    posterRelationNote: null,
+    toolFlexibilityNote: {
+      id: 'Jalur aktifmu (Google Gemini Neon) sesuai langsung dengan diagram pola kerja utama.',
+      en: 'Your active pathway (Google Gemini Neon) matches the exact executor shown in the full diagram.',
+    },
+    steps: [
+      {
+        stepNumber: 1,
+        role: 'user',
+        icon: 'lightbulb',
+        title: { id: 'Referensi & konsep', en: 'Reference & concept' },
+        detail: {
+          id: 'Siapkan video referensi gaya, tema, serta pesan utama promosi.',
+          en: 'Gather a style reference video, theme, and core promotional message.',
+        },
+      },
+      {
+        stepNumber: 2,
+        role: 'polaai',
+        icon: 'file-text',
+        title: { id: 'Susun instruksi di PolaAI', en: 'Draft instruction in PolaAI' },
+        detail: {
+          id: 'Isi variabel panduan di PolaAI untuk menyiapkan brief motion graphic terstruktur.',
+          en: 'Fill guide fields in PolaAI to prepare a structured motion graphic brief.',
+        },
+      },
+      {
+        stepNumber: 3,
+        role: 'planner',
+        icon: 'bot',
+        title: { id: 'Storyboard & prompt plain text', en: 'Storyboard & plain-text prompt' },
+        detail: {
+          id: 'AI Perencana menyusun storyboard untuk kamu review, lalu menuliskan prompt plain text khusus Gemini Task Model Neon.',
+          en: 'AI Planner drafts the storyboard for your review, then writes the plain-text prompt for Gemini Task Model Neon.',
+        },
+      },
+      {
+        stepNumber: 4,
+        role: 'executor',
+        icon: 'film',
+        title: { id: 'Render di Gemini Neon', en: 'Render in Gemini Neon' },
+        detail: {
+          id: 'Tempel prompt plain text dari AI Perencana ke Gemini Task Model Neon lalu tunggu hasil render video.',
+          en: 'Paste the plain-text prompt from AI Planner into Gemini Task Model Neon and wait for the rendered video.',
+        },
+      },
+      {
+        stepNumber: 5,
+        role: 'user',
+        icon: 'refresh',
+        title: { id: 'Audit & revisi berulang', en: 'Audit & iterate' },
+        detail: {
+          id: 'Periksa hasil video; jika perlu perbaikan, unggah video ke AI Perencana untuk audit dan revisi.',
+          en: 'Inspect the output video; if fixes are needed, upload it back to AI Planner for audit and revision.',
+        },
+      },
+    ],
+  },
+  'claude-code-remotion': {
+    posterRelevance: 'alternative-reference',
+    attributionKind: 'adapted-guide',
+    patternTitle: {
+      id: 'Pola Kerja Motion Graphic — Jalur Claude Code + Remotion',
+      en: 'Motion Graphic Workflow — Claude Code + Remotion Pathway',
+    },
+    patternSummary: {
+      id: 'Kamu siapkan konsep & aset, AI Perencana menyusun storyboard dan spesifikasi scene, lalu Claude Code + Remotion membangun animasi berbasis kode di lokal hingga siap render MP4.',
+      en: 'Prepare your concept and assets, AI Planner drafts the storyboard and scene specs, and Claude Code + Remotion builds code-based motion locally until ready to render MP4.',
+    },
+    posterButtonLabel: {
+      id: 'Lihat Referensi Diagram Alternatif (Jalur Gemini Neon)',
+      en: 'View Alternative Diagram Reference (Gemini Neon Pathway)',
+    },
+    posterRelationNote: {
+      id: 'Poster bergambar menampilkan referensi jalur alternatif Gemini Task Model Neon. Ringkasan 5 langkah di atas sudah disesuaikan khusus untuk jalur aktifmu: Claude Code + Remotion.',
+      en: 'The illustrated poster shows the alternative Gemini Task Model Neon pathway. The 5-step flow above is tailored specifically to your active Claude Code + Remotion pathway.',
+    },
+    toolFlexibilityNote: {
+      id: 'Jalur aktifmu memakai Claude Code + Remotion (berbasis kode React/Remotion di VS Code/Terminal). Poster bergambar tersedia sebagai referensi perbandingan jalur alternatif Gemini Task Model Neon.',
+      en: 'Your active pathway uses Claude Code + Remotion (React/Remotion code in VS Code/Terminal). The illustrated poster remains available as an optional comparison reference for Gemini Task Model Neon.',
+    },
+    steps: [
+      {
+        stepNumber: 1,
+        role: 'user',
+        icon: 'lightbulb',
+        title: { id: 'Konsep, aset & proyek Remotion', en: 'Concept, assets & Remotion project' },
+        detail: {
+          id: 'Siapkan konsep promosi, logo/aset produk, dan folder proyek Remotion di komputer.',
+          en: 'Prepare your promo concept, product assets, and local Remotion project folder.',
+        },
+      },
+      {
+        stepNumber: 2,
+        role: 'polaai',
+        icon: 'file-text',
+        title: { id: 'Susun instruksi di PolaAI', en: 'Draft instruction in PolaAI' },
+        detail: {
+          id: 'Isi variabel panduan di PolaAI untuk menyusun brief motion graphic jalur Claude Code + Remotion.',
+          en: 'Fill guide fields in PolaAI to prepare a motion graphic brief for Claude Code + Remotion.',
+        },
+      },
+      {
+        stepNumber: 3,
+        role: 'planner',
+        icon: 'bot',
+        title: { id: 'Storyboard & spesifikasi animasi', en: 'Storyboard & animation specs' },
+        detail: {
+          id: 'AI Perencana menyusun storyboard per detik, teks layar, dan prompt eksekusi untuk Claude Code + Remotion.',
+          en: 'AI Planner writes the second-by-second storyboard, on-screen copy, and execution prompt for Claude Code + Remotion.',
+        },
+      },
+      {
+        stepNumber: 4,
+        role: 'executor',
+        icon: 'code',
+        title: { id: 'Bangun & render di Claude Code + Remotion', en: 'Build & render in Claude Code + Remotion' },
+        detail: {
+          id: 'Jalankan prompt di Claude Code untuk menulis komponen animasi Remotion, pratinjau di Remotion Studio, lalu render MP4.',
+          en: 'Run the prompt in Claude Code to generate Remotion components, preview in Remotion Studio, and render MP4.',
+        },
+      },
+      {
+        stepNumber: 5,
+        role: 'user',
+        icon: 'refresh',
+        title: { id: 'Pratinjau & revisi per adegan', en: 'Preview & refine per scene' },
+        detail: {
+          id: 'Cek keterbacaan teks, tempo transisi, dan audio di Remotion Studio, lalu minta perbaikan terarah.',
+          en: 'Check typography legibility, pacing, and audio in Remotion Studio, then request targeted refinements.',
+        },
+      },
+    ],
+  },
+  'ai-video-generator': {
+    posterRelevance: 'alternative-reference',
+    attributionKind: 'adapted-guide',
+    patternTitle: {
+      id: 'Pola Kerja Motion Graphic — Jalur AI Video Generator',
+      en: 'Motion Graphic Workflow — AI Video Generator Pathway',
+    },
+    patternSummary: {
+      id: 'Kamu siapkan konsep & foto referensi, AI Perencana menulis storyboard dan prompt video per adegan, lalu AI Video Generator merender klip yang kamu seleksi dan gabungkan.',
+      en: 'Prepare your concept and reference visuals, AI Planner drafts the storyboard and per-scene video prompts, and your AI Video Generator renders clips for review and assembly.',
+    },
+    posterButtonLabel: {
+      id: 'Lihat Referensi Diagram Alternatif (Jalur Gemini Neon)',
+      en: 'View Alternative Diagram Reference (Gemini Neon Pathway)',
+    },
+    posterRelationNote: {
+      id: 'Poster bergambar menampilkan referensi jalur alternatif Gemini Task Model Neon. Alur 5 langkah di atas sudah disesuaikan untuk jalur AI Video Generator.',
+      en: 'The illustrated poster shows the alternative Gemini Task Model Neon pathway. The 5-step flow above is tailored to your active AI Video Generator pathway.',
+    },
+    toolFlexibilityNote: {
+      id: 'Jalur aktifmu memakai AI Video Generator (Google Flow, Veo, Runway, atau tool video pilihanmu). Poster bergambar tersedia sebagai referensi jalur alternatif Gemini Task Model Neon.',
+      en: 'Your active pathway uses an AI Video Generator (Google Flow, Veo, Runway, or your preferred video tool). The illustrated poster is available as an alternative reference for Gemini Task Model Neon.',
+    },
+    steps: [
+      {
+        stepNumber: 1,
+        role: 'user',
+        icon: 'lightbulb',
+        title: { id: 'Konsep & gambar referensi', en: 'Concept & visual references' },
+        detail: {
+          id: 'Siapkan tujuan video, gaya visual, dan gambar referensi produk bila diperlukan.',
+          en: 'Prepare the video goal, visual style, and product reference images if needed.',
+        },
+      },
+      {
+        stepNumber: 2,
+        role: 'polaai',
+        icon: 'file-text',
+        title: { id: 'Susun instruksi di PolaAI', en: 'Draft instruction in PolaAI' },
+        detail: {
+          id: 'Isi variabel panduan di PolaAI agar brief storyboard dan gaya video terarah.',
+          en: 'Fill guide fields in PolaAI to keep storyboard and visual style aligned.',
+        },
+      },
+      {
+        stepNumber: 3,
+        role: 'planner',
+        icon: 'bot',
+        title: { id: 'Storyboard & prompt per adegan', en: 'Storyboard & per-scene prompts' },
+        detail: {
+          id: 'AI Perencana menyusun storyboard dan prompt video terpisah untuk setiap adegan.',
+          en: 'AI Planner drafts the storyboard and separate video prompts for each scene.',
+        },
+      },
+      {
+        stepNumber: 4,
+        role: 'executor',
+        icon: 'film',
+        title: { id: 'Render klip di AI Video Generator', en: 'Render clips in AI Video Generator' },
+        detail: {
+          id: 'Jalankan prompt per adegan di Google Flow / Veo / tool video pilihanmu, lalu susun klip di editor.',
+          en: 'Run each scene prompt in Google Flow / Veo / your chosen AI video tool, then assemble in your editor.',
+        },
+      },
+      {
+        stepNumber: 5,
+        role: 'user',
+        icon: 'refresh',
+        title: { id: 'Evaluasi klip & revisi', en: 'Review clips & iterate' },
+        detail: {
+          id: 'Periksa konsistensi warna, bentuk produk, dan ejaan teks; ulangi adegan yang kurang rapi.',
+          en: 'Inspect color consistency, product fidelity, and on-screen text; regenerate any off-target scenes.',
+        },
+      },
+    ],
+  },
+};
+
+const ALTERNATIVE_REFERENCE_GUIDE_META: Record<
+  string,
+  {
+    posterButtonLabel: LocalizedText;
+    posterRelationNote: LocalizedText;
+  }
+> = {
+  'explainer-fitur-saas': {
+    posterButtonLabel: {
+      id: 'Lihat Referensi Diagram Motion Graphic (Jalur Gemini Neon)',
+      en: 'View Motion Graphic Reference Diagram (Gemini Neon Pathway)',
+    },
+    posterRelationNote: {
+      id: 'Poster bergambar memperlihatkan pola umum Motion Graphic dengan Gemini Task Model Neon sebagai referensi tambahan; panduan ini tetap fleksibel untuk Claude + Remotion atau AI Video Generator.',
+      en: 'The illustrated poster shows a general Motion Graphic example using Gemini Task Model Neon as an optional reference; this guide remains tailored for Claude + Remotion or an AI Video Generator.',
+    },
+  },
+  'intro-logo-dari-gambar-statis': {
+    posterButtonLabel: {
+      id: 'Lihat Referensi Diagram Motion Graphic (Jalur Gemini Neon)',
+      en: 'View Motion Graphic Reference Diagram (Gemini Neon Pathway)',
+    },
+    posterRelationNote: {
+      id: 'Poster bergambar mencontohkan jalur Gemini Task Model Neon sebagai referensi pola kerja; panduan intro logo ini dijalankan dengan Google Flow atau AI Video Generator pilihanmu.',
+      en: 'The illustrated poster uses Gemini Task Model Neon as an example reference; this logo intro guide runs with Google Flow or your preferred AI Video Generator.',
+    },
+  },
+  'redesign-dashboard-saas': {
+    posterButtonLabel: {
+      id: 'Lihat Referensi Diagram UI/UX 2-Agen (Opsional)',
+      en: 'View Optional 2-Agent UI/UX Reference Diagram',
+    },
+    posterRelationNote: {
+      id: 'Panduan ini cukup dijalankan dengan 1 AI Desain UI. Poster bergambar menunjukkan opsi pola 2-agen bila kamu ingin memakai AI Perencana terlebih dahulu.',
+      en: 'This guide runs directly with 1 UI Design AI. The illustrated poster shows an optional 2-agent approach if you want an AI Planner first.',
+    },
+  },
+  'audit-upgrade-checkout': {
+    posterButtonLabel: {
+      id: 'Lihat Referensi Diagram UI/UX 2-Agen (Opsional)',
+      en: 'View Optional 2-Agent UI/UX Reference Diagram',
+    },
+    posterRelationNote: {
+      id: 'Panduan ini cukup dijalankan dengan 1 AI Desain UI. Poster bergambar menunjukkan opsi pola 2-agen bila kamu ingin audit UX lebih dulu di AI Perencana.',
+      en: 'This guide runs directly with 1 UI Design AI. The illustrated poster shows an optional 2-agent flow when pairing with an AI Planner first.',
+    },
+  },
+};
+
 export function resolveGuideVisualWorkflow(
   guide: PlaybookGuide,
   subCategory: PlaybookCategory,
@@ -2803,37 +3100,86 @@ export function resolveGuideVisualWorkflow(
 
   const poster = WORKFLOW_POSTERS[mapped.posterId];
 
-  // Pathway-specific honesty note for reels-promosi-produk when switching pathways
-  let toolFlexibilityNote = mapped.toolFlexibilityNote
-    ? mapped.toolFlexibilityNote[lang]
-    : null;
+  // Pathway-aware override for multi-pathway reels-promosi-produk
+  const reelsOverride =
+    guide.id === 'reels-promosi-produk' && activePathway
+      ? REELS_PATHWAY_OVERRIDES[activePathway.id]
+      : undefined;
 
-  if (guide.id === 'reels-promosi-produk' && activePathway) {
-    if (activePathway.id === 'google-gemini-neon') {
-      toolFlexibilityNote =
-        lang === 'en'
-          ? 'Your active pathway (Google Gemini Neon) matches the exact executor shown in the full diagram.'
-          : 'Jalur aktifmu (Google Gemini Neon) sesuai langsung dengan contoh pelaksana pada diagram lengkap.';
-    } else {
-      toolFlexibilityNote =
-        lang === 'en'
-          ? `The full diagram illustrates Gemini Task Model Neon as the executor; for your active pathway (${activePathway.label}), run the plain-text prompt from AI Planner in ${activePathway.label} instead.`
-          : `Diagram lengkap mencontohkan Gemini Task Model Neon sebagai pelaksana; untuk jalur aktifmu (${activePathway.label}), jalankan prompt dari AI Perencana pada ${activePathway.label}.`;
-    }
+  const altRefMeta = ALTERNATIVE_REFERENCE_GUIDE_META[guide.id];
+
+  const posterRelevance: PosterRelevanceKind = reelsOverride
+    ? reelsOverride.posterRelevance
+    : altRefMeta
+      ? 'alternative-reference'
+      : mapped.posterRelevance ?? 'primary';
+
+  const attributionKind: AttributionKind = reelsOverride
+    ? reelsOverride.attributionKind
+    : mapped.attributionKind;
+
+  const patternTitle = reelsOverride
+    ? reelsOverride.patternTitle[lang]
+    : mapped.patternTitle[lang];
+
+  const patternSummary = reelsOverride
+    ? reelsOverride.patternSummary[lang]
+    : mapped.patternSummary[lang];
+
+  const posterButtonLabel = reelsOverride
+    ? reelsOverride.posterButtonLabel[lang]
+    : altRefMeta
+      ? altRefMeta.posterButtonLabel[lang]
+      : mapped.posterButtonLabel
+        ? mapped.posterButtonLabel[lang]
+        : lang === 'en'
+          ? 'View Full Workflow Diagram'
+          : 'Lihat Diagram Pola Kerja Lengkap';
+
+  const posterRelationNote = reelsOverride
+    ? reelsOverride.posterRelationNote
+      ? reelsOverride.posterRelationNote[lang]
+      : null
+    : altRefMeta
+      ? altRefMeta.posterRelationNote[lang]
+      : mapped.posterRelationNote
+        ? mapped.posterRelationNote[lang]
+        : null;
+
+  let toolFlexibilityNote = reelsOverride
+    ? reelsOverride.toolFlexibilityNote[lang]
+    : mapped.toolFlexibilityNote
+      ? mapped.toolFlexibilityNote[lang]
+      : null;
+
+  if (
+    guide.id === 'reels-promosi-produk' &&
+    activePathway &&
+    !reelsOverride
+  ) {
+    toolFlexibilityNote =
+      lang === 'en'
+        ? `The illustrated diagram shows Gemini Task Model Neon as an alternative reference; for your active pathway (${activePathway.label}), run the prompt from AI Planner in ${activePathway.label}.`
+        : `Diagram bergambar mencontohkan Gemini Task Model Neon sebagai referensi alternatif; untuk jalur aktifmu (${activePathway.label}), jalankan prompt dari AI Perencana pada ${activePathway.label}.`;
   }
+
+  const resolvedStepsSource = reelsOverride ? reelsOverride.steps : mapped.steps;
 
   return {
     guideId: guide.id,
     subCategoryId: subCategory.id,
     workflowMode: effectiveWorkflowMode,
     poster,
-    attributionKind: mapped.attributionKind,
-    attributionText: WORKFLOW_ATTRIBUTION_COPY[mapped.attributionKind][lang],
-    patternTitle: mapped.patternTitle[lang],
-    patternSummary: mapped.patternSummary[lang],
+    posterRelevance,
+    posterButtonLabel,
+    posterRelationNote,
+    attributionKind,
+    attributionText: WORKFLOW_ATTRIBUTION_COPY[attributionKind][lang],
+    patternTitle,
+    patternSummary,
     toolFlexibilityNote,
     reviewGuardrailNote: WORKFLOW_REVIEW_GUARDRAIL[lang],
-    steps: mapped.steps.map((step) => ({
+    steps: resolvedStepsSource.map((step) => ({
       stepNumber: step.stepNumber,
       role: step.role,
       roleLabel: WORKFLOW_ROLE_LABELS[step.role][lang],

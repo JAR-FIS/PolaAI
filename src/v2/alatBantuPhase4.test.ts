@@ -83,7 +83,7 @@ test('Phase 4 routing supports #/tools and #/alat-bantu while preserving existin
 test('Phase 4 Penyusun Instruksi AI maps all 6 Smart Prompt sections to exact beginner-friendly Indonesian labels', () => {
   assert.equal(
     SMART_PROMPT_PLAIN_LABELS.ROLE.question.id,
-    'AI perlu bertindak sebagai siapa?'
+    'Pekerjaanmu termasuk bidang apa?'
   );
   assert.equal(
     SMART_PROMPT_PLAIN_LABELS.TASK.question.id,

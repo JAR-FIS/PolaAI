@@ -123,12 +123,12 @@ export const SMART_PROMPT_PLAIN_LABELS: Record<
   ROLE: {
     key: 'ROLE',
     question: {
-      id: 'AI perlu bertindak sebagai siapa?',
-      en: 'Who should the AI act as?',
+      id: 'Pekerjaanmu termasuk bidang apa?',
+      en: 'Which work area fits your task?',
     },
     shortHint: {
-      id: 'Pilih bidang pekerjaan agar sudut pandang AI sesuai kebutuhanmu.',
-      en: 'Pick a work domain so the AI responds from the right perspective.',
+      id: 'Pilih bidang pekerjaan yang paling dekat — PolaAI menyiapkan peran AI yang sesuai secara otomatis.',
+      en: 'Choose the closest work area — PolaAI automatically prepares the matching AI role for you.',
     },
   },
   TASK: {

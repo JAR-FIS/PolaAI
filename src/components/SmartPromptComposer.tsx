@@ -353,6 +353,9 @@ export function SmartPromptComposer({
             </h2>
           </div>
           <p className="mt-1 text-[13px] text-[var(--v2-text-secondary)]">
+            {SMART_PROMPT_PLAIN_LABELS.ROLE.shortHint[lang]}
+          </p>
+          <p className="mt-0.5 text-[12px] text-[var(--v2-text-secondary)]/85">
             {lang === 'en' ? template.shortDescEn : template.shortDescId}
           </p>
 

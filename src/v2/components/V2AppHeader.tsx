@@ -212,6 +212,7 @@ export function V2AppHeader({
     <>
       <header
         data-testid="v2-app-header"
+        data-v2-sticky-header="true"
         className="sticky top-0 z-30 border-b border-[var(--v2-border)] bg-[var(--v2-surface)]/95 backdrop-blur-sm"
       >
         <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">

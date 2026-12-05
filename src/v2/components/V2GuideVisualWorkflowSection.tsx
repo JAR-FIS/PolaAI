@@ -91,23 +91,20 @@ export function V2GuideVisualWorkflowSection({
         aria-labelledby="v2-visual-workflow-heading"
         data-testid="v2-guide-visual-workflow"
         data-poster-id={workflow.poster.id}
+        data-poster-relevance={workflow.posterRelevance}
         className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5 sm:p-6"
       >
         {/* Heading + Supporting Text */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="max-w-[540px] space-y-1">
-            <h2
+          <div className="max-w-[560px] space-y-1">
+            <h3
               id="v2-visual-workflow-heading"
-              className="text-[18px] font-bold tracking-[-0.015em] text-[var(--v2-text)] sm:text-[20px]"
+              className="text-[17px] font-bold tracking-[-0.015em] text-[var(--v2-text)] sm:text-[18px]"
             >
-              {lang === 'en'
-                ? 'Understand the workflow first'
-                : 'Pahami pola kerjanya terlebih dahulu'}
-            </h2>
-            <p className="text-[14px] leading-relaxed text-[var(--v2-text-secondary)]">
-              {lang === 'en'
-                ? 'Learn how you and AI work together to complete this task.'
-                : 'Pelajari bagaimana kamu dan AI bekerja bersama untuk menyelesaikan pekerjaan ini.'}
+              {workflow.patternTitle}
+            </h3>
+            <p className="text-[13.5px] leading-relaxed text-[var(--v2-text-secondary)]">
+              {workflow.patternSummary}
             </p>
           </div>
 
@@ -115,25 +112,15 @@ export function V2GuideVisualWorkflowSection({
             type="button"
             data-testid="v2-open-workflow-poster-btn"
             onClick={() => setPosterModalOpen(true)}
-            className="inline-flex shrink-0 self-start items-center gap-2 rounded-xl border border-[var(--v2-brand)]/35 bg-[var(--v2-soft-accent)] px-3.5 py-2.5 text-[13px] font-semibold text-[var(--v2-brand)] transition-colors hover:bg-[var(--v2-action)] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
+            className={`inline-flex shrink-0 self-start items-center gap-2 rounded-xl border px-3.5 py-2.5 text-[12.5px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] ${
+              workflow.posterRelevance === 'primary'
+                ? 'border-[var(--v2-brand)]/35 bg-[var(--v2-soft-accent)] text-[var(--v2-brand)] hover:bg-[var(--v2-action)] hover:text-white'
+                : 'border-[var(--v2-border)] bg-[var(--v2-bg)] text-[var(--v2-text)] hover:border-[var(--v2-action)]/45 hover:text-[var(--v2-brand)]'
+            }`}
           >
             <Maximize2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>
-              {lang === 'en'
-                ? 'View Full Workflow Diagram'
-                : 'Lihat Diagram Pola Kerja Lengkap'}
-            </span>
+            <span>{workflow.posterButtonLabel}</span>
           </button>
-        </div>
-
-        {/* Pattern Context Summary */}
-        <div className="mt-4 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-4 py-3">
-          <p className="text-[13px] font-semibold text-[var(--v2-text)]">
-            {workflow.patternTitle}
-          </p>
-          <p className="mt-0.5 text-[13px] leading-relaxed text-[var(--v2-text-secondary)]">
-            {workflow.patternSummary}
-          </p>
         </div>
 
         {/* Compact Horizontal Role Sequence Strip (Desktop & Wrapping Mobile) */}
@@ -222,15 +209,17 @@ export function V2GuideVisualWorkflowSection({
           })}
         </ol>
 
-        {/* Honest Tool Flexibility Note + Attribution Footer */}
+        {/* Honest Pathway / Poster Relation Note + Attribution Footer */}
         <div className="mt-4 space-y-2 border-t border-[var(--v2-border)] pt-3.5 text-[12px] leading-relaxed text-[var(--v2-text-secondary)]">
-          {workflow.toolFlexibilityNote && (
+          {(workflow.posterRelationNote ?? workflow.toolFlexibilityNote) && (
             <p className="flex items-start gap-2 text-[var(--v2-text)]">
               <Info
                 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--v2-brand)]"
                 aria-hidden="true"
               />
-              <span>{workflow.toolFlexibilityNote}</span>
+              <span>
+                {workflow.posterRelationNote ?? workflow.toolFlexibilityNote}
+              </span>
             </p>
           )}
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">

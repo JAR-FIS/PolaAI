@@ -69,10 +69,14 @@ import { V2AppHeader } from './v2/components/V2AppHeader';
 import { V2HomeView } from './v2/components/V2HomeView';
 import { V2CatalogView } from './v2/components/V2CatalogView';
 import { V2SubCategoryView } from './v2/components/V2SubCategoryView';
-import { V2GuideDetailView } from './v2/components/V2GuideDetailView';
+import {
+  V2GuideDetailView,
+  type GuideStageFocusRequest,
+} from './v2/components/V2GuideDetailView';
 import { V2Footer } from './v2/components/V2Footer';
 import { AlatBantuHubView } from './v2/components/tools/AlatBantuHubView';
 import { getAlatBantuToolLabel } from './v2/alatBantuPhase4Helpers';
+import { resolveInitialDeepLinkStage } from './v2/guideNavigationHelpers';
 
 interface ToastState {
   message: string;
@@ -171,6 +175,20 @@ export default function App() {
     if (initialParsed.route.promptId) return 'prompt';
     return initialParsed.route.tab ?? 'workflow';
   });
+  const [guideStageFocusRequest, setGuideStageFocusRequest] =
+    useState<GuideStageFocusRequest | null>(() => {
+      if (initialParsed.route.view !== 'guide') return null;
+      const stage = resolveInitialDeepLinkStage({
+        promptId: initialParsed.route.promptId,
+        tab: initialParsed.route.tab,
+      });
+      if (!stage) return null;
+      return {
+        stage,
+        reason: 'url-deeplink',
+        token: 1,
+      };
+    });
   const [promptVarsByKey, setPromptVarsByKey] = useState<
     Record<string, Record<string, string>>
   >({});
@@ -265,6 +283,11 @@ export default function App() {
             [parsed.guideId]: parsed.promptId!,
           }));
           setActiveTab('prompt');
+          setGuideStageFocusRequest({
+            stage: 'prompt',
+            reason: 'url-deeplink',
+            token: Date.now(),
+          });
         } else {
           // Restore kickoff prompt when navigating Back from ?prompt=... to guide root
           setSelectedPromptByGuide((prev) => {
@@ -273,8 +296,21 @@ export default function App() {
             delete next[parsed.guideId];
             return next;
           });
-          setActiveTab(parsed.tab ?? 'workflow');
+          const nextTab = parsed.tab ?? 'workflow';
+          setActiveTab(nextTab);
+          const deepStage = resolveInitialDeepLinkStage({ tab: parsed.tab });
+          setGuideStageFocusRequest(
+            deepStage
+              ? {
+                  stage: deepStage,
+                  reason: 'url-deeplink',
+                  token: Date.now(),
+                }
+              : null
+          );
         }
+      } else {
+        setGuideStageFocusRequest(null);
       }
       if (parsedResult.notice) {
         showToast(parsedResult.notice, 'amber');
@@ -563,6 +599,11 @@ export default function App() {
           [guide.id]: validPromptId,
         }));
         setActiveTab('prompt');
+        setGuideStageFocusRequest({
+          stage: 'prompt',
+          reason: 'shortcut-deeplink',
+          token: Date.now(),
+        });
       } else {
         setSelectedPromptByGuide((prev) => {
           if (!(guide.id in prev)) return prev;
@@ -571,12 +612,13 @@ export default function App() {
           return next;
         });
         setActiveTab('workflow');
+        setGuideStageFocusRequest(null);
+        window.scrollTo({ top: 0, behavior: 'auto' });
       }
 
       setSamplePromptOverride(null);
       setCopiedRecently(false);
       setLinkCopied(false);
-      window.scrollTo({ top: 0, behavior: 'auto' });
     },
     []
   );
@@ -1514,6 +1556,7 @@ export default function App() {
             copiedRecently={copiedRecently}
             lang={lang}
             breadcrumbSegments={breadcrumbSegments}
+            deepLinkStageRequest={guideStageFocusRequest}
             onCopyLink={handleCopyShareLink}
             onSelectTab={handleSelectWorkspaceTab}
             onSelectPathway={handleSelectPathway}
@@ -1568,6 +1611,8 @@ export default function App() {
                 onChangeSection={handleOpenPustaka}
                 onOpenCheatPoint={() => handleOpenCheatPoint('visual')}
                 onOpenSmartPrompt={handleOpenSmartPrompt}
+                onOpenCatalog={handleOpenCatalog}
+                onOpenFaq={handleOpenFaq}
                 onSelectPillar={handleOpenPillar}
                 onSelectSubCategory={handleOpenSubCategoryDirect}
                 onSelectGuide={(subId, guideId) =>

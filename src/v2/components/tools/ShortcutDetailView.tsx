@@ -22,7 +22,12 @@ import {
   buildCopyableShortcutInstruction,
 } from '../../../data/aiShortcuts';
 import { getCategoryById, getGuideById } from '../../../data/playbooks';
-import { translateGuideSummary, translateSubCategory } from '../../../i18n/catalogTranslationsEn';
+import {
+  localizePromptTemplate,
+  translateGuideSummary,
+  translateSubCategory,
+} from '../../../i18n/catalogTranslationsEn';
+import { appendCollaborationProtocol } from '../../../utils/collaborationProtocol';
 import { getVisualGroupLabel } from '../../alatBantuPhase4Helpers';
 import {
   resolveVerifiedVisualShortcutSample,
@@ -384,6 +389,12 @@ export function ShortcutDetailView({
     lang
   );
   const needsPhotoUpload = item.code !== '/HANDWRITER';
+  const fullMasterPrompt = linkedPrompt
+    ? appendCollaborationProtocol(
+        localizePromptTemplate(linkedPrompt, lang),
+        lang
+      )
+    : null;
 
   return (
     <div className="space-y-6" data-testid="shortcut-detail-view" data-shortcut-kind="visual">
@@ -678,15 +689,19 @@ export function ShortcutDetailView({
               </div>
             </div>
 
-            {showFullMaster && (
+            {showFullMaster && fullMasterPrompt && (
               <div className="mt-3 space-y-3">
-                <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-[var(--v2-border)] bg-[var(--v2-surface)] p-3.5 font-mono text-[12px] leading-relaxed text-[var(--v2-text)]">
-                  {linkedPrompt.template}
+                <pre
+                  data-testid="shortcut-full-master-prompt"
+                  className="max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-[var(--v2-border)] bg-[var(--v2-surface)] p-3.5 font-mono text-[12px] leading-relaxed text-[var(--v2-text)]"
+                >
+                  {fullMasterPrompt}
                 </pre>
                 <button
                   type="button"
+                  data-testid="shortcut-copy-master-btn"
                   onClick={() =>
-                    handleCopy(linkedPrompt.template, 'master', item.code)
+                    handleCopy(fullMasterPrompt, 'master', item.code)
                   }
                   className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--v2-border)] bg-[var(--v2-surface)] px-3 py-1.5 text-[12px] font-semibold text-[var(--v2-brand)] hover:border-[var(--v2-action)]/50 cursor-pointer"
                 >

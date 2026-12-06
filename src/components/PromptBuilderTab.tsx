@@ -25,12 +25,11 @@ import type {
   WorkflowMode,
 } from '../types/playbook';
 import {
-  compilePrompt,
   countFilledVariables,
   getPromptCopyFeedback,
   isVariableVisible,
-  tokenizePrompt,
 } from '../utils/promptParser';
+import { composeMasterPromptFinal } from '../utils/collaborationProtocol';
 import {
   resolveVariableDisplayLabel,
   resolveVariablePlaceholder,
@@ -218,24 +217,13 @@ export function PromptBuilderTab({
     return filtered;
   }, [values, visibleVariableNames]);
 
-  const segments = useMemo(
+  const { segments, compiledPrompt } = useMemo(
     () =>
-      tokenizePrompt(
-        displayTemplate,
-        effectiveValues,
-        allowedVariablesForParser
-      ),
-    [displayTemplate, effectiveValues, allowedVariablesForParser]
-  );
-
-  const compiledPrompt = useMemo(
-    () =>
-      compilePrompt(
-        displayTemplate,
-        effectiveValues,
-        allowedVariablesForParser
-      ),
-    [displayTemplate, effectiveValues, allowedVariablesForParser]
+      composeMasterPromptFinal(displayTemplate, effectiveValues, {
+        allowedVariables: allowedVariablesForParser,
+        lang,
+      }),
+    [displayTemplate, effectiveValues, allowedVariablesForParser, lang]
   );
 
   const filledCount = countFilledVariables(visibleVariableNames, effectiveValues);

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { BeforeAfterSlider } from '../../components/BeforeAfterSlider';
 import {
+  localizePromptTemplate,
   translateDifficulty,
   translateEstimatedTime,
   translateGuideSummary,
@@ -18,6 +19,7 @@ import {
   translateSample,
   translateToolLabel,
 } from '../../i18n/catalogTranslationsEn';
+import { appendCollaborationProtocol } from '../../utils/collaborationProtocol';
 import type { AppLanguage } from '../../types/playbook';
 import {
   getV2GuidePreviewCases,
@@ -94,6 +96,12 @@ export function V2GuideDirectionPreview({
 
   const activePrompt =
     guide.prompts.find((p) => p.id === activePromptId) ?? guide.prompts[0];
+  const activePromptFinalText = activePrompt
+    ? appendCollaborationProtocol(
+        localizePromptTemplate(activePrompt, lang),
+        lang
+      )
+    : '';
   const activePromptIndex = Math.max(
     0,
     guide.prompts.findIndex((p) => p.id === activePrompt?.id)
@@ -614,7 +622,7 @@ export function V2GuideDirectionPreview({
                 <button
                   type="button"
                   onClick={() =>
-                    handleCopyPrompt(activePrompt.template, activePrompt.id)
+                    handleCopyPrompt(activePromptFinalText, activePrompt.id)
                   }
                   className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-[var(--v2-action)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--v2-action-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
                 >
@@ -635,7 +643,7 @@ export function V2GuideDirectionPreview({
               </div>
 
               <pre className="mt-4 max-h-[240px] overflow-y-auto whitespace-pre-wrap rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-4 font-mono text-[13.5px] leading-[1.65] text-[var(--v2-text)]">
-                {activePrompt.template}
+                {activePromptFinalText}
               </pre>
             </div>
           </section>

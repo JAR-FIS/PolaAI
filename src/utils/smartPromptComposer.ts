@@ -9,6 +9,7 @@ import type {
   SmartPromptSection,
   SmartPromptSectionKey,
 } from '../types/playbook';
+import { appendCollaborationProtocol } from './collaborationProtocol';
 
 export interface SmartPromptCategoryTemplate {
   id: SmartPromptCategoryId;
@@ -638,9 +639,11 @@ export function composeSmartPrompt(
     },
   ];
 
-  const compiledPrompt = sections
+  const baseCompiledPrompt = sections
     .map((section) => `### ${section.key}\n${section.content}`)
     .join('\n\n');
+
+  const compiledPrompt = appendCollaborationProtocol(baseCompiledPrompt, lang);
 
   return {
     category: draft.category,

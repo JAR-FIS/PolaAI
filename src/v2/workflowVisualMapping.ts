@@ -76,9 +76,10 @@ export interface ResolvedGuideVisualWorkflow {
   guideId: string;
   subCategoryId: CategoryId;
   workflowMode: WorkflowMode;
-  poster: WorkflowPosterDefinition;
+  poster: WorkflowPosterDefinition | null;
+  showPosterCta: boolean;
   posterRelevance: PosterRelevanceKind;
-  posterButtonLabel: string;
+  posterButtonLabel: string | null;
   posterRelationNote: string | null;
   attributionKind: AttributionKind;
   attributionText: string;
@@ -99,8 +100,8 @@ export interface ResolvedGuideVisualWorkflow {
 export const WORKFLOW_ROLE_LABELS: Record<WorkflowRoleId, LocalizedText> = {
   user: { id: 'Kamu', en: 'You' },
   polaai: { id: 'PolaAI', en: 'PolaAI' },
-  planner: { id: 'AI Perencana', en: 'AI Planner' },
-  executor: { id: 'AI Pelaksana', en: 'AI Executor' },
+  planner: { id: 'AI untuk merencanakan', en: 'AI for planning' },
+  executor: { id: 'AI untuk mengerjakan', en: 'AI for execution' },
 };
 
 export const WORKFLOW_ATTRIBUTION_COPY: Record<AttributionKind, LocalizedText> = {
@@ -2871,8 +2872,8 @@ const REELS_PATHWAY_OVERRIDES: Record<
       en: 'The illustrated poster shows the alternative Gemini Task Model Neon pathway. The 5-step flow above is tailored specifically to your active Claude Code + Remotion pathway.',
     },
     toolFlexibilityNote: {
-      id: 'Jalur aktifmu memakai Claude Code + Remotion (berbasis kode React/Remotion di VS Code/Terminal). Poster bergambar tersedia sebagai referensi perbandingan jalur alternatif Gemini Task Model Neon.',
-      en: 'Your active pathway uses Claude Code + Remotion (React/Remotion code in VS Code/Terminal). The illustrated poster remains available as an optional comparison reference for Gemini Task Model Neon.',
+      id: 'Cara kerja aktif ini memakai Claude Code + Remotion (berbasis kode React/Remotion di VS Code atau Terminal).',
+      en: 'This active pathway uses Claude Code + Remotion (React/Remotion code in VS Code or Terminal).',
     },
     steps: [
       {
@@ -2947,8 +2948,8 @@ const REELS_PATHWAY_OVERRIDES: Record<
       en: 'The illustrated poster shows the alternative Gemini Task Model Neon pathway. The 5-step flow above is tailored to your active AI Video Generator pathway.',
     },
     toolFlexibilityNote: {
-      id: 'Jalur aktifmu memakai AI Video Generator (Google Flow, Veo, Runway, atau tool video pilihanmu). Poster bergambar tersedia sebagai referensi jalur alternatif Gemini Task Model Neon.',
-      en: 'Your active pathway uses an AI Video Generator (Google Flow, Veo, Runway, or your preferred video tool). The illustrated poster is available as an alternative reference for Gemini Task Model Neon.',
+      id: 'Cara kerja aktif ini memakai AI Video Generator seperti Google Flow, Veo, Runway, atau aplikasi video pilihanmu.',
+      en: 'This active pathway uses an AI Video Generator such as Google Flow, Veo, Runway, or your preferred video app.',
     },
     steps: [
       {
@@ -3098,7 +3099,7 @@ export function resolveGuideVisualWorkflow(
       },
     });
 
-  const poster = WORKFLOW_POSTERS[mapped.posterId];
+  const mappedPoster = WORKFLOW_POSTERS[mapped.posterId];
 
   // Pathway-aware override for multi-pathway reels-promosi-produk
   const reelsOverride =
@@ -3114,6 +3115,10 @@ export function resolveGuideVisualWorkflow(
       ? 'alternative-reference'
       : mapped.posterRelevance ?? 'primary';
 
+  // Strictly only show diagram poster + CTA when it genuinely matches the active guide AND active pathway
+  const showPosterCta = posterRelevance === 'primary';
+  const poster = showPosterCta ? mappedPoster : null;
+
   const attributionKind: AttributionKind = reelsOverride
     ? reelsOverride.attributionKind
     : mapped.attributionKind;
@@ -3126,25 +3131,25 @@ export function resolveGuideVisualWorkflow(
     ? reelsOverride.patternSummary[lang]
     : mapped.patternSummary[lang];
 
-  const posterButtonLabel = reelsOverride
-    ? reelsOverride.posterButtonLabel[lang]
-    : altRefMeta
-      ? altRefMeta.posterButtonLabel[lang]
+  const posterButtonLabel = showPosterCta
+    ? reelsOverride
+      ? reelsOverride.posterButtonLabel[lang]
       : mapped.posterButtonLabel
         ? mapped.posterButtonLabel[lang]
         : lang === 'en'
           ? 'View Full Workflow Diagram'
-          : 'Lihat Diagram Pola Kerja Lengkap';
+          : 'Lihat Diagram Pola Kerja'
+    : null;
 
-  const posterRelationNote = reelsOverride
-    ? reelsOverride.posterRelationNote
-      ? reelsOverride.posterRelationNote[lang]
-      : null
-    : altRefMeta
-      ? altRefMeta.posterRelationNote[lang]
+  const posterRelationNote = showPosterCta
+    ? reelsOverride
+      ? reelsOverride.posterRelationNote
+        ? reelsOverride.posterRelationNote[lang]
+        : null
       : mapped.posterRelationNote
         ? mapped.posterRelationNote[lang]
-        : null;
+        : null
+    : null;
 
   let toolFlexibilityNote = reelsOverride
     ? reelsOverride.toolFlexibilityNote[lang]
@@ -3159,8 +3164,8 @@ export function resolveGuideVisualWorkflow(
   ) {
     toolFlexibilityNote =
       lang === 'en'
-        ? `The illustrated diagram shows Gemini Task Model Neon as an alternative reference; for your active pathway (${activePathway.label}), run the prompt from AI Planner in ${activePathway.label}.`
-        : `Diagram bergambar mencontohkan Gemini Task Model Neon sebagai referensi alternatif; untuk jalur aktifmu (${activePathway.label}), jalankan prompt dari AI Perencana pada ${activePathway.label}.`;
+        ? `For your active pathway (${activePathway.label}), run the instruction from AI for planning inside ${activePathway.label}.`
+        : `Untuk pilihan cara kerja aktif (${activePathway.label}), jalankan instruksi dari AI untuk merencanakan pada ${activePathway.label}.`;
   }
 
   const resolvedStepsSource = reelsOverride ? reelsOverride.steps : mapped.steps;
@@ -3170,6 +3175,7 @@ export function resolveGuideVisualWorkflow(
     subCategoryId: subCategory.id,
     workflowMode: effectiveWorkflowMode,
     poster,
+    showPosterCta,
     posterRelevance,
     posterButtonLabel,
     posterRelationNote,

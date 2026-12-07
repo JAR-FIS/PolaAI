@@ -73,11 +73,11 @@ export const V2_PRIMARY_NAV: V2NavItem[] = [
   },
   {
     id: 'panduan',
-    labelId: 'Panduan',
-    labelEn: 'Guides',
-    descriptionId: '56 Playbook kerja terstruktur dari 5 pilar & 27 topik.',
-    descriptionEn: '56 structured work Playbooks across 5 pillars & 27 topics.',
-    targetBaselineHash: '#/kategori/visual-video-audio',
+    labelId: 'Master Prompt',
+    labelEn: 'Master Prompt',
+    descriptionId: '56 panduan pekerjaan dan Master Prompt siap pakai dari 5 bidang & 27 topik.',
+    descriptionEn: '56 practical task guides and ready-to-use Master Prompts across 5 domains & 27 topics.',
+    targetBaselineHash: '#/panduan',
   },
   {
     id: 'belajar-ai',
@@ -244,7 +244,7 @@ export const V2_PUSTAKA_FOUR_PILLARS = [
 ] as const;
 
 /**
- * Strictly max 3 real featured guides for the v2 Homepage, pulled directly from baseline PLAYBOOK_CATEGORIES.
+ * 6 curated real everyday guides for Homepage "Pekerjaan pilihan", pulled directly from PLAYBOOK_CATEGORIES.
  */
 const FEATURED_HOME_SELECTIONS: Array<{
   subCategoryId: CategoryId;
@@ -253,16 +253,34 @@ const FEATURED_HOME_SELECTIONS: Array<{
   goalLabelEn: string;
 }> = [
   {
-    subCategoryId: 'video-motion-graphic',
-    guideId: 'reels-promosi-produk',
-    goalLabelId: 'Video & Visual',
-    goalLabelEn: 'Video & Visual',
+    subCategoryId: 'poster-selling',
+    guideId: 'poster-hard-selling-promo',
+    goalLabelId: 'Desain Poster',
+    goalLabelEn: 'Poster Design',
   },
   {
     subCategoryId: 'copywriting-komunikasi',
     guideId: 'copywriting-marketing',
     goalLabelId: 'Konten & Tulisan',
     goalLabelEn: 'Content & Writing',
+  },
+  {
+    subCategoryId: 'edit-photo',
+    guideId: 'retouch-katalog-kopi',
+    goalLabelId: 'Edit Foto',
+    goalLabelEn: 'Photo Editing',
+  },
+  {
+    subCategoryId: 'video-motion-graphic',
+    guideId: 'reels-promosi-produk',
+    goalLabelId: 'Video & Animasi',
+    goalLabelEn: 'Video & Motion',
+  },
+  {
+    subCategoryId: 'vibe-coding-fullstack',
+    guideId: 'vibe-coding-prototipe-cepat',
+    goalLabelId: 'Website & Aplikasi',
+    goalLabelEn: 'Websites & Apps',
   },
   {
     subCategoryId: 'tugas-harian-excel',
@@ -285,7 +303,7 @@ export function getV2FeaturedGuides(): V2CuratedFeaturedGuide[] {
       });
     }
   }
-  return resolved.slice(0, 3);
+  return resolved.slice(0, 6);
 }
 
 /**

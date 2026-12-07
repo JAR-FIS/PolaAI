@@ -2,19 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
-  Briefcase,
+  Check,
   PackageOpen,
   Search,
-  Wand2,
   X,
 } from 'lucide-react';
 import { PILLARS, PLAYBOOK_CATEGORIES, UTILITIES } from '../../data/playbooks';
 import { searchWorkspace } from '../../utils/promptParser';
-import {
-  translateDifficulty,
-  translateEstimatedTime,
-  translateGuideSummary,
-} from '../../i18n/catalogTranslationsEn';
+import { translateGuideSummary } from '../../i18n/catalogTranslationsEn';
 import type {
   AppLanguage,
   CategoryId,
@@ -43,16 +38,14 @@ interface V2HomeViewProps {
 }
 
 const SEARCH_EXAMPLES = {
-  id: ['vibe coding', 'poster promosi', 'edit foto', 'laporan keuangan', 'video animasi'],
-  en: ['vibe coding', 'promo poster', 'edit photo', 'financial report', 'animated video'],
+  id: ['vibe coding', 'buat poster', 'tulis caption', 'edit foto', 'buat video'],
+  en: ['vibe coding', 'create poster', 'write caption', 'edit photo', 'create video'],
 };
 
 export function V2HomeView({
   lang,
   onOpenCatalog,
   onOpenPustaka,
-  onOpenSmartPrompt,
-  onOpenCheatPoint,
   onOpenGuide,
   onOpenDigitalProducts,
   onSelectSearchResult,
@@ -105,79 +98,57 @@ export function V2HomeView({
     };
   }, []);
 
-  const pathways = useMemo(
-    () => [
-      {
-        id: 'baru-mengenal-ai',
-        icon: BookOpen,
-        title: lang === 'id' ? 'Baru Mengenal AI' : 'New to AI',
-        description:
-          lang === 'id'
-            ? 'Pelajari dasar cara kerja AI, tutorial bertahap, dan istilah penting dengan bahasa sederhana.'
-            : 'Learn how AI works, step-by-step tutorials, and key terms in plain language.',
-        actionLabel: lang === 'id' ? 'Mulai di Belajar AI' : 'Start in Learn AI',
-        onClick: () => onOpenPustaka('hub'),
-      },
-      {
-        id: 'punya-pekerjaan',
-        icon: Briefcase,
-        title: lang === 'id' ? 'Punya Pekerjaan' : 'Have a Task to Finish',
-        description:
-          lang === 'id'
-            ? 'Pilih panduan langkah demi langkah untuk membuat poster, video, laporan, presentasi, hingga aplikasi.'
-            : 'Pick step-by-step guides for posters, videos, reports, presentations, and apps.',
-        actionLabel: lang === 'id' ? 'Jelajahi Katalog Panduan' : 'Explore Guide Catalog',
-        onClick: onOpenCatalog,
-      },
-      {
-        id: 'butuh-instruksi-ai',
-        icon: Wand2,
-        title: lang === 'id' ? 'Butuh Instruksi AI' : 'Need an AI Instruction',
-        description:
-          lang === 'id'
-            ? 'Susun instruksi rapi lewat Penyusun Instruksi AI atau salin pintasan cepat siap pakai.'
-            : 'Build clear instructions with AI Instruction Builder or copy ready-to-use shortcuts.',
-        actionLabel:
-          lang === 'id' ? 'Buka Penyusun Instruksi AI' : 'Open AI Instruction Builder',
-        onClick: () => onOpenSmartPrompt(),
-        secondaryLabel:
-          lang === 'id' ? 'Atau buka Pintasan AI' : 'Or browse AI Shortcuts',
-        onSecondaryClick: () => onOpenCheatPoint('text'),
-      },
-    ],
-    [lang, onOpenCatalog, onOpenCheatPoint, onOpenPustaka, onOpenSmartPrompt]
-  );
-
-  const howItWorksSteps = useMemo(
+  const howToUseSteps = useMemo(
     () => [
       {
         number: '01',
-        title: lang === 'id' ? 'Pilih tujuan' : 'Pick your goal',
+        title: lang === 'id' ? 'Pilih pekerjaan' : 'Choose your task',
         description:
           lang === 'id'
-            ? 'Cari pekerjaan yang ingin diselesaikan atau mulai dari salah satu jalur di atas.'
-            : 'Search for the task you want to finish or start from one of the three paths above.',
+            ? 'Cari pekerjaan yang ingin kamu selesaikan atau pilih dari daftar Master Prompt.'
+            : 'Search for the task you want to complete or browse the Master Prompt list.',
       },
       {
         number: '02',
-        title: lang === 'id' ? 'Ikuti panduan' : 'Follow the guide',
+        title:
+          lang === 'id'
+            ? 'Isi kebutuhan dan salin instruksi'
+            : 'Fill your needs and copy the instruction',
         description:
           lang === 'id'
-            ? 'Baca urutan langkah singkatnya, isi detail kebutuhanmu, lalu salin instruksi siap pakai.'
-            : 'Follow the short steps, fill in your own details, and copy the ready-to-use instruction.',
+            ? 'Lengkapi detail pekerjaanmu pada formulir singkat, lalu salin instruksi yang sudah siap dipakai.'
+            : 'Fill in your specific details in the short form, then copy the ready-to-use instruction.',
       },
       {
         number: '03',
         title:
           lang === 'id'
-            ? 'Gunakan AI eksternal dan periksa hasil'
-            : 'Use your external AI and verify results',
+            ? 'Gunakan di aplikasi AI dan periksa hasilnya'
+            : 'Use in your AI app and review the output',
         description:
           lang === 'id'
-            ? 'Tempel instruksi ke aplikasi AI pilihanmu seperti ChatGPT, Gemini, atau Claude, lalu cek hasilnya dengan catatan periksa.'
-            : 'Paste the instruction into ChatGPT, Gemini, Claude, or your chosen AI app, then review the output.',
+            ? 'Tempel instruksi ke aplikasi AI pilihanmu seperti ChatGPT, Gemini, atau Claude, lalu periksa hasilnya sebelum digunakan.'
+            : 'Paste the instruction into ChatGPT, Gemini, Claude, or another AI app, then check the result before using it.',
       },
     ],
+    [lang]
+  );
+
+  const keyBenefits = useMemo(
+    () =>
+      lang === 'id'
+        ? [
+            'Membantu AI memahami tujuan, konteks, dan kebutuhanmu sebelum mulai bekerja.',
+            'Mendorong AI memberi saran atau pilihan lain saat ada arah yang lebih baik.',
+            'Mendorong AI melakukan riset atau pemeriksaan informasi jika diperlukan.',
+            'Kamu tetap memegang kendali penuh atas setiap keputusan dan hasil akhirnya.',
+          ]
+        : [
+            'Helps AI understand your goal, context, and requirements before starting work.',
+            'Encourages AI to suggest better options or clearer directions when relevant.',
+            'Encourages AI to research or verify information whenever needed.',
+            'Keeps you fully in control of every decision and final outcome.',
+          ],
     [lang]
   );
 
@@ -192,27 +163,28 @@ export function V2HomeView({
       data-testid="v2-home-page"
       className="mx-auto w-full max-w-[1040px] flex-1 px-4 sm:px-6 lg:px-8"
     >
-      {/* Hero + Positioning + Goal-Based Search */}
+      {/* A. Clean Hero & Search */}
       <section
         aria-labelledby="v2-hero-heading"
-        className="mx-auto max-w-[740px] pt-12 pb-12 text-center sm:pt-20 sm:pb-16"
+        data-testid="v2-home-hero"
+        className="mx-auto max-w-[720px] pt-14 pb-16 text-center sm:pt-24 sm:pb-20"
       >
         <h1
           id="v2-hero-heading"
-          className="text-balance text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-[var(--v2-text)] sm:text-[42px] lg:text-[48px]"
+          className="text-balance text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-[var(--v2-text)] sm:text-[44px] lg:text-[48px]"
         >
           {lang === 'id'
             ? 'Bekerja dengan AI, kini lebih mudah.'
             : 'Working with AI, made simpler.'}
         </h1>
 
-        <p className="mx-auto mt-5 max-w-[600px] text-[16px] leading-[1.65] text-[var(--v2-text-secondary)] sm:text-[17px]">
+        <p className="mx-auto mt-5 max-w-[580px] text-[16px] leading-[1.65] text-[var(--v2-text-secondary)] sm:text-[17px]">
           {lang === 'id'
-            ? 'PolaAI adalah panduan praktis untuk merancang, memahami, menjalankan, dan memeriksa hasil kerja dengan AI — gratis dan tanpa perlu akun.'
-            : 'PolaAI is a practical guide to plan, understand, run, and check your work with AI — free to use with no account needed.'}
+            ? 'Temukan Master Prompt siap pakai dan panduan bekerja dengan AI sesuai kebutuhanmu.'
+            : 'Find ready-to-use Master Prompts and practical guides to work with AI for your needs.'}
         </p>
 
-        {/* Goal-Based Search */}
+        {/* Primary Action: Search */}
         <div
           ref={searchContainerRef}
           className="relative mx-auto mt-8 max-w-[620px] text-left"
@@ -297,9 +269,12 @@ export function V2HomeView({
             </button>
           </div>
 
-          {/* Quiet text suggestions */}
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px] text-[var(--v2-text-secondary)]">
-            <span>{lang === 'id' ? 'Coba cari:' : 'Try:'}</span>
+          {/* Uniform lowercase clickable search examples */}
+          <div
+            data-testid="v2-home-search-examples"
+            className="mt-3.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-[13px] font-normal text-[var(--v2-text-secondary)]"
+          >
+            <span>{lang === 'id' ? 'Contoh:' : 'Try:'}</span>
             {SEARCH_EXAMPLES[lang].map((example, idx) => (
               <span key={example} className="inline-flex items-center gap-2">
                 <button
@@ -307,14 +282,14 @@ export function V2HomeView({
                   data-testid={
                     example === 'vibe coding'
                       ? 'v2-home-search-example-vibe-coding'
-                      : undefined
+                      : `v2-home-search-example-${idx}`
                   }
                   onClick={() => {
                     setQuery(example);
                     setResultsOpen(true);
                     searchInputRef.current?.focus();
                   }}
-                  className="underline decoration-[var(--v2-border)] underline-offset-4 transition-colors hover:text-[var(--v2-brand)] hover:decoration-[var(--v2-brand)] cursor-pointer"
+                  className="text-[13px] font-normal text-[var(--v2-text-secondary)] underline decoration-[var(--v2-border)] underline-offset-4 transition-colors hover:text-[var(--v2-brand)] hover:decoration-[var(--v2-brand)] cursor-pointer"
                 >
                   {example}
                 </button>
@@ -354,102 +329,36 @@ export function V2HomeView({
         </div>
       </section>
 
-      {/* Three Usage Pathways */}
-      <section aria-labelledby="v2-pathways-heading" className="pb-16 sm:pb-20">
-        <div className="mb-6 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-          <h2
-            id="v2-pathways-heading"
-            className="text-[20px] font-bold tracking-[-0.015em] text-[var(--v2-text)] sm:text-[22px]"
-          >
-            {lang === 'id'
-              ? 'Mulai sesuai kebutuhanmu'
-              : 'Start based on what you need'}
-          </h2>
-          <p className="text-[14px] text-[var(--v2-text-secondary)]">
-            {lang === 'id'
-              ? 'Pilih satu jalur agar tidak bingung harus mulai dari mana.'
-              : 'Pick one path so you know exactly where to begin.'}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {pathways.map((pathway) => {
-            const Icon = pathway.icon;
-            return (
-              <div
-                key={pathway.id}
-                data-testid={`v2-pathway-${pathway.id}`}
-                className="flex h-full flex-col justify-between rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-6 transition-colors hover:border-[var(--v2-action)]/45"
-              >
-                <div>
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--v2-soft-accent)] text-[var(--v2-brand)]">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <h3 className="mt-4 text-[18px] font-semibold text-[var(--v2-text)]">
-                    {pathway.title}
-                  </h3>
-                  <p className="mt-2 text-[15px] leading-[1.6] text-[var(--v2-text-secondary)]">
-                    {pathway.description}
-                  </p>
-                </div>
-
-                <div className="mt-6 flex flex-col items-start gap-2">
-                  <button
-                    type="button"
-                    onClick={pathway.onClick}
-                    className="group inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--v2-brand)] transition-opacity hover:opacity-80 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
-                  >
-                    <span>{pathway.actionLabel}</span>
-                    <ArrowRight
-                      className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </button>
-                  {pathway.secondaryLabel && pathway.onSecondaryClick && (
-                    <button
-                      type="button"
-                      onClick={pathway.onSecondaryClick}
-                      className="text-[13px] font-medium text-[var(--v2-text-secondary)] underline decoration-[var(--v2-border)] underline-offset-4 transition-colors hover:text-[var(--v2-text)] cursor-pointer"
-                    >
-                      {pathway.secondaryLabel}
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* How PolaAI Works */}
+      {/* B. Cara menggunakan PolaAI */}
       <section
         aria-labelledby="v2-how-heading"
-        className="border-t border-[var(--v2-border)] py-16 sm:py-20"
+        data-testid="v2-home-how-it-works"
+        className="border-t border-[var(--v2-border)] py-14 sm:py-16"
       >
         <div className="max-w-[640px]">
           <h2
             id="v2-how-heading"
             className="text-[22px] font-bold tracking-[-0.015em] text-[var(--v2-text)] sm:text-[26px]"
           >
-            {lang === 'id' ? 'Cara kerja PolaAI' : 'How PolaAI works'}
+            {lang === 'id' ? 'Cara menggunakan PolaAI' : 'How to use PolaAI'}
           </h2>
-          <p className="mt-2 text-[15px] leading-[1.65] text-[var(--v2-text-secondary)] sm:text-[16px]">
+          <p className="mt-2 text-[15px] leading-[1.65] text-[var(--v2-text-secondary)]">
             {lang === 'id'
-              ? 'PolaAI tidak menggantikan aplikasi AI pilihanmu. PolaAI membantu kamu bekerja lebih terarah dalam tiga langkah sederhana.'
-              : 'PolaAI does not replace your AI app. It helps you work with clear structure in three simple steps.'}
+              ? 'PolaAI menyiapkan instruksi siap pakai untuk kamu jalankan di aplikasi AI pilihanmu — bukan menggantikan aplikasi AI tersebut.'
+              : 'PolaAI prepares ready-to-use instructions for you to run in your preferred AI app — it does not replace that AI app.'}
           </p>
         </div>
 
-        <ol className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-10">
-          {howItWorksSteps.map((step) => (
-            <li key={step.number} className="space-y-2.5">
+        <ol className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-10">
+          {howToUseSteps.map((step) => (
+            <li key={step.number} className="space-y-2">
               <div className="font-mono text-[13px] font-semibold text-[var(--v2-brand)] tabular-nums">
                 {step.number}
               </div>
-              <h3 className="text-[18px] font-semibold leading-snug text-[var(--v2-text)]">
+              <h3 className="text-[17px] font-semibold leading-snug text-[var(--v2-text)]">
                 {step.title}
               </h3>
-              <p className="text-[15px] leading-[1.65] text-[var(--v2-text-secondary)]">
+              <p className="text-[14.5px] leading-[1.65] text-[var(--v2-text-secondary)]">
                 {step.description}
               </p>
             </li>
@@ -457,10 +366,11 @@ export function V2HomeView({
         </ol>
       </section>
 
-      {/* Max 3 Featured Guides */}
+      {/* C. Pekerjaan pilihan */}
       <section
         aria-labelledby="v2-featured-heading"
-        className="border-t border-[var(--v2-border)] py-16 sm:py-20"
+        data-testid="v2-home-featured-tasks"
+        className="border-t border-[var(--v2-border)] py-14 sm:py-16"
       >
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -468,12 +378,12 @@ export function V2HomeView({
               id="v2-featured-heading"
               className="text-[22px] font-bold tracking-[-0.015em] text-[var(--v2-text)] sm:text-[26px]"
             >
-              {lang === 'id' ? 'Panduan pilihan' : 'Featured guides'}
+              {lang === 'id' ? 'Pekerjaan pilihan' : 'Selected tasks'}
             </h2>
             <p className="mt-1.5 text-[15px] text-[var(--v2-text-secondary)]">
               {lang === 'id'
-                ? 'Tiga panduan praktis yang bisa langsung kamu coba hari ini.'
-                : 'Three practical guides you can try right away today.'}
+                ? 'Beberapa contoh pekerjaan sehari-hari yang bisa langsung kamu buka.'
+                : 'A few everyday tasks you can open and try right away.'}
             </p>
           </div>
           <button
@@ -483,7 +393,7 @@ export function V2HomeView({
             className="inline-flex shrink-0 items-center gap-1.5 text-[14px] font-semibold text-[var(--v2-brand)] transition-opacity hover:opacity-80 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
           >
             <span>
-              {lang === 'id' ? 'Lihat semua panduan' : 'Browse all guides'}
+              {lang === 'id' ? 'Lihat semua Master Prompt' : 'Browse all Master Prompts'}
             </span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -491,42 +401,31 @@ export function V2HomeView({
 
         <div
           data-testid="v2-featured-guides-grid"
-          className="grid grid-cols-1 gap-5 md:grid-cols-3"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
           {featuredGuides.map((item) => {
             const copy = translateGuideSummary(item.guide, lang);
-            const difficulty = translateDifficulty(item.guide.difficulty, lang);
-            const estTime = translateEstimatedTime(
-              item.guide.estimatedTime,
-              lang
-            );
 
             return (
               <article
                 key={item.guideId}
-                className="flex flex-col justify-between rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-6 transition-colors hover:border-[var(--v2-action)]/45"
+                className="flex flex-col justify-between rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5 transition-colors hover:border-[var(--v2-action)]/45 sm:p-6"
               >
                 <div>
-                  <p className="text-[13px] font-medium text-[var(--v2-text-secondary)]">
-                    <span>
-                      {lang === 'id' ? item.goalLabelId : item.goalLabelEn}
-                    </span>
-                    <span aria-hidden="true"> · </span>
-                    <span>{difficulty}</span>
-                    <span aria-hidden="true"> · </span>
-                    <span className="tabular-nums">{estTime}</span>
+                  <p className="text-[12.5px] font-semibold text-[var(--v2-brand)]">
+                    {lang === 'id' ? item.goalLabelId : item.goalLabelEn}
                   </p>
 
-                  <h3 className="mt-3 text-[18px] font-semibold leading-snug text-[var(--v2-text)]">
+                  <h3 className="mt-2 text-[17px] font-semibold leading-snug text-[var(--v2-text)]">
                     {copy.title}
                   </h3>
 
-                  <p className="mt-2 line-clamp-3 text-[15px] leading-[1.6] text-[var(--v2-text-secondary)]">
+                  <p className="mt-2 line-clamp-2 text-[14.5px] leading-[1.6] text-[var(--v2-text-secondary)]">
                     {copy.description}
                   </p>
                 </div>
 
-                <div className="mt-6 border-t border-[var(--v2-border)] pt-4">
+                <div className="mt-5 pt-3 border-t border-[var(--v2-border)]">
                   <button
                     type="button"
                     onClick={() => onOpenGuide(item.subCategoryId, item.guideId)}
@@ -545,9 +444,66 @@ export function V2HomeView({
             );
           })}
         </div>
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-4 py-3.5 text-[14px]">
+          <span className="flex items-center gap-2 text-[var(--v2-text-secondary)]">
+            <BookOpen className="h-4 w-4 shrink-0 text-[var(--v2-brand)]" aria-hidden="true" />
+            <span>
+              {lang === 'id'
+                ? 'Baru pertama kali memakai AI dan ingin paham dasarnya dulu?'
+                : 'New to AI and want to learn the basics first?'}
+            </span>
+          </span>
+          <button
+            type="button"
+            data-testid="v2-home-learn-ai-link"
+            onClick={() => onOpenPustaka('hub')}
+            className="inline-flex items-center gap-1 font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
+          >
+            <span>{lang === 'id' ? 'Buka Belajar AI' : 'Open Learn AI'}</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
       </section>
 
-      {/* Phase 6A: Compact Digital Products Highlight (after Featured Guides, before Footer) */}
+      {/* D. Manfaat utama PolaAI */}
+      <section
+        aria-labelledby="v2-benefits-heading"
+        data-testid="v2-home-benefits"
+        className="border-t border-[var(--v2-border)] py-14 sm:py-16"
+      >
+        <div className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-6 sm:p-8">
+          <div className="max-w-[640px]">
+            <h2
+              id="v2-benefits-heading"
+              className="text-[20px] font-bold tracking-[-0.015em] text-[var(--v2-text)] sm:text-[24px]"
+            >
+              {lang === 'id' ? 'Manfaat utama PolaAI' : 'Why use PolaAI'}
+            </h2>
+            <p className="mt-2 text-[15px] leading-[1.65] text-[var(--v2-text-secondary)]">
+              {lang === 'id'
+                ? 'Setiap Master Prompt di PolaAI disusun agar AI bekerja bersama kamu secara lebih terarah, bukan sekadar menebak.'
+                : 'Every Master Prompt in PolaAI is structured so AI collaborates with you clearly instead of guessing.'}
+            </p>
+          </div>
+
+          <ul className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            {keyBenefits.map((benefit) => (
+              <li
+                key={benefit}
+                className="flex items-start gap-2.5 text-[14.5px] leading-[1.6] text-[var(--v2-text)]"
+              >
+                <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--v2-soft-accent)] text-[var(--v2-brand)]">
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <span>{benefit}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* E. Produk Digital (Supporting Info) */}
       <section
         aria-labelledby="v2-home-digital-products-heading"
         data-testid="v2-home-digital-products-section"

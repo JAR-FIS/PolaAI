@@ -83,10 +83,22 @@ test('Phase 6A 56-Guide Coverage: every single guide is explicitly mapped with 3
       `Guide ${guide.id} (${subCategory.id}) is missing from explicit GUIDE_WORKFLOW_VISUAL_MAP`
     );
 
-    const resolvedId = resolveGuideVisualWorkflow(guide, subCategory, 'id', guide.pathways?.[0] ?? null);
-    const resolvedEn = resolveGuideVisualWorkflow(guide, subCategory, 'en', guide.pathways?.[0] ?? null);
+    const matchedPathway =
+      guide.id === 'reels-promosi-produk'
+        ? guide.pathways?.find((p) => p.id === 'google-gemini-neon') ?? null
+        : guide.pathways?.[0] ?? null;
 
-    countsByPoster[resolvedId.poster.id]++;
+    const resolvedId = resolveGuideVisualWorkflow(guide, subCategory, 'id', matchedPathway);
+    const resolvedEn = resolveGuideVisualWorkflow(guide, subCategory, 'en', matchedPathway);
+
+    countsByPoster[GUIDE_WORKFLOW_VISUAL_MAP[guide.id].posterId]++;
+
+    if (resolvedId.posterRelevance === 'primary') {
+      assert.ok(resolvedId.poster !== null && resolvedId.showPosterCta === true);
+    } else {
+      assert.equal(resolvedId.poster, null);
+      assert.equal(resolvedId.showPosterCta, false);
+    }
 
     assert.ok(
       resolvedId.steps.length >= 3 && resolvedId.steps.length <= 6,
@@ -117,14 +129,14 @@ test('Phase 6A 56-Guide Coverage: every single guide is explicitly mapped with 3
     );
   }
 
-  // Exact poster breakdown verification
+  // Exact poster breakdown verification in mapping registry
   assert.equal(countsByPoster.A, 3, 'Expected 3 Motion Graphic guides mapped to Poster A');
   assert.equal(countsByPoster.B, 3, 'Expected 3 Multi-Role Coding guides mapped to Poster B');
   assert.equal(countsByPoster.C, 3, 'Expected 3 UI/UX guides mapped to Poster C');
   assert.equal(countsByPoster.D, 47, 'Expected 47 general/domain-adapted guides mapped to Poster D');
 });
 
-test('Phase 6A Pathway Honesty: reels-promosi-produk adapts tool flexibility note when switching pathways', () => {
+test('Phase 6A Pathway Honesty: reels-promosi-produk shows Poster A ONLY on Gemini Neon and hides it on Claude Code + Remotion', () => {
   const sub = PLAYBOOK_CATEGORIES.find((c) => c.id === 'video-motion-graphic');
   assert.ok(sub);
   const guide = sub.guides.find((g) => g.id === 'reels-promosi-produk');
@@ -136,10 +148,13 @@ test('Phase 6A Pathway Honesty: reels-promosi-produk adapts tool flexibility not
   const neonRes = resolveGuideVisualWorkflow(guide, sub, 'id', neonPathway);
   const remotionRes = resolveGuideVisualWorkflow(guide, sub, 'id', remotionPathway);
 
-  assert.equal(neonRes.poster.id, 'A');
-  assert.equal(remotionRes.poster.id, 'A');
+  assert.equal(neonRes.poster?.id, 'A');
+  assert.equal(neonRes.showPosterCta, true);
+  assert.equal(remotionRes.poster, null);
+  assert.equal(remotionRes.showPosterCta, false);
   assert.ok(neonRes.toolFlexibilityNote?.includes('Google Gemini Neon'));
   assert.ok(remotionRes.toolFlexibilityNote?.includes('Claude Code + Remotion'));
+  assert.ok(!remotionRes.toolFlexibilityNote?.includes('Gemini'));
 });
 
 test('Phase 6A Product Digital Highlight & Navigation Guardrails: 4 primary nav menus preserved + Header and Homepage highlights wired', () => {

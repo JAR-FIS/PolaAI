@@ -42,11 +42,11 @@ export function V2WorkflowPosterModal({
 
   // Reset modal view state whenever opened or poster changes
   useEffect(() => {
-    if (!open) return;
+    if (!open || !workflow.poster) return;
     setZoomIndex(0);
     setActiveView('diagram');
     setImageError(false);
-  }, [open, workflow.poster.id]);
+  }, [open, workflow.poster?.id]);
 
   // Focus management, body scroll lock, and keyboard controls (Escape, +, -, 0)
   useEffect(() => {
@@ -86,7 +86,7 @@ export function V2WorkflowPosterModal({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || !workflow.poster) return null;
 
   const { poster } = workflow;
   const zoomLevel = ZOOM_STEPS[zoomIndex];

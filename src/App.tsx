@@ -505,7 +505,7 @@ export default function App() {
       pageDescription = translatedSub.description || defaultDescription;
     } else if (route.view === 'catalog') {
       pageTitle =
-        lang === 'en' ? 'PolaAI — Guide Catalog' : 'PolaAI — Katalog Panduan';
+        lang === 'en' ? 'PolaAI — Master Prompt' : 'PolaAI — Master Prompt';
       pageDescription =
         lang === 'en'
           ? 'Explore practical AI playbooks across 5 work domains, complete with step-by-step workflows and ready-to-use instructions.'
@@ -983,7 +983,7 @@ export default function App() {
     if (route.view === 'catalog') {
       segments.push({
         id: 'catalog',
-        label: lang === 'en' ? 'Guides' : 'Panduan',
+        label: 'Master Prompt',
       });
       return segments;
     }
@@ -1161,7 +1161,7 @@ export default function App() {
     if (route.view === 'category') {
       segments.push({
         id: 'catalog',
-        label: lang === 'en' ? 'Guides' : 'Panduan',
+        label: 'Master Prompt',
         onClick: handleOpenCatalog,
       });
       segments.push({
@@ -1175,7 +1175,7 @@ export default function App() {
       const subLabel = translateSubCategory(activeSubCategory, lang).title;
       segments.push({
         id: 'catalog',
-        label: lang === 'en' ? 'Guides' : 'Panduan',
+        label: 'Master Prompt',
         onClick: handleOpenCatalog,
       });
       segments.push({
@@ -1195,7 +1195,7 @@ export default function App() {
       const guideLabel = translateGuideSummary(activeGuide, lang).title;
       segments.push({
         id: 'catalog',
-        label: lang === 'en' ? 'Guides' : 'Panduan',
+        label: 'Master Prompt',
         onClick: handleOpenCatalog,
       });
       segments.push({

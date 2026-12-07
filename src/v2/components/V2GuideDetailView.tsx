@@ -5,10 +5,8 @@ import {
   ArrowRight,
   BookOpen,
   Check,
-  CheckCircle2,
   ChevronDown,
   ClipboardList,
-  Clock,
   Layers,
   Link2,
   MessageSquarePlus,
@@ -19,8 +17,6 @@ import {
 } from 'lucide-react';
 import {
   translateCaution,
-  translateDifficulty,
-  translateEstimatedTime,
   translateGuideSummary,
   translateOutcome,
   translatePathway,
@@ -152,6 +148,7 @@ export function V2GuideDetailView({
   const ui = UI_STRINGS[lang];
   const [readingMode, setReadingMode] = useState<'guided' | 'full'>('guided');
   const [prepOpen, setPrepOpen] = useState(false);
+  const [workflowDetailsOpen, setWorkflowDetailsOpen] = useState(false);
   const lastHandledDeepLinkTokenRef = useRef<number | null>(null);
 
   const localizedGuide = translateGuideSummary(guide, lang);
@@ -163,11 +160,11 @@ export function V2GuideDetailView({
   const workflowModeLabel =
     effectiveWorkflowMode === 'multi-role'
       ? lang === 'en'
-        ? '2 AI Roles (Planner + Executor)'
-        : '2 Peran AI (Perencana + Pelaksana)'
+        ? '2 AI apps (for planning & execution)'
+        : '2 Aplikasi AI (merencanakan & mengerjakan)'
       : lang === 'en'
-        ? '1 AI App Directly'
-        : '1 Aplikasi AI Langsung';
+        ? '1 AI app directly'
+        : '1 Aplikasi AI langsung';
 
   // Active Master Prompt output contract (CR-11) — used to distinguish final work outcome
   // from what this exact Master Prompt produces directly.
@@ -189,8 +186,8 @@ export function V2GuideDetailView({
     if (effectiveWorkflowMode === 'multi-role') {
       items.push(
         lang === 'en'
-          ? 'Use 2 roles: an AI Planner (ChatGPT, Gemini, or Claude) to draft and review the plan, then an AI Executor to produce the final output.'
-          : 'Gunakan 2 peran: AI Perencana (ChatGPT, Gemini, atau Claude) untuk menyusun rencana, lalu AI Pelaksana untuk membuat hasil akhir.'
+          ? 'Use 2 roles: an AI for planning (ChatGPT, Gemini, or Claude) to draft and review the plan, then an AI for execution to produce the final output.'
+          : 'Gunakan 2 tahap: AI untuk merencanakan (ChatGPT, Gemini, atau Claude), lalu AI untuk mengerjakan hasil akhirnya.'
       );
     } else {
       items.push(
@@ -291,9 +288,10 @@ export function V2GuideDetailView({
     scrollToAndFocusGuideTarget(targetId, deepLinkStageRequest.reason);
   }, [deepLinkStageRequest, readingMode]);
 
-  // Reset local disclosure when switching to a different guide
+  // Reset local disclosures when switching to a different guide
   useEffect(() => {
     setPrepOpen(false);
+    setWorkflowDetailsOpen(false);
   }, [guide.id]);
 
   const stages: Array<{
@@ -326,28 +324,6 @@ export function V2GuideDetailView({
     onUseSamplePrompt(sample);
     navigateToStage('prompt', 'sample-apply');
   };
-
-  // CR-15: Never repeat localizedGuide.description verbatim inside "Hasil akhir pekerjaan".
-  const primaryGoalText = useMemo(() => {
-    if (activePathway?.expectedOutcome?.[lang]) {
-      return activePathway.expectedOutcome[lang];
-    }
-    if (guide.outcomes && guide.outcomes.length > 0) {
-      const candidate = translateOutcome(guide.outcomes[0], lang).trim();
-      if (candidate && candidate !== localizedGuide.description.trim()) {
-        return candidate;
-      }
-    }
-    const cleanSubtitle = localizedGuide.subtitle?.trim();
-    if (cleanSubtitle && cleanSubtitle !== localizedGuide.description.trim()) {
-      return lang === 'en'
-        ? `Ready-to-use output focused on: ${cleanSubtitle}.`
-        : `Hasil akhir terstruktur dengan fokus: ${cleanSubtitle}.`;
-    }
-    return lang === 'en'
-      ? `Completed, review-ready deliverable for ${localizedGuide.title}.`
-      : `Hasil akhir siap pakai dan telah ditinjau untuk ${localizedGuide.title}.`;
-  }, [activePathway, guide.outcomes, lang, localizedGuide.description, localizedGuide.subtitle, localizedGuide.title]);
 
   const requiresSourceFiles =
     subCategory.id === 'edit-photo' ||
@@ -397,16 +373,9 @@ export function V2GuideDetailView({
           </div>
 
           {/* Quiet Metadata Line */}
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] font-medium text-[var(--v2-text-secondary)]">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-[var(--v2-text-secondary)]">
             <span className="font-semibold text-[var(--v2-brand)]">
               {workflowModeLabel}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>{translateDifficulty(guide.difficulty, lang)}</span>
-            <span aria-hidden="true">·</span>
-            <span className="inline-flex items-center gap-1 tabular-nums">
-              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-              {translateEstimatedTime(guide.estimatedTime, lang)}
             </span>
             {activePathway && (
               <>
@@ -465,47 +434,23 @@ export function V2GuideDetailView({
             </button>
           </div>
 
-          {/* Outcome Clarity Strip: Final Work Outcome vs Direct Output of Active Master Prompt */}
+          {/* Compact Outcome Note (avoids repeating description while clarifying direct Master Prompt output) */}
           <div
             data-testid="v2-guide-outcome-clarity"
-            className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] divide-y divide-[var(--v2-border)] sm:grid sm:grid-cols-2 sm:divide-x sm:divide-y-0"
+            className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-4 py-3 text-[13.5px] leading-relaxed"
           >
-            <div className="p-4 sm:p-5">
-              <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--v2-text-secondary)]">
-                <CheckCircle2
-                  className="h-3.5 w-3.5 shrink-0 text-[var(--v2-brand)]"
-                  aria-hidden="true"
-                />
-                <span>
-                  {lang === 'en'
-                    ? 'Final goal of this guide'
-                    : 'Hasil akhir pekerjaan'}
-                </span>
-              </div>
-              <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--v2-text)]">
-                {primaryGoalText}
-              </p>
-            </div>
-
-            <div className="p-4 sm:p-5">
-              <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--v2-brand)]">
-                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>
-                  {lang === 'en'
-                    ? 'Direct output of active Master Prompt'
-                    : 'Hasil langsung Master Prompt aktif'}
-                </span>
-              </div>
-              <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--v2-text)]">
-                {activeOutputContract.expectedOutput}
-              </p>
-              <p className="mt-1 text-[12px] text-[var(--v2-text-secondary)]">
-                {lang === 'en' ? 'Paste into: ' : 'Tempel ke: '}
-                <span className="font-medium text-[var(--v2-text)]">
-                  {activeOutputContract.targetAiApp}
-                </span>
-              </p>
-            </div>
+            <p className="text-[var(--v2-text)]">
+              <span className="font-semibold text-[var(--v2-brand)]">
+                {lang === 'en' ? 'Output: ' : 'Hasil instruksi ini: '}
+              </span>
+              <span>{activeOutputContract.expectedOutput}</span>
+            </p>
+            <p className="mt-1 text-[12.5px] text-[var(--v2-text-secondary)]">
+              {lang === 'en' ? 'Paste into: ' : 'Tempel ke: '}
+              <span className="font-medium text-[var(--v2-text)]">
+                {activeOutputContract.targetAiApp}
+              </span>
+            </p>
           </div>
 
           {/* Pathway Selector UPFRONT (before pathway-dependent workflow, poster, and instruction) */}
@@ -522,8 +467,8 @@ export function V2GuideDetailView({
                   />
                   <span className="text-[13.5px] font-semibold text-[var(--v2-text)]">
                     {lang === 'en'
-                      ? 'Choose your AI workflow pathway'
-                      : 'Pilih jalur kerja AI yang kamu gunakan'}
+                      ? 'Choose your workflow option'
+                      : 'Pilihan cara kerja'}
                   </span>
                 </div>
                 <span className="text-[12px] text-[var(--v2-text-secondary)]">
@@ -881,18 +826,12 @@ export function V2GuideDetailView({
                       tabIndex={-1}
                       className="text-[19px] font-bold tracking-[-0.015em] text-[var(--v2-text)] focus:outline-none sm:text-[21px]"
                     >
-                      {lang === 'en'
-                        ? 'Workflow & Practice Steps'
-                        : 'Alur Kerja & Langkah Praktik'}
+                      {lang === 'en' ? 'Workflow' : 'Alur Kerja'}
                     </h2>
                   </div>
-                  <span className="text-[12.5px] font-medium text-[var(--v2-text-secondary)]">
-                    {completedSteps.length}/{effectiveWorkflowSteps.length}{' '}
-                    {lang === 'en' ? 'completed' : 'selesai'}
-                  </span>
                 </div>
 
-                {/* Consolidated Visual Workflow Summary & Optional Poster Reference */}
+                {/* Single Primary Visual Workflow Summary & Pathway-Accurate Poster (when matched) */}
                 <V2GuideVisualWorkflowSection
                   guide={guide}
                   subCategory={subCategory}
@@ -900,27 +839,70 @@ export function V2GuideDetailView({
                   lang={lang}
                 />
 
-                {/* Practice Checklist (deduplicated: pathway selector is in Zone A, visual summary above) */}
-                <WorkflowTab
-                  workflowKey={workflowKey}
-                  subCategoryId={subCategory.id}
-                  workflowMode={effectiveWorkflowMode}
-                  steps={effectiveWorkflowSteps}
-                  completedSteps={completedSteps}
-                  onToggleStepComplete={onToggleStep}
-                  onResetProgress={onResetProgress}
-                  pathways={guide.pathways}
-                  activePathwayId={activePathway?.id}
-                  onSelectPathway={onSelectPathway}
-                  hidePathwaySelector={hasPathways}
-                  consolidatedView
-                  onOpenPromptBuilder={() =>
-                    navigateToStage('prompt', 'next-button')
-                  }
-                  onOpenTutorial={(tutorialId) =>
-                    onOpenPustaka('tutorial', tutorialId)
-                  }
-                />
+                {/* Progressive Disclosure: Detailed Practice Steps & Optional Progress Tracker */}
+                <div
+                  data-testid="v2-workflow-details-disclosure"
+                  className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)]"
+                >
+                  <button
+                    type="button"
+                    data-testid="v2-workflow-details-toggle"
+                    aria-expanded={workflowDetailsOpen}
+                    onClick={() => setWorkflowDetailsOpen((prev) => !prev)}
+                    className="flex min-h-[46px] w-full items-center justify-between gap-3 px-4 py-3 text-left text-[13.5px] font-semibold text-[var(--v2-text)] transition-colors hover:text-[var(--v2-brand)] cursor-pointer sm:px-5"
+                  >
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span>
+                        {lang === 'en'
+                          ? 'View detailed practice steps'
+                          : 'Lihat rincian langkah praktik'}
+                      </span>
+                      <span className="text-[12px] font-normal text-[var(--v2-text-secondary)]">
+                        (
+                        {lang === 'en'
+                          ? `${effectiveWorkflowSteps.length} steps`
+                          : `${effectiveWorkflowSteps.length} langkah`}
+                        {completedSteps.length > 0
+                          ? lang === 'en'
+                            ? ` · ${completedSteps.length} checked`
+                            : ` · ${completedSteps.length} ditandai`
+                          : ''}
+                        )
+                      </span>
+                    </span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-[var(--v2-text-secondary)] transition-transform ${
+                        workflowDetailsOpen ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {workflowDetailsOpen && (
+                    <div className="border-t border-[var(--v2-border)] p-4 sm:p-5">
+                      <WorkflowTab
+                        workflowKey={workflowKey}
+                        subCategoryId={subCategory.id}
+                        workflowMode={effectiveWorkflowMode}
+                        steps={effectiveWorkflowSteps}
+                        completedSteps={completedSteps}
+                        onToggleStepComplete={onToggleStep}
+                        onResetProgress={onResetProgress}
+                        pathways={guide.pathways}
+                        activePathwayId={activePathway?.id}
+                        onSelectPathway={onSelectPathway}
+                        hidePathwaySelector={hasPathways}
+                        consolidatedView
+                        onOpenPromptBuilder={() =>
+                          navigateToStage('prompt', 'next-button')
+                        }
+                        onOpenTutorial={(tutorialId) =>
+                          onOpenPustaka('tutorial', tutorialId)
+                        }
+                      />
+                    </div>
+                  )}
+                </div>
 
                 {readingMode === 'guided' && (
                   <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[var(--v2-border)] pt-5">
@@ -1019,11 +1001,11 @@ export function V2GuideDetailView({
                           </span>
                           {activePathway?.preparation?.[lang]
                             ? lang === 'en'
-                              ? `You can start planning with AI Planner right away. Production setup for ${translatePathway(activePathway, lang).label} is only needed after you approve the plan.`
-                              : `Kamu sudah bisa mulai menyusun rencana di AI Perencana sekarang. Persiapan produksi untuk ${translatePathway(activePathway, lang).label} baru dibutuhkan setelah rencana kamu setujui.`
+                              ? `You can start planning with AI right away. Production setup for ${translatePathway(activePathway, lang).label} is only needed after you approve the plan.`
+                              : `Kamu sudah bisa mulai menyusun rencana di AI untuk merencanakan sekarang. Persiapan produksi untuk ${translatePathway(activePathway, lang).label} baru dibutuhkan setelah rencana kamu setujui.`
                             : lang === 'en'
-                              ? 'You can start planning with AI Planner right away; production tools are only needed after you review and approve the plan.'
-                              : 'Kamu sudah bisa mulai menyusun rencana di AI Perencana sekarang; alat produksi baru dibutuhkan setelah rencana kamu periksa dan setujui.'}
+                              ? 'You can start planning with AI right away; production tools are only needed after you review and approve the plan.'
+                              : 'Kamu sudah bisa mulai menyusun rencana di AI untuk merencanakan sekarang; alat produksi baru dibutuhkan setelah rencana kamu periksa dan setujui.'}
                         </>
                       )}
                     </p>

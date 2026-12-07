@@ -117,14 +117,18 @@ test('Phase 6B.2 Pathway & Poster Honesty: alternative-pathway guides mark poste
 
   const remotionRes = resolveGuideVisualWorkflow(reelsGuide, motionSub, 'id', remotionPw);
   assert.equal(remotionRes.posterRelevance, 'alternative-reference');
+  assert.equal(remotionRes.showPosterCta, false);
+  assert.equal(remotionRes.poster, null);
+  assert.equal(remotionRes.posterRelationNote, null);
   assert.ok(
     remotionRes.steps.some((s) => s.detail.includes('Claude Code') || s.detail.includes('Remotion')),
     'Remotion pathway summary steps must describe Claude Code + Remotion, not Gemini Neon'
   );
-  assert.ok(remotionRes.posterRelationNote && remotionRes.posterRelationNote.length > 20);
 
   const aiGenRes = resolveGuideVisualWorkflow(reelsGuide, motionSub, 'id', aiGenPw);
   assert.equal(aiGenRes.posterRelevance, 'alternative-reference');
+  assert.equal(aiGenRes.showPosterCta, false);
+  assert.equal(aiGenRes.poster, null);
   assert.ok(aiGenRes.steps.some((s) => s.detail.includes('Veo') || s.detail.includes('Runway')));
 
   // Other motion graphic guides with non-Neon pathways mark Poster A as alternative-reference

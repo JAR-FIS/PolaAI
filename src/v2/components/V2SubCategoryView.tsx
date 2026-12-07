@@ -156,7 +156,7 @@ export function V2SubCategoryView({
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   <span>
-                    {lang === 'id' ? 'Kembali ke Katalog Panduan' : 'Back to Guide Catalog'}
+                    {lang === 'id' ? 'Kembali ke Master Prompt' : 'Back to Master Prompt'}
                   </span>
                 </button>
               </div>

@@ -38,7 +38,7 @@ test('Phase 1 design tokens match Owner visual design system exactly', () => {
 test('Information Architecture defines exactly 4 primary menus, 4 secondary footer items, and 4 Pustaka categories', () => {
   assert.deepEqual(
     V2_PRIMARY_NAV.map((item) => item.labelId),
-    ['Beranda', 'Panduan', 'Belajar AI', 'Alat Bantu']
+    ['Beranda', 'Master Prompt', 'Belajar AI', 'Alat Bantu']
   );
 
   assert.deepEqual(
@@ -62,9 +62,9 @@ test('Information Architecture defines exactly 4 primary menus, 4 secondary foot
   assert.ok(V2_PHASE_RISKS.length >= 4);
 });
 
-test('Homepage featured guides returns at most 3 real baseline guides', () => {
+test('Homepage featured guides returns 3 to 6 real baseline guides', () => {
   const featured = getV2FeaturedGuides();
-  assert.ok(featured.length > 0 && featured.length <= 3);
+  assert.ok(featured.length >= 3 && featured.length <= 6);
   for (const item of featured) {
     assert.ok(item.guide.title.length > 0);
     assert.ok(item.guide.workflowSteps.length > 0);

@@ -2,27 +2,21 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   ChevronRight,
-  Clock,
   FolderOpen,
   Hourglass,
   Search,
   SlidersHorizontal,
   X,
 } from 'lucide-react';
+import { PLAYBOOK_CATEGORIES, PROFESSIONS } from '../../data/playbooks';
 import {
-  PLAYBOOK_CATEGORIES,
-  PROFESSIONS,
-} from '../../data/playbooks';
-import {
-  translateDifficulty,
-  translateEstimatedTime,
-  translateOutcome,
   translateProfession,
   translateSubCategory,
 } from '../../i18n/catalogTranslationsEn';
 import type {
   AppLanguage,
   CategoryId,
+  PlaybookGuide,
   PlaybookPillarId,
   SpecificProfessionRole,
 } from '../../types/playbook';
@@ -44,6 +38,38 @@ interface V2CatalogViewProps {
     sampleId?: string,
     promptId?: string
   ) => void;
+}
+
+/**
+ * Surfaces material preparation info on catalog cards ONLY when genuinely needed
+ * (e.g. 2-AI workflow, photo upload, or special external tool setup).
+ */
+function getMaterialPrepHint(
+  guide: PlaybookGuide,
+  categoryId: CategoryId,
+  lang: AppLanguage
+): string | null {
+  if (guide.workflowMode === 'multi-role') {
+    return lang === 'id'
+      ? 'Perlu 2 aplikasi AI (merencanakan & mengerjakan)'
+      : 'Uses 2 AI apps (planning & execution)';
+  }
+  if (categoryId === 'edit-photo' || categoryId === 'upgrade-photo') {
+    return lang === 'id'
+      ? 'Siapkan foto sumber sebelum mulai'
+      : 'Prepare a source photo before starting';
+  }
+  if (categoryId === 'chatbot-telegram' || categoryId === 'deployment-hosting') {
+    return lang === 'id'
+      ? 'Perlu akun layanan eksternal terkait'
+      : 'Requires the related external service account';
+  }
+  if (guide.pathways && guide.pathways.length > 1) {
+    return lang === 'id'
+      ? `${guide.pathways.length} pilihan cara kerja`
+      : `${guide.pathways.length} workflow options`;
+  }
+  return null;
 }
 
 export function V2CatalogView({
@@ -106,8 +132,7 @@ export function V2CatalogView({
   );
 
   const totalGuidesInScope = useMemo(
-    () =>
-      pillarSubCategories.reduce((sum, c) => sum + c.guides.length, 0),
+    () => pillarSubCategories.reduce((sum, c) => sum + c.guides.length, 0),
     [pillarSubCategories]
   );
 
@@ -131,15 +156,15 @@ export function V2CatalogView({
   const headingTitle =
     selectedPillar === 'all'
       ? lang === 'id'
-        ? 'Katalog Panduan'
-        : 'Guide Catalog'
+        ? 'Pilih pekerjaanmu'
+        : 'Choose your task'
       : getV2PillarDisplayTitle(selectedPillar, lang);
 
   const headingDesc =
     selectedPillar === 'all'
       ? lang === 'id'
-        ? 'Pilih bidang pekerjaan yang ingin kamu selesaikan. Setiap panduan berisi alur kerja langkah demi langkah dan instruksi AI siap pakai.'
-        : 'Choose a work domain to explore step-by-step workflows and copy-ready AI instructions.'
+        ? 'Cari pekerjaan yang ingin kamu selesaikan atau pilih salah satu bidang di bawah untuk membuka Master Prompt siap pakai.'
+        : 'Search for the task you want to finish or pick a work domain below to open ready-to-use Master Prompts.'
       : getV2PillarShortDescription(selectedPillar, lang);
 
   return (
@@ -150,70 +175,20 @@ export function V2CatalogView({
       {/* Page Header */}
       <header className="max-w-[720px]">
         <p className="text-[13px] font-semibold text-[var(--v2-brand)]">
-          {lang === 'id'
-            ? '5 Bidang Pekerjaan · 27 Topik'
-            : '5 Work Domains · 27 Topics'}
+          {lang === 'id' ? 'Master Prompt' : 'Master Prompt'}
         </p>
-        <h1 className="mt-1.5 text-balance text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-[var(--v2-text)] sm:text-[34px]">
+        <h1 className="mt-1 text-balance text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-[var(--v2-text)] sm:text-[34px]">
           {headingTitle}
         </h1>
-        <p className="mt-2.5 text-[16px] leading-[1.6] text-[var(--v2-text-secondary)]">
+        <p className="mt-2.5 text-[15.5px] leading-[1.6] text-[var(--v2-text-secondary)]">
           {headingDesc}
         </p>
       </header>
 
-      {/* 5 Plain-Indonesian Pillar Tabs */}
+      {/* Primary Search + Additional Filters */}
       <section
-        aria-label={lang === 'id' ? 'Pilih bidang pekerjaan' : 'Choose work domain'}
-        className="mt-8"
-      >
-        <div
-          role="tablist"
-          aria-label={lang === 'id' ? 'Bidang panduan PolaAI' : 'PolaAI guide domains'}
-          className="flex flex-wrap gap-2 border-b border-[var(--v2-border)] pb-4"
-        >
-          <button
-            type="button"
-            role="tab"
-            data-testid="v2-pillar-tab-all"
-            aria-selected={selectedPillar === 'all'}
-            onClick={() => handlePillarClick('all')}
-            className={`rounded-xl border px-3 py-2 text-[13px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] ${
-              selectedPillar === 'all'
-                ? 'border-[var(--v2-brand)] bg-[var(--v2-soft-accent)] font-semibold text-[var(--v2-brand)]'
-                : 'border-[var(--v2-border)] bg-[var(--v2-surface)] text-[var(--v2-text-secondary)] hover:border-[var(--v2-action)]/40 hover:text-[var(--v2-text)]'
-            }`}
-          >
-            {lang === 'id' ? 'Semua Bidang' : 'All Domains'}
-          </button>
-
-          {V2_PILLAR_ORDER.map((pillarId) => {
-            const active = selectedPillar === pillarId;
-            return (
-              <button
-                key={pillarId}
-                type="button"
-                role="tab"
-                data-testid={`v2-pillar-tab-${pillarId}`}
-                aria-selected={active}
-                onClick={() => handlePillarClick(pillarId)}
-                className={`rounded-xl border px-3 py-2 text-[13px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] ${
-                  active
-                    ? 'border-[var(--v2-brand)] bg-[var(--v2-soft-accent)] font-semibold text-[var(--v2-brand)]'
-                    : 'border-[var(--v2-border)] bg-[var(--v2-surface)] text-[var(--v2-text-secondary)] hover:border-[var(--v2-action)]/40 hover:text-[var(--v2-text)]'
-                }`}
-              >
-                {getV2PillarDisplayTitle(pillarId, lang)}
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Contextual Search & Clean Filter Bar */}
-      <section
-        aria-label={lang === 'id' ? 'Cari dan saring panduan' : 'Search and filter guides'}
-        className="mt-6 rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-4"
+        aria-label={lang === 'id' ? 'Cari dan saring pekerjaan' : 'Search and filter tasks'}
+        className="mt-7 rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-4"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           {/* Primary Search Input */}
@@ -229,11 +204,11 @@ export function V2CatalogView({
               onChange={(e) => setQuery(e.target.value)}
               placeholder={
                 lang === 'id'
-                  ? 'Cari pekerjaan (mis. poster, Excel, edit foto, video, Vibe Coding)...'
-                  : 'Search tasks (e.g. poster, Excel, photo edit, video, Vibe Coding)...'
+                  ? 'Cari pekerjaan (mis. buat poster, tulis caption, edit foto, Excel, vibe coding)...'
+                  : 'Search tasks (e.g. poster, caption, photo edit, Excel, vibe coding)...'
               }
               aria-label={
-                lang === 'id' ? 'Cari panduan di katalog' : 'Search guides in catalog'
+                lang === 'id' ? 'Cari Master Prompt di katalog' : 'Search Master Prompts in catalog'
               }
               className="h-11 w-full rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] pl-10 pr-9 text-[14px] text-[var(--v2-text)] placeholder:text-[var(--v2-text-secondary)]/80 focus:border-[var(--v2-action)] focus:bg-[var(--v2-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--v2-action)]/20"
             />
@@ -269,6 +244,49 @@ export function V2CatalogView({
               </span>
             )}
           </button>
+        </div>
+
+        {/* 5 Work Domains */}
+        <div
+          role="tablist"
+          aria-label={lang === 'id' ? 'Bidang pekerjaan' : 'Work domains'}
+          className="mt-3.5 flex flex-wrap gap-2 border-t border-[var(--v2-border)] pt-3.5"
+        >
+          <button
+            type="button"
+            role="tab"
+            data-testid="v2-pillar-tab-all"
+            aria-selected={selectedPillar === 'all'}
+            onClick={() => handlePillarClick('all')}
+            className={`rounded-xl border px-3 py-2 text-[13px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] ${
+              selectedPillar === 'all'
+                ? 'border-[var(--v2-brand)] bg-[var(--v2-soft-accent)] font-semibold text-[var(--v2-brand)]'
+                : 'border-[var(--v2-border)] bg-[var(--v2-bg)] text-[var(--v2-text-secondary)] hover:border-[var(--v2-action)]/40 hover:text-[var(--v2-text)]'
+            }`}
+          >
+            {lang === 'id' ? 'Semua Bidang' : 'All Domains'}
+          </button>
+
+          {V2_PILLAR_ORDER.map((pillarId) => {
+            const active = selectedPillar === pillarId;
+            return (
+              <button
+                key={pillarId}
+                type="button"
+                role="tab"
+                data-testid={`v2-pillar-tab-${pillarId}`}
+                aria-selected={active}
+                onClick={() => handlePillarClick(pillarId)}
+                className={`rounded-xl border px-3 py-2 text-[13px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] ${
+                  active
+                    ? 'border-[var(--v2-brand)] bg-[var(--v2-soft-accent)] font-semibold text-[var(--v2-brand)]'
+                    : 'border-[var(--v2-border)] bg-[var(--v2-bg)] text-[var(--v2-text-secondary)] hover:border-[var(--v2-action)]/40 hover:text-[var(--v2-text)]'
+                }`}
+              >
+                {getV2PillarDisplayTitle(pillarId, lang)}
+              </button>
+            );
+          })}
         </div>
 
         {/* Collapsible Topic & Profession Filters */}
@@ -338,8 +356,8 @@ export function V2CatalogView({
           <div className="flex flex-wrap items-center gap-3">
             <span className="tabular-nums font-medium text-[var(--v2-text)]">
               {lang === 'id'
-                ? `Menampilkan ${filteredGuides.length} dari ${totalGuidesInScope} panduan`
-                : `Showing ${filteredGuides.length} of ${totalGuidesInScope} guides`}
+                ? `Menampilkan ${filteredGuides.length} dari ${totalGuidesInScope} pekerjaan`
+                : `Showing ${filteredGuides.length} of ${totalGuidesInScope} tasks`}
             </span>
             {hasActiveFilters && (
               <button
@@ -413,9 +431,9 @@ export function V2CatalogView({
         )}
       </section>
 
-      {/* Compact Guide Cards List (Title, Benefit/Outcome, Real Metadata) */}
+      {/* Simplified Guide Cards (Title, 1 Description/Main Outcome, Material Prep Info if applicable) */}
       <section
-        aria-label={lang === 'id' ? 'Daftar panduan' : 'Guide list'}
+        aria-label={lang === 'id' ? 'Daftar pekerjaan' : 'Task list'}
         className="mt-7"
       >
         {filteredGuides.length === 0 ? (
@@ -426,12 +444,12 @@ export function V2CatalogView({
             />
             <h2 className="mt-3 text-[17px] font-semibold text-[var(--v2-text)]">
               {lang === 'id'
-                ? 'Belum ada panduan yang cocok dengan pencarianmu.'
-                : 'No guides matched your current filters.'}
+                ? 'Belum ada pekerjaan yang cocok dengan pencarianmu.'
+                : 'No tasks matched your current filters.'}
             </h2>
             <p className="mt-1 text-[14px] text-[var(--v2-text-secondary)]">
               {lang === 'id'
-                ? 'Coba hapus kata kunci atau ubah bidang pekerjaan untuk melihat panduan lainnya.'
+                ? 'Coba hapus kata kunci atau pilih bidang pekerjaan lain.'
                 : 'Try clearing your search or choosing another work domain.'}
             </p>
             <button
@@ -442,7 +460,7 @@ export function V2CatalogView({
               }}
               className="mt-4 inline-flex items-center justify-center rounded-xl bg-[var(--v2-action)] px-4 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--v2-action-hover)] cursor-pointer"
             >
-              {lang === 'id' ? 'Tampilkan Semua Panduan' : 'Show All Guides'}
+              {lang === 'id' ? 'Tampilkan Semua Pekerjaan' : 'Show All Tasks'}
             </button>
           </div>
         ) : (
@@ -451,18 +469,11 @@ export function V2CatalogView({
             className="grid grid-cols-1 gap-4 md:grid-cols-2"
           >
             {filteredGuides.map((item) => {
-              const difficulty = translateDifficulty(
-                item.guide.difficulty,
+              const prepHint = getMaterialPrepHint(
+                item.guide,
+                item.category.id,
                 lang
               );
-              const estTime = translateEstimatedTime(
-                item.guide.estimatedTime,
-                lang
-              );
-              const firstOutcomeRaw = item.guide.outcomes?.[0];
-              const primaryOutcome = firstOutcomeRaw
-                ? translateOutcome(firstOutcomeRaw, lang)
-                : item.localizedDescription;
 
               return (
                 <article
@@ -471,25 +482,16 @@ export function V2CatalogView({
                   className="group flex flex-col justify-between rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5 transition-colors hover:border-[var(--v2-action)]/45 sm:p-6"
                 >
                   <div>
-                    {/* Quiet top metadata line (no pill bloat) */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[var(--v2-text-secondary)]">
-                      <button
-                        type="button"
-                        onClick={() => onOpenSubCategory(item.category.id)}
-                        className="font-medium text-[var(--v2-brand)] hover:underline cursor-pointer"
-                      >
-                        {item.localizedCategoryTitle}
-                      </button>
-                      <span className="inline-flex items-center gap-1.5 tabular-nums">
-                        <span>{difficulty}</span>
-                        <span aria-hidden="true">·</span>
-                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{estTime}</span>
-                      </span>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onOpenSubCategory(item.category.id)}
+                      className="text-[12.5px] font-medium text-[var(--v2-brand)] hover:underline cursor-pointer"
+                    >
+                      {item.localizedCategoryTitle}
+                    </button>
 
                     {/* Job Title */}
-                    <h2 className="mt-2.5 text-[18px] font-semibold leading-snug text-[var(--v2-text)]">
+                    <h2 className="mt-1.5 text-[18px] font-semibold leading-snug text-[var(--v2-text)]">
                       <button
                         type="button"
                         onClick={() =>
@@ -501,37 +503,24 @@ export function V2CatalogView({
                       </button>
                     </h2>
 
-                    {/* Benefit / Outcome */}
-                    <p className="mt-2 line-clamp-2 text-[14px] leading-[1.6] text-[var(--v2-text-secondary)]">
+                    {/* Single concise description / main outcome */}
+                    <p className="mt-2 line-clamp-2 text-[14.5px] leading-[1.6] text-[var(--v2-text-secondary)]">
                       {item.localizedDescription}
                     </p>
-
-                    {primaryOutcome &&
-                      primaryOutcome !== item.localizedDescription && (
-                        <p className="mt-2.5 text-[13px] leading-relaxed text-[var(--v2-text)]">
-                          <span className="font-semibold text-[var(--v2-text-secondary)]">
-                            {lang === 'id' ? 'Hasil: ' : 'Outcome: '}
-                          </span>
-                          {primaryOutcome}
-                        </p>
-                      )}
                   </div>
 
-                  {/* Clean footer row */}
+                  {/* Clean footer row: optional material preparation info + Open action */}
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--v2-border)] pt-3.5 text-[13px]">
-                    <span className="text-[var(--v2-text-secondary)] tabular-nums">
-                      {lang === 'id'
-                        ? `${item.guide.prompts.length} instruksi`
-                        : `${item.guide.prompts.length} instructions`}
-                      {item.guide.samples.length > 0 && (
-                        <>
-                          <span aria-hidden="true"> · </span>
-                          <span>
-                            {lang === 'id' ? 'Ada contoh hasil' : 'Includes example'}
-                          </span>
-                        </>
-                      )}
-                    </span>
+                    {prepHint ? (
+                      <span
+                        data-testid={`v2-catalog-prep-${item.guide.id}`}
+                        className="text-[var(--v2-text-secondary)]"
+                      >
+                        {prepHint}
+                      </span>
+                    ) : (
+                      <span />
+                    )}
 
                     <button
                       type="button"

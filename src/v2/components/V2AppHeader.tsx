@@ -533,7 +533,7 @@ export function V2AppHeader({
                     : 'font-medium text-[var(--v2-text)] hover:bg-[var(--v2-bg)]'
                 }`}
               >
-                {lang === 'id' ? 'Panduan' : 'Guides'}
+                Master Prompt
               </button>
 
               {/* Belajar AI mobile link */}

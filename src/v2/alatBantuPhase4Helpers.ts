@@ -31,15 +31,15 @@ export const ALAT_BANTU_HUB_ITEMS: AlatBantuHubItem[] = [
     id: 'smart-prompt',
     icon: 'Wand2',
     title: {
-      id: 'Penyusun Instruksi AI',
-      en: 'AI Instruction Builder',
+      id: 'Buat Instruksi AI Sendiri',
+      en: 'Build Your Own AI Instruction',
     },
     benefit: {
-      id: 'Ubah kebutuhan sehari-hari menjadi instruksi AI yang rapi dan terstruktur agar mudah langsung dipakai.',
-      en: 'Turn everyday needs into clear, structured 6-part AI instructions ready to copy.',
+      id: 'Ubah kebutuhan sehari-hari menjadi instruksi AI 6 bagian yang rapi, jelas, dan siap disalin ke aplikasi AI pilihanmu.',
+      en: 'Turn everyday needs into clear, structured 6-part AI instructions ready to copy into your preferred AI app.',
     },
     ctaLabel: {
-      id: 'Susun Instruksi',
+      id: 'Buat Instruksi',
       en: 'Build Instruction',
     },
     routeHash: '#/smart-prompt',
@@ -123,8 +123,8 @@ export const SMART_PROMPT_PLAIN_LABELS: Record<
   ROLE: {
     key: 'ROLE',
     question: {
-      id: 'Pekerjaanmu termasuk bidang apa?',
-      en: 'Which work area fits your task?',
+      id: 'Peran AI',
+      en: 'AI Role',
     },
     shortHint: {
       id: 'Pilih bidang pekerjaan yang paling dekat — PolaAI menyiapkan peran AI yang sesuai secara otomatis.',
@@ -134,8 +134,8 @@ export const SMART_PROMPT_PLAIN_LABELS: Record<
   TASK: {
     key: 'TASK',
     question: {
-      id: 'Apa yang ingin kamu kerjakan?',
-      en: 'What do you want to work on?',
+      id: 'Apa tugasnya?',
+      en: 'What is the task?',
     },
     shortHint: {
       id: 'Tulis tujuan utamamu dengan bahasa sehari-hari dalam 1–3 kalimat.',
@@ -145,8 +145,8 @@ export const SMART_PROMPT_PLAIN_LABELS: Record<
   CONTEXT: {
     key: 'CONTEXT',
     question: {
-      id: 'Informasi apa yang perlu diketahui AI?',
-      en: 'What information does the AI need to know?',
+      id: 'Latar belakang',
+      en: 'Background & context',
     },
     shortHint: {
       id: 'Sebutkan siapa pengguna atau audiensnya agar AI tidak menebak.',
@@ -156,8 +156,8 @@ export const SMART_PROMPT_PLAIN_LABELS: Record<
   REASONING: {
     key: 'REASONING',
     question: {
-      id: 'Bagaimana AI sebaiknya mengerjakannya?',
-      en: 'How should the AI approach it?',
+      id: 'Cara kerja dan pertimbangan',
+      en: 'Approach & reasoning',
     },
     shortHint: {
       id: 'Disiapkan otomatis agar AI menjelaskan pertimbangan, perbandingan opsi, dan risikonya.',
@@ -167,8 +167,8 @@ export const SMART_PROMPT_PLAIN_LABELS: Record<
   STOP: {
     key: 'STOP',
     question: {
-      id: 'Apa yang harus dibatasi atau dihindari?',
-      en: 'What should be limited or avoided?',
+      id: 'Batasan pekerjaan',
+      en: 'Work boundaries',
     },
     shortHint: {
       id: 'Tuliskan batasan penting; aturan agar AI bertanya dulu jika data kurang ikut ditambahkan otomatis.',
@@ -178,8 +178,8 @@ export const SMART_PROMPT_PLAIN_LABELS: Record<
   OUTPUT: {
     key: 'OUTPUT',
     question: {
-      id: 'Hasil seperti apa yang kamu inginkan?',
-      en: 'What kind of result do you want?',
+      id: 'Bentuk hasil',
+      en: 'Desired output format',
     },
     shortHint: {
       id: 'Misalnya: ringkasan poin, tabel langkah kerja, daftar periksa, atau draf dokumen.',

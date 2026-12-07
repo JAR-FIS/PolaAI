@@ -884,8 +884,8 @@ export const GUIDE_WORKFLOW_VISUAL_MAP: Record<
       en: 'Verify text legibility, UI transitions, and pacing; iterate with AI Planner as needed.',
     },
     toolFlexibilityNote: {
-      id: 'Diagram lengkap menampilkan contoh pola Motion Graphic dengan Gemini Task Model Neon; pada panduan ini kamu juga dapat memakai Remotion atau AI Video Generator lain.',
-      en: 'The full diagram illustrates the Motion Graphic pattern with Gemini Task Model Neon; for this guide you can also run it with Remotion or another AI Video Generator.',
+      id: 'Setelah storyboard disetujui di AI untuk merencanakan, kamu dapat mengeksekusinya lewat Claude Code + Remotion maupun AI Video Generator lain sesuai perangkatmu.',
+      en: 'Once you approve the storyboard in your AI for planning, you can execute it with Claude Code + Remotion or another AI Video Generator matching your setup.',
     },
   }),
 
@@ -919,8 +919,8 @@ export const GUIDE_WORKFLOW_VISUAL_MAP: Record<
       en: 'Check that logo lettering and proportions stay intact; iterate with AI Planner if needed.',
     },
     toolFlexibilityNote: {
-      id: 'Diagram lengkap memakai Gemini Task Model Neon sebagai contoh pelaksana; pada panduan ini kamu bisa menggantinya dengan Google Flow atau AI Video Generator kompatibel.',
-      en: 'The full diagram uses Gemini Task Model Neon as an example executor; here you can substitute Google Flow or any compatible AI Video Generator.',
+      id: 'Setelah konsep gerak logo disetujui, jalankan instruksi eksekusi di Google Flow atau AI Video Generator lain yang mendukung unggah gambar referensi.',
+      en: 'Once the logo motion plan is approved, run the execution prompt in Google Flow or another AI Video Generator that supports reference image upload.',
     },
   }),
 
@@ -1129,8 +1129,8 @@ export const GUIDE_WORKFLOW_VISUAL_MAP: Record<
       en: 'Request targeted adjustments (colors, spacing, tables, actions) until ready.',
     },
     toolFlexibilityNote: {
-      id: 'Panduan ini berjalan langsung dengan 1 AI Desain UI. Diagram lengkap juga menampilkan opsi memakai AI Perencana terlebih dahulu bila kamu ingin menyusun dokumen audit/PRD lebih dulu.',
-      en: 'This guide runs directly with 1 UI Design AI. The full diagram also shows the optional 2-agent approach if you want an AI Planner to draft an audit or PRD first.',
+      id: 'Panduan ini dapat langsung dijalankan di 1 AI Desain UI (Google Stitch, v0, atau Lovable). Jika ingin audit UX/PRD lebih mendalam terlebih dahulu, kamu tetap boleh memulai di AI untuk merencanakan (ChatGPT, Gemini, atau Claude).',
+      en: 'This guide can run directly in 1 UI Design AI (Google Stitch, v0, or Lovable). If you want a deeper UX audit or PRD first, you can optionally start in an AI for planning (ChatGPT, Gemini, or Claude).',
     },
   }),
 
@@ -1170,8 +1170,8 @@ export const GUIDE_WORKFLOW_VISUAL_MAP: Record<
       en: 'Iterate until the checkout experience feels effortless and unambiguous.',
     },
     toolFlexibilityNote: {
-      id: 'Panduan ini dapat langsung dijalankan di 1 AI Desain UI. Diagram lengkap menunjukkan pola 2-agen bila kamu juga memakai AI Perencana untuk audit mendalam lebih dulu.',
-      en: 'This guide can run directly in 1 UI Design AI. The full diagram shows the optional 2-agent flow when pairing with an AI Planner for deeper UX audits.',
+      id: 'Panduan ini dapat langsung dijalankan di 1 AI Desain UI (Google Stitch, v0, atau Lovable), atau diawali di AI untuk merencanakan bila ingin memetakan audit friksi checkout lebih dulu.',
+      en: 'This guide can run directly in 1 UI Design AI (Google Stitch, v0, or Lovable), or start in an AI for planning if you want to map checkout friction first.',
     },
   }),
 

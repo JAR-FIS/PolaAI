@@ -738,6 +738,9 @@ export function PustakaTutorialView({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                aria-label={
+                  lang === 'en' ? 'Filter practical tutorials' : 'Cari tutorial praktik'
+                }
                 placeholder={
                   lang === 'en' ? 'Filter tutorials...' : 'Cari tutorial...'
                 }

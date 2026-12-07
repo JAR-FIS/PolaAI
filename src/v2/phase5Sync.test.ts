@@ -106,7 +106,10 @@ test('formatSearchResultDisplay standardizes Alat Bantu tool names in ID and EN'
     'id'
   );
   assert.equal(smartPromptFormattedId.groupId, 'alat-bantu');
-  assert.equal(smartPromptFormattedId.displayTitle, 'Penyusun Instruksi AI');
+  assert.equal(
+    smartPromptFormattedId.displayTitle,
+    'Buat Instruksi AI Sendiri'
+  );
 
   const ttsFormattedId = formatSearchResultDisplay(
     {
@@ -145,8 +148,11 @@ test('PHASE5_SEARCH_SUGGESTIONS provides helpful suggestions in ID and EN', () =
 });
 
 test('UI_STRINGS synchronizes Phase 5 terminology and v2.0 version across ID and EN', () => {
-  assert.equal(UI_STRINGS.id.nav.smartPrompt, 'Penyusun Instruksi AI');
-  assert.equal(UI_STRINGS.en.nav.smartPrompt, 'AI Instruction Builder');
+  assert.equal(UI_STRINGS.id.nav.smartPrompt, 'Buat Instruksi AI Sendiri');
+  assert.equal(
+    UI_STRINGS.en.nav.smartPrompt,
+    'Build Your Own AI Instruction'
+  );
   assert.equal(UI_STRINGS.id.guide.tabWorkflow, 'Alur Pekerjaan');
   assert.equal(UI_STRINGS.en.guide.tabWorkflow, 'Workflow');
   assert.equal(UI_STRINGS.id.topBar.groupGuides, 'Panduan Pekerjaan');

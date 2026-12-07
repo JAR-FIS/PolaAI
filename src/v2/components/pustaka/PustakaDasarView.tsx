@@ -1,16 +1,25 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  CheckCircle2,
+  Compass,
   Lightbulb,
   Search,
   X,
 } from 'lucide-react';
 import { getPustakaTutorialById } from '../../../data/pustakaPraktis';
 import { translateDifficulty } from '../../../i18n/catalogTranslationsEn';
-import type { AppLanguage, PustakaSectionId } from '../../../types/playbook';
+import type {
+  AppLanguage,
+  CategoryId,
+  PustakaSectionId,
+} from '../../../types/playbook';
 import {
+  BEGINNER_LEARNING_MODULES,
+  getBeginnerGlossaryTermById,
+  getBeginnerLearningModuleById,
   getPustakaBasicConceptById,
   getPustakaBasicConcepts,
 } from '../../pustakaPhase3Helpers';
@@ -23,6 +32,7 @@ interface PustakaDasarViewProps {
   onSelectConcept: (conceptId?: string) => void;
   onOpenTutorial: (tutorialId: string) => void;
   onOpenSection: (section: PustakaSectionId, itemId?: string) => void;
+  onSelectGuide?: (subCategoryId: CategoryId, guideId: string) => void;
   onOpenCatalog?: () => void;
   onOpenSmartPrompt?: () => void;
   onOpenFaq?: () => void;
@@ -35,13 +45,26 @@ export function PustakaDasarView({
   onSelectConcept,
   onOpenTutorial,
   onOpenSection,
+  onSelectGuide,
   onOpenCatalog,
   onOpenSmartPrompt,
   onOpenFaq,
 }: PustakaDasarViewProps) {
   const [query, setQuery] = useState('');
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [activeItemId]);
+
   const allConcepts = useMemo(() => getPustakaBasicConcepts(), []);
+  const activeLesson = useMemo(
+    () => getBeginnerLearningModuleById(activeItemId),
+    [activeItemId]
+  );
+  const activeGlossaryTerm = useMemo(
+    () => getBeginnerGlossaryTermById(activeItemId),
+    [activeItemId]
+  );
   const activeConcept = useMemo(
     () => getPustakaBasicConceptById(activeItemId),
     [activeItemId]
@@ -54,8 +77,11 @@ export function PustakaDasarView({
       const text = [
         item.title.id,
         item.title.en,
+        item.industryTerm ?? '',
         item.shortDescription.id,
         item.shortDescription.en,
+        item.explanation.id,
+        item.explanation.en,
         item.analogy?.id ?? '',
         item.analogy?.en ?? '',
         ...item.keywords,
@@ -66,6 +92,12 @@ export function PustakaDasarView({
     });
   }, [allConcepts, query]);
 
+  const beginnerLessons = filteredConcepts.filter(
+    (c) => c.group === 'beginner-lesson'
+  );
+  const beginnerGlossary = filteredConcepts.filter(
+    (c) => c.group === 'beginner-glossary'
+  );
   const coreConcepts = filteredConcepts.filter(
     (c) => c.group === 'core-concept'
   );
@@ -74,7 +106,282 @@ export function PustakaDasarView({
   );
 
   // =========================================================================
-  // LEVEL 3: DETAIL VIEW (SINGLE-COLUMN EDITORIAL)
+  // LEVEL 3A: BEGINNER LEARNING MODULE READING VIEW (01–05)
+  // =========================================================================
+  if (activeLesson) {
+    const currentIndex = BEGINNER_LEARNING_MODULES.findIndex(
+      (m) => m.id === activeLesson.id
+    );
+    const otherModules = BEGINNER_LEARNING_MODULES.filter(
+      (m) => m.id !== activeLesson.id
+    );
+    const nextModule =
+      currentIndex >= 0 && currentIndex < BEGINNER_LEARNING_MODULES.length - 1
+        ? BEGINNER_LEARNING_MODULES[currentIndex + 1]
+        : null;
+
+    return (
+      <article
+        data-testid="pustaka-dasar-detail"
+        data-detail-kind="beginner-lesson"
+        className="mx-auto max-w-[780px] space-y-8 pb-8"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            data-testid="pustaka-dasar-back-btn"
+            onClick={onBackToHub}
+            className="inline-flex items-center gap-2 text-[14px] font-medium text-[var(--v2-text-secondary)] transition-colors hover:text-[var(--v2-brand)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] rounded"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>
+              {lang === 'en' ? 'Back to Learn AI' : 'Kembali ke Belajar AI'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onSelectConcept(undefined)}
+            className="text-[13px] font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] rounded"
+          >
+            {lang === 'en'
+              ? 'All basics & glossary'
+              : 'Lihat semua materi dasar'}
+          </button>
+        </div>
+
+        <header className="space-y-3 border-b border-[var(--v2-border)] pb-6">
+          <p className="inline-flex items-center gap-2 text-[13px] font-semibold text-[var(--v2-brand)]">
+            <span className="rounded-md bg-[var(--v2-soft-accent)] px-2 py-0.5 font-mono text-[12px]">
+              {activeLesson.order} / 05
+            </span>
+            <span>
+              {lang === 'en' ? 'Beginner Guide' : 'Materi Dasar AI'}
+            </span>
+          </p>
+          <h1 className="text-[26px] font-bold leading-[1.25] tracking-[-0.02em] text-[var(--v2-text)] sm:text-[32px]">
+            {activeLesson.title[lang]}
+          </h1>
+          <p className="text-[15.5px] leading-[1.75] text-[var(--v2-text-secondary)]">
+            {activeLesson.explanation[lang]}
+          </p>
+        </header>
+
+        {/* Key Points */}
+        <section className="space-y-3">
+          <h2 className="text-[16px] font-semibold text-[var(--v2-text)]">
+            {lang === 'en' ? 'Key points to remember' : 'Hal penting untuk dipahami'}
+          </h2>
+          <ul className="space-y-2.5">
+            {activeLesson.keyPoints.map((point, idx) => (
+              <li
+                key={idx}
+                className="flex items-start gap-2.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-4 py-3 text-[14.5px] leading-[1.65] text-[var(--v2-text)]"
+              >
+                <CheckCircle2
+                  className="mt-1 h-4 w-4 shrink-0 text-[var(--v2-brand)]"
+                  aria-hidden="true"
+                />
+                <span>{point[lang]}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Honestly Labeled Example */}
+        <section
+          data-testid="belajar-lesson-example"
+          className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-soft-accent)]/60 p-5 sm:p-6"
+        >
+          <h2 className="flex items-center gap-2 text-[14.5px] font-semibold text-[var(--v2-brand)]">
+            <Lightbulb className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{activeLesson.example.label[lang]}</span>
+          </h2>
+          <p className="mt-2.5 whitespace-pre-line text-[14.5px] leading-[1.7] text-[var(--v2-text)]">
+            {activeLesson.example.text[lang]}
+          </p>
+        </section>
+
+        {/* One Simple Practice Direction */}
+        <section
+          data-testid="belajar-lesson-practice"
+          className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5 sm:p-6"
+        >
+          <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[var(--v2-text)]">
+            <Compass
+              className="h-4 w-4 shrink-0 text-[var(--v2-brand)]"
+              aria-hidden="true"
+            />
+            <span>
+              {lang === 'en' ? 'Simple Practice Step' : 'Praktik Sederhana'}
+            </span>
+          </h2>
+          <p className="mt-2 text-[14.5px] leading-[1.65] text-[var(--v2-text-secondary)]">
+            {activeLesson.practiceDirection[lang]}
+          </p>
+
+          {activeLesson.relatedActions.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2.5">
+              {activeLesson.relatedActions.map((action, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    if (
+                      action.kind === 'guide' &&
+                      action.subCategoryId &&
+                      action.guideId &&
+                      onSelectGuide
+                    ) {
+                      onSelectGuide(action.subCategoryId, action.guideId);
+                    } else if (action.kind === 'smart-prompt' && onOpenSmartPrompt) {
+                      onOpenSmartPrompt();
+                    } else if (action.kind === 'catalog' && onOpenCatalog) {
+                      onOpenCatalog();
+                    } else if (action.kind === 'faq' && onOpenFaq) {
+                      onOpenFaq();
+                    } else if (action.kind === 'tutorial' && action.tutorialId) {
+                      onOpenTutorial(action.tutorialId);
+                    } else if (action.kind === 'section' && action.section) {
+                      onOpenSection(action.section);
+                    }
+                  }}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[var(--v2-action)] px-4 py-2 text-[13.5px] font-semibold text-white transition-colors hover:bg-[var(--v2-action-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] focus-visible:ring-offset-2"
+                >
+                  <span>{action.label[lang]}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Optional Next & Free Jump to Other Topics */}
+        <section className="space-y-3 border-t border-[var(--v2-border)] pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-[15px] font-semibold text-[var(--v2-text)]">
+              {lang === 'en'
+                ? 'Explore other basic topics (any order)'
+                : 'Materi dasar lainnya (boleh dibaca bebas)'}
+            </h2>
+            {nextModule && (
+              <button
+                type="button"
+                onClick={() => onSelectConcept(nextModule.id)}
+                className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[var(--v2-action)] hover:underline cursor-pointer"
+              >
+                <span>
+                  {lang === 'en'
+                    ? `Next: ${nextModule.order}. ${nextModule.title.en}`
+                    : `Lanjut: ${nextModule.order}. ${nextModule.title.id}`}
+                </span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {otherModules.map((mod) => (
+              <button
+                key={mod.id}
+                type="button"
+                onClick={() => onSelectConcept(mod.id)}
+                className="flex items-center justify-between gap-3 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-4 py-3 text-left transition-colors hover:border-[var(--v2-action)]/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <span className="font-mono text-[12px] font-bold text-[var(--v2-brand)]">
+                    {mod.order}
+                  </span>
+                  <span className="truncate text-[14px] font-semibold text-[var(--v2-text)]">
+                    {mod.title[lang]}
+                  </span>
+                </span>
+                <ArrowRight
+                  className="h-4 w-4 shrink-0 text-[var(--v2-text-secondary)]"
+                  aria-hidden="true"
+                />
+              </button>
+            ))}
+          </div>
+        </section>
+      </article>
+    );
+  }
+
+  // =========================================================================
+  // LEVEL 3B: EVERYDAY BEGINNER GLOSSARY TERM DETAIL
+  // =========================================================================
+  if (activeGlossaryTerm) {
+    return (
+      <article
+        data-testid="pustaka-dasar-detail"
+        data-detail-kind="beginner-glossary"
+        className="mx-auto max-w-[760px] space-y-7 pb-8"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            data-testid="pustaka-dasar-back-btn"
+            onClick={onBackToHub}
+            className="inline-flex items-center gap-2 text-[14px] font-medium text-[var(--v2-text-secondary)] transition-colors hover:text-[var(--v2-brand)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] rounded"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>
+              {lang === 'en' ? 'Back to Learn AI' : 'Kembali ke Belajar AI'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onSelectConcept(undefined)}
+            className="text-[13px] font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
+          >
+            {lang === 'en' ? 'Open full glossary' : 'Lihat semua istilah'}
+          </button>
+        </div>
+
+        <header className="space-y-3 border-b border-[var(--v2-border)] pb-6">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[13px] font-semibold text-[var(--v2-brand)]">
+              {lang === 'en' ? 'AI Glossary' : 'Kamus Istilah AI'}
+            </span>
+            <span className="rounded-md bg-[var(--v2-soft-accent)] px-2 py-0.5 font-mono text-[12px] font-semibold text-[var(--v2-brand)]">
+              {activeGlossaryTerm.industryTerm}
+            </span>
+          </div>
+          <h1 className="text-[26px] font-bold leading-[1.25] tracking-[-0.02em] text-[var(--v2-text)] sm:text-[32px]">
+            {activeGlossaryTerm.term[lang]}
+          </h1>
+          <p className="text-[16px] leading-[1.7] text-[var(--v2-text-secondary)]">
+            {activeGlossaryTerm.plainMeaning[lang]}
+          </p>
+        </header>
+
+        <section className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5 space-y-1.5">
+          <h2 className="text-[15px] font-semibold text-[var(--v2-text)]">
+            {lang === 'en' ? 'Simple Example' : 'Contoh Sederhana'}
+          </h2>
+          <p className="text-[14.5px] leading-[1.65] text-[var(--v2-text-secondary)]">
+            {activeGlossaryTerm.shortExample[lang]}
+          </p>
+        </section>
+
+        <section className="space-y-1.5">
+          <h2 className="text-[15px] font-semibold text-[var(--v2-text)]">
+            {lang === 'en'
+              ? 'When you will meet this term in PolaAI'
+              : 'Kapan istilah ini muncul di PolaAI'}
+          </h2>
+          <p className="text-[14.5px] leading-[1.65] text-[var(--v2-text-secondary)]">
+            {activeGlossaryTerm.whenYouMeetIt[lang]}
+          </p>
+        </section>
+      </article>
+    );
+  }
+
+  // =========================================================================
+  // LEVEL 3C: TECHNICAL CONCEPT / TUTORIAL GLOSSARY DETAIL (EXISTING ROUTES)
   // =========================================================================
   if (activeConcept) {
     const linkedTutorials = activeConcept.sourceTutorialIds
@@ -84,6 +391,7 @@ export function PustakaDasarView({
     return (
       <article
         data-testid="pustaka-dasar-detail"
+        data-detail-kind={activeConcept.group}
         className="mx-auto max-w-[780px] space-y-8 pb-8"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -91,7 +399,7 @@ export function PustakaDasarView({
             type="button"
             data-testid="pustaka-dasar-back-btn"
             onClick={() => onSelectConcept(undefined)}
-            className="inline-flex items-center gap-2 text-[14px] font-medium text-[var(--v2-text-secondary)] transition-colors hover:text-[var(--v2-brand)] cursor-pointer"
+            className="inline-flex items-center gap-2 text-[14px] font-medium text-[var(--v2-text-secondary)] transition-colors hover:text-[var(--v2-brand)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] rounded"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>
@@ -106,11 +414,11 @@ export function PustakaDasarView({
           <p className="text-[13px] font-semibold text-[var(--v2-brand)]">
             {activeConcept.group === 'core-concept'
               ? lang === 'en'
-                ? 'Core AI Concept'
-                : 'Konsep Utama AI'
+                ? 'Advanced Technical Concept'
+                : 'Konsep Teknis Lanjutan'
               : lang === 'en'
-                ? 'Essential AI Term'
-                : 'Istilah Dasar AI'}
+                ? 'Technical Tutorial Term'
+                : 'Istilah Teknis Tutorial'}
           </p>
           <h1 className="text-[26px] font-bold leading-[1.25] tracking-[-0.02em] text-[var(--v2-text)] sm:text-[32px]">
             {activeConcept.title[lang]}
@@ -206,8 +514,8 @@ export function PustakaDasarView({
                         ? 'Explore Tool References'
                         : 'Jelajahi Referensi Alat'
                       : lang === 'en'
-                        ? 'Explore AI Components'
-                        : 'Jelajahi Komponen AI'}
+                        ? 'Explore AI Components & Technical Materials'
+                        : 'Jelajahi Komponen AI & Materi Teknis'}
                   </span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -219,15 +527,15 @@ export function PustakaDasarView({
   }
 
   // =========================================================================
-  // LEVEL 2: CATALOG VIEW (MULAI DARI DASAR)
+  // LEVEL 2: CATALOG VIEW (MULAI DARI DASAR — BEGINNER FIRST, TECHNICAL SEPARATED)
   // =========================================================================
   return (
-    <div data-testid="pustaka-dasar-catalog" className="space-y-8 pb-8">
+    <div data-testid="pustaka-dasar-catalog" className="space-y-10 pb-8">
       <div className="space-y-3">
         <button
           type="button"
           onClick={onBackToHub}
-          className="inline-flex items-center gap-2 text-[14px] font-medium text-[var(--v2-text-secondary)] transition-colors hover:text-[var(--v2-brand)] cursor-pointer"
+          className="inline-flex items-center gap-2 text-[14px] font-medium text-[var(--v2-text-secondary)] transition-colors hover:text-[var(--v2-brand)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] rounded"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>
@@ -242,13 +550,13 @@ export function PustakaDasarView({
             </h1>
             <p className="mt-2 text-[15px] leading-[1.6] text-[var(--v2-text-secondary)]">
               {lang === 'en'
-                ? 'Core AI concepts and everyday terms explained in plain language before you dive into technical tools.'
-                : 'Konsep inti dan istilah penting yang sering muncul saat bekerja dengan AI, dijelaskan dengan bahasa sederhana.'}
+                ? 'Start with 5 everyday guides and a plain-language AI glossary, then explore advanced technical terms whenever you need them.'
+                : 'Mulai dari 5 materi dasar dan kamus istilah sehari-hari, lalu pelajari istilah teknis lanjutan kapan saja saat dibutuhkan.'}
             </p>
           </div>
 
           <div className="w-full sm:w-[280px]">
-            <div className="flex items-center gap-2.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-3.5 py-2.5 focus-within:border-[var(--v2-action)]">
+            <div className="flex items-center gap-2.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-3.5 py-2.5 focus-within:border-[var(--v2-action)] focus-within:ring-2 focus-within:ring-[var(--v2-action)]/20">
               <Search
                 className="h-4 w-4 shrink-0 text-[var(--v2-text-secondary)]"
                 aria-hidden="true"
@@ -257,8 +565,11 @@ export function PustakaDasarView({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                aria-label={
+                  lang === 'en' ? 'Filter basic materials' : 'Cari materi atau istilah dasar'
+                }
                 placeholder={
-                  lang === 'en' ? 'Filter concepts...' : 'Cari istilah dasar...'
+                  lang === 'en' ? 'Filter basics or terms...' : 'Cari materi atau istilah...'
                 }
                 className="min-w-0 flex-1 bg-transparent text-[14px] text-[var(--v2-text)] placeholder:text-[var(--v2-text-secondary)]/80 focus:outline-none"
               />
@@ -277,210 +588,59 @@ export function PustakaDasarView({
         </div>
       </div>
 
-      {/* Beginner Orientation FIRST (before technical terms like Skill, MCP, Library, Repository) */}
-      {query.trim().length === 0 && (
-        <section
-          aria-labelledby="pustaka-dasar-intro-heading"
-          data-testid="pustaka-dasar-beginner-intro"
-          className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5 sm:p-6 space-y-4"
-        >
-          <div className="max-w-[680px]">
-            <p className="text-[12px] font-semibold text-[var(--v2-brand)]">
-              {lang === 'en' ? 'Start Here First' : 'Pengantar untuk Pemula'}
-            </p>
-            <h2
-              id="pustaka-dasar-intro-heading"
-              className="mt-1 text-[18px] font-bold tracking-[-0.015em] text-[var(--v2-text)] sm:text-[20px]"
-            >
-              {lang === 'en'
-                ? '4 Essentials Before Working with AI'
-                : '4 Hal Dasar Sebelum Bekerja dengan AI'}
-            </h2>
-            <p className="mt-1 text-[14px] leading-relaxed text-[var(--v2-text-secondary)]">
-              {lang === 'en'
-                ? 'Before learning technical terms like Skill, MCP, Library, or Repository, understand these four basics first.'
-                : 'Sebelum mengenal istilah teknis seperti Skill, MCP, Library, atau Repository, pahami empat dasar singkat ini terlebih dahulu.'}
-            </p>
-          </div>
-
-          <ol className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-            <li className="flex flex-col justify-between gap-2.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-4">
-              <div>
-                <p className="font-mono text-[11px] font-bold text-[var(--v2-brand)]">
-                  01
-                </p>
-                <h3 className="mt-1 text-[14.5px] font-semibold text-[var(--v2-text)]">
-                  {lang === 'en' ? 'What PolaAI Does' : 'Fungsi PolaAI'}
-                </h3>
-                <p className="mt-1 text-[13px] leading-relaxed text-[var(--v2-text-secondary)]">
-                  {lang === 'en'
-                    ? 'PolaAI is a practical guide to design workflows and copy-ready AI instructions — not an AI generator or chatbot.'
-                    : 'PolaAI adalah panduan praktis merancang alur kerja dan instruksi AI siap salin — bukan AI generator atau chatbot.'}
-                </p>
-              </div>
-              {onOpenFaq && (
-                <button
-                  type="button"
-                  onClick={onOpenFaq}
-                  className="inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
-                >
-                  <span>{lang === 'en' ? 'Read PolaAI FAQ' : 'Lihat FAQ PolaAI'}</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              )}
-            </li>
-
-            <li className="flex flex-col justify-between gap-2.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-4">
-              <div>
-                <p className="font-mono text-[11px] font-bold text-[var(--v2-brand)]">
-                  02
-                </p>
-                <h3 className="mt-1 text-[14.5px] font-semibold text-[var(--v2-text)]">
-                  {lang === 'en' ? 'What an AI Instruction Is' : 'Apa itu Instruksi AI'}
-                </h3>
-                <p className="mt-1 text-[13px] leading-relaxed text-[var(--v2-text-secondary)]">
-                  {lang === 'en'
-                    ? 'A clear written brief (Prompt) telling AI your goal, context, limits, and desired output format so it does not guess.'
-                    : 'Perintah tertulis (Prompt) yang menjelaskan tujuan, konteks, batasan, dan bentuk hasil yang kamu mau agar AI tidak asal menebak.'}
-                </p>
-              </div>
-              {onOpenSmartPrompt && (
-                <button
-                  type="button"
-                  onClick={onOpenSmartPrompt}
-                  className="inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
-                >
-                  <span>
-                    {lang === 'en'
-                      ? 'Try AI Instruction Builder'
-                      : 'Coba Penyusun Instruksi AI'}
-                  </span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              )}
-            </li>
-
-            <li className="flex flex-col justify-between gap-2.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-4">
-              <div>
-                <p className="font-mono text-[11px] font-bold text-[var(--v2-brand)]">
-                  03
-                </p>
-                <h3 className="mt-1 text-[14.5px] font-semibold text-[var(--v2-text)]">
-                  {lang === 'en'
-                    ? 'How to Use an Instruction'
-                    : 'Cara Menggunakan Instruksi'}
-                </h3>
-                <p className="mt-1 text-[13px] leading-relaxed text-[var(--v2-text-secondary)]">
-                  {lang === 'en'
-                    ? 'Pick a guide, fill in your task details, copy the instruction, then paste it into ChatGPT, Gemini, or Claude.'
-                    : 'Pilih panduan sesuai pekerjaan, isi detail kebutuhanmu, salin instruksinya, lalu tempel di aplikasi AI seperti ChatGPT, Gemini, atau Claude.'}
-                </p>
-              </div>
-              {onOpenCatalog && (
-                <button
-                  type="button"
-                  onClick={onOpenCatalog}
-                  className="inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
-                >
-                  <span>
-                    {lang === 'en'
-                      ? 'Explore Guide Catalog'
-                      : 'Jelajahi Katalog Panduan'}
-                  </span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              )}
-            </li>
-
-            <li className="flex flex-col justify-between gap-2.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] p-4">
-              <div>
-                <p className="font-mono text-[11px] font-bold text-[var(--v2-brand)]">
-                  04
-                </p>
-                <h3 className="mt-1 text-[14.5px] font-semibold text-[var(--v2-text)]">
-                  {lang === 'en'
-                    ? 'Why Review & Revision Matter'
-                    : 'Pentingnya Review dan Revisi'}
-                </h3>
-                <p className="mt-1 text-[13px] leading-relaxed text-[var(--v2-text-secondary)]">
-                  {lang === 'en'
-                    ? 'AI output is a starting draft. Always verify facts, numbers, and clarity, then give focused revision notes until it fits.'
-                    : 'Hasil AI adalah draf awal, bukan hasil akhir otomatis. Selalu cek fakta, angka, dan kesesuaiannya, lalu beri catatan revisi sampai tepat.'}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onOpenSection('tutorial')}
-                className="inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
-              >
-                <span>
-                  {lang === 'en'
-                    ? 'Open Practical Tutorials'
-                    : 'Lihat Tutorial Praktik'}
-                </span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </li>
-          </ol>
-        </section>
-      )}
-
       {filteredConcepts.length === 0 ? (
         <div className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-8 text-center">
           <p className="text-[15px] font-semibold text-[var(--v2-text)]">
             {lang === 'en'
-              ? `No basic concept found for "${query}".`
-              : `Tidak ada istilah dasar yang cocok dengan "${query}".`}
+              ? `No basic material or term found for "${query}".`
+              : `Tidak ada materi atau istilah yang cocok dengan "${query}".`}
           </p>
         </div>
       ) : (
         <div className="space-y-10">
-          {/* Group 1: 4 Core Concepts (migrated from SKILL_CONCEPT_EXPLAINER) */}
-          {coreConcepts.length > 0 && (
-            <section className="space-y-4">
+          {/* Group A: 5 Beginner Learning Modules */}
+          {beginnerLessons.length > 0 && (
+            <section
+              data-testid="pustaka-dasar-beginner-intro"
+              className="space-y-4"
+            >
               <div>
                 <h2 className="text-[18px] font-semibold text-[var(--v2-text)]">
                   {lang === 'en'
-                    ? '4 Technical Concepts: Skill, Plugin, Library, and Repository'
-                    : '4 Istilah Teknis Utama: Skill, Plugin, Library, dan Repository'}
+                    ? '5 Beginner Guides (Start from Zero)'
+                    : '5 Materi Dasar Belajar AI'}
                 </h2>
                 <p className="mt-1 text-[14px] text-[var(--v2-text-secondary)]">
                   {lang === 'en'
-                    ? 'Understand these four terms once so technical tutorials and AI tools feel immediately familiar.'
-                    : 'Pahami empat istilah ini sekali saja agar kamu tidak bingung saat membaca tutorial atau halaman GitHub.'}
+                    ? 'Read in any order — each guide includes a clear explanation, example, and one simple practice step.'
+                    : 'Boleh dibaca dari mana saja — setiap materi memuat penjelasan singkat, contoh, dan satu praktik sederhana.'}
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {coreConcepts.map((item) => (
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                {beginnerLessons.map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     data-testid={`pustaka-concept-${item.id}`}
                     onClick={() => onSelectConcept(item.id)}
-                    className="group flex flex-col justify-between rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5 text-left transition-colors hover:border-[var(--v2-action)]/50 cursor-pointer"
+                    className="group flex flex-col justify-between rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5 text-left transition-colors hover:border-[var(--v2-action)]/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
                   >
                     <div>
-                      <div className="flex items-center gap-2 text-[12px] font-semibold text-[var(--v2-brand)]">
-                        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>
-                          {lang === 'en' ? 'Core Concept' : 'Konsep Utama'}
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-md bg-[var(--v2-soft-accent)] px-2 py-0.5 font-mono text-[11.5px] font-bold text-[var(--v2-brand)]">
+                          {item.lessonOrder}
                         </span>
+                        <h3 className="text-[16px] font-semibold text-[var(--v2-text)]">
+                          {item.title[lang]}
+                        </h3>
                       </div>
-                      <h3 className="mt-2 text-[17px] font-semibold text-[var(--v2-text)]">
-                        {item.title[lang]}
-                      </h3>
-                      <p className="mt-1.5 line-clamp-3 text-[14px] leading-[1.6] text-[var(--v2-text-secondary)]">
+                      <p className="mt-2 text-[13.5px] leading-[1.6] text-[var(--v2-text-secondary)]">
                         {item.shortDescription[lang]}
                       </p>
                     </div>
-
-                    <div className="mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[var(--v2-action)]">
-                      <span>
-                        {lang === 'en'
-                          ? 'Read plain explanation'
-                          : 'Baca penjelasan & analogi'}
-                      </span>
+                    <div className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--v2-action)]">
+                      <span>{lang === 'en' ? 'Read guide' : 'Baca materi'}</span>
                       <ArrowRight
                         className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
                         aria-hidden="true"
@@ -492,30 +652,30 @@ export function PustakaDasarView({
             </section>
           )}
 
-          {/* Group 2: Deduplicated Beginner Terms from Existing Tutorials */}
-          {glossaryTerms.length > 0 && (
-            <section className="space-y-4">
+          {/* Group B: 10 Everyday Beginner Glossary Terms */}
+          {beginnerGlossary.length > 0 && (
+            <section className="space-y-4 border-t border-[var(--v2-border)] pt-8">
               <div>
                 <h2 className="text-[18px] font-semibold text-[var(--v2-text)]">
                   {lang === 'en'
-                    ? 'Essential Terms from Tutorials'
-                    : 'Istilah Penting dalam Tutorial'}
+                    ? 'Everyday AI Glossary (10 Core Terms)'
+                    : 'Kamus Istilah AI Sehari-hari (10 Istilah)'}
                 </h2>
                 <p className="mt-1 text-[14px] text-[var(--v2-text-secondary)]">
                   {lang === 'en'
-                    ? 'Key vocabulary collected and deduplicated from all PolaAI tutorials.'
-                    : 'Kumpulan istilah yang muncul di tutorial PolaAI, dirapikan tanpa pengulangan.'}
+                    ? 'Common words used across PolaAI guides and AI apps, explained in plain language.'
+                    : 'Istilah yang sering muncul di panduan PolaAI dan aplikasi AI, dijelaskan dengan bahasa sederhana.'}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {glossaryTerms.map((item) => (
+                {beginnerGlossary.map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     data-testid={`pustaka-concept-${item.id}`}
                     onClick={() => onSelectConcept(item.id)}
-                    className="group flex items-start justify-between gap-4 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-4 text-left transition-colors hover:border-[var(--v2-action)]/50 cursor-pointer"
+                    className="group flex items-start justify-between gap-4 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-4 text-left transition-colors hover:border-[var(--v2-action)]/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
                   >
                     <div className="min-w-0">
                       <h3 className="text-[15px] font-semibold text-[var(--v2-text)]">
@@ -533,6 +693,103 @@ export function PustakaDasarView({
                 ))}
               </div>
             </section>
+          )}
+
+          {/* Group C: Advanced Technical Terms (Clearly separated from Beginner Basics) */}
+          {(coreConcepts.length > 0 || glossaryTerms.length > 0) && (
+            <div className="space-y-8 border-t border-[var(--v2-border)] pt-8">
+              <div>
+                <p className="text-[12px] font-semibold tracking-wide text-[var(--v2-brand)]">
+                  {lang === 'en' ? 'Advanced Technical Reference' : 'Materi Lanjutan'}
+                </p>
+                <h2 className="mt-1 text-[18px] font-semibold text-[var(--v2-text)]">
+                  {lang === 'en'
+                    ? 'Technical Concepts: Agent Skill, Plugin/MCP, Library & Repository'
+                    : 'Istilah Teknis Lanjutan: Agent Skill, Plugin/MCP, Library & Repository'}
+                </h2>
+                <p className="mt-1 text-[14px] text-[var(--v2-text-secondary)]">
+                  {lang === 'en'
+                    ? 'Useful when you explore practical project tutorials, GitHub repositories, or AI coding components.'
+                    : 'Berguna saat kamu mulai mencoba tutorial proyek, halaman GitHub, atau komponen teknis AI.'}
+                </p>
+              </div>
+
+              {coreConcepts.length > 0 && (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {coreConcepts.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      data-testid={`pustaka-concept-${item.id}`}
+                      onClick={() => onSelectConcept(item.id)}
+                      className="group flex flex-col justify-between rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5 text-left transition-colors hover:border-[var(--v2-action)]/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
+                    >
+                      <div>
+                        <div className="flex items-center gap-2 text-[12px] font-semibold text-[var(--v2-brand)]">
+                          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>
+                            {lang === 'en' ? 'Technical Concept' : 'Konsep Teknis'}
+                          </span>
+                        </div>
+                        <h3 className="mt-2 text-[17px] font-semibold text-[var(--v2-text)]">
+                          {item.title[lang]}
+                        </h3>
+                        <p className="mt-1.5 line-clamp-3 text-[14px] leading-[1.6] text-[var(--v2-text-secondary)]">
+                          {item.shortDescription[lang]}
+                        </p>
+                      </div>
+
+                      <div className="mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[var(--v2-action)]">
+                        <span>
+                          {lang === 'en'
+                            ? 'Read plain explanation'
+                            : 'Baca penjelasan & analogi'}
+                        </span>
+                        <ArrowRight
+                          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {glossaryTerms.length > 0 && (
+                <section className="space-y-3">
+                  <h3 className="text-[16px] font-semibold text-[var(--v2-text)]">
+                    {lang === 'en'
+                      ? 'Technical Terms from Practical Tutorials'
+                      : 'Istilah Teknis dalam Tutorial Praktik'}
+                  </h3>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {glossaryTerms.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        data-testid={`pustaka-concept-${item.id}`}
+                        onClick={() => onSelectConcept(item.id)}
+                        className="group flex items-start justify-between gap-4 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-4 text-left transition-colors hover:border-[var(--v2-action)]/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
+                      >
+                        <div className="min-w-0">
+                          <h4 className="text-[15px] font-semibold text-[var(--v2-text)]">
+                            {item.title[lang]}
+                          </h4>
+                          <p className="mt-1 line-clamp-2 text-[13.5px] leading-[1.55] text-[var(--v2-text-secondary)]">
+                            {item.shortDescription[lang]}
+                          </p>
+                        </div>
+                        <ArrowRight
+                          className="mt-1 h-4 w-4 shrink-0 text-[var(--v2-text-secondary)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--v2-action)]"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
           )}
         </div>
       )}

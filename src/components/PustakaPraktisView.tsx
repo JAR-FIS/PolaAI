@@ -187,6 +187,7 @@ export const PustakaPraktisView = ({
         onOpenSection={(section, itemId) =>
           onChangeSection(section, undefined, itemId)
         }
+        onSelectGuide={onSelectGuide}
         onOpenCatalog={onOpenCatalog}
         onOpenSmartPrompt={() => onOpenSmartPrompt()}
         onOpenFaq={onOpenFaq}
@@ -275,13 +276,13 @@ export const PustakaPraktisView = ({
           </p>
           <h1 className="text-[24px] font-bold tracking-[-0.02em] text-[var(--v2-text)]">
             {lang === 'en'
-              ? 'AI Shortcuts & Prompt Composer'
-              : 'Pintasan AI & Penyusun Instruksi AI'}
+              ? 'AI Shortcuts & Build Your Own AI Instruction'
+              : 'Pintasan AI & Buat Instruksi AI Sendiri'}
           </h1>
           <p className="text-[15px] leading-[1.65] text-[var(--v2-text-secondary)]">
             {lang === 'en'
-              ? 'To avoid duplication, ready-to-copy AI Shortcuts and the structured prompt composer are now directly under Tools in the top menu.'
-              : 'Agar lebih ringkas dan tidak berulang, Pintasan AI siap pakai serta Penyusun Instruksi AI kini bisa diakses langsung dari menu Alat Bantu.'}
+              ? 'To avoid duplication, ready-to-copy AI Shortcuts and Build Your Own AI Instruction are now directly under Tools in the top menu.'
+              : 'Agar lebih ringkas dan tidak berulang, Pintasan AI siap pakai serta Buat Instruksi AI Sendiri kini bisa diakses langsung dari menu Alat Bantu.'}
           </p>
         </div>
 
@@ -314,8 +315,8 @@ export const PustakaPraktisView = ({
               />
               <span>
                 {lang === 'en'
-                  ? 'Tools → Prompt Composer'
-                  : 'Alat Bantu → Penyusun Instruksi AI'}
+                  ? 'Tools → Build Your Own AI Instruction'
+                  : 'Alat Bantu → Buat Instruksi AI Sendiri'}
               </span>
             </span>
             <ArrowRight

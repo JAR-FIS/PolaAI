@@ -103,8 +103,8 @@ export function PustakaComponentsView({
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>
               {lang === 'en'
-                ? 'Back to AI Components'
-                : 'Kembali ke Komponen AI'}
+                ? 'Back to AI Components & Technical Materials'
+                : 'Kembali ke Komponen AI & Materi Teknis'}
             </span>
           </button>
         </div>
@@ -333,12 +333,14 @@ export function PustakaComponentsView({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-[640px]">
             <h1 className="text-[26px] font-bold tracking-[-0.02em] text-[var(--v2-text)] sm:text-[30px]">
-              {lang === 'en' ? 'AI Components' : 'Komponen AI'}
+              {lang === 'en'
+                ? 'AI Components & Technical Materials'
+                : 'Komponen AI & Materi Teknis'}
             </h1>
             <p className="mt-2 text-[15px] leading-[1.6] text-[var(--v2-text-secondary)]">
               {lang === 'en'
-                ? 'AI Skills, plugins, libraries, and project guardrails grouped by real workflow function.'
-                : 'AI Skills, plugin, library, dan aturan proyek yang dikelompokkan sesuai fungsi kerjanya.'}
+                ? 'Advanced AI Skills, plugins/MCP, libraries, and project guardrails grouped by real workflow function.'
+                : 'Materi lanjutan berupa AI Skills, plugin/MCP, library, dan aturan proyek yang dikelompokkan sesuai fungsi kerjanya.'}
             </p>
           </div>
 
@@ -352,6 +354,11 @@ export function PustakaComponentsView({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                aria-label={
+                  lang === 'en'
+                    ? 'Search AI components and technical materials'
+                    : 'Cari komponen AI dan materi teknis'
+                }
                 placeholder={
                   lang === 'en'
                     ? 'Search components...'

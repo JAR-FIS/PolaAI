@@ -116,12 +116,13 @@ const PREP_SPREADSHEET_EN =
   'Keep Microsoft Excel or Google Sheets and your real numbers ready to test the generated formulas.';
 
 /**
- * Explicit, auditable Phase 3A classification table covering ALL 56 PolaAI guides.
+ * Explicit, auditable Phase 3B final classification table covering ALL 56 PolaAI guides.
  *
+ * Final Owner-approved distribution: 34 Quick Start guides + 22 Guided Workflow guides.
  * Classification is grounded in effective prompt, Output Contract, workflow mode,
  * pathways, technical dependencies, approval gates, and material risk — NEVER by
- * category or AI count alone (8 single-agent guides with multi-stage technical,
- * financial, or legal review dependencies are intentionally classified as 'guided-workflow').
+ * category or AI count alone (10 single-agent guides with multi-stage technical,
+ * audio/pitch pipeline, financial, or legal review dependencies use 'guided-workflow').
  */
 export const ADAPTIVE_GUIDE_PROFILES: Record<string, GuideAdaptiveProfile> = {
   // =========================================================================
@@ -216,7 +217,7 @@ export const ADAPTIVE_GUIDE_PROFILES: Record<string, GuideAdaptiveProfile> = {
   },
 
   // =========================================================================
-  // GUIDED WORKFLOW — Single-Agent BUT Technical / Multi-Stage / High-Risk (8 guides)
+  // GUIDED WORKFLOW — Single-Agent BUT Technical / Multi-Stage / High-Risk (10 guides)
   // =========================================================================
   'vibe-coding-prototipe-cepat': {
     pattern: 'guided-workflow',
@@ -224,9 +225,8 @@ export const ADAPTIVE_GUIDE_PROFILES: Record<string, GuideAdaptiveProfile> = {
       'Walau 1 AI, tetap membutuhkan pembatasan ruang lingkup, peringatan keamanan klien, dan pengujian desktop/ponsel bertahap.',
     rationaleEn:
       'Although single-AI, it requires scope boundaries, client-side security precautions, and staged desktop/mobile testing.',
-    needsOwnerConfirmation: true,
     ownerDecisionNote:
-      'Single-agent prototipe cepat — ditempatkan di Guided Workflow karena memiliki peringatan keamanan & uji responsif bertahap; dapat dipindah ke Quick Start bila Owner ingin jalur coding ultra-ringkas.',
+      'Ditetapkan Owner (Phase 3B): dipertahankan sebagai Guided Workflow.',
   },
   'website-portofolio-cv-interaktif': {
     pattern: 'guided-workflow',
@@ -278,23 +278,19 @@ export const ADAPTIVE_GUIDE_PROFILES: Record<string, GuideAdaptiveProfile> = {
       'Staged financial modeling (assumptions → cashflow & BEP → stress testing) requiring strict verification against real figures.',
   },
 
-  // =========================================================================
-  // QUICK START — Direct & Preset Single-AI Tasks (36 guides)
-  // =========================================================================
   'jingle-brand-iklan': {
-    pattern: 'quick-start',
+    pattern: 'guided-workflow',
     rationaleId:
-      'Single-agent menyusun lirik & arahan gaya musik siap pakai untuk ditempel ke Suno atau Google Flow Music.',
+      'Alur 2 tahap (AI Perencana menyusun lirik & arahan gaya musik → review → tempel ke Suno atau Google Flow Music).',
     rationaleEn:
-      'Single-AI drafting lyrics and music style prompts ready to paste into Suno or Google Flow Music.',
-    materialPrepNoteId:
-      'Hasil instruksi berupa lirik dan prompt gaya musik (teks) untuk kamu tempel ke Suno atau Google Flow Music.',
-    materialPrepNoteEn:
-      'This outputs lyrics and a music style prompt (text) to paste into Suno or Google Flow Music.',
-    needsOwnerConfirmation: true,
+      'Two-stage audio flow (AI Planner drafts lyrics and music style prompt → review → paste into Suno or Google Flow Music).',
     ownerDecisionNote:
-      'Single-agent audio 2 langkah (AI Perencana Audio → Suno/Flow Music) — selaras dengan baseline Quick Start Edit Photo; bisa diubah ke Guided Workflow bila Owner ingin menekankan alur audio lebih dulu.',
+      'Ditetapkan Owner (Phase 3B): dipindahkan ke Guided Workflow ringkas.',
   },
+
+  // =========================================================================
+  // QUICK START — Direct & Preset Single-AI Tasks (34 guides)
+  // =========================================================================
   'bgm-podcast-broadcast': {
     pattern: 'quick-start',
     rationaleId:
@@ -512,16 +508,13 @@ export const ADAPTIVE_GUIDE_PROFILES: Record<string, GuideAdaptiveProfile> = {
       'Direct single-AI customer support and professional email drafting (6 standalone scenarios).',
   },
   'pitch-deck-investor-10-slide': {
-    pattern: 'quick-start',
+    pattern: 'guided-workflow',
     rationaleId:
-      'Single-agent menyusun narasi 10 slide pitch deck (4 instruksi termasuk review QA) untuk dipindahkan ke Slides/Gamma.',
+      'Alur bertahap menyusun narasi 10 slide, pemeriksaan data bisnis, QA perspektif investor, lalu penyusunan slide di Slides/Gamma.',
     rationaleEn:
-      'Single-AI drafting a 10-slide investor deck narrative (4 instructions including QA review) to transfer to Slides/Gamma.',
-    materialPrepNoteId: PREP_SLIDES_ID,
-    materialPrepNoteEn: PREP_SLIDES_EN,
-    needsOwnerConfirmation: true,
+      'Staged investor-deck flow covering 10-slide narrative, real metrics check, investor QA review, and assembly in Slides/Gamma.',
     ownerDecisionNote:
-      'Single-agent 4 instruksi (termasuk QA review investor) — ditempatkan di Quick Start agar langsung fokus ke data bisnis; dapat dipindah ke Guided Workflow bila Owner ingin menekankan alur storytelling pitch terlebih dahulu.',
+      'Ditetapkan Owner (Phase 3B): dipindahkan ke Guided Workflow ringkas.',
   },
   'proposal-tender-klien-b2b': {
     pattern: 'quick-start',
@@ -576,9 +569,8 @@ export const ADAPTIVE_GUIDE_PROFILES: Record<string, GuideAdaptiveProfile> = {
       'Single-AI drafting spreadsheet columns and formulas for mail logging (3 standalone presets) in Excel/Sheets.',
     materialPrepNoteId: PREP_SPREADSHEET_ID,
     materialPrepNoteEn: PREP_SPREADSHEET_EN,
-    needsOwnerConfirmation: true,
     ownerDecisionNote:
-      'Single-agent Excel/Sheets (opsi auto-numbering juga menyebut Apps Script opsional) — ditempatkan di Quick Start seperti panduan Excel lainnya; bisa dipindah ke Guided Workflow bila difokuskan ke otomatisasi skrip.',
+      'Ditetapkan Owner (Phase 3B): dipertahankan sebagai Quick Start.',
   },
   'kalkulator-hpp-margin-bisnis': {
     pattern: 'quick-start',
@@ -630,9 +622,8 @@ export const ADAPTIVE_GUIDE_PROFILES: Record<string, GuideAdaptiveProfile> = {
       'Siapkan alur kerja nyata & PIC tim; jangan menempel data pribadi karyawan atau rahasia perusahaan ke AI publik.',
     materialPrepNoteEn:
       'Prepare real process steps and owners; never paste employee personal data or company secrets into public AI.',
-    needsOwnerConfirmation: true,
     ownerDecisionNote:
-      'Single-agent 5 template SOP/HR/Kontrak — ditempatkan di Quick Start agar langsung memilih dokumen yang dibutuhkan (peringatan privasi tetap tampil wajib di atas formulir).',
+      'Ditetapkan Owner (Phase 3B): dipertahankan sebagai Quick Start.',
   },
   'produktivitas-dan-kegiatan': {
     pattern: 'quick-start',

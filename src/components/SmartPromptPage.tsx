@@ -28,18 +28,18 @@ export function SmartPromptPage({
       <header className="space-y-3">
         <p className="text-[13px] font-semibold tracking-wide text-[var(--v2-brand)]">
           {lang === 'en'
-            ? 'Tools · AI Instruction Builder'
-            : 'Alat Bantu · Penyusun Instruksi AI'}
+            ? 'Tools · Build Your Own AI Instruction'
+            : 'Alat Bantu · Buat Instruksi AI Sendiri'}
         </p>
         <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-[var(--v2-text)] sm:text-[36px]">
           {lang === 'en'
-            ? 'Build AI instructions tailored to your need.'
-            : 'Buat instruksi AI sesuai kebutuhanmu.'}
+            ? 'Build your own AI instruction.'
+            : 'Buat instruksi AI sendiri sesuai kebutuhanmu.'}
         </h1>
         <p className="max-w-[66ch] text-[15px] leading-relaxed text-[var(--v2-text-secondary)] sm:text-[16px]">
           {lang === 'en'
-            ? 'Write what you want to work on in plain language. PolaAI organizes your input into a clear 6-part instruction (ROLE, TASK, CONTEXT, REASONING, STOP, OUTPUT) ready to copy into your external AI app.'
-            : 'Tulis kebutuhanmu dengan bahasa sehari-hari. PolaAI akan menyusunnya secara rapi menjadi instruksi 6 bagian (ROLE, TASK, CONTEXT, REASONING, STOP, OUTPUT) yang siap kamu salin ke aplikasi AI pilihanmu.'}
+            ? 'Write what you need in everyday language. PolaAI arranges your input locally into 6 clear parts (Task, AI Role, Background, Approach, Boundaries, Output) ready to copy into your external AI app.'
+            : 'Tulis kebutuhanmu dengan bahasa sehari-hari. PolaAI menyusun isianmu langsung di browser menjadi 6 bagian yang rapi (Tugas, Peran AI, Latar belakang, Cara kerja, Batasan, Bentuk hasil) untuk kamu salin ke aplikasi AI pilihanmu.'}
         </p>
       </header>
 

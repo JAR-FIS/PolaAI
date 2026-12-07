@@ -34,7 +34,7 @@ test('Phase 4 Alat Bantu Hub exposes the exact 4 requested tools with friendly I
   assert.deepEqual(
     ALAT_BANTU_HUB_ITEMS.map((item) => item.title.id),
     [
-      'Penyusun Instruksi AI',
+      'Buat Instruksi AI Sendiri',
       'Pintasan AI',
       'Ubah Teks Menjadi Suara',
       'Pengubah Format Teks',
@@ -80,31 +80,19 @@ test('Phase 4 routing supports #/tools and #/alat-bantu while preserving existin
   );
 });
 
-test('Phase 4 Penyusun Instruksi AI maps all 6 Smart Prompt sections to exact beginner-friendly Indonesian labels', () => {
-  assert.equal(
-    SMART_PROMPT_PLAIN_LABELS.ROLE.question.id,
-    'Pekerjaanmu termasuk bidang apa?'
-  );
-  assert.equal(
-    SMART_PROMPT_PLAIN_LABELS.TASK.question.id,
-    'Apa yang ingin kamu kerjakan?'
-  );
-  assert.equal(
-    SMART_PROMPT_PLAIN_LABELS.CONTEXT.question.id,
-    'Informasi apa yang perlu diketahui AI?'
-  );
+test('Phase 4 & 3B Buat Instruksi AI Sendiri maps all 6 Smart Prompt sections to exact beginner-friendly Indonesian labels', () => {
+  assert.equal(SMART_PROMPT_PLAIN_LABELS.ROLE.question.id, 'Peran AI');
+  assert.equal(SMART_PROMPT_PLAIN_LABELS.TASK.question.id, 'Apa tugasnya?');
+  assert.equal(SMART_PROMPT_PLAIN_LABELS.CONTEXT.question.id, 'Latar belakang');
   assert.equal(
     SMART_PROMPT_PLAIN_LABELS.REASONING.question.id,
-    'Bagaimana AI sebaiknya mengerjakannya?'
+    'Cara kerja dan pertimbangan'
   );
   assert.equal(
     SMART_PROMPT_PLAIN_LABELS.STOP.question.id,
-    'Apa yang harus dibatasi atau dihindari?'
+    'Batasan pekerjaan'
   );
-  assert.equal(
-    SMART_PROMPT_PLAIN_LABELS.OUTPUT.question.id,
-    'Hasil seperti apa yang kamu inginkan?'
-  );
+  assert.equal(SMART_PROMPT_PLAIN_LABELS.OUTPUT.question.id, 'Bentuk hasil');
 
   // Underlying deterministic compilation stays untouched
   const compiled = composeSmartPrompt(

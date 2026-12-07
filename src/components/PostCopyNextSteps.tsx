@@ -175,10 +175,18 @@ export function getExternalAiLinksForDomain(
       return [
         ...planners,
         {
+          id: 'claude-code',
+          label: 'Claude Code',
+          roleId: 'Coding Agent Pelaksana',
+          roleEn: 'Coding Agent Executor',
+          url: 'https://docs.anthropic.com/en/docs/claude-code/overview',
+          stage: 'executor',
+        },
+        {
           id: 'remotion',
-          label: 'Remotion (Motion Code)',
-          roleId: 'AI Pelaksana Motion',
-          roleEn: 'Motion Executor',
+          label: 'Remotion',
+          roleId: 'Framework Produksi Video',
+          roleEn: 'Video Production Framework',
           url: 'https://www.remotion.dev/',
           stage: 'executor',
         },
@@ -207,10 +215,18 @@ export function getExternalAiLinksForDomain(
     return [
       ...planners,
       {
+        id: 'claude-code',
+        label: 'Claude Code',
+        roleId: 'Coding Agent Pelaksana',
+        roleEn: 'Coding Agent Executor',
+        url: 'https://docs.anthropic.com/en/docs/claude-code/overview',
+        stage: 'executor',
+      },
+      {
         id: 'remotion',
-        label: 'Remotion (Motion Code)',
-        roleId: 'AI Pelaksana Motion',
-        roleEn: 'Motion Executor',
+        label: 'Remotion',
+        roleId: 'Framework Produksi Video',
+        roleEn: 'Video Production Framework',
         url: 'https://www.remotion.dev/',
         stage: 'executor',
       },
@@ -250,8 +266,8 @@ export function getExecutorExampleText(
   if (domain === 'video' && pathwayId) {
     if (pathwayId === 'claude-code-remotion') {
       return lang === 'en'
-        ? 'Claude Code + Remotion on your computer to render the approved storyboard into an MP4 video.'
-        : 'Claude Code + Remotion di komputermu untuk merender storyboard yang sudah disetujui menjadi video MP4.';
+        ? 'Claude Code + Remotion — Claude Code (a coding agent on your computer that writes and runs project code) together with Remotion (a code-based video production framework) to render the approved storyboard into an MP4 video, not by opening the Remotion website alone.'
+        : 'Claude Code + Remotion — Claude Code (coding agent di komputermu yang menulis dan menjalankan kode proyek) bersama Remotion (framework produksi video berbasis kode) untuk merender storyboard yang sudah disetujui menjadi video MP4, bukan dengan membuka situs Remotion saja.';
     }
     if (pathwayId === 'google-gemini-neon') {
       return lang === 'en'
@@ -768,6 +784,16 @@ export function PostCopyNextSteps({
                     </a>
                   ))}
                 </div>
+                {pathwayId === 'claude-code-remotion' && (
+                  <p
+                    data-testid="post-copy-remotion-role-note"
+                    className="mt-2 text-[11.5px] leading-relaxed text-[var(--v2-text-secondary)]"
+                  >
+                    {lang === 'en'
+                      ? 'Role split: Claude Code is the coding agent that writes and renders your project locally; Remotion is the video production framework it builds with (opening Remotion alone does not run the full instruction).'
+                      : 'Pembagian peran: Claude Code adalah coding agent yang menulis dan menjalankan proyek di komputermu, sedangkan Remotion adalah framework produksi videonya (membuka situs Remotion saja tidak menjalankan seluruh instruksi).'}
+                  </p>
+                )}
               </div>
             )}
           </div>

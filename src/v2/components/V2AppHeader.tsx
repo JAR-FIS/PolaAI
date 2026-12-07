@@ -316,11 +316,11 @@ export function V2AppHeader({
                         <Wand2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--v2-brand)]" aria-hidden="true" />
                         <div>
                           <p className="text-[14px] font-semibold text-[var(--v2-text)]">
-                            {lang === 'id' ? 'Penyusun Instruksi AI' : 'AI Instruction Builder'}
+                            {lang === 'id' ? 'Buat Instruksi AI Sendiri' : 'Build Your Own AI Instruction'}
                           </p>
                           <p className="mt-0.5 text-[12px] leading-snug text-[var(--v2-text-secondary)]">
                             {lang === 'id'
-                              ? 'Ubah kebutuhan sehari-hari menjadi instruksi AI terstruktur.'
+                              ? 'Susun kebutuhan sehari-hari menjadi instruksi AI 6 bagian.'
                               : 'Turn everyday goals into structured 6-part AI instructions.'}
                           </p>
                         </div>
@@ -578,7 +578,7 @@ export function V2AppHeader({
                     }`}
                   >
                     <Wand2 className="h-4 w-4 text-[var(--v2-brand)]" aria-hidden="true" />
-                    <span>{lang === 'id' ? 'Penyusun Instruksi AI' : 'AI Instruction Builder'}</span>
+                    <span>{lang === 'id' ? 'Buat Instruksi AI Sendiri' : 'Build Your Own AI Instruction'}</span>
                   </button>
                   <button
                     type="button"
@@ -689,6 +689,11 @@ export function V2AppHeader({
                 ref={searchInputRef}
                 type="text"
                 role="searchbox"
+                aria-label={
+                  lang === 'id'
+                    ? 'Cari panduan, materi belajar, atau alat bantu PolaAI'
+                    : 'Search PolaAI guides, learning topics, or tools'
+                }
                 data-testid="v2-global-search-input"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}

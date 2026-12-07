@@ -82,8 +82,8 @@ test('Phase 3A Rollout Coverage: all 56 guides have explicit adaptive profiles w
       `Orphan adaptive profile ID found: ${profileId}`
     );
   }
-  assert.equal(quickStartCount, 36);
-  assert.equal(guidedWorkflowCount, 20);
+  assert.equal(quickStartCount, 34);
+  assert.equal(guidedWorkflowCount, 22);
 });
 
 test('Phase 3A Non-Arbitrary Classification: all multi-role/multi-tool/multi-pathway guides AND complex single-agent technical/legal/financial guides use Guided Workflow', () => {

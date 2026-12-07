@@ -1583,6 +1583,8 @@ export default function App() {
                 onOpenSmartPrompt={handleOpenSmartPrompt}
                 onOpenCheatPoint={handleOpenCheatPoint}
                 onOpenUtility={handleOpenUtility}
+                onOpenDigitalProducts={handleOpenDigitalProducts}
+                onOpenFaq={handleOpenFaq}
               />
             </div>
           </main>

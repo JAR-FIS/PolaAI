@@ -198,14 +198,8 @@ test('Phase 6B.2 Beranda Vibe Coding search example, Smart Prompt ROLE label, Ka
   assert.ok(!homeSrc.includes('Membuat website & aplikasi dengan AI'));
 
   // 2. Smart Prompt ROLE label refined for beginners (ID + EN)
-  assert.equal(
-    SMART_PROMPT_PLAIN_LABELS.ROLE.question.id,
-    'Pekerjaanmu termasuk bidang apa?'
-  );
-  assert.equal(
-    SMART_PROMPT_PLAIN_LABELS.ROLE.question.en,
-    'Which work area fits your task?'
-  );
+  assert.equal(SMART_PROMPT_PLAIN_LABELS.ROLE.question.id, 'Peran AI');
+  assert.equal(SMART_PROMPT_PLAIN_LABELS.ROLE.question.en, 'AI Role');
 
   // 3. Katalog collapsible "Filter Tambahan"
   const catalogSrc = readFileSync(
@@ -221,7 +215,7 @@ test('Phase 6B.2 Beranda Vibe Coding search example, Smart Prompt ROLE label, Ka
     'utf8'
   );
   const introPos = dasarSrc.indexOf('data-testid="pustaka-dasar-beginner-intro"');
-  const techTermsPos = dasarSrc.indexOf('4 Istilah Teknis Utama');
+  const techTermsPos = dasarSrc.indexOf('Istilah Teknis Lanjutan');
   assert.ok(
     introPos > 0 && techTermsPos > introPos,
     'Beginner orientation intro must appear before technical terms in Mulai dari Dasar'

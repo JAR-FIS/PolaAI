@@ -30,7 +30,12 @@ test('Phase 3 Learning Hub exposes exactly 4 structured pathways and at most 3 r
   );
   assert.deepEqual(
     pathways.map((p) => p.title.id),
-    ['Mulai dari Dasar', 'Tutorial Praktik', 'Referensi Alat', 'Komponen AI']
+    [
+      'Mulai dari Dasar',
+      'Tutorial Praktik',
+      'Referensi Alat',
+      'Komponen AI & Materi Teknis',
+    ]
   );
 
   const featured = getFeaturedPustakaTutorials();

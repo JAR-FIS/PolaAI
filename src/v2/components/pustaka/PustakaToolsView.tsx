@@ -250,6 +250,9 @@ export function PustakaToolsView({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                aria-label={
+                  lang === 'en' ? 'Search tool references' : 'Cari referensi alat'
+                }
                 placeholder={
                   lang === 'en' ? 'Search tools...' : 'Cari alat atau kegunaan...'
                 }

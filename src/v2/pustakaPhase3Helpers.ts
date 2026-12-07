@@ -8,6 +8,14 @@ import {
   getPustakaRepoById,
   getPustakaTutorialById,
 } from '../data/pustakaPraktis';
+import {
+  BEGINNER_GLOSSARY_TERMS,
+  BEGINNER_LEARNING_MODULES,
+  getBeginnerGlossaryTermById,
+  getBeginnerLearningModuleById,
+  type BeginnerGlossaryEntry,
+  type BeginnerLearningModule,
+} from '../data/beginnerLearning';
 import type {
   AppLanguage,
   BilingualText,
@@ -34,7 +42,13 @@ export interface PustakaLearningPathway {
 
 export interface PustakaBasicConcept {
   id: string;
-  group: 'core-concept' | 'glossary-term';
+  group:
+    | 'beginner-lesson'
+    | 'beginner-glossary'
+    | 'core-concept'
+    | 'glossary-term';
+  lessonOrder?: '01' | '02' | '03' | '04' | '05';
+  industryTerm?: string;
   artifactKind?: SkillArtifactKind;
   title: BilingualText;
   shortDescription: BilingualText;
@@ -46,6 +60,15 @@ export interface PustakaBasicConcept {
   relatedSection?: 'tutorial' | 'repo' | 'skills';
   keywords: string[];
 }
+
+export {
+  BEGINNER_GLOSSARY_TERMS,
+  BEGINNER_LEARNING_MODULES,
+  getBeginnerGlossaryTermById,
+  getBeginnerLearningModuleById,
+  type BeginnerGlossaryEntry,
+  type BeginnerLearningModule,
+};
 
 export type PustakaComponentGroup = 'motion-graphics' | 'claude-n8n';
 
@@ -182,11 +205,43 @@ const MERGED_INTO_CORE_TERMS = new Set([
 ]);
 
 /**
- * Single canonical source of General Knowledge ("Mulai dari Dasar"):
- * - 4 core concepts migrated cleanly from SKILL_CONCEPT_EXPLAINER
- * - Deduplicated beginner glossary terms aggregated from PUSTAKA_TUTORIALS
+ * Single canonical source of Belajar AI Dasar ("Mulai dari Dasar"):
+ * - 5 Beginner-First Learning Path modules (01-05)
+ * - 10 Everyday Beginner AI Glossary terms (prioritized plain language)
+ * - 4 Advanced technical concepts migrated cleanly from SKILL_CONCEPT_EXPLAINER
+ * - Deduplicated technical glossary terms aggregated from PUSTAKA_TUTORIALS
  */
 export function getPustakaBasicConcepts(): PustakaBasicConcept[] {
+  const beginnerLessons: PustakaBasicConcept[] = BEGINNER_LEARNING_MODULES.map(
+    (mod) => ({
+      id: mod.id,
+      group: 'beginner-lesson',
+      lessonOrder: mod.order,
+      title: mod.title,
+      shortDescription: mod.shortSummary,
+      explanation: mod.explanation,
+      example: mod.example.text,
+      whenYouMeetIt: mod.practiceDirection,
+      sourceTutorialIds: [],
+      keywords: mod.keywords,
+    })
+  );
+
+  const beginnerGlossary: PustakaBasicConcept[] = BEGINNER_GLOSSARY_TERMS.map(
+    (entry) => ({
+      id: entry.id,
+      group: 'beginner-glossary',
+      industryTerm: entry.industryTerm,
+      title: entry.term,
+      shortDescription: entry.plainMeaning,
+      explanation: entry.plainMeaning,
+      example: entry.shortExample,
+      whenYouMeetIt: entry.whenYouMeetIt,
+      sourceTutorialIds: [],
+      keywords: entry.keywords,
+    })
+  );
+
   const coreConcepts: PustakaBasicConcept[] = SKILL_CONCEPT_EXPLAINER.map(
     (entry) => {
       const meta = CORE_CONCEPT_META[entry.kind];
@@ -274,7 +329,12 @@ export function getPustakaBasicConcepts(): PustakaBasicConcept[] {
     };
   });
 
-  return [...coreConcepts, ...glossaryConcepts];
+  return [
+    ...beginnerLessons,
+    ...beginnerGlossary,
+    ...coreConcepts,
+    ...glossaryConcepts,
+  ];
 }
 
 export function getPustakaBasicConceptById(
@@ -600,16 +660,16 @@ export function getPustakaPathways(): PustakaLearningPathway[] {
     {
       id: 'skills',
       title: {
-        id: 'Komponen AI',
-        en: 'AI Components',
+        id: 'Komponen AI & Materi Teknis',
+        en: 'AI Components & Technical Materials',
       },
       description: {
-        id: 'AI Skills, plugin, library, template, dan komponen teknis khusus.',
-        en: 'AI Skills, plugins, libraries, templates, and specialized technical components.',
+        id: 'Agent Skill, Plugin/MCP, Library, Repository, dan komponen teknis lanjutan.',
+        en: 'Agent Skills, Plugins/MCP, Libraries, Repositories, and advanced technical components.',
       },
       ctaLabel: {
-        id: 'Jelajahi komponen',
-        en: 'Explore components',
+        id: 'Jelajahi komponen teknis',
+        en: 'Explore technical components',
       },
       itemCountLabel: (lang) =>
         lang === 'en' ? `${componentsCount} components` : `${componentsCount} komponen`,
@@ -631,10 +691,51 @@ export function getPustakaSectionTitle(
     case 'repo':
       return lang === 'en' ? 'Tool References' : 'Referensi Alat';
     case 'skills':
-      return lang === 'en' ? 'AI Components' : 'Komponen AI';
+      return lang === 'en'
+        ? 'AI Components & Technical Materials'
+        : 'Komponen AI & Materi Teknis';
     case 'cheat-sheet':
       return lang === 'en' ? 'AI Shortcuts' : 'Pintasan AI';
   }
+}
+
+const LEARNING_QUERY_STOPWORDS = new Set([
+  'apa',
+  'itu',
+  'cara',
+  'bagaimana',
+  'yang',
+  'dan',
+  'di',
+  'ke',
+  'dari',
+  'untuk',
+  'dengan',
+  'pada',
+  'what',
+  'is',
+  'are',
+  'a',
+  'an',
+  'the',
+  'how',
+  'to',
+  'of',
+  'for',
+  'in',
+]);
+
+function normalizeLearningQueryTokens(rawQuery: string): string[] {
+  const cleaned = rawQuery
+    .trim()
+    .toLowerCase()
+    .replace(/[?!.,;:()]/g, ' ');
+  const rawTokens = cleaned.split(/\s+/).filter(Boolean);
+  if (rawTokens.length === 0) return [];
+  const meaningful = rawTokens.filter(
+    (token) => !LEARNING_QUERY_STOPWORDS.has(token)
+  );
+  return meaningful.length > 0 ? meaningful : rawTokens;
 }
 
 function matchesAllTokens(haystack: string, tokens: string[]): boolean {
@@ -643,42 +744,54 @@ function matchesAllTokens(haystack: string, tokens: string[]): boolean {
 }
 
 /**
- * Unified multi-token search across all 4 Pustaka Praktis learning pathways:
- * Mulai dari Dasar, Tutorial Praktik, Referensi Alat, and Komponen AI.
+ * Unified multi-token search across all Belajar AI materials:
+ * 5 Beginner Modules, 10 Everyday Glossary Terms, Technical Concepts,
+ * 6 Practical Tutorials, 19 Tool References, and 18 AI Components.
  */
 export function searchPustakaHub(
   rawQuery: string,
   lang: AppLanguage
 ): PustakaHubSearchHit[] {
-  const tokens = rawQuery
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean);
+  const tokens = normalizeLearningQueryTokens(rawQuery);
 
   if (tokens.length === 0) return [];
 
   const hits: PustakaHubSearchHit[] = [];
 
-  // 1. Mulai dari Dasar
+  // 1. Materi Dasar Pemula & Kamus & Konsep Teknis (Mulai dari Dasar)
   for (const concept of getPustakaBasicConcepts()) {
     const haystack = [
       concept.title.id,
       concept.title.en,
+      concept.industryTerm ?? '',
       concept.shortDescription.id,
       concept.shortDescription.en,
+      concept.explanation.id,
+      concept.explanation.en,
       concept.analogy?.id ?? '',
       concept.analogy?.en ?? '',
+      concept.example?.id ?? '',
+      concept.example?.en ?? '',
       ...concept.keywords,
     ].join(' ');
     if (matchesAllTokens(haystack, tokens)) {
+      const categoryLabel =
+        concept.group === 'beginner-lesson'
+          ? lang === 'en'
+            ? 'Beginner Guide'
+            : 'Materi Dasar'
+          : concept.group === 'beginner-glossary'
+            ? lang === 'en'
+              ? 'AI Glossary'
+              : 'Kamus Istilah AI'
+            : getPustakaSectionTitle('dasar', lang);
       hits.push({
         id: `dasar-${concept.id}`,
         section: 'dasar',
         itemId: concept.id,
         title: concept.title[lang],
         subtitle: concept.shortDescription[lang],
-        categoryLabel: getPustakaSectionTitle('dasar', lang),
+        categoryLabel,
       });
     }
   }

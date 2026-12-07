@@ -298,11 +298,16 @@ test('Phase 2 Guardrails: Collaboration Protocol appears exactly once, diagram g
       allowedVariables: ctx.variableDefinitions.map((v) => v.name),
       lang: 'id',
     });
-    const matches = compiledPrompt.match(/PEDOMAN KOLABORASI DENGAN AI/g) ?? [];
+    const matches = compiledPrompt.match(/PEDOMAN INSTRUKSI KERJA/g) ?? [];
     assert.equal(
       matches.length,
       1,
-      `Collaboration Protocol must appear exactly once on ${guideId}`
+      `Work Instruction Guidelines must appear exactly once on ${guideId}`
+    );
+    assert.equal(
+      compiledPrompt.includes('PEDOMAN KOLABORASI DENGAN AI'),
+      false,
+      `Legacy heading must not appear on ${guideId}`
     );
   }
 

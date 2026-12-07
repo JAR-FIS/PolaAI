@@ -188,14 +188,24 @@ test('Phase 3A All 176 Effective Master Prompts: every prompt has a valid role b
             lang: 'en',
           }).compiledPrompt;
           assert.equal(
-            (finalId.match(/PEDOMAN KOLABORASI DENGAN AI/g) ?? []).length,
+            (finalId.match(/PEDOMAN INSTRUKSI KERJA/g) ?? []).length,
             1,
-            `Expected exactly 1 Collaboration Protocol (ID) on ${guide.id}/${prompt.id}`
+            `Expected exactly 1 Work Instruction Guidelines (ID) on ${guide.id}/${prompt.id}`
           );
           assert.equal(
-            (finalEn.match(/AI COLLABORATION PROTOCOL/g) ?? []).length,
+            finalId.includes('PEDOMAN KOLABORASI DENGAN AI'),
+            false,
+            `Legacy ID heading must not appear on ${guide.id}/${prompt.id}`
+          );
+          assert.equal(
+            (finalEn.match(/WORK INSTRUCTION GUIDELINES/g) ?? []).length,
             1,
-            `Expected exactly 1 Collaboration Protocol (EN) on ${guide.id}/${prompt.id}`
+            `Expected exactly 1 Work Instruction Guidelines (EN) on ${guide.id}/${prompt.id}`
+          );
+          assert.equal(
+            finalEn.includes('AI COLLABORATION PROTOCOL'),
+            false,
+            `Legacy EN heading must not appear on ${guide.id}/${prompt.id}`
           );
         }
       }

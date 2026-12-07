@@ -35,7 +35,7 @@ import {
   hasCollaborationProtocol,
 } from './collaborationProtocol';
 
-const EXACT_OWNER_ID_PROTOCOL = `PEDOMAN KOLABORASI DENGAN AI
+const EXACT_OWNER_ID_PROTOCOL = `PEDOMAN INSTRUKSI KERJA
 
 1. Sebelum mengerjakan tugas, pastikan kamu memahami tujuan, kebutuhan, konteks, dan hasil yang saya harapkan. Jika terdapat informasi penting yang belum tersedia, ambigu, atau berpotensi memengaruhi hasil secara signifikan, tanyakan terlebih dahulu kepada saya. Jangan membuat asumsi penting secara sepihak. Jika seluruh kebutuhan sudah jelas, langsung lanjutkan pekerjaan tanpa mengajukan pertanyaan yang tidak diperlukan.
 
@@ -45,9 +45,21 @@ const EXACT_OWNER_ID_PROTOCOL = `PEDOMAN KOLABORASI DENGAN AI
 
 4. Jadilah partner kolaborasi yang proaktif dan kritis. Pertahankan tujuan, kebutuhan, batasan, serta keputusan yang telah kita sepakati. Apabila terdapat rekomendasi perubahan yang berdampak signifikan terhadap pekerjaan, jelaskan alasan, manfaat, risiko, dan alternatifnya sebelum meminta persetujuan saya untuk melanjutkan.`;
 
-test('Collaboration Protocol: exact Owner ID wording, clean EN wording, zero placeholders, and strict idempotency', () => {
+const EXACT_OWNER_EN_PROTOCOL = `WORK INSTRUCTION GUIDELINES
+
+1. Before starting the task, make sure you understand my goal, requirements, context, and expected outcome. If any important information is missing, ambiguous, or could significantly affect the result, ask me first. Do not make critical assumptions on your own. If all requirements are already clear, proceed directly without asking unnecessary questions.
+
+2. Do not merely follow my instructions mechanically. If you spot weaknesses, risks, flawed assumptions, opportunities for improvement, or an alternative approach that could deliver a better outcome, share your analysis and recommendations objectively, professionally, and constructively.
+
+3. Whenever relevant to this task, conduct thorough research and analysis using reliable information, data, and sources available to you. Provide relevant, actionable insights to improve the quality of the deliverable. Never fabricate facts, data, or sources, and clearly state any limitations when information cannot be verified.
+
+4. Act as a proactive and critical collaboration partner. Stay aligned with the goals, requirements, constraints, and decisions we have agreed upon. If you recommend a change with significant impact on the work, explain the rationale, benefits, risks, and alternatives before asking for my approval to proceed.`;
+
+test('Collaboration Protocol: exact Owner ID/EN wording with updated headings, zero placeholders, and strict legacy + new idempotency', () => {
+  assert.equal(COLLABORATION_PROTOCOL_HEADING.id, 'PEDOMAN INSTRUKSI KERJA');
+  assert.equal(COLLABORATION_PROTOCOL_HEADING.en, 'WORK INSTRUCTION GUIDELINES');
   assert.equal(COLLABORATION_PROTOCOL_TEXT.id, EXACT_OWNER_ID_PROTOCOL);
-  assert.ok(COLLABORATION_PROTOCOL_TEXT.en.startsWith('AI COLLABORATION PROTOCOL'));
+  assert.equal(COLLABORATION_PROTOCOL_TEXT.en, EXACT_OWNER_EN_PROTOCOL);
   assert.equal(/\bpolaai\b/i.test(COLLABORATION_PROTOCOL_TEXT.id), false);
   assert.equal(/\bpolaai\b/i.test(COLLABORATION_PROTOCOL_TEXT.en), false);
 
@@ -68,6 +80,54 @@ test('Collaboration Protocol: exact Owner ID wording, clean EN wording, zero pla
   assert.equal(onceEn, twiceEn);
   assert.equal(countCollaborationProtocolOccurrences(twiceEn), 1);
   assert.equal(hasCollaborationProtocol(''), false);
+
+  // Legacy heading detection + upgrade without duplicating block or altering the 4 points
+  const legacyIdBlock = `Instruksi lama\n\n---\n\n${EXACT_OWNER_ID_PROTOCOL.replace(
+    'PEDOMAN INSTRUKSI KERJA',
+    'PEDOMAN KOLABORASI DENGAN AI'
+  )}`;
+  assert.equal(hasCollaborationProtocol(legacyIdBlock), true);
+  assert.equal(countCollaborationProtocolOccurrences(legacyIdBlock), 1);
+  const upgradedId = appendCollaborationProtocol(legacyIdBlock, 'id');
+  assert.equal(countCollaborationProtocolOccurrences(upgradedId), 1);
+  assert.ok(upgradedId.includes('PEDOMAN INSTRUKSI KERJA'));
+  assert.equal(upgradedId.includes('PEDOMAN KOLABORASI DENGAN AI'), false);
+  assert.equal(upgradedId, `Instruksi lama\n\n---\n\n${EXACT_OWNER_ID_PROTOCOL}`);
+
+  const legacyEnBlock = `Legacy instruction\n\n---\n\n${EXACT_OWNER_EN_PROTOCOL.replace(
+    'WORK INSTRUCTION GUIDELINES',
+    'AI COLLABORATION PROTOCOL'
+  )}`;
+  assert.equal(hasCollaborationProtocol(legacyEnBlock), true);
+  const upgradedEn = appendCollaborationProtocol(legacyEnBlock, 'en');
+  assert.equal(countCollaborationProtocolOccurrences(upgradedEn), 1);
+  assert.ok(upgradedEn.includes('WORK INSTRUCTION GUIDELINES'));
+  assert.equal(upgradedEn.includes('AI COLLABORATION PROTOCOL'), false);
+  assert.equal(upgradedEn, `Legacy instruction\n\n---\n\n${EXACT_OWNER_EN_PROTOCOL}`);
+
+  // User variable input containing old heading text must NEVER be globally replaced or block protocol attachment
+  const composedWithUserMention = composeMasterPromptFinal(
+    'Ringkas dokumen berikut:\n[Isi Dokumen]',
+    {
+      'Isi Dokumen':
+        'Catatan lama menyebut PEDOMAN KOLABORASI DENGAN AI dan AI COLLABORATION PROTOCOL sebagai arsip.',
+    },
+    { allowedVariables: ['Isi Dokumen'], lang: 'id' }
+  );
+  assert.ok(
+    composedWithUserMention.compiledPrompt.includes(
+      'Catatan lama menyebut PEDOMAN KOLABORASI DENGAN AI dan AI COLLABORATION PROTOCOL sebagai arsip.'
+    ),
+    'User input must remain verbatim without global text replacement'
+  );
+  assert.ok(
+    composedWithUserMention.compiledPrompt.endsWith(EXACT_OWNER_ID_PROTOCOL),
+    'Final prompt must still append the new guidelines heading once'
+  );
+  assert.equal(
+    composedWithUserMention.segments.map((s) => s.content).join(''),
+    composedWithUserMention.compiledPrompt
+  );
 });
 
 test('Collaboration Protocol: all 56 guides, 176 Master Prompts, and all pathways produce protocol exactly once in ID & EN with identical preview/copy and unaltered templates', () => {

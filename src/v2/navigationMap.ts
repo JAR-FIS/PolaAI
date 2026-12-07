@@ -1,5 +1,10 @@
 import { PLAYBOOK_CATEGORIES, getCategoryById, getGuideById } from '../data/playbooks';
-import type { CategoryId, PlaybookCategory, PlaybookGuide } from '../types/playbook';
+import type {
+  CategoryId,
+  PlaybookCategory,
+  PlaybookGuide,
+  PustakaSectionId,
+} from '../types/playbook';
 
 export type V2PrimaryMenuId = 'beranda' | 'panduan' | 'belajar-ai' | 'alat-bantu';
 export type V2PreviewSection = 'beranda' | 'panduan' | 'arsitektur';
@@ -12,6 +17,45 @@ export interface V2NavItem {
   descriptionEn: string;
   targetBaselineHash: string;
 }
+
+export interface V2BelajarAiSubmenuItem {
+  id: 'belajar-hub' | 'belajar-tutorial' | 'belajar-repo' | 'belajar-skills';
+  section: Extract<PustakaSectionId, 'hub' | 'tutorial' | 'repo' | 'skills'>;
+  labelId: string;
+  labelEn: string;
+  targetHash: string;
+}
+
+export const V2_BELAJAR_AI_SUBMENU: readonly V2BelajarAiSubmenuItem[] = [
+  {
+    id: 'belajar-hub',
+    section: 'hub',
+    labelId: 'Belajar AI dari nol',
+    labelEn: 'Learn AI from scratch',
+    targetHash: '#/pustaka',
+  },
+  {
+    id: 'belajar-tutorial',
+    section: 'tutorial',
+    labelId: 'Tutorial Praktik',
+    labelEn: 'Practical Tutorials',
+    targetHash: '#/pustaka/tutorial',
+  },
+  {
+    id: 'belajar-repo',
+    section: 'repo',
+    labelId: 'Referensi Alat',
+    labelEn: 'Tool References',
+    targetHash: '#/pustaka/repo',
+  },
+  {
+    id: 'belajar-skills',
+    section: 'skills',
+    labelId: 'Komponen AI & Materi Teknis',
+    labelEn: 'AI Components & Technical Materials',
+    targetHash: '#/pustaka/skills',
+  },
+] as const;
 
 export interface V2SecondaryNavItem {
   id: 'produk-digital' | 'faq' | 'kritik-saran' | 'donasi';

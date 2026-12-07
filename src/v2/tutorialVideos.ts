@@ -1,9 +1,26 @@
-import type { AppLanguage } from '../types/playbook';
+import type { AppLanguage, CategoryId } from '../types/playbook';
 
 export type TutorialVideoId =
   | 'polaai-overview'
   | 'gemini-neon-workflow'
   | 'two-ai-collaboration';
+
+export interface TutorialVideoGuideDestination {
+  subCategoryId: CategoryId;
+  guideId: string;
+  pathwayId: string;
+}
+
+export type TutorialVideoCta =
+  | {
+      kind: 'open-global-search';
+      label: Record<AppLanguage, string>;
+    }
+  | {
+      kind: 'open-guide-pathway';
+      label: Record<AppLanguage, string>;
+      destination: TutorialVideoGuideDestination;
+    };
 
 export interface TutorialVideoEntry {
   id: TutorialVideoId;
@@ -19,6 +36,7 @@ export interface TutorialVideoEntry {
   durationLabel: Record<AppLanguage, string>;
   language: 'id';
   aspectRatio: '9:16';
+  cta: TutorialVideoCta;
 }
 
 export interface ResolvedGuideTutorialVideo {
@@ -79,6 +97,13 @@ export const TUTORIAL_VIDEO_REGISTRY: Record<
     },
     language: 'id',
     aspectRatio: '9:16',
+    cta: {
+      kind: 'open-global-search',
+      label: {
+        id: 'Cari pekerjaanmu',
+        en: 'Find your task',
+      },
+    },
   },
   'gemini-neon-workflow': {
     id: 'gemini-neon-workflow',
@@ -103,6 +128,18 @@ export const TUTORIAL_VIDEO_REGISTRY: Record<
     },
     language: 'id',
     aspectRatio: '9:16',
+    cta: {
+      kind: 'open-guide-pathway',
+      label: {
+        id: 'Mulai buat Motion Graphic',
+        en: 'Start creating motion graphics',
+      },
+      destination: {
+        subCategoryId: 'video-motion-graphic',
+        guideId: 'reels-promosi-produk',
+        pathwayId: 'google-gemini-neon',
+      },
+    },
   },
   'two-ai-collaboration': {
     id: 'two-ai-collaboration',
@@ -127,6 +164,13 @@ export const TUTORIAL_VIDEO_REGISTRY: Record<
     },
     language: 'id',
     aspectRatio: '9:16',
+    cta: {
+      kind: 'open-global-search',
+      label: {
+        id: 'Cari pekerjaanmu',
+        en: 'Find your task',
+      },
+    },
   },
 };
 
@@ -138,6 +182,41 @@ export const TUTORIAL_VIDEO_LIST: readonly TutorialVideoEntry[] = [
 
 export function getTutorialVideoById(id: TutorialVideoId): TutorialVideoEntry {
   return TUTORIAL_VIDEO_REGISTRY[id];
+}
+
+export function getTutorialVideoIndex(id: TutorialVideoId): number {
+  return TUTORIAL_VIDEO_LIST.findIndex((entry) => entry.id === id);
+}
+
+/**
+ * Returns the previous video in the fixed 01 -> 02 -> 03 sequence, or null on video 01 (non-looping).
+ */
+export function getPreviousTutorialVideo(
+  id: TutorialVideoId
+): TutorialVideoEntry | null {
+  const index = getTutorialVideoIndex(id);
+  if (index <= 0) return null;
+  return TUTORIAL_VIDEO_LIST[index - 1] ?? null;
+}
+
+/**
+ * Returns the next video in the fixed 01 -> 02 -> 03 sequence, or null on the last video (non-looping).
+ */
+export function getNextTutorialVideo(
+  id: TutorialVideoId
+): TutorialVideoEntry | null {
+  const index = getTutorialVideoIndex(id);
+  if (index < 0 || index >= TUTORIAL_VIDEO_LIST.length - 1) return null;
+  return TUTORIAL_VIDEO_LIST[index + 1] ?? null;
+}
+
+export function formatTutorialVideoPosition(
+  index: number,
+  total: number,
+  lang: AppLanguage
+): string {
+  const current = Math.max(1, Math.min(total, index + 1));
+  return lang === 'en' ? `${current} of ${total}` : `${current} dari ${total}`;
 }
 
 /**

@@ -1,11 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, Info, Play, X } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Info,
+  Play,
+  Search,
+  X,
+} from 'lucide-react';
 import type { AppLanguage } from '../../types/playbook';
 import {
+  TUTORIAL_VIDEO_LIST,
   VIDEO_EN_LANGUAGE_NOTICE,
+  VIDEO_GEMINI_NEON_LIMITATION_NOTE,
   VIDEO_ILLUSTRATION_NOTICE,
+  formatTutorialVideoPosition,
+  getNextTutorialVideo,
+  getPreviousTutorialVideo,
+  getTutorialVideoById,
+  getTutorialVideoIndex,
   type TutorialVideoEntry,
+  type TutorialVideoId,
 } from '../tutorialVideos';
+import { useVideoTutorialActions } from '../VideoTutorialActionContext';
 
 interface V2VideoTutorialModalProps {
   open: boolean;
@@ -15,12 +33,15 @@ interface V2VideoTutorialModalProps {
   onClose: () => void;
 }
 
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 /**
  * Reusable privacy-enhanced YouTube tutorial modal (click-to-load only).
- * - Renders zero iframes when closed; unmounts iframe immediately on close to stop playback.
- * - Uses youtube-nocookie.com with native 9:16 portrait ratio constrained cleanly to viewport height.
- * - Provides Escape close, focus capture/restore, Indonesian audio notice in EN, illustration note,
- *   and a direct "Tonton di YouTube" / "Watch on YouTube" fallback link.
+ * - Renders zero iframes when closed; unmounts iframe immediately on close or video switch to stop playback.
+ * - Allows non-looping Previous/Next browsing across all 3 official videos without mutating underlying page state.
+ * - Sticky footer provides a contextual primary CTA matching the active video plus a direct YouTube link.
+ * - Implements Tab/Shift+Tab focus trap, Escape close, and destination-safe focus management on CTA actions.
  */
 export function V2VideoTutorialModal({
   open,
@@ -29,12 +50,34 @@ export function V2VideoTutorialModal({
   contextNote,
   onClose,
 }: V2VideoTutorialModalProps) {
+  const { openGlobalSearch, openGuideWithPathway } = useVideoTutorialActions();
+  const [activeVideoId, setActiveVideoId] = useState<TutorialVideoId | null>(
+    video?.id ?? null
+  );
+
+  const panelRef = useRef<HTMLDivElement>(null);
+  const bodyScrollRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const skipRestoreFocusRef = useRef(false);
+
+  // Sync initial video whenever modal opens or caller changes video prop
+  useEffect(() => {
+    if (open && video) {
+      setActiveVideoId(video.id);
+    }
+  }, [open, video]);
+
+  // Reset modal body scroll position cleanly when switching videos
+  useEffect(() => {
+    if (!open || !activeVideoId) return;
+    bodyScrollRef.current?.scrollTo({ top: 0 });
+  }, [open, activeVideoId]);
 
   useEffect(() => {
     if (!open) return;
 
+    skipRestoreFocusRef.current = false;
     previousFocusRef.current =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
@@ -51,6 +94,33 @@ export function V2VideoTutorialModal({
       if (event.key === 'Escape') {
         event.preventDefault();
         onClose();
+        return;
+      }
+
+      if (event.key === 'Tab' && panelRef.current) {
+        const focusables = Array.from(
+          panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        ).filter((el) => el.offsetParent !== null);
+
+        if (focusables.length === 0) return;
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+
+        if (event.shiftKey) {
+          if (!active || active === first || !panelRef.current.contains(active)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (
+          !active ||
+          active === last ||
+          !panelRef.current.contains(active)
+        ) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
 
@@ -59,11 +129,45 @@ export function V2VideoTutorialModal({
       window.clearTimeout(focusTimer);
       document.body.style.overflow = prevOverflow;
       document.removeEventListener('keydown', handleKeyDown);
-      previousFocusRef.current?.focus();
+      if (!skipRestoreFocusRef.current) {
+        previousFocusRef.current?.focus();
+      }
     };
   }, [open, onClose]);
 
   if (!open || !video) return null;
+
+  const activeVideo = activeVideoId
+    ? getTutorialVideoById(activeVideoId)
+    : video;
+  const currentIndex = getTutorialVideoIndex(activeVideo.id);
+  const prevVideo = getPreviousTutorialVideo(activeVideo.id);
+  const nextVideo = getNextTutorialVideo(activeVideo.id);
+  const positionLabel = formatTutorialVideoPosition(
+    currentIndex,
+    TUTORIAL_VIDEO_LIST.length,
+    lang
+  );
+
+  // Preserve caller's contextual note on the initially opened video;
+  // when browsing to Video 02 from another video, always surface its Gemini Neon limitation note.
+  const activeContextNote =
+    activeVideo.id === video.id
+      ? (contextNote ?? null)
+      : activeVideo.id === 'gemini-neon-workflow'
+        ? VIDEO_GEMINI_NEON_LIMITATION_NOTE[lang]
+        : null;
+
+  const handlePrimaryCta = () => {
+    skipRestoreFocusRef.current = true;
+    const cta = activeVideo.cta;
+    onClose();
+    if (cta.kind === 'open-global-search') {
+      openGlobalSearch();
+    } else if (cta.kind === 'open-guide-pathway') {
+      openGuideWithPathway(cta.destination);
+    }
+  };
 
   return (
     <div
@@ -71,13 +175,14 @@ export function V2VideoTutorialModal({
       aria-modal="true"
       aria-labelledby="v2-video-tutorial-modal-title"
       data-testid="v2-video-tutorial-modal"
-      data-video-id={video.id}
-      data-youtube-id={video.youtubeId}
+      data-video-id={activeVideo.id}
+      data-youtube-id={activeVideo.youtubeId}
       className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5"
     >
       {/* Backdrop */}
       <button
         type="button"
+        tabIndex={-1}
         aria-label={
           lang === 'en' ? 'Close tutorial video' : 'Tutup video tutorial'
         }
@@ -86,20 +191,23 @@ export function V2VideoTutorialModal({
       />
 
       {/* Modal Panel (compact portrait-friendly width & viewport-capped height) */}
-      <div className="animate-modal-bounce relative z-10 flex max-h-[92dvh] w-full max-w-[440px] flex-col overflow-hidden rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] shadow-2xl">
+      <div
+        ref={panelRef}
+        className="animate-modal-bounce relative z-10 flex max-h-[92dvh] w-full max-w-[440px] flex-col overflow-hidden rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] shadow-2xl"
+      >
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-[var(--v2-border)] px-4 py-3.5 sm:px-5">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--v2-border)] px-4 py-3 sm:px-5 sm:py-3.5">
           <div className="min-w-0">
             <p className="text-[12px] font-semibold text-[var(--v2-brand)]">
               {lang === 'en'
-                ? `Short Video Tutorial · ${video.durationLabel.en}`
-                : `Video Tutorial Singkat · ${video.durationLabel.id}`}
+                ? `Short Video Tutorial · ${activeVideo.durationLabel.en}`
+                : `Video Tutorial Singkat · ${activeVideo.durationLabel.id}`}
             </p>
             <h2
               id="v2-video-tutorial-modal-title"
               className="mt-0.5 text-[16px] font-bold leading-snug text-[var(--v2-text)] sm:text-[17px]"
             >
-              {video.label[lang]}
+              {activeVideo.label[lang]}
             </h2>
           </div>
 
@@ -119,8 +227,11 @@ export function V2VideoTutorialModal({
           </button>
         </div>
 
-        {/* Scrollable Body: 9:16 Player + Description & Guardrail Notes */}
-        <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto bg-[var(--v2-bg)] px-4 py-4 sm:px-5">
+        {/* Scrollable Body: 9:16 Player + Compact Navigation + Description & Guardrail Notes */}
+        <div
+          ref={bodyScrollRef}
+          className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[var(--v2-bg)] px-4 py-3.5 sm:px-5 sm:py-4"
+        >
           {lang === 'en' && (
             <div
               data-testid="v2-video-en-language-notice"
@@ -138,12 +249,13 @@ export function V2VideoTutorialModal({
           <div className="mx-auto flex justify-center">
             <div
               data-testid="v2-video-player-frame"
-              className="relative aspect-[9/16] h-[min(56dvh,460px)] max-w-full overflow-hidden rounded-xl border border-[var(--v2-border)] bg-slate-950 shadow-sm"
+              className="relative aspect-[9/16] h-[min(50dvh,420px)] max-w-full overflow-hidden rounded-xl border border-[var(--v2-border)] bg-slate-950 shadow-sm"
             >
               <iframe
+                key={activeVideo.youtubeId}
                 data-testid="v2-video-youtube-iframe"
-                src={video.embedUrl}
-                title={video.label[lang]}
+                src={activeVideo.embedUrl}
+                title={activeVideo.label[lang]}
                 loading="lazy"
                 allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 referrerPolicy="strict-origin-when-cross-origin"
@@ -153,11 +265,65 @@ export function V2VideoTutorialModal({
             </div>
           </div>
 
-          <p className="text-[13px] leading-relaxed text-[var(--v2-text-secondary)]">
-            {video.description[lang]}
+          {/* Compact Previous / Position / Next Navigation (non-looping) */}
+          <nav
+            aria-label={
+              lang === 'en' ? 'Tutorial video navigation' : 'Navigasi video tutorial'
+            }
+            data-testid="v2-video-nav"
+            className="flex items-center justify-between gap-2 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-2 py-1.5"
+          >
+            <button
+              type="button"
+              data-testid="v2-video-nav-prev"
+              disabled={!prevVideo}
+              onClick={() => {
+                if (prevVideo) setActiveVideoId(prevVideo.id);
+              }}
+              aria-label={
+                lang === 'en' ? 'Previous video' : 'Video sebelumnya'
+              }
+              className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center gap-1 rounded-lg px-2.5 py-1.5 text-[12.5px] font-semibold text-[var(--v2-text)] transition-colors hover:bg-[var(--v2-soft-accent)] hover:text-[var(--v2-brand)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-[var(--v2-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
+            >
+              <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">
+                {lang === 'en' ? 'Previous' : 'Sebelumnya'}
+              </span>
+            </button>
+
+            <span
+              data-testid="v2-video-nav-position"
+              aria-live="polite"
+              className="font-mono text-[12px] font-semibold text-[var(--v2-text-secondary)]"
+            >
+              {positionLabel}
+            </span>
+
+            <button
+              type="button"
+              data-testid="v2-video-nav-next"
+              disabled={!nextVideo}
+              onClick={() => {
+                if (nextVideo) setActiveVideoId(nextVideo.id);
+              }}
+              aria-label={lang === 'en' ? 'Next video' : 'Video berikutnya'}
+              className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center gap-1 rounded-lg px-2.5 py-1.5 text-[12.5px] font-semibold text-[var(--v2-text)] transition-colors hover:bg-[var(--v2-soft-accent)] hover:text-[var(--v2-brand)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-[var(--v2-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
+            >
+              <span className="hidden sm:inline">
+                {lang === 'en' ? 'Next' : 'Berikutnya'}
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </button>
+          </nav>
+
+          <p
+            data-testid="v2-video-description"
+            className="text-[13px] leading-relaxed text-[var(--v2-text-secondary)]"
+          >
+            {activeVideo.description[lang]}
           </p>
 
-          {contextNote && (
+          {activeContextNote && (
             <div
               data-testid="v2-video-context-note"
               className="flex items-start gap-2 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-3 py-2.5 text-[12px] leading-relaxed text-[var(--v2-text)]"
@@ -166,7 +332,7 @@ export function V2VideoTutorialModal({
                 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--v2-brand)]"
                 aria-hidden="true"
               />
-              <span>{contextNote}</span>
+              <span>{activeContextNote}</span>
             </div>
           )}
 
@@ -178,25 +344,44 @@ export function V2VideoTutorialModal({
           </p>
         </div>
 
-        {/* Footer: Reliable External YouTube Fallback */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--v2-border)] bg-[var(--v2-surface)] px-4 py-3 sm:px-5">
-          <span className="text-[12px] text-[var(--v2-text-secondary)]">
-            {lang === 'en'
-              ? 'Player not loading?'
-              : 'Video tidak muncul di browser?'}
-          </span>
-          <a
-            href={video.youtubeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-testid="v2-video-youtube-fallback"
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[var(--v2-brand)]/35 bg-[var(--v2-soft-accent)] px-3 py-1.5 text-[12.5px] font-semibold text-[var(--v2-brand)] transition-colors hover:bg-[var(--v2-action)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
+        {/* Sticky Footer: Contextual Primary CTA + Understated YouTube Link */}
+        <div
+          data-testid="v2-video-modal-footer"
+          className="flex shrink-0 flex-col gap-2 border-t border-[var(--v2-border)] bg-[var(--v2-surface)] px-4 py-3 sm:px-5"
+        >
+          <button
+            type="button"
+            data-testid="v2-video-primary-cta"
+            data-cta-kind={activeVideo.cta.kind}
+            onClick={handlePrimaryCta}
+            className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--v2-action)] px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-xs transition-colors hover:bg-[var(--v2-action-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--v2-surface)]"
           >
-            <span>
-              {lang === 'en' ? 'Watch on YouTube' : 'Tonton di YouTube'}
-            </span>
-            <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          </a>
+            {activeVideo.cta.kind === 'open-global-search' ? (
+              <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+            ) : null}
+            <span>{activeVideo.cta.label[lang]}</span>
+            {activeVideo.cta.kind === 'open-guide-pathway' ? (
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            ) : null}
+          </button>
+
+          <div className="flex justify-center">
+            <a
+              href={activeVideo.youtubeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="v2-video-youtube-fallback"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[12px] font-medium text-[var(--v2-text-secondary)] transition-colors hover:text-[var(--v2-brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
+            >
+              <span>
+                {lang === 'en' ? 'Watch on YouTube' : 'Tonton di YouTube'}
+              </span>
+              <ExternalLink
+                className="h-3.5 w-3.5 shrink-0"
+                aria-hidden="true"
+              />
+            </a>
+          </div>
         </div>
       </div>
     </div>

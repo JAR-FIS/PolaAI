@@ -58,6 +58,7 @@ interface V2AppHeaderProps {
     page: 'digital-products' | 'faq' | 'feedback' | 'donation'
   ) => void;
   onSelectSearchResult: (result: GlobalSearchResult) => void;
+  externalSearchOpenToken?: number;
 }
 
 const SEARCH_QUICK_GOALS = {
@@ -94,6 +95,7 @@ export function V2AppHeader({
   onOpenUtility,
   onOpenSecondaryPage,
   onSelectSearchResult,
+  externalSearchOpenToken,
 }: V2AppHeaderProps) {
   const activeMenu = resolveV2PrimaryMenuFromRoute(route);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -204,6 +206,14 @@ export function V2AppHeader({
       searchTriggerRef.current?.focus();
     }
   }, [searchModalOpen]);
+
+  // Open existing Global Search modal when requested by a contextual CTA (e.g., Video Tutorial modal)
+  useEffect(() => {
+    if (!externalSearchOpenToken) return;
+    setSearchModalOpen(true);
+    setOpenDropdown(null);
+    setMobileMenuOpen(false);
+  }, [externalSearchOpenToken]);
 
   const handlePrimaryClick = (menuId: V2PrimaryMenuId) => {
     if (menuId === 'beranda') {

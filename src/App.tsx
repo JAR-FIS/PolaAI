@@ -77,6 +77,8 @@ import { V2Footer } from './v2/components/V2Footer';
 import { AlatBantuHubView } from './v2/components/tools/AlatBantuHubView';
 import { getAlatBantuToolLabel } from './v2/alatBantuPhase4Helpers';
 import { resolveInitialDeepLinkStage } from './v2/guideNavigationHelpers';
+import { VideoTutorialActionProvider } from './v2/VideoTutorialActionContext';
+import type { TutorialVideoGuideDestination } from './v2/tutorialVideos';
 
 interface ToastState {
   message: string;
@@ -198,6 +200,7 @@ export default function App() {
   const [toastState, setToastState] = useState<ToastState | null>(null);
   const [copiedRecently, setCopiedRecently] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [globalSearchOpenToken, setGlobalSearchOpenToken] = useState(0);
 
   const toastTimerRef = useRef<number | null>(null);
   const copyTimerRef = useRef<number | null>(null);
@@ -621,6 +624,55 @@ export default function App() {
       setLinkCopied(false);
     },
     []
+  );
+
+  const handleOpenGlobalSearch = useCallback(() => {
+    setGlobalSearchOpenToken((prev) => prev + 1);
+  }, []);
+
+  const handleOpenGuideWithPathway = useCallback(
+    ({ subCategoryId, guideId, pathwayId }: TutorialVideoGuideDestination) => {
+      const cat = getCategoryById(subCategoryId);
+      const guide = cat?.guides.find((g) => g.id === guideId);
+      if (!cat || !guide) return;
+
+      const validPathwayId = guide.pathways?.some((p) => p.id === pathwayId)
+        ? pathwayId
+        : undefined;
+
+      if (validPathwayId) {
+        setSelectedPathwayByGuide((prev) => ({
+          ...prev,
+          [guide.id]: validPathwayId,
+        }));
+      }
+
+      // Preserve canonical guide route and existing user inputs/progress;
+      // focus Stage 2 (Master Prompt) without auto-copying or overwriting form state.
+      setRoute({
+        view: 'guide',
+        subCategoryId: cat.id,
+        guideId: guide.id,
+      });
+      setActiveTab('prompt');
+      setGuideStageFocusRequest({
+        stage: 'prompt',
+        reason: 'shortcut-deeplink',
+        token: Date.now(),
+      });
+      setSamplePromptOverride(null);
+      setCopiedRecently(false);
+      setLinkCopied(false);
+    },
+    []
+  );
+
+  const videoTutorialActions = useMemo(
+    () => ({
+      openGlobalSearch: handleOpenGlobalSearch,
+      openGuideWithPathway: handleOpenGuideWithPathway,
+    }),
+    [handleOpenGlobalSearch, handleOpenGuideWithPathway]
   );
 
   const handleOpenToolsHub = useCallback(() => {
@@ -1438,27 +1490,29 @@ export default function App() {
   );
 
   return (
-    <div
-      data-testid="polaai-v2-shell"
-      className="polaai-v2 flex min-h-dvh w-full flex-col bg-[var(--v2-bg)] text-[var(--v2-text)]"
-    >
-      {/* Global V2 Horizontal Navigation Header */}
-      <V2AppHeader
-        route={route}
-        lang={lang}
-        isDark={isDark}
-        onChangeLang={setLang}
-        onToggleTheme={() => setIsDark((prev) => !prev)}
-        onGoHome={handleGoHome}
-        onOpenCatalog={handleOpenCatalog}
-        onOpenPustaka={handleOpenPustaka}
-        onOpenToolsHub={handleOpenToolsHub}
-        onOpenCheatPoint={handleOpenCheatPoint}
-        onOpenSmartPrompt={handleOpenSmartPrompt}
-        onOpenUtility={handleOpenUtility}
-        onOpenSecondaryPage={handleOpenSecondaryPage}
-        onSelectSearchResult={handleSelectSearchResult}
-      />
+    <VideoTutorialActionProvider value={videoTutorialActions}>
+      <div
+        data-testid="polaai-v2-shell"
+        className="polaai-v2 flex min-h-dvh w-full flex-col bg-[var(--v2-bg)] text-[var(--v2-text)]"
+      >
+        {/* Global V2 Horizontal Navigation Header */}
+        <V2AppHeader
+          route={route}
+          lang={lang}
+          isDark={isDark}
+          onChangeLang={setLang}
+          onToggleTheme={() => setIsDark((prev) => !prev)}
+          onGoHome={handleGoHome}
+          onOpenCatalog={handleOpenCatalog}
+          onOpenPustaka={handleOpenPustaka}
+          onOpenToolsHub={handleOpenToolsHub}
+          onOpenCheatPoint={handleOpenCheatPoint}
+          onOpenSmartPrompt={handleOpenSmartPrompt}
+          onOpenUtility={handleOpenUtility}
+          onOpenSecondaryPage={handleOpenSecondaryPage}
+          onSelectSearchResult={handleSelectSearchResult}
+          externalSearchOpenToken={globalSearchOpenToken}
+        />
 
       {/* Active Route View */}
       <div className="flex flex-1 flex-col">
@@ -1696,11 +1750,12 @@ export default function App() {
         onClose={() => setLightboxSample(null)}
       />
 
-      {/* Toast Feedback */}
-      <Toast
-        message={toastState?.message ?? null}
-        tone={toastState?.tone ?? 'default'}
-      />
-    </div>
+        {/* Toast Feedback */}
+        <Toast
+          message={toastState?.message ?? null}
+          tone={toastState?.tone ?? 'default'}
+        />
+      </div>
+    </VideoTutorialActionProvider>
   );
 }

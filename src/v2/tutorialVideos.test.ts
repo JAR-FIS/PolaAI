@@ -9,6 +9,10 @@ import {
   TUTORIAL_VIDEO_REGISTRY,
   VIDEO_EN_LANGUAGE_NOTICE,
   VIDEO_ILLUSTRATION_NOTICE,
+  formatTutorialVideoPosition,
+  getNextTutorialVideo,
+  getPreviousTutorialVideo,
+  getTutorialVideoIndex,
   resolveBeginnerModuleTutorialVideo,
   resolveGuideTutorialVideo,
 } from './tutorialVideos';
@@ -160,4 +164,85 @@ test('Learning Experience Mapping & Modal Architecture Guardrails: 5 modules pre
   assert.ok(modalSrc.includes('v2-video-youtube-fallback'));
   assert.ok(modalSrc.includes("event.key === 'Escape'"));
   assert.ok(modalSrc.includes('previousFocusRef.current?.focus()'));
+  assert.ok(modalSrc.includes('key={activeVideo.youtubeId}'));
+  assert.ok(modalSrc.includes('skipRestoreFocusRef.current = true'));
+  assert.ok(modalSrc.includes("event.key === 'Tab'"));
+  assert.equal(
+    modalSrc.includes('Video tidak muncul di browser?'),
+    false,
+    'Redundant helper question should be removed from simplified modal footer'
+  );
 });
+
+test('Tutorial Video Navigation: fixed 01 -> 02 -> 03 order, non-looping Previous/Next, and ID/EN position indicator', () => {
+  assert.deepEqual(
+    TUTORIAL_VIDEO_LIST.map((v) => v.youtubeId),
+    ['p0S5p1YWr8M', '9fT0_-2muNg', '1O_Sf9r2lL4']
+  );
+
+  assert.equal(getTutorialVideoIndex('polaai-overview'), 0);
+  assert.equal(getTutorialVideoIndex('gemini-neon-workflow'), 1);
+  assert.equal(getTutorialVideoIndex('two-ai-collaboration'), 2);
+
+  // Non-looping boundaries
+  assert.equal(getPreviousTutorialVideo('polaai-overview'), null);
+  assert.equal(
+    getNextTutorialVideo('polaai-overview')?.id,
+    'gemini-neon-workflow'
+  );
+
+  assert.equal(
+    getPreviousTutorialVideo('gemini-neon-workflow')?.id,
+    'polaai-overview'
+  );
+  assert.equal(
+    getNextTutorialVideo('gemini-neon-workflow')?.id,
+    'two-ai-collaboration'
+  );
+
+  assert.equal(
+    getPreviousTutorialVideo('two-ai-collaboration')?.id,
+    'gemini-neon-workflow'
+  );
+  assert.equal(getNextTutorialVideo('two-ai-collaboration'), null);
+
+  assert.equal(formatTutorialVideoPosition(0, 3, 'id'), '1 dari 3');
+  assert.equal(formatTutorialVideoPosition(1, 3, 'id'), '2 dari 3');
+  assert.equal(formatTutorialVideoPosition(2, 3, 'id'), '3 dari 3');
+  assert.equal(formatTutorialVideoPosition(0, 3, 'en'), '1 of 3');
+  assert.equal(formatTutorialVideoPosition(2, 3, 'en'), '3 of 3');
+});
+
+test('Tutorial Video Contextual CTA Mapping: exact ID/EN labels, Global Search for Videos 01 & 03, valid Gemini Neon destination for Video 02', () => {
+  const v1 = TUTORIAL_VIDEO_REGISTRY['polaai-overview'];
+  assert.equal(v1.cta.kind, 'open-global-search');
+  assert.equal(v1.cta.label.id, 'Cari pekerjaanmu');
+  assert.equal(v1.cta.label.en, 'Find your task');
+
+  const v2 = TUTORIAL_VIDEO_REGISTRY['gemini-neon-workflow'];
+  assert.equal(v2.cta.kind, 'open-guide-pathway');
+  assert.equal(v2.cta.label.id, 'Mulai buat Motion Graphic');
+  assert.equal(v2.cta.label.en, 'Start creating motion graphics');
+  if (v2.cta.kind === 'open-guide-pathway') {
+    const dest = v2.cta.destination;
+    assert.equal(dest.subCategoryId, 'video-motion-graphic');
+    assert.equal(dest.guideId, 'reels-promosi-produk');
+    assert.equal(dest.pathwayId, 'google-gemini-neon');
+
+    // Verify destination exists in real playbook catalog and contains the google-gemini-neon pathway
+    const cat = PLAYBOOK_CATEGORIES.find((c) => c.id === dest.subCategoryId);
+    assert.ok(cat, 'Target subcategory video-motion-graphic must exist');
+    const guide = cat.guides.find((g) => g.id === dest.guideId);
+    assert.ok(guide, 'Target guide reels-promosi-produk must exist');
+    assert.ok(
+      guide.pathways?.some((p) => p.id === dest.pathwayId),
+      'Target pathway google-gemini-neon must exist on reels-promosi-produk'
+    );
+  }
+
+  const v3 = TUTORIAL_VIDEO_REGISTRY['two-ai-collaboration'];
+  assert.equal(v3.cta.kind, 'open-global-search');
+  assert.equal(v3.cta.label.id, 'Cari pekerjaanmu');
+  assert.equal(v3.cta.label.en, 'Find your task');
+});
+

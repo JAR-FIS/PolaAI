@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import {
+  AlertCircle,
+  ArrowLeft,
   ArrowUpRight,
   BookOpen,
   Bot,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  ClipboardCheck,
+  Copy,
   ExternalLink,
   Info,
+  MessageCircleQuestion,
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
@@ -18,6 +23,7 @@ import type {
   WorkflowMode,
 } from '../types/playbook';
 import type { PromptOutputContract } from '../v2/promptOutputContract';
+import type { CopyFreshnessState } from '../v2/adaptiveGuideExperience';
 
 export type ExternalAiDomain =
   | 'coding'
@@ -34,6 +40,7 @@ export interface ExternalAiToolLink {
   roleId: string;
   roleEn: string;
   url: string;
+  stage?: 'planner' | 'executor';
 }
 
 export function inferExternalAiDomain(
@@ -70,29 +77,33 @@ export function inferExternalAiDomain(
 
 export function getExternalAiLinksForDomain(
   domain: ExternalAiDomain,
-  workflowMode: WorkflowMode
+  workflowMode: WorkflowMode,
+  pathwayId?: string
 ): ExternalAiToolLink[] {
   const planners: ExternalAiToolLink[] = [
     {
       id: 'chatgpt',
       label: 'ChatGPT',
-      roleId: workflowMode === 'multi-role' ? 'AI Perencana' : 'AI Eksternal',
-      roleEn: workflowMode === 'multi-role' ? 'AI Planner' : 'External AI',
+      roleId: workflowMode === 'multi-role' ? 'AI untuk merencanakan' : 'AI Eksternal',
+      roleEn: workflowMode === 'multi-role' ? 'AI for planning' : 'External AI',
       url: 'https://chatgpt.com/',
+      stage: 'planner',
     },
     {
       id: 'gemini',
       label: 'Gemini',
-      roleId: workflowMode === 'multi-role' ? 'AI Perencana' : 'AI Eksternal',
-      roleEn: workflowMode === 'multi-role' ? 'AI Planner' : 'External AI',
+      roleId: workflowMode === 'multi-role' ? 'AI untuk merencanakan' : 'AI Eksternal',
+      roleEn: workflowMode === 'multi-role' ? 'AI for planning' : 'External AI',
       url: 'https://gemini.google.com/',
+      stage: 'planner',
     },
     {
       id: 'claude',
       label: 'Claude',
-      roleId: workflowMode === 'multi-role' ? 'AI Perencana' : 'AI Eksternal',
-      roleEn: workflowMode === 'multi-role' ? 'AI Planner' : 'External AI',
+      roleId: workflowMode === 'multi-role' ? 'AI untuk merencanakan' : 'AI Eksternal',
+      roleEn: workflowMode === 'multi-role' ? 'AI for planning' : 'External AI',
       url: 'https://claude.ai/',
+      stage: 'planner',
     },
   ];
 
@@ -105,6 +116,7 @@ export function getExternalAiLinksForDomain(
         roleId: 'Platform Pelaksana Workflow',
         roleEn: 'Workflow Executor Platform',
         url: 'https://n8n.io/',
+        stage: 'executor',
       },
     ];
   }
@@ -118,6 +130,7 @@ export function getExternalAiLinksForDomain(
         roleId: 'AI Pelaksana Coding',
         roleEn: 'Coding Executor',
         url: 'https://docs.anthropic.com/en/docs/claude-code/overview',
+        stage: 'executor',
       },
       {
         id: 'openai-codex',
@@ -125,11 +138,41 @@ export function getExternalAiLinksForDomain(
         roleId: 'AI Pelaksana Coding',
         roleEn: 'Coding Executor',
         url: 'https://openai.com/codex/',
+        stage: 'executor',
       },
     ];
   }
 
   if (domain === 'video') {
+    if (pathwayId === 'claude-code-remotion') {
+      return [
+        ...planners,
+        {
+          id: 'remotion',
+          label: 'Remotion (Motion Code)',
+          roleId: 'AI Pelaksana Motion',
+          roleEn: 'Motion Executor',
+          url: 'https://www.remotion.dev/',
+          stage: 'executor',
+        },
+      ];
+    }
+    if (pathwayId === 'google-gemini-neon') {
+      return planners;
+    }
+    if (pathwayId === 'ai-video-generator') {
+      return [
+        ...planners,
+        {
+          id: 'google-flow',
+          label: 'Google Flow / Veo',
+          roleId: 'AI Video Eksternal',
+          roleEn: 'External AI Video',
+          url: 'https://labs.google/fx/tools/flow',
+          stage: 'executor',
+        },
+      ];
+    }
     return [
       ...planners,
       {
@@ -138,6 +181,7 @@ export function getExternalAiLinksForDomain(
         roleId: 'AI Pelaksana Motion',
         roleEn: 'Motion Executor',
         url: 'https://www.remotion.dev/',
+        stage: 'executor',
       },
       {
         id: 'google-flow',
@@ -145,6 +189,7 @@ export function getExternalAiLinksForDomain(
         roleId: 'AI Video Eksternal',
         roleEn: 'External AI Video',
         url: 'https://labs.google/fx/tools/flow',
+        stage: 'executor',
       },
     ];
   }
@@ -158,6 +203,7 @@ export function getExternalAiLinksForDomain(
         roleId: 'AI Audio / Musik',
         roleEn: 'AI Audio / Music',
         url: 'https://suno.com/',
+        stage: 'executor',
       },
     ];
   }
@@ -167,8 +213,27 @@ export function getExternalAiLinksForDomain(
 
 export function getExecutorExampleText(
   domain: ExternalAiDomain,
-  lang: AppLanguage
+  lang: AppLanguage,
+  pathwayId?: string
 ): string {
+  if (domain === 'video' && pathwayId) {
+    if (pathwayId === 'claude-code-remotion') {
+      return lang === 'en'
+        ? 'Claude Code + Remotion on your computer to render the approved storyboard into an MP4 video.'
+        : 'Claude Code + Remotion di komputermu untuk merender storyboard yang sudah disetujui menjadi video MP4.';
+    }
+    if (pathwayId === 'google-gemini-neon') {
+      return lang === 'en'
+        ? 'Google Gemini Neon / Gemini Task Model Neon using the plain-text prompt from your AI Planner.'
+        : 'Google Gemini Neon / Gemini Task Model Neon menggunakan prompt plain text dari AI untuk merencanakan.';
+    }
+    if (pathwayId === 'ai-video-generator') {
+      return lang === 'en'
+        ? 'Your chosen AI Video Generator (such as Google Flow / Veo, Runway, or Kling) shot by shot.'
+        : 'AI Video Generator pilihanmu (seperti Google Flow / Veo, Runway, atau Kling) per adegan.';
+    }
+  }
+
   if (lang === 'en') {
     switch (domain) {
       case 'automation':
@@ -210,7 +275,9 @@ export function getPostCopySteps(
   domain: ExternalAiDomain,
   workflowMode: WorkflowMode,
   lang: AppLanguage,
-  needsPhotoUpload = false
+  needsPhotoUpload = false,
+  pathwayId?: string,
+  outputContract?: PromptOutputContract | null
 ): string[] {
   if (domain === 'automation') {
     return lang === 'en'
@@ -228,38 +295,55 @@ export function getPostCopySteps(
         ];
   }
 
-  const executorExamples = getExecutorExampleText(domain, lang);
+  const executorExamples = getExecutorExampleText(domain, lang, pathwayId);
+  const isPlanningFirst =
+    workflowMode === 'multi-role' ||
+    outputContract?.deliverableType === 'planning-blueprint';
 
-  if (workflowMode === 'multi-role') {
+  if (isPlanningFirst) {
     return lang === 'en'
       ? [
-          'Open an AI Planner app (ChatGPT, Gemini, or Claude) and paste the copied instruction.',
-          'Review the generated plan, structure, or storyboard. Approve or ask for revisions first.',
-          `Hand off the approved execution instruction to a suitable AI Executor: ${executorExamples}`,
-          'Inspect the output carefully before saving or publishing.',
+          'Open an AI app for planning (ChatGPT, Gemini, or Claude), paste the copied instruction, and send it.',
+          'If the AI asks clarifying questions first, answer briefly so the plan or storyboard matches your needs.',
+          'Review and approve the plan/storyboard carefully before asking for the final execution prompt.',
+          `Move the approved execution prompt to your executor tool: ${executorExamples}`,
         ]
       : [
-          'Buka aplikasi AI Perencana (ChatGPT, Gemini, atau Claude), lalu tempel instruksi yang baru disalin.',
-          'Baca rencana, struktur, atau storyboard yang dibuat AI. Setujui atau minta revisi sebelum lanjut.',
-          `Salin instruksi eksekusi yang sudah disetujui ke AI Pelaksana yang sesuai: ${executorExamples}`,
-          'Periksa hasil akhir (teks, angka, atau visual) sebelum dipakai.',
+          'Buka aplikasi AI untuk merencanakan (ChatGPT, Gemini, atau Claude), tempel instruksi yang disalin, lalu kirim.',
+          'Jika AI menanyakan klarifikasi lebih dulu, jawab singkat agar rencana atau storyboard sesuai kebutuhanmu.',
+          'Periksa dan setujui rencana/storyboard tersebut sebelum meminta prompt eksekusi final.',
+          `Setelah disetujui, jalankan prompt eksekusi di alat pelaksana: ${executorExamples}`,
+        ];
+  }
+
+  if (outputContract?.deliverableType === 'execution-prompt' && needsPhotoUpload) {
+    return lang === 'en'
+      ? [
+          'Open ChatGPT, Gemini, or Claude below, paste the copied instruction, and send it (if the AI asks clarifying questions first, reply briefly).',
+          'Take the resulting photo-edit prompt and paste it into your AI Photo Editor along with your original uploaded photo.',
+          'Inspect facial identity, skin texture, proportions, and lighting before saving or sharing.',
+        ]
+      : [
+          'Buka ChatGPT, Gemini, atau Claude di bawah, tempel instruksi yang disalin, lalu kirim (jika AI bertanya klarifikasi dulu, jawab singkat).',
+          'Gunakan prompt edit foto hasil AI tersebut di AI Photo Editor sambil mengunggah foto aslimu.',
+          'Periksa kemiripan wajah, tekstur alami, proporsi, dan pencahayaan sebelum hasil dipakai.',
         ];
   }
 
   return lang === 'en'
     ? [
-        'Open your preferred external AI app below (PolaAI never sends your text automatically).',
+        'Open your preferred external AI app below (PolaAI never opens apps or sends your text automatically).',
         needsPhotoUpload
-          ? 'Upload your original photo first, then paste the copied instruction.'
-          : 'Paste the copied instruction directly into the chat input and send.',
-        'Review the result and ask for adjustments if any detail is off.',
+          ? 'Upload your original photo first, then paste the copied instruction and send.'
+          : 'Paste the copied instruction into the AI chat box and send.',
+        'Answer briefly if the AI asks clarifying questions, then review the result before using it.',
       ]
     : [
-        'Buka aplikasi AI eksternal pilihanmu di bawah ini (PolaAI tidak mengirim teks secara otomatis).',
+        'Buka aplikasi AI eksternal pilihanmu di bawah ini (PolaAI tidak membuka aplikasi atau mengirim teks secara otomatis).',
         needsPhotoUpload
-          ? 'Unggah foto aslimu terlebih dahulu, lalu tempel instruksi yang sudah disalin.'
-          : 'Tempel instruksi yang baru disalin ke kolom chat AI lalu jalankan.',
-        'Periksa hasil yang muncul dan minta perbaikan bila masih ada bagian yang kurang pas.',
+          ? 'Unggah foto aslimu terlebih dahulu, lalu tempel instruksi yang sudah disalin dan kirim.'
+          : 'Tempel instruksi yang baru disalin ke kolom chat AI lalu kirim.',
+        'Jawab singkat bila AI mengajukan pertanyaan klarifikasi, lalu periksa hasilnya sebelum dipakai.',
       ];
 }
 
@@ -267,12 +351,17 @@ interface PostCopyNextStepsProps {
   lang: AppLanguage;
   workflowMode?: WorkflowMode;
   domain?: ExternalAiDomain;
+  pathwayId?: string;
   copied?: boolean;
+  copyStatus?: CopyFreshnessState;
   visible?: boolean;
   defaultExpanded?: boolean;
   needsPhotoUpload?: boolean;
   compact?: boolean;
   outputContract?: PromptOutputContract | null;
+  onRecopy?: () => void;
+  onGoToReview?: () => void;
+  onBackToForm?: () => void;
   onOpenPustaka?: (section?: PustakaSectionId, tutorialId?: string) => void;
 }
 
@@ -280,35 +369,70 @@ export function PostCopyNextSteps({
   lang,
   workflowMode = 'single-agent',
   domain = 'general',
+  pathwayId,
   copied: copiedProp,
+  copyStatus,
   visible,
   defaultExpanded = false,
   needsPhotoUpload = false,
   compact = false,
   outputContract = null,
+  onRecopy,
+  onGoToReview,
+  onBackToForm,
   onOpenPustaka,
 }: PostCopyNextStepsProps) {
-  const copied = Boolean(copiedProp ?? visible);
+  const effectiveStatus: CopyFreshnessState =
+    copyStatus ?? (Boolean(copiedProp ?? visible) ? 'copied' : 'idle');
+  const isCopied = effectiveStatus === 'copied';
+  const isStale = effectiveStatus === 'stale';
+
   const [manualToggle, setManualToggle] = useState<boolean | null>(null);
-  const isVisible = manualToggle !== null ? manualToggle : copied || defaultExpanded;
-  const links = getExternalAiLinksForDomain(domain, workflowMode);
-  const steps = getPostCopySteps(domain, workflowMode, lang, needsPhotoUpload);
+  const isVisible =
+    manualToggle !== null ? manualToggle : isCopied || isStale || defaultExpanded;
+
+  const links = getExternalAiLinksForDomain(domain, workflowMode, pathwayId);
+  const steps = getPostCopySteps(
+    domain,
+    workflowMode,
+    lang,
+    needsPhotoUpload,
+    pathwayId,
+    outputContract
+  );
+
+  const isPlanningFirst =
+    workflowMode === 'multi-role' ||
+    outputContract?.deliverableType === 'planning-blueprint';
+  const plannerLinks = links.filter((l) => l.stage !== 'executor');
+  const executorLinks = links.filter((l) => l.stage === 'executor');
+
+  const containerToneClass = isCopied
+    ? 'border-emerald-300/90 bg-emerald-50/75 dark:border-emerald-700/55 dark:bg-emerald-950/30'
+    : isStale
+      ? 'border-amber-300/90 bg-amber-50/75 dark:border-amber-600/45 dark:bg-amber-950/25'
+      : 'border-purple-200/80 bg-[#FAF8FF] dark:border-purple-800/45 dark:bg-[#17122B]';
 
   return (
     <div
       data-testid="post-copy-next-steps"
       data-domain={domain}
-      className={`rounded-2xl border transition-all ${
-        copied
-          ? 'border-emerald-300/90 bg-emerald-50/75 dark:border-emerald-700/55 dark:bg-emerald-950/30'
-          : 'border-purple-200/80 bg-[#FAF8FF] dark:border-purple-800/45 dark:bg-[#17122B]'
-      } ${compact ? 'p-3.5' : 'p-4 sm:p-5'}`}
+      data-copy-status={effectiveStatus}
+      tabIndex={-1}
+      className={`rounded-2xl border transition-all focus:outline-none ${containerToneClass} ${
+        compact ? 'p-3.5' : 'p-4 sm:p-5'
+      }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2">
-          {copied ? (
+          {isCopied ? (
             <CheckCircle2
               className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+              aria-hidden="true"
+            />
+          ) : isStale ? (
+            <AlertCircle
+              className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
               aria-hidden="true"
             />
           ) : (
@@ -318,23 +442,30 @@ export function PostCopyNextSteps({
             />
           )}
           <span
+            data-testid="post-copy-status-heading"
             className={`text-sm font-extrabold ${
-              copied
+              isCopied
                 ? 'text-emerald-900 dark:text-emerald-200'
-                : 'text-[#523596] dark:text-purple-200'
+                : isStale
+                  ? 'text-amber-950 dark:text-amber-200'
+                  : 'text-[#523596] dark:text-purple-200'
             }`}
           >
-            {copied
+            {isCopied
               ? lang === 'en'
                 ? 'Instruction copied! What to do next:'
                 : 'Instruksi berhasil disalin! Langkah berikutnya:'
-              : domain === 'automation'
+              : isStale
                 ? lang === 'en'
-                  ? 'How to plan with AI and run in n8n'
-                  : 'Cara merancang di AI Perencana dan menjalankan di n8n'
-                : lang === 'en'
-                  ? 'How to run this in an external AI app'
-                  : 'Cara menjalankan instruksi ini di AI eksternal'}
+                  ? 'Your inputs changed — copy the latest instruction again'
+                  : 'Isian atau pilihan berubah — salin ulang versi terbaru'
+                : domain === 'automation'
+                  ? lang === 'en'
+                    ? 'How to plan with AI and run in n8n'
+                    : 'Cara merancang di AI Perencana dan menjalankan di n8n'
+                  : lang === 'en'
+                    ? 'How to run this in an external AI app'
+                    : 'Cara menjalankan instruksi ini di AI eksternal'}
           </span>
         </div>
 
@@ -360,6 +491,33 @@ export function PostCopyNextSteps({
           )}
         </button>
       </div>
+
+      {/* Stale-copy calm prompt to refresh clipboard */}
+      {isStale && onRecopy && (
+        <div
+          data-testid="post-copy-stale-banner"
+          className="mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-amber-300/80 bg-white/85 px-3.5 py-2.5 text-xs text-amber-950 dark:border-amber-600/40 dark:bg-[#1E1833] dark:text-amber-100"
+        >
+          <p className="leading-relaxed">
+            {lang === 'en'
+              ? 'Your clipboard still holds the previous version. Copy again before pasting into AI.'
+              : 'Clipboard masih menyimpan versi sebelumnya. Salin lagi agar yang kamu tempel ke AI sudah terbaru.'}
+          </p>
+          <button
+            type="button"
+            data-testid="post-copy-stale-recopy-btn"
+            onClick={onRecopy}
+            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[var(--v2-action)] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--v2-action-hover)] cursor-pointer"
+          >
+            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>
+              {lang === 'en'
+                ? 'Copy Latest Version'
+                : 'Salin Ulang Versi Terbaru'}
+            </span>
+          </button>
+        </div>
+      )}
 
       {isVisible && (
         <div className="mt-3.5 space-y-3.5">
@@ -408,6 +566,22 @@ export function PostCopyNextSteps({
             ))}
           </ol>
 
+          {/* Collaboration Protocol Expectation Note */}
+          <p
+            data-testid="post-copy-clarification-note"
+            className="flex items-start gap-2 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--v2-text-secondary)]"
+          >
+            <MessageCircleQuestion
+              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--v2-brand)]"
+              aria-hidden="true"
+            />
+            <span>
+              {lang === 'en'
+                ? 'Tip: Because this instruction uses PolaAI’s collaboration guidelines, the AI may ask 1–3 short clarifying questions first before giving the final output. Answer briefly in the same chat.'
+                : 'Catatan: AI mungkin mengajukan pertanyaan klarifikasi singkat terlebih dahulu sebelum memberikan hasil akhir agar jawabannya lebih tepat. Cukup jawab langsung di chat yang sama.'}
+            </span>
+          </p>
+
           {domain === 'automation' && (
             <div
               data-testid="n8n-credential-safety-banner"
@@ -446,39 +620,123 @@ export function PostCopyNextSteps({
             </div>
           )}
 
-          <div className="border-t border-purple-200/60 pt-3 dark:border-purple-800/40">
-            <p className="mb-2 flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300">
-              <Bot className="h-3.5 w-3.5 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
-              <span>
-                {domain === 'automation'
-                  ? lang === 'en'
-                    ? 'Open AI Planner or n8n Platform (opens in new tab):'
-                    : 'Buka AI Perencana atau Platform n8n (terbuka di tab baru):'
-                  : lang === 'en'
-                    ? 'Open External AI (opens in new tab — paste manually):'
-                    : 'Buka AI Eksternal (terbuka di tab baru — tempel instruksi secara manual):'}
-              </span>
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {links.map((tool) => (
-                <a
-                  key={tool.id}
-                  href={tool.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-testid={`external-tool-link-${tool.id}`}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-purple-200/90 bg-white px-3 py-2 text-xs font-bold text-[#523596] shadow-2xs transition-colors hover:border-[#7C3AED] hover:bg-[#F6F4FF] dark:border-purple-700/50 dark:bg-[#1E1933] dark:text-purple-200 dark:hover:border-purple-400"
-                >
-                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
-                  <span>{tool.label}</span>
-                  <span className="rounded-md bg-[#F6F4FF] px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-[#130E24] dark:text-slate-300">
-                    {lang === 'en' ? tool.roleEn : tool.roleId}
-                  </span>
-                  <ArrowUpRight className="h-3 w-3 opacity-70" aria-hidden="true" />
-                </a>
-              ))}
+          {/* External AI links: strictly user-clicked (never auto-opened), with clear Stage 1 vs Stage 2 separation */}
+          <div className="space-y-3 border-t border-purple-200/60 pt-3 dark:border-purple-800/40">
+            <div>
+              <p className="mb-2 flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300">
+                <Bot className="h-3.5 w-3.5 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
+                <span>
+                  {isPlanningFirst
+                    ? lang === 'en'
+                      ? 'Step 1 — Open an AI app for planning (opens in new tab — paste manually):'
+                      : 'Tahap 1 — Buka AI untuk merencanakan (terbuka di tab baru — tempel manual):'
+                    : domain === 'automation'
+                      ? lang === 'en'
+                        ? 'Open AI Planner or n8n Platform (opens in new tab):'
+                        : 'Buka AI Perencana atau Platform n8n (terbuka di tab baru):'
+                      : lang === 'en'
+                        ? 'Open External AI (opens in new tab — paste manually):'
+                        : 'Buka AI Eksternal (terbuka di tab baru — tempel instruksi secara manual):'}
+                </span>
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {(isPlanningFirst ? plannerLinks : links).map((tool) => (
+                  <a
+                    key={tool.id}
+                    href={tool.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid={`external-tool-link-${tool.id}`}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-purple-200/90 bg-white px-3 py-2 text-xs font-bold text-[#523596] shadow-2xs transition-colors hover:border-[#7C3AED] hover:bg-[#F6F4FF] dark:border-purple-700/50 dark:bg-[#1E1933] dark:text-purple-200 dark:hover:border-purple-400"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />
+                    <span>{tool.label}</span>
+                    <span className="rounded-md bg-[#F6F4FF] px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-[#130E24] dark:text-slate-300">
+                      {lang === 'en' ? tool.roleEn : tool.roleId}
+                    </span>
+                    <ArrowUpRight className="h-3 w-3 opacity-70" aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
             </div>
+
+            {isPlanningFirst && executorLinks.length > 0 && (
+              <div data-testid="post-copy-stage2-executors">
+                <p className="mb-1.5 text-[11.5px] font-semibold text-[var(--v2-text-secondary)]">
+                  {lang === 'en'
+                    ? 'Step 2 — Use only AFTER you review & approve the plan above:'
+                    : 'Tahap 2 — Gunakan baru SETELAH rencana dari Tahap 1 kamu periksa & setujui:'}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {executorLinks.map((tool) => (
+                    <a
+                      key={tool.id}
+                      href={tool.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-testid={`external-tool-link-${tool.id}`}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--v2-text-secondary)] transition-colors hover:border-[var(--v2-brand)]/45 hover:text-[var(--v2-text)]"
+                    >
+                      <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>{tool.label}</span>
+                      <span className="rounded-md bg-[var(--v2-bg)] px-1.5 py-0.5 text-[10.5px] font-medium">
+                        {lang === 'en' ? tool.roleEn : tool.roleId}
+                      </span>
+                      <ArrowUpRight className="h-3 w-3 opacity-60" aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
+
+          {/* Post-Copy Action Continuity Bar (Salin Lagi · Periksa Hasil · Kembali ke Isian) */}
+          {(isCopied || isStale) && (onRecopy || onGoToReview || onBackToForm) && (
+            <div
+              data-testid="post-copy-actions"
+              className="flex flex-wrap items-center gap-2 border-t border-purple-200/60 pt-3 dark:border-purple-800/40"
+            >
+              {onRecopy && (
+                <button
+                  type="button"
+                  data-testid="post-copy-recopy-btn"
+                  onClick={onRecopy}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--v2-text)] transition-colors hover:border-[var(--v2-brand)]/50 hover:text-[var(--v2-brand)] cursor-pointer"
+                >
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{lang === 'en' ? 'Copy Again' : 'Salin Lagi'}</span>
+                </button>
+              )}
+
+              {onGoToReview && (
+                <button
+                  type="button"
+                  data-testid="post-copy-review-btn"
+                  onClick={onGoToReview}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[var(--v2-soft-accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--v2-brand)] transition-colors hover:bg-[var(--v2-brand)] hover:text-white cursor-pointer"
+                >
+                  <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {lang === 'en' ? 'Review Output' : 'Periksa Hasil'}
+                  </span>
+                </button>
+              )}
+
+              {onBackToForm && (
+                <button
+                  type="button"
+                  data-testid="post-copy-back-to-form-btn"
+                  onClick={onBackToForm}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-[var(--v2-text-secondary)] transition-colors hover:text-[var(--v2-text)] cursor-pointer"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {lang === 'en' ? 'Back to Inputs' : 'Kembali ke Isian'}
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
 
           <p className="flex items-start gap-2 text-xs text-slate-500 dark:text-slate-400">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7C3AED] dark:text-purple-300" aria-hidden="true" />

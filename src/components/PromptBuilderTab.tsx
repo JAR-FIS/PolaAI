@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -7,7 +7,6 @@ import {
   Copy,
   Edit3,
   FileImage,
-  HelpCircle,
   Info,
   Layers,
   RotateCcw,
@@ -57,6 +56,13 @@ import {
   groupPromptsByVerifiedUsage,
 } from '../v2/phase2Helpers';
 import { resolvePromptOutputContract } from '../v2/promptOutputContract';
+import {
+  partitionVariablesByOptionality,
+  resolveCopyFreshnessState,
+  resolvePromptRoleBadge,
+  type GuideExperiencePattern,
+  type PromptRoleBadgeMeta,
+} from '../v2/adaptiveGuideExperience';
 
 interface SampleExampleBanner {
   sampleTitle: string;
@@ -82,8 +88,10 @@ interface PromptBuilderTabProps {
   onResetVariables: () => void;
   onCopySuccess: (message: string, tone: ToastTone) => void;
   onOpenPustaka?: (section?: PustakaSectionId, tutorialId?: string) => void;
+  onGoToReview?: () => void;
   copiedRecently: boolean;
   hideIntroHeading?: boolean;
+  experiencePattern?: GuideExperiencePattern;
 }
 
 export function PromptBuilderTab({
@@ -105,17 +113,19 @@ export function PromptBuilderTab({
   onResetVariables,
   onCopySuccess,
   onOpenPustaka,
+  onGoToReview,
   copiedRecently,
   hideIntroHeading = false,
+  experiencePattern = 'legacy-default',
 }: PromptBuilderTabProps) {
   const { lang } = useLanguage();
   const ui = UI_STRINGS[lang];
   const [promptFilter, setPromptFilter] = useState('');
   const [selectorOpen, setSelectorOpen] = useState(false);
-  const [hasCopiedOnce, setHasCopiedOnce] = useState(false);
-  const [showNextStepsManual, setShowNextStepsManual] = useState(false);
+  const [lastCopiedPrompt, setLastCopiedPrompt] = useState<string | null>(null);
   const [showExampleConfirm, setShowExampleConfirm] = useState(false);
   const [previewExpanded, setPreviewExpanded] = useState(false);
+  const [optionalFieldsOpen, setOptionalFieldsOpen] = useState(false);
   const [customSelectOpenByVar, setCustomSelectOpenByVar] = useState<
     Record<string, boolean>
   >({});
@@ -123,23 +133,34 @@ export function PromptBuilderTab({
     Record<string, boolean>
   >({});
 
+  const formSectionRef = useRef<HTMLDivElement | null>(null);
+  const postCopySectionRef = useRef<HTMLDivElement | null>(null);
+  const isAdaptivePilot =
+    experiencePattern === 'quick-start' ||
+    experiencePattern === 'guided-workflow';
+
   useEffect(() => {
-    setHasCopiedOnce(false);
-    setShowNextStepsManual(false);
     setShowExampleConfirm(false);
     setPreviewExpanded(false);
     setCustomSelectOpenByVar({});
     setCustomCheckboxOpenByVar({});
   }, [activePrompt.id]);
 
-  const activeOutputContract = useMemo(() => {
-    if (!subCategoryId || !guideId) return null;
-    const resolvedGuide = getGuideById(subCategoryId, guideId);
-    if (!resolvedGuide) return null;
-    const resolvedPathway =
-      pathwayId && resolvedGuide.pathways
+  const resolvedGuide = useMemo(
+    () => (subCategoryId && guideId ? getGuideById(subCategoryId, guideId) ?? null : null),
+    [subCategoryId, guideId]
+  );
+
+  const resolvedPathway = useMemo(
+    () =>
+      pathwayId && resolvedGuide?.pathways
         ? resolvedGuide.pathways.find((p) => p.id === pathwayId) ?? null
-        : null;
+        : null,
+    [pathwayId, resolvedGuide]
+  );
+
+  const activeOutputContract = useMemo(() => {
+    if (!subCategoryId || !resolvedGuide) return null;
     return resolvePromptOutputContract(
       resolvedGuide,
       subCategoryId,
@@ -147,12 +168,26 @@ export function PromptBuilderTab({
       lang,
       resolvedPathway
     );
-  }, [subCategoryId, guideId, pathwayId, activePrompt, lang]);
+  }, [subCategoryId, resolvedGuide, activePrompt, lang, resolvedPathway]);
 
-  // Collapse selector when switching guides
+  const activeRoleBadge = useMemo(
+    () =>
+      resolvePromptRoleBadge(
+        resolvedGuide,
+        subCategoryId,
+        activePrompt,
+        lang,
+        resolvedPathway
+      ),
+    [resolvedGuide, subCategoryId, activePrompt, lang, resolvedPathway]
+  );
+
+  // Collapse selector and clear copy snapshot only when switching to a different guide
   useEffect(() => {
     setSelectorOpen(false);
     setPromptFilter('');
+    setLastCopiedPrompt(null);
+    setOptionalFieldsOpen(false);
   }, [guideId]);
 
   const externalAiDomain = inferExternalAiDomain(subCategoryId);
@@ -258,6 +293,46 @@ export function PromptBuilderTab({
     [filteredPrompts]
   );
 
+  const { coreVariables, optionalVariables } = useMemo(
+    () => partitionVariablesByOptionality(visibleVariableDefinitions),
+    [visibleVariableDefinitions]
+  );
+
+  const filledOptionalCount = useMemo(
+    () =>
+      countFilledVariables(
+        optionalVariables.map((v) => v.name),
+        effectiveValues
+      ),
+    [optionalVariables, effectiveValues]
+  );
+
+  // Auto-open optional fields disclosure if user/example populated an optional field
+  useEffect(() => {
+    if (filledOptionalCount > 0) {
+      setOptionalFieldsOpen(true);
+    }
+  }, [filledOptionalCount]);
+
+  const copyStatus = resolveCopyFreshnessState(lastCopiedPrompt, compiledPrompt);
+  const isCopyCurrent = copyStatus === 'copied';
+  const isCopyStale = copyStatus === 'stale';
+
+  const getRoleBadgeClasses = (tone: PromptRoleBadgeMeta['tone']) => {
+    switch (tone) {
+      case 'primary':
+        return 'bg-[var(--v2-action)] text-white';
+      case 'shortcut':
+        return 'bg-[#523596] text-white';
+      case 'revision':
+        return 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200';
+      case 'alternative':
+        return 'bg-sky-100 text-sky-900 dark:bg-sky-900/40 dark:text-sky-200';
+      default:
+        return 'bg-[var(--v2-soft-accent)] text-[var(--v2-brand)]';
+    }
+  };
+
   // Honest "When to use" line derived strictly from verified prompt metadata
   const whenToUseText = useMemo(() => {
     if (activePrompt.kind === 'kickoff') {
@@ -265,24 +340,48 @@ export function PromptBuilderTab({
         ? lang === 'en'
           ? `Use as the starting instruction for the "${activePathwayLabel}" pathway.`
           : `Gunakan sebagai instruksi awal untuk jalur "${activePathwayLabel}".`
-        : lang === 'en'
-          ? 'Use as the starting instruction to kick off this guide’s main workflow.'
-          : 'Gunakan sebagai instruksi awal untuk memulai alur utama panduan ini.';
+        : activeRoleBadge.whenToUse;
     }
     if (activeShortcut) {
       return lang === 'en'
         ? `Use when you need the ${activeShortcut.code} visual/camera effect on your photo or visual asset.`
         : `Gunakan saat kamu membutuhkan efek visual/kamera ${activeShortcut.code} pada foto atau aset visualmu.`;
     }
-    return lang === 'en'
-      ? 'Use as an additional or specialized instruction when your task matches the purpose above.'
-      : 'Gunakan sebagai instruksi tambahan atau skenario khusus saat pekerjaanmu sesuai dengan kegunaan di atas.';
-  }, [activePrompt.kind, activePathwayLabel, activeShortcut, lang]);
+    return activeRoleBadge.whenToUse;
+  }, [activePrompt.kind, activePathwayLabel, activeShortcut, activeRoleBadge, lang]);
 
   const handleChoosePrompt = (promptId: string) => {
     onSelectPrompt(promptId);
     setSelectorOpen(false);
     setPromptFilter('');
+  };
+
+  const scrollAndFocusElement = (el: HTMLElement | null) => {
+    if (!el || typeof window === 'undefined') return;
+    const prefersReducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'nearest',
+    });
+    if (typeof el.focus === 'function') {
+      el.focus({ preventScroll: true });
+    }
+  };
+
+  const handleBackToForm = () => {
+    const formEl = formSectionRef.current;
+    if (!formEl) return;
+    const firstInput = formEl.querySelector<HTMLElement>(
+      'input:not([type="hidden"]), textarea, select'
+    );
+    scrollAndFocusElement(formEl);
+    if (firstInput && typeof firstInput.focus === 'function') {
+      window.setTimeout(() => {
+        firstInput.focus({ preventScroll: true });
+      }, 120);
+    }
   };
 
   const handleCopy = async () => {
@@ -316,8 +415,11 @@ export function PromptBuilderTab({
     }
 
     if (copied) {
-      setHasCopiedOnce(true);
+      setLastCopiedPrompt(compiledPrompt);
       onCopySuccess(feedback.message, feedback.tone);
+      window.setTimeout(() => {
+        scrollAndFocusElement(postCopySectionRef.current);
+      }, 80);
     } else {
       onCopySuccess(ui.promptBuilder.clipboardError, 'amber');
     }
@@ -353,15 +455,12 @@ export function PromptBuilderTab({
             <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold">
               <span
                 data-testid="active-prompt-kind-badge"
-                className={`inline-flex items-center rounded-lg px-2.5 py-0.5 ${
-                  activePrompt.kind === 'kickoff'
-                    ? 'bg-[var(--v2-action)] text-white'
-                    : 'bg-[var(--v2-soft-accent)] text-[var(--v2-brand)]'
-                }`}
+                data-prompt-role={activeRoleBadge.role}
+                className={`inline-flex items-center rounded-lg px-2.5 py-0.5 ${getRoleBadgeClasses(
+                  activeRoleBadge.tone
+                )}`}
               >
-                {activePrompt.kind === 'kickoff'
-                  ? ui.promptBuilder.kickoffBadge
-                  : ui.promptBuilder.supplementaryBadge}
+                {activeRoleBadge.label}
               </span>
               {activeShortcut && (
                 <span className="rounded-lg bg-[#523596] px-2 py-0.5 font-mono text-[11px] font-bold text-white">
@@ -445,8 +544,8 @@ export function PromptBuilderTab({
                 </p>
                 <p className="text-[12px] text-[var(--v2-text-secondary)]">
                   {lang === 'en'
-                    ? 'Choose one instruction below. Any fields you already filled in other instructions stay saved.'
-                    : 'Pilih satu instruksi di bawah. Isian yang sudah kamu tulis pada instruksi lain tetap tersimpan.'}
+                    ? 'Pick the one instruction that matches your goal — you do not need to run all instructions in order. Inputs filled in other instructions stay saved.'
+                    : 'Pilih satu instruksi yang sesuai kebutuhanmu — kamu tidak harus menjalankan semuanya secara berurutan. Isianmu di instruksi lain tetap tersimpan.'}
                 </p>
               </div>
 
@@ -513,11 +612,19 @@ export function PromptBuilderTab({
                         const isSelected = promptItem.id === activePrompt.id;
                         const sc = findShortcutByPromptId(promptItem.id);
                         const locItem = translatePromptMeta(promptItem, lang);
+                        const itemRoleBadge = resolvePromptRoleBadge(
+                          resolvedGuide,
+                          subCategoryId,
+                          promptItem,
+                          lang,
+                          resolvedPathway
+                        );
                         return (
                           <button
                             key={promptItem.id}
                             type="button"
                             data-testid={`prompt-option-${promptItem.id}`}
+                            data-prompt-role={itemRoleBadge.role}
                             aria-pressed={isSelected}
                             onClick={() => handleChoosePrompt(promptItem.id)}
                             className={`flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
@@ -533,10 +640,12 @@ export function PromptBuilderTab({
                                     {sc.code}
                                   </span>
                                 )}
-                                <span className="text-[11px] font-semibold text-[var(--v2-brand)]">
-                                  {promptItem.kind === 'kickoff'
-                                    ? ui.promptBuilder.kickoffBadge
-                                    : ui.promptBuilder.supplementaryBadge}
+                                <span
+                                  className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold ${getRoleBadgeClasses(
+                                    itemRoleBadge.tone
+                                  )}`}
+                                >
+                                  {itemRoleBadge.label}
                                 </span>
                               </div>
                               {isSelected && (
@@ -588,11 +697,19 @@ export function PromptBuilderTab({
                   const isSelected = promptItem.id === activePrompt.id;
                   const sc = findShortcutByPromptId(promptItem.id);
                   const locItem = translatePromptMeta(promptItem, lang);
+                  const itemRoleBadge = resolvePromptRoleBadge(
+                    resolvedGuide,
+                    subCategoryId,
+                    promptItem,
+                    lang,
+                    resolvedPathway
+                  );
                   return (
                     <button
                       key={promptItem.id}
                       type="button"
                       data-testid={`prompt-option-${promptItem.id}`}
+                      data-prompt-role={itemRoleBadge.role}
                       aria-pressed={isSelected}
                       onClick={() => handleChoosePrompt(promptItem.id)}
                       className={`flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
@@ -604,15 +721,11 @@ export function PromptBuilderTab({
                       <div className="flex w-full items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span
-                            className={`text-[11px] font-semibold ${
-                              promptItem.kind === 'kickoff'
-                                ? 'text-[var(--v2-brand)]'
-                                : 'text-[var(--v2-text-secondary)]'
-                            }`}
+                            className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold ${getRoleBadgeClasses(
+                              itemRoleBadge.tone
+                            )}`}
                           >
-                            {promptItem.kind === 'kickoff'
-                              ? ui.promptBuilder.kickoffBadge
-                              : ui.promptBuilder.supplementaryBadge}
+                            {itemRoleBadge.label}
                           </span>
                           {sc && (
                             <span className="rounded bg-[#523596] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
@@ -694,18 +807,34 @@ export function PromptBuilderTab({
               {lang === 'en' ? 'Use in: ' : 'Aplikasi AI: '}
             </span>
             <span>{activeOutputContract.targetAiApp}</span>
-            {activeOutputContract.followUpStageNote && (
-              <>
-                <span aria-hidden="true"> · </span>
-                <span>{activeOutputContract.followUpStageNote}</span>
-              </>
-            )}
           </p>
+          {activeOutputContract.followUpStageNote && (
+            <p className="mt-1 text-[12.5px] text-[var(--v2-text-secondary)]">
+              <span className="font-semibold text-[var(--v2-text)]">
+                {lang === 'en' ? 'Next step: ' : 'Tahap lanjutan: '}
+              </span>
+              <span>
+                {(() => {
+                  const cleaned = activeOutputContract.followUpStageNote
+                    .replace(/^(Ya|Yes)\s*[—–-]\s*/i, '')
+                    .trim();
+                  return cleaned
+                    ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1)
+                    : activeOutputContract.followUpStageNote;
+                })()}
+              </span>
+            </p>
+          )}
         </section>
       )}
 
       {/* Variable Inputs Section */}
-      <div className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-4 sm:p-6">
+      <div
+        ref={formSectionRef}
+        tabIndex={-1}
+        data-testid="prompt-form-section"
+        className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-4 focus:outline-none sm:p-6"
+      >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h3 className="text-[15px] font-bold text-[var(--v2-text)]">
@@ -800,20 +929,20 @@ export function PromptBuilderTab({
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {(() => {
-            const isFullWidthControl = (v?: PromptVariableDefinition) =>
-              Boolean(
-                v &&
-                  (v.multiline ||
-                    v.controlType === 'textarea' ||
-                    v.controlType === 'radio' ||
-                    v.controlType === 'checkbox')
-              );
+        {(() => {
+          const isFullWidthControl = (v?: PromptVariableDefinition) =>
+            Boolean(
+              v &&
+                (v.multiline ||
+                  v.controlType === 'textarea' ||
+                  v.controlType === 'radio' ||
+                  v.controlType === 'checkbox')
+            );
 
+          const renderVariableGrid = (defs: PromptVariableDefinition[]) => {
             let colParity = 0;
-            return visibleVariableDefinitions.map((varDef, idx) => {
-              const nextVar = visibleVariableDefinitions[idx + 1];
+            return defs.map((varDef, idx) => {
+              const nextVar = defs[idx + 1];
               let spanTwo = isFullWidthControl(varDef);
               if (!spanTwo) {
                 if (colParity === 0 && (!nextVar || isFullWidthControl(nextVar))) {
@@ -1283,8 +1412,73 @@ export function PromptBuilderTab({
                 </div>
               );
             });
-          })()}
-        </div>
+          };
+
+          if (isAdaptivePilot && optionalVariables.length > 0) {
+            return (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {renderVariableGrid(coreVariables)}
+                </div>
+
+                <div
+                  data-testid="prompt-optional-fields-disclosure"
+                  className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)]"
+                >
+                  <button
+                    type="button"
+                    data-testid="prompt-optional-fields-toggle"
+                    aria-expanded={optionalFieldsOpen}
+                    onClick={() => setOptionalFieldsOpen((prev) => !prev)}
+                    className="flex min-h-[44px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-xs font-semibold text-[var(--v2-text)] transition-colors hover:text-[var(--v2-brand)] cursor-pointer"
+                  >
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span>
+                        {lang === 'en'
+                          ? 'Additional Information (Optional)'
+                          : 'Informasi Tambahan (Opsional)'}
+                      </span>
+                      <span className="font-normal text-[var(--v2-text-secondary)]">
+                        (
+                        {filledOptionalCount > 0
+                          ? lang === 'en'
+                            ? `${filledOptionalCount}/${optionalVariables.length} filled`
+                            : `${filledOptionalCount}/${optionalVariables.length} diisi`
+                          : lang === 'en'
+                            ? `${optionalVariables.length} optional fields`
+                            : `${optionalVariables.length} kolom opsional`}
+                        )
+                      </span>
+                    </span>
+                    {optionalFieldsOpen ? (
+                      <ChevronUp
+                        className="h-4 w-4 shrink-0 text-[var(--v2-text-secondary)]"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <ChevronDown
+                        className="h-4 w-4 shrink-0 text-[var(--v2-text-secondary)]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+
+                  {optionalFieldsOpen && (
+                    <div className="grid grid-cols-1 gap-4 border-t border-[var(--v2-border)] p-4 sm:grid-cols-2">
+                      {renderVariableGrid(optionalVariables)}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          }
+
+          return (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {renderVariableGrid(visibleVariableDefinitions)}
+            </div>
+          );
+        })()}
       </div>
 
       {/* WS-04: Contextual Optional Reference Attachment Guidance (Zero Fake Upload UI) */}
@@ -1345,13 +1539,23 @@ export function PromptBuilderTab({
               <button
                 type="button"
                 data-testid="copy-prompt-btn"
+                data-copy-status={copyStatus}
                 onClick={handleCopy}
                 className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[var(--v2-action)] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--v2-action-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] focus-visible:ring-offset-2"
               >
-                {copiedRecently ? (
+                {isCopyCurrent && copiedRecently ? (
                   <>
                     <Check className="h-4 w-4" aria-hidden="true" />
                     <span>{ui.promptBuilder.copied}</span>
+                  </>
+                ) : isCopyStale ? (
+                  <>
+                    <Copy className="h-4 w-4" aria-hidden="true" />
+                    <span>
+                      {lang === 'en'
+                        ? 'Copy Latest Version'
+                        : 'Salin Versi Terbaru'}
+                    </span>
                   </>
                 ) : (
                   <>
@@ -1475,34 +1679,28 @@ export function PromptBuilderTab({
                 </span>
               </p>
 
-              {!hasCopiedOnce && !showNextStepsManual && (
-                <div className="mt-3.5 border-t border-[var(--v2-border)] pt-3">
-                  <button
-                    type="button"
-                    onClick={() => setShowNextStepsManual(true)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
-                  >
-                    <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>
-                      {lang === 'en'
-                        ? 'Where do I paste this instruction after copying?'
-                        : 'Ke mana instruksi ini ditempel setelah disalin?'}
-                    </span>
-                  </button>
-                </div>
-              )}
-
-              <div className="mt-4">
+              <div
+                ref={postCopySectionRef}
+                tabIndex={-1}
+                className="mt-4 focus:outline-none"
+              >
                 <PostCopyNextSteps
                   lang={lang}
-                  copied={hasCopiedOnce}
-                  defaultExpanded={hasCopiedOnce || showNextStepsManual}
+                  copied={isCopyCurrent}
+                  copyStatus={copyStatus}
+                  defaultExpanded={isCopyCurrent || isCopyStale}
                   domain={externalAiDomain}
+                  pathwayId={pathwayId}
                   workflowMode={workflowMode}
                   outputContract={activeOutputContract}
                   needsPhotoUpload={Boolean(
-                    activeShortcut && activeShortcut.code !== '/HANDWRITER'
+                    (activeShortcut && activeShortcut.code !== '/HANDWRITER') ||
+                      subCategoryId === 'edit-photo' ||
+                      subCategoryId === 'upgrade-photo'
                   )}
+                  onRecopy={handleCopy}
+                  onGoToReview={onGoToReview}
+                  onBackToForm={handleBackToForm}
                   onOpenPustaka={onOpenPustaka}
                 />
               </div>

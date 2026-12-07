@@ -142,6 +142,23 @@ test('Phase 6B.3 CR-12: Motion Graphic uses universal variables across all 3 pat
   assert.equal(normalized['Durasi'], '45 detik');
   assert.equal(normalized['Palet Warna (Opsional)'], 'Biru & putih');
   assert.equal(normalized['Pesan Utama / Penutup'], 'Coba gratis hari ini');
+
+  // Phase 4 Release Validation regression: a canonical field deliberately cleared by the user ("")
+  // must stay empty and NEVER be refilled unintentionally by a legacy key still present in storage.
+  const intentionallyCleared = normalizeLegacyPromptVariables(
+    'reels-promosi-produk-kickoff',
+    {
+      'Nama Produk': 'KasirCepat App',
+      'Topik / Judul Cerita': '',
+      'Warna Brand': 'Biru & putih',
+      'Palet Warna (Opsional)': '',
+      CTA: 'Coba gratis hari ini',
+      'Pesan Utama / Penutup': '',
+    }
+  );
+  assert.equal(intentionallyCleared['Topik / Judul Cerita'], '');
+  assert.equal(intentionallyCleared['Palet Warna (Opsional)'], '');
+  assert.equal(intentionallyCleared['Pesan Utama / Penutup'], '');
 });
 
 test('Phase 6B.3 CR-13: Motion Graphic example inputs are 100% coherent cashflow storytelling (0 skincare leakage) in ID & EN across all 3 pathways', () => {

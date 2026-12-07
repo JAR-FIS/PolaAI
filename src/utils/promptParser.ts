@@ -128,6 +128,12 @@ export function normalizeLegacyPromptVariables(
   let changed = false;
   const next: Record<string, string> = { ...values };
   for (const [legacyKey, canonicalKey] of Object.entries(aliases)) {
+    const hasExplicitCanonicalKey =
+      Object.prototype.hasOwnProperty.call(values, canonicalKey) &&
+      typeof values[canonicalKey] === 'string';
+    if (hasExplicitCanonicalKey) {
+      continue;
+    }
     const legacyVal = values[legacyKey];
     const currentCanonical = next[canonicalKey];
     if (

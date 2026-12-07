@@ -1,4 +1,4 @@
-import { AlertTriangle, KeyRound, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, KeyRound, RotateCcw, ShieldAlert } from 'lucide-react';
 import type { CautionCategory, GuideCaution } from '../types/playbook';
 import { parseInlineCodeTokens } from '../utils/workflowUtils';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -21,12 +21,23 @@ function renderRichText(text: string) {
   );
 }
 
+export interface RevisionPromptSuggestion {
+  id: string;
+  title: string;
+}
+
 interface CautionsTabProps {
   guideTitle: string;
   cautions: GuideCaution[];
+  revisionPrompts?: RevisionPromptSuggestion[];
+  onSelectRevisionPrompt?: (promptId: string) => void;
 }
 
-export function CautionsTab({ cautions }: CautionsTabProps) {
+export function CautionsTab({
+  cautions,
+  revisionPrompts = [],
+  onSelectRevisionPrompt,
+}: CautionsTabProps) {
   const { lang } = useLanguage();
   const ui = UI_STRINGS[lang];
 
@@ -55,7 +66,7 @@ export function CautionsTab({ cautions }: CautionsTabProps) {
 
   return (
     <div className="space-y-4">
-      {/* Condensed Plain Review List */}
+      {/* Condensed Plain Review List (no forced interactive checklist) */}
       <div
         data-testid="cautions-list"
         className="divide-y divide-[var(--v2-border)] rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)]"
@@ -89,11 +100,47 @@ export function CautionsTab({ cautions }: CautionsTabProps) {
         })}
       </div>
 
-      {/* Concise Revision Cue */}
-      <p className="text-[13px] leading-relaxed text-[var(--v2-text-secondary)]">
+      {/* Optional Direct Jump to Verified Revision / Audit Instruction(s) when available */}
+      {revisionPrompts.length > 0 && onSelectRevisionPrompt && (
+        <div
+          data-testid="cautions-revision-actions"
+          className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-4 sm:p-5"
+        >
+          <p className="text-[13px] font-semibold text-[var(--v2-text)]">
+            {lang === 'en'
+              ? 'Need to audit or revise your AI output?'
+              : 'Perlu memeriksa atau merevisi hasil AI?'}
+          </p>
+          <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--v2-text-secondary)]">
+            {lang === 'en'
+              ? 'This guide includes ready-to-use revision instructions you can paste alongside your existing output:'
+              : 'Panduan ini memiliki instruksi revisi siap pakai yang bisa kamu tempel bersama hasil AI sebelumnya:'}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {revisionPrompts.map((rev) => (
+              <button
+                key={rev.id}
+                type="button"
+                data-testid={`cautions-use-revision-${rev.id}`}
+                onClick={() => onSelectRevisionPrompt(rev.id)}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--v2-brand)] transition-colors hover:border-[var(--v2-brand)]/50 hover:bg-[var(--v2-soft-accent)] cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{rev.title}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Honest Manual Review & Revision Cue */}
+      <p
+        data-testid="cautions-manual-review-note"
+        className="text-[13px] leading-relaxed text-[var(--v2-text-secondary)]"
+      >
         {lang === 'en'
-          ? 'If anything feels off, ask for specific revisions directly in the same AI chat before finalizing.'
-          : 'Jika ada bagian yang belum sesuai, minta revisi langsung di percakapan AI yang sama sebelum hasil dipakai.'}
+          ? 'Review your external AI output directly against these points (PolaAI does not automatically verify outputs from external AI apps). If anything feels off, ask for specific revisions in the same AI chat before finalizing.'
+          : 'Periksa hasil AI eksternalmu langsung berdasarkan poin di atas (PolaAI tidak memvalidasi hasil aplikasi AI secara otomatis). Jika ada bagian yang belum sesuai, minta revisi spesifik di percakapan AI yang sama sebelum hasil dipakai.'}
       </p>
     </div>
   );

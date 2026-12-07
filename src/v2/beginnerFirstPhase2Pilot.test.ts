@@ -29,11 +29,11 @@ function findGuide(subCategoryId: string, guideId: string) {
   return { category, guide };
 }
 
-test('Phase 2 Pilot Scope: strictly activates on the 4 pilot guides and falls back cleanly on all other 52 guides', () => {
+test('Phase 2 Baseline & Phase 3A Rollout Scope: preserves 4 pilot baseline markers and activates adaptive patterns across all 56 guides', () => {
   assert.equal(PHASE2_PILOT_GUIDE_IDS.length, 4);
 
   let pilotCount = 0;
-  let legacyCount = 0;
+  let rolledOutCount = 0;
 
   for (const cat of PLAYBOOK_CATEGORIES) {
     for (const guide of cat.guides) {
@@ -45,20 +45,23 @@ test('Phase 2 Pilot Scope: strictly activates on the 4 pilot guides and falls ba
         lang: 'id',
       });
 
+      assert.ok(
+        res.pattern === 'quick-start' || res.pattern === 'guided-workflow',
+        `Guide ${guide.id} must resolve to an adaptive experience pattern`
+      );
+
       if (isPhase2PilotGuide(guide.id)) {
         pilotCount += 1;
         assert.equal(res.isPilot, true);
-        assert.notEqual(res.pattern, 'legacy-default');
       } else {
-        legacyCount += 1;
+        rolledOutCount += 1;
         assert.equal(res.isPilot, false);
-        assert.equal(res.pattern, 'legacy-default');
       }
     }
   }
 
   assert.equal(pilotCount, 4);
-  assert.equal(legacyCount, 52);
+  assert.equal(rolledOutCount, 52);
 });
 
 test('Phase 2 Adaptive Classification: Quick Start vs Guided Workflow matches actual prompt & pathway metadata', () => {

@@ -1686,6 +1686,7 @@ export function PromptBuilderTab({
               >
                 <PostCopyNextSteps
                   lang={lang}
+                  subCategoryId={subCategoryId}
                   copied={isCopyCurrent}
                   copyStatus={copyStatus}
                   defaultExpanded={isCopyCurrent || isCopyStale}

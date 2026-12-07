@@ -20,6 +20,7 @@ import {
   translateGuideSummary,
   translateOutcome,
   translatePathway,
+  translatePromptMeta,
   translateToolLabel,
 } from '../../i18n/catalogTranslationsEn';
 import { UI_STRINGS } from '../../i18n/uiTranslations';
@@ -158,15 +159,6 @@ export function V2GuideDetailView({
   const effectiveToolStack = toolStack;
   const effectiveWorkflowSteps = workflowSteps;
 
-  const workflowModeLabel =
-    effectiveWorkflowMode === 'multi-role'
-      ? lang === 'en'
-        ? '2 AI apps (for planning & execution)'
-        : '2 Aplikasi AI (merencanakan & mengerjakan)'
-      : lang === 'en'
-        ? '1 AI app directly'
-        : '1 Aplikasi AI langsung';
-
   // Active Master Prompt output contract (CR-11) — used to distinguish final work outcome
   // from what this exact Master Prompt produces directly.
   const activeOutputContract = useMemo(
@@ -181,8 +173,8 @@ export function V2GuideDetailView({
     [guide, subCategory.id, activePrompt, lang, activePathway]
   );
 
-  // Phase 2 Adaptive Experience Classifier (internal — zero user-facing mode toggle).
-  // Strictly scoped to the 4 pilot guides; all other 52 guides fall back to 'legacy-default'.
+  // Phase 3A Adaptive Experience Classifier (internal — zero user-facing mode toggle).
+  // Active across all 56 PolaAI guides ('quick-start' or 'guided-workflow').
   const adaptiveExperience = useMemo(
     () =>
       resolveAdaptiveGuideExperience({
@@ -196,17 +188,57 @@ export function V2GuideDetailView({
     [guide, subCategory.id, activePrompt, activePathway, activeOutputContract, lang]
   );
 
-  const isQuickStartPilot = adaptiveExperience.pattern === 'quick-start';
-  const isGuidedWorkflowPilot = adaptiveExperience.pattern === 'guided-workflow';
+  const isQuickStart = adaptiveExperience.pattern === 'quick-start';
+
+  const workflowModeLabel =
+    effectiveWorkflowMode === 'multi-role'
+      ? lang === 'en'
+        ? '2 AI apps (for planning & execution)'
+        : '2 Aplikasi AI (merencanakan & mengerjakan)'
+      : effectiveWorkflowMode === 'multi-tool'
+        ? lang === 'en'
+          ? 'Multi-tool workflow (plan → execute)'
+          : 'Beberapa tahap & alat (merencanakan → mengerjakan)'
+        : !isQuickStart
+          ? lang === 'en'
+            ? '1 AI app · Staged workflow'
+            : '1 Aplikasi AI · Kerja bertahap'
+          : lang === 'en'
+            ? '1 AI app directly'
+            : '1 Aplikasi AI langsung';
+
+  const revisionPromptSuggestions = useMemo(
+    () =>
+      prompts
+        .filter((p) => {
+          const contract = resolvePromptOutputContract(
+            guide,
+            subCategory.id,
+            p,
+            lang,
+            activePathway
+          );
+          return contract.promptFunction === 'revision';
+        })
+        .slice(0, 3)
+        .map((p) => ({
+          id: p.id,
+          title: translatePromptMeta(p, lang).title,
+        })),
+    [prompts, guide, subCategory.id, lang, activePathway]
+  );
 
   // Honest preparation items strictly derived from real guide metadata
   const preparationItems = useMemo(() => {
     const items: string[] = [];
-    if (effectiveWorkflowMode === 'multi-role') {
+    if (
+      effectiveWorkflowMode === 'multi-role' ||
+      effectiveWorkflowMode === 'multi-tool'
+    ) {
       items.push(
         lang === 'en'
-          ? 'Use 2 roles: an AI for planning (ChatGPT, Gemini, or Claude) to draft and review the plan, then an AI for execution to produce the final output.'
-          : 'Gunakan 2 tahap: AI untuk merencanakan (ChatGPT, Gemini, atau Claude), lalu AI untuk mengerjakan hasil akhirnya.'
+          ? 'Use 2 stages: an AI for planning (ChatGPT, Gemini, or Claude) to draft and review the plan, then your execution tool to produce the final output.'
+          : 'Gunakan 2 tahap: AI untuk merencanakan (ChatGPT, Gemini, atau Claude), lalu alat pelaksana untuk mengerjakan hasil akhirnya.'
       );
     } else {
       items.push(
@@ -215,19 +247,15 @@ export function V2GuideDetailView({
           : 'Siapkan informasi dasar kebutuhanmu sendiri untuk diisi ke formulir instruksi sebelum ditempel ke aplikasi AI eksternal.'
       );
     }
-    if (
-      subCategory.id === 'edit-photo' ||
-      subCategory.id === 'upgrade-photo' ||
-      subCategory.id === 'poster-selling'
-    ) {
+    if (adaptiveExperience.needsSourceAssetUpload) {
       items.push(
         lang === 'en'
-          ? 'Keep your original photo or product image ready to upload directly inside your external AI app.'
-          : 'Siapkan file foto atau gambar produk aslimu untuk diunggah langsung di aplikasi AI eksternal.'
+          ? 'Keep your original photo, logo, or product image ready to upload directly inside your external AI app.'
+          : 'Siapkan file foto, logo, atau gambar produk aslimu untuk diunggah langsung di aplikasi AI eksternal.'
       );
     }
     return items;
-  }, [effectiveWorkflowMode, subCategory.id, lang]);
+  }, [effectiveWorkflowMode, adaptiveExperience.needsSourceAssetUpload, lang]);
 
   const translatedCautions = useMemo(
     () =>
@@ -368,10 +396,7 @@ export function V2GuideDetailView({
     navigateToStage('prompt', 'sample-apply');
   };
 
-  const requiresSourceFiles =
-    subCategory.id === 'edit-photo' ||
-    subCategory.id === 'upgrade-photo' ||
-    subCategory.id === 'poster-selling';
+  const requiresSourceFiles = adaptiveExperience.needsSourceAssetUpload;
 
   const hasPathways = Boolean(guide.pathways && guide.pathways.length > 1);
 
@@ -381,13 +406,13 @@ export function V2GuideDetailView({
       data-experience-pattern={adaptiveExperience.pattern}
       className="mx-auto w-full max-w-[840px] flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8"
     >
-      <div className={isQuickStartPilot ? 'space-y-6' : 'space-y-8'}>
+      <div className={isQuickStart ? 'space-y-6' : 'space-y-8'}>
         {/* ================================================================
             ZONE A — PENGANTAR RINGKAS (ADAPTIVE: QUICK START vs GUIDED WORKFLOW)
             ================================================================ */}
         <header
           data-testid="v2-guide-intro"
-          className={isQuickStartPilot ? 'space-y-4' : 'space-y-5'}
+          className={isQuickStart ? 'space-y-4' : 'space-y-5'}
         >
           {/* Top Row: Breadcrumb + Share Link */}
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
@@ -420,7 +445,7 @@ export function V2GuideDetailView({
           </div>
 
           {/* Quiet Metadata Line (omitted on Quick Start to keep header ultra-direct) */}
-          {!isQuickStartPilot && (
+          {!isQuickStart && (
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-[var(--v2-text-secondary)]">
               <span className="font-semibold text-[var(--v2-brand)]">
                 {workflowModeLabel}
@@ -446,8 +471,8 @@ export function V2GuideDetailView({
             </p>
           </div>
 
-          {/* Quick Start Material Prep Note (ONLY rendered when a source file like a photo is needed) */}
-          {isQuickStartPilot &&
+          {/* Quick Start Material Prep Note (ONLY rendered when genuinely helpful: source file, web search, data/slides, etc.) */}
+          {isQuickStart &&
             (adaptiveExperience.materialPrepNoteId ||
               adaptiveExperience.materialPrepNoteEn) && (
               <div
@@ -471,8 +496,8 @@ export function V2GuideDetailView({
               </div>
             )}
 
-          {/* Action-First Primary & Secondary CTA Row (Guided Workflow & Legacy Default only — Quick Start lands directly on the form) */}
-          {!isQuickStartPilot && (
+          {/* Action-First Primary & Secondary CTA Row (Guided Workflow only — Quick Start lands directly on the form) */}
+          {!isQuickStart && (
             <div
               data-testid="v2-guide-action-row"
               className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center"
@@ -507,27 +532,6 @@ export function V2GuideDetailView({
                 </span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </button>
-            </div>
-          )}
-
-          {/* Compact Outcome Note (Legacy Default only — Pilot modes avoid repeating the Output Contract card twice) */}
-          {!isQuickStartPilot && !isGuidedWorkflowPilot && (
-            <div
-              data-testid="v2-guide-outcome-clarity"
-              className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-4 py-3 text-[13.5px] leading-relaxed"
-            >
-              <p className="text-[var(--v2-text)]">
-                <span className="font-semibold text-[var(--v2-brand)]">
-                  {lang === 'en' ? 'Output: ' : 'Hasil instruksi ini: '}
-                </span>
-                <span>{activeOutputContract.expectedOutput}</span>
-              </p>
-              <p className="mt-1 text-[12.5px] text-[var(--v2-text-secondary)]">
-                {lang === 'en' ? 'Paste into: ' : 'Tempel ke: '}
-                <span className="font-medium text-[var(--v2-text)]">
-                  {activeOutputContract.targetAiApp}
-                </span>
-              </p>
             </div>
           )}
 
@@ -658,8 +662,8 @@ export function V2GuideDetailView({
             </div>
           )}
 
-          {/* Compact Collapsible Preparation & AI Tools Strip (Guided Workflow & Legacy Default — omitted on Quick Start to prioritize the form immediately) */}
-          {!isQuickStartPilot && (
+          {/* Compact Collapsible Preparation & AI Tools Strip (Guided Workflow — omitted on Quick Start to prioritize the form immediately) */}
+          {!isQuickStart && (
             <div
               data-testid="v2-guide-prep-disclosure"
               className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)]"
@@ -786,7 +790,7 @@ export function V2GuideDetailView({
             className="sticky top-16 z-20 rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)]/95 p-2 shadow-xs backdrop-blur-sm sm:p-2.5"
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              {isQuickStartPilot ? (
+              {isQuickStart ? (
                 <div
                   data-testid="v2-quickstart-flow-strip"
                   aria-label={
@@ -961,8 +965,8 @@ export function V2GuideDetailView({
             }
             className="space-y-10"
           >
-            {/* STAGE 1 — ALUR KERJA (Guided Workflow & Legacy Default only — Quick Start prioritizes the form immediately) */}
-            {!isQuickStartPilot &&
+            {/* STAGE 1 — ALUR KERJA (Guided Workflow only — Quick Start prioritizes the form immediately) */}
+            {!isQuickStart &&
               (readingMode === 'full' || activeTab === 'workflow') && (
                 <section
                   id="v2-guide-section-workflow"
@@ -1088,7 +1092,7 @@ export function V2GuideDetailView({
 
             {/* STAGE 2 / QUICK START PRIMARY WORKSPACE — ISI INSTRUKSI AI (Master Prompt Workspace) */}
             {(readingMode === 'full' ||
-              (isQuickStartPilot
+              (isQuickStart
                 ? activeTab !== 'cautions'
                 : activeTab === 'prompt')) && (
               <section
@@ -1101,7 +1105,7 @@ export function V2GuideDetailView({
                 }
                 className="relative space-y-5"
               >
-                {!isQuickStartPilot ? (
+                {!isQuickStart ? (
                   <div className="space-y-1 border-b border-[var(--v2-border)] pb-3.5">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <div className="flex items-center gap-2.5">
@@ -1149,11 +1153,12 @@ export function V2GuideDetailView({
                   </h2>
                 )}
 
-                {/* Stage 2 Preparation / Dependency Reminder (Guided Workflow & Legacy Default only — Quick Start already displays material prep inline once when needed) */}
-                {!isQuickStartPilot &&
+                {/* Stage 2 Preparation / Dependency Reminder (Guided Workflow only — Quick Start already displays material prep inline once when needed) */}
+                {!isQuickStart &&
                   (requiresSourceFiles ||
                     activePathway?.preparation?.[lang] ||
-                    effectiveWorkflowMode === 'multi-role') && (
+                    effectiveWorkflowMode === 'multi-role' ||
+                    effectiveWorkflowMode === 'multi-tool') && (
                     <div
                       data-testid="v2-stage2-prep-note"
                       className="flex items-start gap-2.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-4 py-3 text-[12.5px] leading-relaxed text-[var(--v2-text-secondary)]"
@@ -1223,10 +1228,10 @@ export function V2GuideDetailView({
                 {readingMode === 'guided' && (
                   <div
                     className={`flex flex-wrap items-center gap-3 border-t border-[var(--v2-border)] pt-5 ${
-                      isQuickStartPilot ? 'justify-end' : 'justify-between'
+                      isQuickStart ? 'justify-end' : 'justify-between'
                     }`}
                   >
-                    {!isQuickStartPilot && (
+                    {!isQuickStart && (
                       <button
                         type="button"
                         data-testid="stage-back-to-workflow-btn"
@@ -1299,6 +1304,11 @@ export function V2GuideDetailView({
                 <CautionsTab
                   cautions={guide.cautions}
                   guideTitle={localizedGuide.title}
+                  revisionPrompts={revisionPromptSuggestions}
+                  onSelectRevisionPrompt={(promptId) => {
+                    onSelectPrompt(promptId);
+                    navigateToStage('prompt', 'tab-click');
+                  }}
                 />
 
                 {readingMode === 'guided' && (
@@ -1311,7 +1321,7 @@ export function V2GuideDetailView({
                     >
                       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                       <span>
-                        {isQuickStartPilot
+                        {isQuickStart
                           ? lang === 'en'
                             ? 'Back to Inputs'
                             : 'Kembali ke Isi Kebutuhan'
@@ -1320,7 +1330,7 @@ export function V2GuideDetailView({
                             : 'Kembali ke Isi Instruksi AI'}
                       </span>
                     </button>
-                    {!isQuickStartPilot && (
+                    {!isQuickStart && (
                       <button
                         type="button"
                         data-testid="stage-back-to-workflow-from-cautions-btn"

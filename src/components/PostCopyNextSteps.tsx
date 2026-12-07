@@ -23,7 +23,10 @@ import type {
   WorkflowMode,
 } from '../types/playbook';
 import type { PromptOutputContract } from '../v2/promptOutputContract';
-import type { CopyFreshnessState } from '../v2/adaptiveGuideExperience';
+import {
+  resolveInstructionExecutionMode,
+  type CopyFreshnessState,
+} from '../v2/adaptiveGuideExperience';
 
 export type ExternalAiDomain =
   | 'coding'
@@ -78,30 +81,33 @@ export function inferExternalAiDomain(
 export function getExternalAiLinksForDomain(
   domain: ExternalAiDomain,
   workflowMode: WorkflowMode,
-  pathwayId?: string
+  pathwayId?: string,
+  subCategoryId?: CategoryId
 ): ExternalAiToolLink[] {
+  const isPlannerRole =
+    workflowMode === 'multi-role' || workflowMode === 'multi-tool';
   const planners: ExternalAiToolLink[] = [
     {
       id: 'chatgpt',
       label: 'ChatGPT',
-      roleId: workflowMode === 'multi-role' ? 'AI untuk merencanakan' : 'AI Eksternal',
-      roleEn: workflowMode === 'multi-role' ? 'AI for planning' : 'External AI',
+      roleId: isPlannerRole ? 'AI untuk merencanakan' : 'AI Eksternal',
+      roleEn: isPlannerRole ? 'AI for planning' : 'External AI',
       url: 'https://chatgpt.com/',
       stage: 'planner',
     },
     {
       id: 'gemini',
       label: 'Gemini',
-      roleId: workflowMode === 'multi-role' ? 'AI untuk merencanakan' : 'AI Eksternal',
-      roleEn: workflowMode === 'multi-role' ? 'AI for planning' : 'External AI',
+      roleId: isPlannerRole ? 'AI untuk merencanakan' : 'AI Eksternal',
+      roleEn: isPlannerRole ? 'AI for planning' : 'External AI',
       url: 'https://gemini.google.com/',
       stage: 'planner',
     },
     {
       id: 'claude',
       label: 'Claude',
-      roleId: workflowMode === 'multi-role' ? 'AI untuk merencanakan' : 'AI Eksternal',
-      roleEn: workflowMode === 'multi-role' ? 'AI for planning' : 'External AI',
+      roleId: isPlannerRole ? 'AI untuk merencanakan' : 'AI Eksternal',
+      roleEn: isPlannerRole ? 'AI for planning' : 'External AI',
       url: 'https://claude.ai/',
       stage: 'planner',
     },
@@ -122,6 +128,27 @@ export function getExternalAiLinksForDomain(
   }
 
   if (domain === 'coding') {
+    if (subCategoryId === 'uiux-design-upgrade') {
+      return [
+        ...planners,
+        {
+          id: 'v0',
+          label: 'v0 by Vercel',
+          roleId: 'AI Desain UI',
+          roleEn: 'UI Design Executor',
+          url: 'https://v0.dev/',
+          stage: 'executor',
+        },
+        {
+          id: 'lovable',
+          label: 'Lovable',
+          roleId: 'AI Desain UI',
+          roleEn: 'UI Design Executor',
+          url: 'https://lovable.dev/',
+          stage: 'executor',
+        },
+      ];
+    }
     return [
       ...planners,
       {
@@ -160,7 +187,11 @@ export function getExternalAiLinksForDomain(
     if (pathwayId === 'google-gemini-neon') {
       return planners;
     }
-    if (pathwayId === 'ai-video-generator') {
+    if (
+      pathwayId === 'ai-video-generator' ||
+      subCategoryId === 'video-cinematic' ||
+      subCategoryId === 'video-affiliate'
+    ) {
       return [
         ...planners,
         {
@@ -296,26 +327,27 @@ export function getPostCopySteps(
   }
 
   const executorExamples = getExecutorExampleText(domain, lang, pathwayId);
-  const isPlanningFirst =
-    workflowMode === 'multi-role' ||
-    outputContract?.deliverableType === 'planning-blueprint';
+  const executionMode = resolveInstructionExecutionMode(
+    workflowMode,
+    outputContract
+  );
 
-  if (isPlanningFirst) {
+  // 1. Review / Revision Instruction
+  if (executionMode === 'review-revision') {
     return lang === 'en'
       ? [
-          'Open an AI app for planning (ChatGPT, Gemini, or Claude), paste the copied instruction, and send it.',
-          'If the AI asks clarifying questions first, answer briefly so the plan or storyboard matches your needs.',
-          'Review and approve the plan/storyboard carefully before asking for the final execution prompt.',
-          `Move the approved execution prompt to your executor tool: ${executorExamples}`,
+          'Open the AI app where you are working (ChatGPT, Gemini, or Claude), then paste this review/revision instruction together with your existing draft, plan, screenshot, or error note.',
+          'Read the AI’s critique and suggested fixes carefully before accepting any change.',
+          'Apply only the revisions that match your real goals and double-check the updated output.',
         ]
       : [
-          'Buka aplikasi AI untuk merencanakan (ChatGPT, Gemini, atau Claude), tempel instruksi yang disalin, lalu kirim.',
-          'Jika AI menanyakan klarifikasi lebih dulu, jawab singkat agar rencana atau storyboard sesuai kebutuhanmu.',
-          'Periksa dan setujui rencana/storyboard tersebut sebelum meminta prompt eksekusi final.',
-          `Setelah disetujui, jalankan prompt eksekusi di alat pelaksana: ${executorExamples}`,
+          'Buka aplikasi AI tempatmu bekerja (ChatGPT, Gemini, atau Claude), lalu tempel instruksi revisi ini bersama draf, rencana, tangkapan layar, atau catatan masalah yang sudah ada.',
+          'Baca temuan audit dan saran perbaikan dari AI dengan teliti sebelum menyetujui perubahan.',
+          'Terapkan hanya revisi yang sesuai tujuanmu, lalu periksa kembali hasil terbarunya.',
         ];
   }
 
+  // 2. Photo-edit execution prompt drafted via AI Planner first
   if (outputContract?.deliverableType === 'execution-prompt' && needsPhotoUpload) {
     return lang === 'en'
       ? [
@@ -330,6 +362,39 @@ export function getPostCopySteps(
         ];
   }
 
+  // 3. Planning Instruction (multi-role, multi-tool, planning-blueprint, or planner-first target)
+  if (executionMode === 'planning') {
+    return lang === 'en'
+      ? [
+          'Open an AI app for planning (ChatGPT, Gemini, or Claude), paste the copied instruction, and send it.',
+          'If the AI asks clarifying questions first, answer briefly so the plan or storyboard matches your needs.',
+          'Review and approve the plan/output carefully before moving to execution.',
+          `Once approved, continue in your execution tool: ${executorExamples}`,
+        ]
+      : [
+          'Buka aplikasi AI untuk merencanakan (ChatGPT, Gemini, atau Claude), tempel instruksi yang disalin, lalu kirim.',
+          'Jika AI menanyakan klarifikasi lebih dulu, jawab singkat agar rencana atau storyboard sesuai kebutuhanmu.',
+          'Periksa dan setujui rencana/hasilnya terlebih dahulu sebelum melanjutkan ke tahap eksekusi.',
+          `Setelah disetujui, lanjutkan di alat pelaksana: ${executorExamples}`,
+        ];
+  }
+
+  // 4. Direct Execution Instruction (code prototype, UI spec, spreadsheet formulas, direct image/audio prompt)
+  if (executionMode === 'execution') {
+    return lang === 'en'
+      ? [
+          'Open your target external AI or workspace tool below, paste the copied instruction, and send it.',
+          'If the AI asks brief clarifying questions first, reply in the same chat before it generates the output.',
+          `Test and verify the generated result directly in your target environment (${executorExamples}) before using or publishing.`,
+        ]
+      : [
+          'Buka aplikasi AI eksternal atau alat kerja yang sesuai di bawah, tempel instruksi yang disalin, lalu kirim.',
+          'Jika AI mengajukan pertanyaan klarifikasi singkat, jawab di chat yang sama sebelum hasil akhir dibuat.',
+          `Uji dan periksa hasil yang dibuat langsung di lingkungan kerjamu (${executorExamples}) sebelum dipakai atau dipublikasikan.`,
+        ];
+  }
+
+  // 5. Direct Instruction (text drafting, copywriting, communication, teaching, operations)
   return lang === 'en'
     ? [
         'Open your preferred external AI app below (PolaAI never opens apps or sends your text automatically).',
@@ -349,6 +414,7 @@ export function getPostCopySteps(
 
 interface PostCopyNextStepsProps {
   lang: AppLanguage;
+  subCategoryId?: CategoryId;
   workflowMode?: WorkflowMode;
   domain?: ExternalAiDomain;
   pathwayId?: string;
@@ -367,6 +433,7 @@ interface PostCopyNextStepsProps {
 
 export function PostCopyNextSteps({
   lang,
+  subCategoryId,
   workflowMode = 'single-agent',
   domain = 'general',
   pathwayId,
@@ -391,7 +458,12 @@ export function PostCopyNextSteps({
   const isVisible =
     manualToggle !== null ? manualToggle : isCopied || isStale || defaultExpanded;
 
-  const links = getExternalAiLinksForDomain(domain, workflowMode, pathwayId);
+  const links = getExternalAiLinksForDomain(
+    domain,
+    workflowMode,
+    pathwayId,
+    subCategoryId
+  );
   const steps = getPostCopySteps(
     domain,
     workflowMode,
@@ -401,9 +473,11 @@ export function PostCopyNextSteps({
     outputContract
   );
 
-  const isPlanningFirst =
-    workflowMode === 'multi-role' ||
-    outputContract?.deliverableType === 'planning-blueprint';
+  const executionMode = resolveInstructionExecutionMode(
+    workflowMode,
+    outputContract
+  );
+  const isPlanningFirst = executionMode === 'planning';
   const plannerLinks = links.filter((l) => l.stage !== 'executor');
   const executorLinks = links.filter((l) => l.stage === 'executor');
 
@@ -418,6 +492,7 @@ export function PostCopyNextSteps({
       data-testid="post-copy-next-steps"
       data-domain={domain}
       data-copy-status={effectiveStatus}
+      data-execution-mode={executionMode}
       tabIndex={-1}
       className={`rounded-2xl border transition-all focus:outline-none ${containerToneClass} ${
         compact ? 'p-3.5' : 'p-4 sm:p-5'
@@ -549,7 +624,14 @@ export function PostCopyNextSteps({
                     : 'Tindakan lanjut & review'}
                 </dt>
                 <dd className="mt-0.5 leading-relaxed text-[var(--v2-text-secondary)]">
-                  {outputContract.followUpStageNote}
+                  {(() => {
+                    const cleaned = outputContract.followUpStageNote
+                      .replace(/^(Ya|Yes)\s*[—–-]\s*/i, '')
+                      .trim();
+                    return cleaned
+                      ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1)
+                      : outputContract.followUpStageNote;
+                  })()}
                 </dd>
               </div>
             </dl>

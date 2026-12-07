@@ -4,6 +4,7 @@ import type {
   PlaybookGuide,
   PromptDefinition,
   PromptVariableDefinition,
+  WorkflowMode,
   WorkflowPathway,
 } from '../types/playbook';
 import {
@@ -13,8 +14,8 @@ import {
 } from './promptOutputContract';
 
 /**
- * Phase 2 Pilot Scope: strictly limited to these 4 verified guides.
- * All other 52 guides MUST fall back cleanly to 'legacy-default' (Phase 1 experience).
+ * Original 4 Phase 2 Pilot guides (preserved as visual & functional baseline
+ * for the Phase 3A global 56-guide rollout).
  */
 export const PHASE2_PILOT_GUIDE_IDS = [
   'copywriting-marketing',
@@ -32,6 +33,31 @@ export type GuideExperiencePattern =
 
 export type CopyFreshnessState = 'idle' | 'copied' | 'stale';
 
+/**
+ * Distinguishes how the active Master Prompt is actually used in external AI apps:
+ * - 'direct': single-AI direct drafting (text/copy/notes/templates)
+ * - 'planning': planning / storyboard / blueprint / architecture first in AI Planner before execution
+ * - 'execution': direct execution prompt for coding/canvas/UI/spreadsheet/image/audio executor
+ * - 'review-revision': auditing, checking, or revising an existing draft, plan, or output
+ */
+export type InstructionExecutionMode =
+  | 'direct'
+  | 'planning'
+  | 'execution'
+  | 'review-revision';
+
+export interface GuideAdaptiveProfile {
+  pattern: Exclude<GuideExperiencePattern, 'legacy-default'>;
+  rationaleId: string;
+  rationaleEn: string;
+  materialPrepNoteId?: string;
+  materialPrepNoteEn?: string;
+  needsSourceAssetUpload?: boolean;
+  /** Flagged transparently when a single-agent guide sits near the Quick Start / Guided boundary. */
+  needsOwnerConfirmation?: boolean;
+  ownerDecisionNote?: string;
+}
+
 export interface AdaptiveGuideExperienceResolution {
   pattern: GuideExperiencePattern;
   isPilot: boolean;
@@ -39,10 +65,12 @@ export interface AdaptiveGuideExperienceResolution {
   showWorkflowBeforeForm: boolean;
   /** True when the user needs to prepare/upload a source photo or image in the external AI app. */
   needsSourceAssetUpload: boolean;
-  /** Concise single-sentence rationale grounded in actual prompt/pathway metadata. */
+  /** How the active Master Prompt should be executed in external AI tools. */
+  executionMode: InstructionExecutionMode;
+  /** Concise single-sentence rationale grounded in actual prompt/pathway/dependency metadata. */
   rationaleId: string;
   rationaleEn: string;
-  /** Concise material prep note shown inline ONLY when truly needed (e.g. source photo). */
+  /** Concise material prep note shown inline ONLY when genuinely needed (e.g. photo, source doc, web search, sheet). */
   materialPrepNoteId: string | null;
   materialPrepNoteEn: string | null;
 }
@@ -62,36 +90,614 @@ export function isPhase2PilotGuide(guideId: string): boolean {
   return PILOT_GUIDE_ID_SET.has(guideId);
 }
 
+const PREP_PHOTO_ID =
+  'Siapkan foto aslimu untuk diunggah langsung saat menjalankan instruksi di aplikasi AI eksternal.';
+const PREP_PHOTO_EN =
+  'Keep your original photo ready to upload directly inside your external AI app.';
+
+const PREP_PRODUCT_PHOTO_ID =
+  'Siapkan foto produk asli serta detail harga/promo nyata sebelum menempelkan instruksi ke AI.';
+const PREP_PRODUCT_PHOTO_EN =
+  'Keep your original product photo and real offer details ready before pasting into AI.';
+
+const PREP_WEB_RESEARCH_ID =
+  'Aktifkan fitur pencarian web (Web Search) di Gemini, ChatGPT, atau Perplexity agar data riset lebih mutakhir.';
+const PREP_WEB_RESEARCH_EN =
+  'Enable web search in Gemini, ChatGPT, or Perplexity so research findings stay current.';
+
+const PREP_SLIDES_ID =
+  'Siapkan poin data/materi asli; hasil AI berupa kerangka & teks per slide untuk dipindahkan ke Google Slides, Canva, atau Gamma.';
+const PREP_SLIDES_EN =
+  'Prepare your real source points; AI outputs slide-by-slide structure and copy to transfer into Google Slides, Canva, or Gamma.';
+
+const PREP_SPREADSHEET_ID =
+  'Siapkan Microsoft Excel atau Google Sheets beserta contoh data/biaya asli untuk menguji rumus yang dihasilkan.';
+const PREP_SPREADSHEET_EN =
+  'Keep Microsoft Excel or Google Sheets and your real numbers ready to test the generated formulas.';
+
+/**
+ * Explicit, auditable Phase 3A classification table covering ALL 56 PolaAI guides.
+ *
+ * Classification is grounded in effective prompt, Output Contract, workflow mode,
+ * pathways, technical dependencies, approval gates, and material risk — NEVER by
+ * category or AI count alone (8 single-agent guides with multi-stage technical,
+ * financial, or legal review dependencies are intentionally classified as 'guided-workflow').
+ */
+export const ADAPTIVE_GUIDE_PROFILES: Record<string, GuideAdaptiveProfile> = {
+  // =========================================================================
+  // GUIDED WORKFLOW — Multi-Role & Multi-Tool Production Workflows (12 guides)
+  // =========================================================================
+  'reels-promosi-produk': {
+    pattern: 'guided-workflow',
+    rationaleId:
+      'Memiliki 2 tahap AI (merencanakan → mengerjakan), 3 pilihan cara kerja dengan setup berbeda, dan titik persetujuan storyboard.',
+    rationaleEn:
+      'Involves a 2-stage AI workflow (plan → execute), 3 distinct pathways with different setup needs, and a storyboard approval gate.',
+  },
+  'explainer-fitur-saas': {
+    pattern: 'guided-workflow',
+    rationaleId:
+      'Alur multi-tool dari AI Perencana ke Remotion/AI Video dengan persiapan daftar fitur dan tangkapan layar UI.',
+    rationaleEn:
+      'Multi-tool workflow from AI Planner to Remotion/AI Video requiring feature list and UI capture preparation.',
+  },
+  'intro-logo-dari-gambar-statis': {
+    pattern: 'guided-workflow',
+    needsSourceAssetUpload: true,
+    rationaleId:
+      'Alur multi-role dengan unggah logo resmi, storyboard Agent A, persetujuan, lalu eksekusi video di Agent B.',
+    rationaleEn:
+      'Multi-role workflow requiring official logo upload, Agent A storyboard approval, then Agent B video execution.',
+  },
+  'iklan-sinematik-produk': {
+    pattern: 'guided-workflow',
+    needsSourceAssetUpload: true,
+    rationaleId:
+      'Alur multi-tool dari foto produk & brief di AI Perencana ke Google Flow / Veo dengan kontrol konsistensi visual.',
+    rationaleEn:
+      'Multi-tool workflow from product photo and AI Planner prompts into Google Flow / Veo with visual consistency checks.',
+  },
+  'film-pendek-brand-story': {
+    pattern: 'guided-workflow',
+    rationaleId:
+      'Alur bertahap multi-tool menyusun cerita & shot list di AI Perencana sebelum eksekusi adegan di AI Video Generator.',
+    rationaleEn:
+      'Staged multi-tool workflow drafting story and shot list in AI Planner before generating scenes in an AI Video Generator.',
+  },
+  'short-movie-cinematic': {
+    pattern: 'guided-workflow',
+    rationaleId:
+      'Alur multi-role kompleks (11 variabel) dengan gerbang persetujuan cerita sebelum produksi adegan video AI.',
+    rationaleEn:
+      'Complex multi-role workflow (11 variables) with explicit story approval gate before AI video generation.',
+  },
+  'video-affiliate-berbasis-produk': {
+    pattern: 'guided-workflow',
+    needsSourceAssetUpload: true,
+    rationaleId:
+      'Alur multi-role (8 variabel) dengan gerbang persetujuan skrip & kepatuhan klaim produk sebelum produksi video.',
+    rationaleEn:
+      'Multi-role workflow (8 variables) with script approval and product claim compliance checks before video generation.',
+  },
+  'arsitektur-multi-role-vibe-coding': {
+    pattern: 'guided-workflow',
+    rationaleId:
+      'Kolaborasi 2 AI (Owner → Agent A arsitektur & PRD → persetujuan → Agent B coding) disertai peringatan keamanan wajib.',
+    rationaleEn:
+      '2-AI collaboration (Owner → Agent A architecture & PRD → approval → Agent B coding) with mandatory security checks.',
+  },
+  'uiux-universal-website-aplikasi': {
+    pattern: 'guided-workflow',
+    rationaleId:
+      'Alur multi-role (10 variabel) dari audit/spesifikasi Agent A, persetujuan desain, hingga eksekusi UI di Stitch/v0/Lovable.',
+    rationaleEn:
+      'Multi-role workflow (10 variables) from Agent A specification and design approval to UI execution in Stitch/v0/Lovable.',
+  },
+  'chatbot-telegram-pengembangan': {
+    pattern: 'guided-workflow',
+    rationaleId:
+      'Alur multi-role teknis dengan pendaftaran BotFather, keamanan token bot, arsitektur Agent A, lalu implementasi Agent B.',
+    rationaleEn:
+      'Technical multi-role workflow involving BotFather setup, bot token security, Agent A architecture, and Agent B coding.',
+  },
+  'apps-script-dan-dashboard': {
+    pattern: 'guided-workflow',
+    rationaleId:
+      'Alur multi-role teknis menghubungkan struktur Google Sheets, rancangan Agent A, dan kode Google Apps Script Agent B.',
+    rationaleEn:
+      'Technical multi-role workflow connecting Google Sheets schema, Agent A design, and Agent B Google Apps Script code.',
+  },
+  'hosting-web-statis': {
+    pattern: 'guided-workflow',
+    rationaleId:
+      'Alur multi-tool teknis melibatkan repository, build lokal, variabel lingkungan aman, dan publikasi ke Vercel/Netlify.',
+    rationaleEn:
+      'Technical multi-tool deployment workflow involving repository build, secret handling, and Vercel/Netlify hosting.',
+  },
+
+  // =========================================================================
+  // GUIDED WORKFLOW — Single-Agent BUT Technical / Multi-Stage / High-Risk (8 guides)
+  // =========================================================================
+  'vibe-coding-prototipe-cepat': {
+    pattern: 'guided-workflow',
+    rationaleId:
+      'Walau 1 AI, tetap membutuhkan pembatasan ruang lingkup, peringatan keamanan klien, dan pengujian desktop/ponsel bertahap.',
+    rationaleEn:
+      'Although single-AI, it requires scope boundaries, client-side security precautions, and staged desktop/mobile testing.',
+    needsOwnerConfirmation: true,
+    ownerDecisionNote:
+      'Single-agent prototipe cepat — ditempatkan di Guided Workflow karena memiliki peringatan keamanan & uji responsif bertahap; dapat dipindah ke Quick Start bila Owner ingin jalur coding ultra-ringkas.',
+  },
+  'website-portofolio-cv-interaktif': {
+    pattern: 'guided-workflow',
+    rationaleId:
+      'Pekerjaan teknis bertahap: menyusun kode web, memilih platform canvas/editor, lalu publikasi statis (Cloudflare Pages).',
+    rationaleEn:
+      'Staged technical build: generating web code, selecting a canvas/coding tool, and deploying statically (Cloudflare Pages).',
+  },
+  'katalog-mobile-whatsapp': {
+    pattern: 'guided-workflow',
+    rationaleId:
+      'Pekerjaan teknis bertahap: merancang katalog mobile, menautkan alur pesanan WhatsApp, lalu publikasi web statis.',
+    rationaleEn:
+      'Staged technical build: designing a mobile catalog, wiring WhatsApp order links, and publishing as a static site.',
+  },
+  'redesign-dashboard-saas': {
+    pattern: 'guided-workflow',
+    rationaleId:
+      'Memerlukan persiapan tangkapan layar UI lama, audit UX, lalu handoff ke tool UI (Google Stitch / v0 / Lovable).',
+    rationaleEn:
+      'Requires old UI screenshots, UX audit, and handoff into UI generation tools (Google Stitch / v0 / Lovable).',
+  },
+  'audit-upgrade-checkout': {
+    pattern: 'guided-workflow',
+    rationaleId:
+      'Alur bertahap audit friksi checkout dari screenshot nyata menuju varian desktop/mobile dan implementasi tervalidasi.',
+    rationaleEn:
+      'Staged checkout friction audit from real screenshots to desktop/mobile variants and validated prototype implementation.',
+  },
+  'draft-privacy-policy': {
+    pattern: 'guided-workflow',
+    rationaleId:
+      'Dokumen kepatuhan berisiko tinggi: wajib memetakan alur data aplikasi nyata terlebih dahulu dan melalui tinjauan hukum.',
+    rationaleEn:
+      'High-stakes compliance document: requires mapping real app data flows upfront and mandatory legal review before publishing.',
+  },
+  'laporan-laba-rugi-analisis-kas': {
+    pattern: 'guided-workflow',
+    rationaleId:
+      'Alur akuntansi bertahap (9 instruksi dari COA, jurnal, rekonsiliasi hingga dashboard) dengan aturan anonimisasi data rahasia.',
+    rationaleEn:
+      'Multi-stage accounting pipeline (9 instructions from COA and journals to reconciliation and KPIs) with data anonymization rules.',
+  },
+  'proyeksi-arus-kas-bep': {
+    pattern: 'guided-workflow',
+    rationaleId:
+      'Pemodelan keuangan bertahap (asumsi → arus kas & BEP → stress test skenario) yang wajib diverifikasi terhadap data riil.',
+    rationaleEn:
+      'Staged financial modeling (assumptions → cashflow & BEP → stress testing) requiring strict verification against real figures.',
+  },
+
+  // =========================================================================
+  // QUICK START — Direct & Preset Single-AI Tasks (36 guides)
+  // =========================================================================
+  'jingle-brand-iklan': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun lirik & arahan gaya musik siap pakai untuk ditempel ke Suno atau Google Flow Music.',
+    rationaleEn:
+      'Single-AI drafting lyrics and music style prompts ready to paste into Suno or Google Flow Music.',
+    materialPrepNoteId:
+      'Hasil instruksi berupa lirik dan prompt gaya musik (teks) untuk kamu tempel ke Suno atau Google Flow Music.',
+    materialPrepNoteEn:
+      'This outputs lyrics and a music style prompt (text) to paste into Suno or Google Flow Music.',
+    needsOwnerConfirmation: true,
+    ownerDecisionNote:
+      'Single-agent audio 2 langkah (AI Perencana Audio → Suno/Flow Music) — selaras dengan baseline Quick Start Edit Photo; bisa diubah ke Guided Workflow bila Owner ingin menekankan alur audio lebih dulu.',
+  },
+  'bgm-podcast-broadcast': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun brief tempo, instrumen, dan prompt musik latar untuk Suno atau Google Flow Music.',
+    rationaleEn:
+      'Single-AI drafting tempo, instrumentation, and background music prompt for Suno or Google Flow Music.',
+    materialPrepNoteId:
+      'Hasil instruksi berupa spesifikasi dan prompt musik latar (teks) untuk kamu jalankan di Suno atau Google Flow Music.',
+    materialPrepNoteEn:
+      'This outputs background-music specifications and prompt text to run in Suno or Google Flow Music.',
+  },
+  'retouch-katalog-kopi': {
+    pattern: 'quick-start',
+    needsSourceAssetUpload: true,
+    rationaleId:
+      'Single-agent langsung menyusun instruksi retouch foto produk dengan unggah foto asli di AI Photo Editor.',
+    rationaleEn:
+      'Single-AI product photo retouching instruction with direct original photo upload in your AI Photo Editor.',
+    materialPrepNoteId: PREP_PHOTO_ID,
+    materialPrepNoteEn: PREP_PHOTO_EN,
+  },
+  'color-grading-potret-editorial': {
+    pattern: 'quick-start',
+    needsSourceAssetUpload: true,
+    rationaleId:
+      'Instruksi 1 AI mandiri untuk 19 skenario edit foto & pintasan visual — langsung pilih skenario, isi singkat, dan salin.',
+    rationaleEn:
+      'Independent single-AI photo-editing presets (19 options + visual shortcuts) — pick a scenario, fill short needs, and copy immediately.',
+    materialPrepNoteId: PREP_PHOTO_ID,
+    materialPrepNoteEn: PREP_PHOTO_EN,
+  },
+  'upscale-properti-interior': {
+    pattern: 'quick-start',
+    needsSourceAssetUpload: true,
+    rationaleId:
+      'Single-agent peningkatan ketajaman foto interior tanpa mengubah struktur ruang — langsung isi detail foto dan salin.',
+    rationaleEn:
+      'Single-AI interior photo upscaling preserving architecture — fill photo context and copy directly.',
+    materialPrepNoteId: PREP_PHOTO_ID,
+    materialPrepNoteEn: PREP_PHOTO_EN,
+  },
+  'upgrade-foto-kuliner-umkm': {
+    pattern: 'quick-start',
+    needsSourceAssetUpload: true,
+    rationaleId:
+      'Single-agent peningkatan visual foto menu HP agar lebih menggugah tanpa memalsukan porsi makanan asli.',
+    rationaleEn:
+      'Single-AI food photo enhancement keeping authentic portions — fill menu details and copy directly.',
+    materialPrepNoteId: PREP_PHOTO_ID,
+    materialPrepNoteEn: PREP_PHOTO_EN,
+  },
+  'restorasi-dan-colorize-foto': {
+    pattern: 'quick-start',
+    needsSourceAssetUpload: true,
+    rationaleId:
+      'Single-agent restorasi dan pewarnaan foto lama (3 skenario mandiri) dengan guardrail keaslian wajah & warna historis.',
+    rationaleEn:
+      'Single-AI photo restoration and colorization (3 standalone scenarios) with facial and historical authenticity guardrails.',
+    materialPrepNoteId: PREP_PHOTO_ID,
+    materialPrepNoteEn: PREP_PHOTO_EN,
+  },
+  'potret-dan-karakter': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun prompt visual potret & karakter (5 skenario mandiri) siap pakai di AI Image Generator.',
+    rationaleEn:
+      'Single-AI portrait and character prompt builder (5 standalone presets) ready for AI Image Generators.',
+    materialPrepNoteId:
+      'Siapkan referensi gaya visual (bila ada); hasil AI berupa prompt gambar siap tempel ke AI Image Generator.',
+    materialPrepNoteEn:
+      'Prepare visual style references (if any); AI outputs ready-to-paste prompts for your AI Image Generator.',
+  },
+  'foto-produk-dan-komersial': {
+    pattern: 'quick-start',
+    needsSourceAssetUpload: true,
+    rationaleId:
+      'Single-agent menyusun prompt visual produk komersial (4 skenario) dengan persiapan foto produk asli.',
+    rationaleEn:
+      'Single-AI commercial product visual prompt builder (4 presets) paired with original product photo upload.',
+    materialPrepNoteId: PREP_PRODUCT_PHOTO_ID,
+    materialPrepNoteEn: PREP_PRODUCT_PHOTO_EN,
+  },
+  'identitas-visual-dan-ilustrasi': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun konsep ilustrasi & gaya visual brand (6 skenario mandiri) tanpa ketergantungan setup teknis.',
+    rationaleEn:
+      'Single-AI visual identity and illustration prompt builder (6 standalone presets) without technical setup dependencies.',
+    materialPrepNoteId:
+      'Siapkan warna brand atau referensi gaya (bila ada); hasil berupa prompt visual untuk AI Image Generator.',
+    materialPrepNoteEn:
+      'Prepare brand colors or style references (if any); outputs visual prompts for your AI Image Generator.',
+  },
+  'lingkungan-dan-concept-art': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun prompt latar ruang & concept art (8 skenario mandiri) langsung ke formulir kebutuhan.',
+    rationaleEn:
+      'Single-AI environment and concept-art prompt builder (8 standalone presets) opening directly to the form.',
+    materialPrepNoteId:
+      'Hasil berupa prompt deskripsi ruang/suasana siap tempel ke AI Image Generator pilihanmu.',
+    materialPrepNoteEn:
+      'Outputs detailed environment/mood prompts ready to paste into your AI Image Generator.',
+  },
+  'poster-hard-selling-promo': {
+    pattern: 'quick-start',
+    needsSourceAssetUpload: true,
+    rationaleId:
+      'Single-agent menyusun konsep copy promo & prompt visual poster langsung tanpa tahapan teknis rumit.',
+    rationaleEn:
+      'Single-AI promo poster copy and visual concept drafting without complex technical stages.',
+    materialPrepNoteId: PREP_PRODUCT_PHOTO_ID,
+    materialPrepNoteEn: PREP_PRODUCT_PHOTO_EN,
+  },
+  'poster-soft-selling-edukasi': {
+    pattern: 'quick-start',
+    needsSourceAssetUpload: true,
+    rationaleId:
+      'Single-agent menyusun konsep poster edukatif & tata letak teks siap pindah ke Canva/Figma atau AI Gambar.',
+    rationaleEn:
+      'Single-AI educational poster concept and copy structure ready for Canva/Figma or AI image tools.',
+    materialPrepNoteId:
+      'Siapkan fakta produk/materi edukasi asli; hasil berupa konsep teks & arahan visual untuk Canva/Figma atau AI Gambar.',
+    materialPrepNoteEn:
+      'Prepare real product/educational facts; outputs copy and visual direction for Canva/Figma or AI image tools.',
+  },
+  'carousel-edukasi-7-slide': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun alur 7 slide carousel edukasi siap salin ke Canva atau Figma.',
+    rationaleEn:
+      'Single-AI drafting a 7-slide educational carousel script ready to lay out in Canva or Figma.',
+    materialPrepNoteId:
+      'Hasil berupa naskah dan arahan visual per slide untuk kamu susun di Canva atau Figma.',
+    materialPrepNoteEn:
+      'Outputs slide-by-slide copy and visual notes to assemble in Canva or Figma.',
+  },
+  'carousel-studi-kasus-klien': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun narasi studi kasus klien per slide berdasarkan hasil nyata tanpa mengarang data.',
+    rationaleEn:
+      'Single-AI drafting a client case-study carousel grounded in real results without fabricated metrics.',
+    materialPrepNoteId:
+      'Siapkan fakta hasil/testimoni asli yang diizinkan klien sebelum mengisi formulir.',
+    materialPrepNoteEn:
+      'Prepare real client outcomes/testimonials with permission before filling the form.',
+  },
+  'kalender-konten-30-hari': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun rencana kalender konten 30 hari (4 skenario mandiri) siap simpan ke Sheets/Notion.',
+    rationaleEn:
+      'Single-AI drafting a 30-day content calendar (4 standalone scenarios) ready for Sheets or Notion.',
+  },
+  'repurposing-1-jadi-10': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent mengolah 1 konten sumber menjadi 10 format turunan secara langsung.',
+    rationaleEn:
+      'Single-AI directly repurposing 1 source piece into 10 channel-ready formats.',
+    materialPrepNoteId:
+      'Siapkan 1 teks artikel, skrip, atau transkrip sumber yang akan kamu olah ulang.',
+    materialPrepNoteEn:
+      'Prepare 1 source article, script, or transcript that you want to repurpose.',
+  },
+  'thumbnail-youtube-berbasis-tujuan': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun konsep visual & teks singkat thumbnail 16:9 yang jujur sesuai isi video.',
+    rationaleEn:
+      'Single-AI drafting honest 16:9 thumbnail concepts and short focal text matching the actual video.',
+    materialPrepNoteId:
+      'Siapkan judul video dan janji utama isi video; hasil berupa konsep & prompt thumbnail untuk AI Gambar/Canva.',
+    materialPrepNoteEn:
+      'Prepare your video title and main takeaway; outputs thumbnail concepts and prompts for AI image tools/Canva.',
+  },
+  'riset-kompetitor-dan-audiens': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent riset kompetitor & audiens (3 instruksi mandiri) di AI dengan pencarian web.',
+    rationaleEn:
+      'Single-AI competitor and audience research (3 standalone instructions) using web-enabled AI.',
+    materialPrepNoteId: PREP_WEB_RESEARCH_ID,
+    materialPrepNoteEn: PREP_WEB_RESEARCH_EN,
+  },
+  'tren-pasar-dan-peluang': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent memetakan tren industri dan peluang berbasis sumber web yang dapat diverifikasi.',
+    rationaleEn:
+      'Single-AI mapping industry trends and opportunities using verifiable web sources.',
+    materialPrepNoteId: PREP_WEB_RESEARCH_ID,
+    materialPrepNoteEn: PREP_WEB_RESEARCH_EN,
+  },
+  'strategi-peluncuran-dan-pertumbuhan': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent dengan 11 template strategi bisnis mandiri — pengguna cukup memilih 1 kebutuhan yang relevan.',
+    rationaleEn:
+      'Single-AI with 11 standalone business strategy templates — pick just the 1 scenario you need.',
+  },
+  'copywriting-marketing': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Instruksi 1 AI langsung menghasilkan draf copy siap sunting (13 skenario mandiri) tanpa tahapan teknis lintas AI.',
+    rationaleEn:
+      'Direct single-AI copywriting drafts (13 standalone scenarios) with no technical setup or cross-AI handoff.',
+  },
+  'layanan-pelanggan-dan-email': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent langsung menyusun draf balasan pelanggan & email profesional (6 skenario mandiri).',
+    rationaleEn:
+      'Direct single-AI customer support and professional email drafting (6 standalone scenarios).',
+  },
+  'pitch-deck-investor-10-slide': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun narasi 10 slide pitch deck (4 instruksi termasuk review QA) untuk dipindahkan ke Slides/Gamma.',
+    rationaleEn:
+      'Single-AI drafting a 10-slide investor deck narrative (4 instructions including QA review) to transfer to Slides/Gamma.',
+    materialPrepNoteId: PREP_SLIDES_ID,
+    materialPrepNoteEn: PREP_SLIDES_EN,
+    needsOwnerConfirmation: true,
+    ownerDecisionNote:
+      'Single-agent 4 instruksi (termasuk QA review investor) — ditempatkan di Quick Start agar langsung fokus ke data bisnis; dapat dipindah ke Guided Workflow bila Owner ingin menekankan alur storytelling pitch terlebih dahulu.',
+  },
+  'proposal-tender-klien-b2b': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun struktur proposal penawaran B2B berbasis ruang lingkup dan fakta layanan nyata.',
+    rationaleEn:
+      'Single-AI drafting a structured B2B tender proposal grounded in real scope and deliverables.',
+    materialPrepNoteId: PREP_SLIDES_ID,
+    materialPrepNoteEn: PREP_SLIDES_EN,
+  },
+  'deck-peluncuran-produk-baru': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun struktur presentasi peluncuran produk per slide secara langsung.',
+    rationaleEn:
+      'Single-AI directly drafting a slide-by-slide product launch presentation.',
+    materialPrepNoteId: PREP_SLIDES_ID,
+    materialPrepNoteEn: PREP_SLIDES_EN,
+  },
+  'company-profile-sales-deck': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun alur company profile & sales deck siap dipindahkan ke Canva/Google Slides.',
+    rationaleEn:
+      'Single-AI drafting company profile and sales deck copy ready for Canva or Google Slides.',
+    materialPrepNoteId: PREP_SLIDES_ID,
+    materialPrepNoteEn: PREP_SLIDES_EN,
+  },
+  'slide-mengajar-interaktif-kurmer': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun struktur slide mengajar interaktif Kurikulum Merdeka siap pakai di kelas.',
+    rationaleEn:
+      'Single-AI drafting interactive classroom teaching slide outlines ready to assemble.',
+    materialPrepNoteId: PREP_SLIDES_ID,
+    materialPrepNoteEn: PREP_SLIDES_EN,
+  },
+  'deck-pelatihan-workshop-sop': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun materi slide pelatihan & workshop SOP berbasis proses kerja aktual.',
+    rationaleEn:
+      'Single-AI drafting training and SOP workshop slide outlines grounded in actual processes.',
+    materialPrepNoteId: PREP_SLIDES_ID,
+    materialPrepNoteEn: PREP_SLIDES_EN,
+  },
+  'master-excel-surat-masuk-keluar': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun struktur kolom & rumus pencatatan surat (3 skenario mandiri) untuk Excel/Sheets.',
+    rationaleEn:
+      'Single-AI drafting spreadsheet columns and formulas for mail logging (3 standalone presets) in Excel/Sheets.',
+    materialPrepNoteId: PREP_SPREADSHEET_ID,
+    materialPrepNoteEn: PREP_SPREADSHEET_EN,
+    needsOwnerConfirmation: true,
+    ownerDecisionNote:
+      'Single-agent Excel/Sheets (opsi auto-numbering juga menyebut Apps Script opsional) — ditempatkan di Quick Start seperti panduan Excel lainnya; bisa dipindah ke Guided Workflow bila difokuskan ke otomatisasi skrip.',
+  },
+  'kalkulator-hpp-margin-bisnis': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun tabel rumus HPP, margin, dan harga jual (4 instruksi mandiri) untuk Excel/Sheets.',
+    rationaleEn:
+      'Single-AI drafting COGS, margin, and pricing formulas (4 standalone presets) for Excel/Sheets.',
+    materialPrepNoteId: PREP_SPREADSHEET_ID,
+    materialPrepNoteEn: PREP_SPREADSHEET_EN,
+  },
+  'pencatatan-kas-sederhana': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun template pencatatan kas masuk/keluar harian (3 instruksi mandiri) di Excel/Sheets.',
+    rationaleEn:
+      'Single-AI drafting simple daily cashbook templates and formulas (3 standalone presets) in Excel/Sheets.',
+    materialPrepNoteId: PREP_SPREADSHEET_ID,
+    materialPrepNoteEn: PREP_SPREADSHEET_EN,
+  },
+  'modul-ajar-bank-soal-hots': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun draf modul ajar & bank soal HOTS (5 skenario mandiri) siap ditinjau guru.',
+    rationaleEn:
+      'Single-AI drafting lesson modules and HOTS question banks (5 standalone presets) for teacher review.',
+    materialPrepNoteId:
+      'Siapkan topik/CP/TP materi ajar asli; jangan memasukkan data pribadi siswa ke chat AI.',
+    materialPrepNoteEn:
+      'Prepare your curriculum goals and source topic; never paste student personal data into AI chat.',
+  },
+  'rubrik-penilaian-proyek-umpan-balik': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun rubrik penilaian proyek dan draf umpan balik siswa (2 skenario mandiri).',
+    rationaleEn:
+      'Single-AI drafting project grading rubrics and student feedback templates (2 standalone presets).',
+    materialPrepNoteId:
+      'Siapkan kriteria tugas proyek; samarkan nama atau identitas pribadi siswa sebelum menempel ke AI.',
+    materialPrepNoteEn:
+      'Prepare your project criteria; anonymize student names or personal data before pasting into AI.',
+  },
+  'operasional-sop-dan-hr': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent dengan 5 template dokumen operasional/HR mandiri disertai peringatan privasi data di bagian atas.',
+    rationaleEn:
+      'Single-AI with 5 standalone operations/HR document templates with upfront data-privacy notice.',
+    materialPrepNoteId:
+      'Siapkan alur kerja nyata & PIC tim; jangan menempel data pribadi karyawan atau rahasia perusahaan ke AI publik.',
+    materialPrepNoteEn:
+      'Prepare real process steps and owners; never paste employee personal data or company secrets into public AI.',
+    needsOwnerConfirmation: true,
+    ownerDecisionNote:
+      'Single-agent 5 template SOP/HR/Kontrak — ditempatkan di Quick Start agar langsung memilih dokumen yang dibutuhkan (peringatan privasi tetap tampil wajib di atas formulir).',
+  },
+  'produktivitas-dan-kegiatan': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent langsung mengolah catatan mentah, rapat, dan daftar tugas harian (4 skenario mandiri).',
+    rationaleEn:
+      'Single-AI directly turning raw notes, meetings, and daily tasks into structured outputs (4 standalone presets).',
+    materialPrepNoteId:
+      'Siapkan catatan mentah, daftar tugas, atau transkrip singkat yang ingin dirapikan (hindari menempel data sensitif).',
+    materialPrepNoteEn:
+      'Prepare your raw notes, task list, or short transcript to structure (avoid pasting sensitive data).',
+  },
+};
+
+const PLANNER_FIRST_PATTERN =
+  /terlebih dahulu|\bfirst\b|ai perencana|agent a|ai untuk merencanakan/i;
+
+/**
+ * Classifies how the active Master Prompt is meant to be executed in external AI tools,
+ * so Post-Copy guidance NEVER sends a planning prompt straight to an executor app
+ * and clearly distinguishes Direct vs Planning vs Execution vs Review/Revision instructions.
+ */
+export function resolveInstructionExecutionMode(
+  workflowMode: WorkflowMode,
+  outputContract?: PromptOutputContract | null
+): InstructionExecutionMode {
+  if (
+    outputContract?.promptFunction === 'revision' ||
+    outputContract?.deliverableType === 'qa-review'
+  ) {
+    return 'review-revision';
+  }
+
+  if (
+    workflowMode === 'multi-role' ||
+    workflowMode === 'multi-tool' ||
+    outputContract?.deliverableType === 'planning-blueprint' ||
+    (outputContract?.targetAiApp &&
+      PLANNER_FIRST_PATTERN.test(outputContract.targetAiApp))
+  ) {
+    return 'planning';
+  }
+
+  if (
+    outputContract?.deliverableType === 'execution-prompt' ||
+    outputContract?.deliverableType === 'code-prototype' ||
+    outputContract?.deliverableType === 'ui-spec' ||
+    outputContract?.deliverableType === 'spreadsheet-spec'
+  ) {
+    return 'execution';
+  }
+
+  return 'direct';
+}
+
 /**
  * Internal adaptive experience classifier (NEVER exposed as a user-facing mode toggle).
- * Classifies based on actual prompt, workflowMode, pathway, and output-contract characteristics —
- * never blindly by category alone.
- *
- * Non-pilot guides always return 'legacy-default' so the remaining 52 guides stay untouched.
+ * Phase 3A global rollout: resolves every guide across all 56 PolaAI guides into
+ * 'quick-start' or 'guided-workflow' based on verified guide profile + active prompt/pathway context.
  */
 export function resolveAdaptiveGuideExperience(
   input: AdaptiveClassificationInput
 ): AdaptiveGuideExperienceResolution {
   const { guide, subCategoryId, activePrompt, activePathway } = input;
   const lang = input.lang ?? 'id';
-
-  const needsSourceAssetUpload =
-    subCategoryId === 'edit-photo' ||
-    subCategoryId === 'upgrade-photo' ||
-    subCategoryId === 'poster-selling';
-
-  if (!isPhase2PilotGuide(guide.id)) {
-    return {
-      pattern: 'legacy-default',
-      isPilot: false,
-      showWorkflowBeforeForm: true,
-      needsSourceAssetUpload,
-      rationaleId: 'Panduan di luar pilot Phase 2 — mempertahankan tampilan standar Phase 1.',
-      rationaleEn: 'Guide outside Phase 2 pilot scope — preserving Phase 1 standard view.',
-      materialPrepNoteId: null,
-      materialPrepNoteEn: null,
-    };
-  }
 
   const effectiveWorkflowMode = guide.workflowMode ?? 'single-agent';
   const hasMultiplePathways = Boolean(guide.pathways && guide.pathways.length > 1);
@@ -108,46 +714,74 @@ export function resolveAdaptiveGuideExperience(
         )
       : null);
 
-  const hasComplexPlanningHandoff =
-    effectiveWorkflowMode === 'multi-role' ||
-    hasMultiplePathways ||
-    contract?.deliverableType === 'planning-blueprint';
+  const executionMode = resolveInstructionExecutionMode(
+    effectiveWorkflowMode,
+    contract
+  );
 
-  if (hasComplexPlanningHandoff) {
+  const explicitProfile = ADAPTIVE_GUIDE_PROFILES[guide.id];
+  const defaultNeedsPhoto =
+    subCategoryId === 'edit-photo' ||
+    subCategoryId === 'upgrade-photo' ||
+    subCategoryId === 'poster-selling';
+
+  if (explicitProfile) {
+    const isGuided =
+      explicitProfile.pattern === 'guided-workflow' || hasMultiplePathways;
+    const needsSourceAssetUpload =
+      explicitProfile.needsSourceAssetUpload ?? defaultNeedsPhoto;
+
+    return {
+      pattern: isGuided ? 'guided-workflow' : 'quick-start',
+      isPilot: isPhase2PilotGuide(guide.id),
+      showWorkflowBeforeForm: isGuided,
+      needsSourceAssetUpload,
+      executionMode,
+      rationaleId: explicitProfile.rationaleId,
+      rationaleEn: explicitProfile.rationaleEn,
+      materialPrepNoteId: isGuided
+        ? null
+        : explicitProfile.materialPrepNoteId ?? null,
+      materialPrepNoteEn: isGuided
+        ? null
+        : explicitProfile.materialPrepNoteEn ?? null,
+    };
+  }
+
+  // Deterministic fallback for any future guide added outside the explicit 56-guide table
+  const isGuidedFallback =
+    effectiveWorkflowMode === 'multi-role' ||
+    effectiveWorkflowMode === 'multi-tool' ||
+    hasMultiplePathways;
+
+  if (isGuidedFallback) {
     return {
       pattern: 'guided-workflow',
-      isPilot: true,
+      isPilot: isPhase2PilotGuide(guide.id),
       showWorkflowBeforeForm: true,
-      needsSourceAssetUpload,
-      rationaleId: hasMultiplePathways
-        ? 'Memiliki 2 tahap AI (merencanakan → mengerjakan), pilihan cara kerja dengan setup berbeda, dan titik persetujuan sebelum eksekusi.'
-        : 'Memiliki kolaborasi 2 AI (perencanaan & arsitektur → persetujuan → eksekusi) serta catatan keamanan yang perlu dipahami sebelum mulai.',
-      rationaleEn: hasMultiplePathways
-        ? 'Involves a 2-stage AI workflow (plan → execute), distinct workflow pathways with different setup needs, and an approval checkpoint.'
-        : 'Involves a 2-AI workflow (planning & architecture → approval → execution) and essential security checks before starting.',
+      needsSourceAssetUpload: defaultNeedsPhoto,
+      executionMode,
+      rationaleId:
+        'Panduan bertahap multi-peran atau multi-alat dengan alur perencanaan dan eksekusi terpisah.',
+      rationaleEn:
+        'Staged multi-role or multi-tool guide with separated planning and execution steps.',
       materialPrepNoteId: null,
       materialPrepNoteEn: null,
     };
   }
 
-  // Quick Start: single-agent direct task with no multi-pathway setup or architectural approval gates
   return {
     pattern: 'quick-start',
-    isPilot: true,
+    isPilot: isPhase2PilotGuide(guide.id),
     showWorkflowBeforeForm: false,
-    needsSourceAssetUpload,
-    rationaleId: needsSourceAssetUpload
-      ? 'Instruksi 1 AI mandiri untuk berbagai skenario edit foto — pengguna bisa langsung memilih skenario, mengisi kebutuhan singkat, dan menyalin instruksi.'
-      : 'Instruksi 1 AI langsung menghasilkan draf siap pakai tanpa tahapan teknis atau handoff lintas AI.',
-    rationaleEn: needsSourceAssetUpload
-      ? 'Independent single-AI photo-editing presets — users can pick a scenario, fill short needs, and copy the instruction immediately.'
-      : 'Direct single-AI drafting with no multi-stage technical setup or cross-AI handoff.',
-    materialPrepNoteId: needsSourceAssetUpload
-      ? 'Siapkan foto aslimu untuk diunggah langsung saat menjalankan instruksi di aplikasi AI eksternal.'
-      : null,
-    materialPrepNoteEn: needsSourceAssetUpload
-      ? 'Keep your original photo ready to upload directly inside your external AI app.'
-      : null,
+    needsSourceAssetUpload: defaultNeedsPhoto,
+    executionMode,
+    rationaleId:
+      'Instruksi 1 AI langsung menghasilkan draf atau prompt siap pakai tanpa tahapan teknis lintas AI.',
+    rationaleEn:
+      'Direct single-AI drafting or prompt generation without cross-AI technical setup.',
+    materialPrepNoteId: defaultNeedsPhoto ? PREP_PHOTO_ID : null,
+    materialPrepNoteEn: defaultNeedsPhoto ? PREP_PHOTO_EN : null,
   };
 }
 

@@ -23,6 +23,11 @@ import {
   getPustakaBasicConceptById,
   getPustakaBasicConcepts,
 } from '../../pustakaPhase3Helpers';
+import { resolveBeginnerModuleTutorialVideo } from '../../tutorialVideos';
+import {
+  V2VideoTutorialModal,
+  V2VideoTutorialTrigger,
+} from '../V2VideoTutorialModal';
 import { PustakaInlineText } from './PustakaInlineText';
 
 interface PustakaDasarViewProps {
@@ -51,15 +56,24 @@ export function PustakaDasarView({
   onOpenFaq,
 }: PustakaDasarViewProps) {
   const [query, setQuery] = useState('');
+  const [lessonVideoOpen, setLessonVideoOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
+    setLessonVideoOpen(false);
   }, [activeItemId]);
 
   const allConcepts = useMemo(() => getPustakaBasicConcepts(), []);
   const activeLesson = useMemo(
     () => getBeginnerLearningModuleById(activeItemId),
     [activeItemId]
+  );
+  const activeLessonVideo = useMemo(
+    () =>
+      activeLesson
+        ? resolveBeginnerModuleTutorialVideo(activeLesson.id)
+        : null,
+    [activeLesson]
   );
   const activeGlossaryTerm = useMemo(
     () => getBeginnerGlossaryTermById(activeItemId),
@@ -165,6 +179,19 @@ export function PustakaDasarView({
           <p className="text-[15.5px] leading-[1.75] text-[var(--v2-text-secondary)]">
             {activeLesson.explanation[lang]}
           </p>
+
+          {activeLessonVideo && (
+            <div className="pt-1">
+              <V2VideoTutorialTrigger
+                video={activeLessonVideo.video}
+                lang={lang}
+                label={activeLessonVideo.triggerLabel[lang]}
+                variant="compact-button"
+                testId="belajar-lesson-tutorial-video-btn"
+                onOpen={() => setLessonVideoOpen(true)}
+              />
+            </div>
+          )}
         </header>
 
         {/* Key Points */}
@@ -304,6 +331,16 @@ export function PustakaDasarView({
             ))}
           </div>
         </section>
+
+        {activeLessonVideo && (
+          <V2VideoTutorialModal
+            open={lessonVideoOpen}
+            video={activeLessonVideo.video}
+            lang={lang}
+            contextNote={activeLessonVideo.contextNote?.[lang] ?? null}
+            onClose={() => setLessonVideoOpen(false)}
+          />
+        )}
       </article>
     );
   }

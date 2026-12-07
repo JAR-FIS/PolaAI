@@ -18,6 +18,11 @@ import {
   searchPustakaHub,
   type PustakaLearningPathwayId,
 } from '../../pustakaPhase3Helpers';
+import { getTutorialVideoById } from '../../tutorialVideos';
+import {
+  V2VideoTutorialModal,
+  V2VideoTutorialTrigger,
+} from '../V2VideoTutorialModal';
 import { PustakaInlineText } from './PustakaInlineText';
 
 interface PustakaLearningHubProps {
@@ -59,7 +64,9 @@ export function PustakaLearningHub({
 }: PustakaLearningHubProps) {
   const [query, setQuery] = useState('');
   const [showAllGlossary, setShowAllGlossary] = useState(false);
+  const [overviewVideoOpen, setOverviewVideoOpen] = useState(false);
 
+  const overviewVideo = useMemo(() => getTutorialVideoById('polaai-overview'), []);
   const pathways = useMemo(() => getPustakaPathways(), []);
   const advancedPathways = useMemo(
     () =>
@@ -145,22 +152,39 @@ export function PustakaLearningHub({
 
           {/* Beginner-Oriented Quick Search Suggestions */}
           {!hasQuery && (
-            <div
-              data-testid="pustaka-beginner-search-examples"
-              className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[13px] text-[var(--v2-text-secondary)]"
-            >
-              <span>{lang === 'en' ? 'Examples:' : 'Contoh:'}</span>
-              {BEGINNER_SEARCH_EXAMPLES[lang].map((topic) => (
-                <button
-                  key={topic}
-                  type="button"
-                  onClick={() => setQuery(topic)}
-                  className="font-medium text-[var(--v2-brand)] underline-offset-4 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] rounded"
-                >
-                  {topic}
-                </button>
-              ))}
-            </div>
+            <>
+              <div
+                data-testid="pustaka-beginner-search-examples"
+                className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[13px] text-[var(--v2-text-secondary)]"
+              >
+                <span>{lang === 'en' ? 'Examples:' : 'Contoh:'}</span>
+                {BEGINNER_SEARCH_EXAMPLES[lang].map((topic) => (
+                  <button
+                    key={topic}
+                    type="button"
+                    onClick={() => setQuery(topic)}
+                    className="font-medium text-[var(--v2-brand)] underline-offset-4 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] rounded"
+                  >
+                    {topic}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-5 flex justify-center">
+                <V2VideoTutorialTrigger
+                  video={overviewVideo}
+                  lang={lang}
+                  label={
+                    lang === 'en'
+                      ? 'Watch how to use PolaAI'
+                      : 'Tonton cara menggunakan PolaAI'
+                  }
+                  variant="compact-button"
+                  testId="pustaka-hub-overview-video-btn"
+                  onOpen={() => setOverviewVideoOpen(true)}
+                />
+              </div>
+            </>
           )}
 
           {/* Live Search Results Panel */}
@@ -484,6 +508,13 @@ export function PustakaLearningHub({
           </button>
         </div>
       </section>
+
+      <V2VideoTutorialModal
+        open={overviewVideoOpen}
+        video={overviewVideo}
+        lang={lang}
+        onClose={() => setOverviewVideoOpen(false)}
+      />
     </div>
   );
 }

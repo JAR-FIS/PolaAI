@@ -19,7 +19,12 @@ import type {
 } from '../../types/playbook';
 import { getV2FeaturedGuides } from '../navigationMap';
 import { groupGlobalSearchResults } from '../phase5SearchHelpers';
+import { getTutorialVideoById } from '../tutorialVideos';
 import { V2GroupedSearchResults } from './V2GroupedSearchResults';
+import {
+  V2VideoTutorialModal,
+  V2VideoTutorialTrigger,
+} from './V2VideoTutorialModal';
 
 interface V2HomeViewProps {
   lang: AppLanguage;
@@ -53,9 +58,11 @@ export function V2HomeView({
   const [query, setQuery] = useState('');
   const [resultsOpen, setResultsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [overviewVideoOpen, setOverviewVideoOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
+  const overviewVideo = useMemo(() => getTutorialVideoById('polaai-overview'), []);
   const featuredGuides = useMemo(() => getV2FeaturedGuides(), []);
 
   const rawSearchResults = useMemo(
@@ -349,21 +356,33 @@ export function V2HomeView({
           </p>
         </div>
 
-        <ol className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-10">
-          {howToUseSteps.map((step) => (
-            <li key={step.number} className="space-y-2">
-              <div className="font-mono text-[13px] font-semibold text-[var(--v2-brand)] tabular-nums">
-                {step.number}
-              </div>
-              <h3 className="text-[17px] font-semibold leading-snug text-[var(--v2-text)]">
-                {step.title}
-              </h3>
-              <p className="text-[14.5px] leading-[1.65] text-[var(--v2-text-secondary)]">
-                {step.description}
-              </p>
-            </li>
-          ))}
-        </ol>
+        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_200px] lg:items-start lg:gap-10">
+          <ol className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-8">
+            {howToUseSteps.map((step) => (
+              <li key={step.number} className="space-y-2">
+                <div className="font-mono text-[13px] font-semibold text-[var(--v2-brand)] tabular-nums">
+                  {step.number}
+                </div>
+                <h3 className="text-[17px] font-semibold leading-snug text-[var(--v2-text)]">
+                  {step.title}
+                </h3>
+                <p className="text-[14.5px] leading-[1.65] text-[var(--v2-text-secondary)]">
+                  {step.description}
+                </p>
+              </li>
+            ))}
+          </ol>
+
+          <div className="lg:pt-1">
+            <V2VideoTutorialTrigger
+              video={overviewVideo}
+              lang={lang}
+              variant="home-thumbnail"
+              testId="v2-home-overview-video-trigger"
+              onOpen={() => setOverviewVideoOpen(true)}
+            />
+          </div>
+        </div>
       </section>
 
       {/* C. Pekerjaan pilihan */}
@@ -544,6 +563,13 @@ export function V2HomeView({
           </button>
         </div>
       </section>
+
+      <V2VideoTutorialModal
+        open={overviewVideoOpen}
+        video={overviewVideo}
+        lang={lang}
+        onClose={() => setOverviewVideoOpen(false)}
+      />
     </main>
   );
 }

@@ -28,7 +28,12 @@ import {
   type WorkflowRoleId,
   type WorkflowStepIconId,
 } from '../workflowVisualMapping';
+import { resolveGuideTutorialVideo } from '../tutorialVideos';
 import { V2WorkflowPosterModal } from './V2WorkflowPosterModal';
+import {
+  V2VideoTutorialModal,
+  V2VideoTutorialTrigger,
+} from './V2VideoTutorialModal';
 
 interface V2GuideVisualWorkflowSectionProps {
   guide: PlaybookGuide;
@@ -78,15 +83,22 @@ export function V2GuideVisualWorkflowSection({
   lang,
 }: V2GuideVisualWorkflowSectionProps) {
   const [posterModalOpen, setPosterModalOpen] = useState(false);
+  const [videoModalOpen, setVideoModalOpen] = useState(false);
 
   const workflow = useMemo(
     () => resolveGuideVisualWorkflow(guide, subCategory, lang, activePathway),
     [guide, subCategory, lang, activePathway]
   );
 
-  // Always close diagram modal whenever the guide or active pathway changes
+  const tutorialVideo = useMemo(
+    () => resolveGuideTutorialVideo(guide.id, activePathway?.id),
+    [guide.id, activePathway?.id]
+  );
+
+  // Always close diagram & video modals whenever the guide or active pathway changes
   useEffect(() => {
     setPosterModalOpen(false);
+    setVideoModalOpen(false);
   }, [guide.id, activePathway?.id]);
 
   const canShowPoster = Boolean(
@@ -100,11 +112,12 @@ export function V2GuideVisualWorkflowSection({
         data-testid="v2-guide-visual-workflow"
         data-poster-id={workflow.poster?.id ?? 'none'}
         data-poster-relevance={workflow.posterRelevance}
+        data-tutorial-video-id={tutorialVideo?.video.id ?? 'none'}
         className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5 sm:p-6"
       >
-        {/* Heading + Pathway-Accurate Diagram Button (ONLY when matching active guide & pathway) */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="max-w-[580px] space-y-1">
+        {/* Heading + Pathway-Accurate Diagram & Contextual Video Actions */}
+        <div className="space-y-3">
+          <div className="space-y-1">
             <h3
               id="v2-visual-workflow-heading"
               className="text-[17px] font-bold tracking-[-0.015em] text-[var(--v2-text)] sm:text-[18px]"
@@ -116,16 +129,31 @@ export function V2GuideVisualWorkflowSection({
             </p>
           </div>
 
-          {canShowPoster && (
-            <button
-              type="button"
-              data-testid="v2-open-workflow-poster-btn"
-              onClick={() => setPosterModalOpen(true)}
-              className="inline-flex shrink-0 self-start items-center gap-2 rounded-xl border border-[var(--v2-brand)]/35 bg-[var(--v2-soft-accent)] px-3.5 py-2.5 text-[12.5px] font-semibold text-[var(--v2-brand)] transition-colors hover:bg-[var(--v2-action)] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
-            >
-              <Maximize2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{workflow.posterButtonLabel}</span>
-            </button>
+          {(canShowPoster || tutorialVideo) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {canShowPoster && (
+                <button
+                  type="button"
+                  data-testid="v2-open-workflow-poster-btn"
+                  onClick={() => setPosterModalOpen(true)}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[var(--v2-brand)]/35 bg-[var(--v2-soft-accent)] px-3.5 py-2 text-[12.5px] font-semibold text-[var(--v2-brand)] transition-colors hover:bg-[var(--v2-action)] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
+                >
+                  <Maximize2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{workflow.posterButtonLabel}</span>
+                </button>
+              )}
+
+              {tutorialVideo && (
+                <V2VideoTutorialTrigger
+                  video={tutorialVideo.video}
+                  lang={lang}
+                  label={tutorialVideo.triggerLabel[lang]}
+                  variant="compact-button"
+                  testId="v2-guide-tutorial-video-btn"
+                  onOpen={() => setVideoModalOpen(true)}
+                />
+              )}
+            </div>
           )}
         </div>
 
@@ -209,6 +237,16 @@ export function V2GuideVisualWorkflowSection({
           workflow={workflow}
           lang={lang}
           onClose={() => setPosterModalOpen(false)}
+        />
+      )}
+
+      {tutorialVideo && (
+        <V2VideoTutorialModal
+          open={videoModalOpen}
+          video={tutorialVideo.video}
+          lang={lang}
+          contextNote={tutorialVideo.contextNote?.[lang] ?? null}
+          onClose={() => setVideoModalOpen(false)}
         />
       )}
     </>

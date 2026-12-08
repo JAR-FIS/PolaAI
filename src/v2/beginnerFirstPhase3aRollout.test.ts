@@ -74,15 +74,15 @@ test('Phase 3A Rollout Coverage: all 56 guides have explicit adaptive profiles w
     }
   }
 
-  assert.equal(catalogIds.size, 56);
-  assert.equal(Object.keys(ADAPTIVE_GUIDE_PROFILES).length, 56);
+  assert.equal(catalogIds.size, 58);
+  assert.equal(Object.keys(ADAPTIVE_GUIDE_PROFILES).length, 58);
   for (const profileId of Object.keys(ADAPTIVE_GUIDE_PROFILES)) {
     assert.ok(
       catalogIds.has(profileId),
       `Orphan adaptive profile ID found: ${profileId}`
     );
   }
-  assert.equal(quickStartCount, 34);
+  assert.equal(quickStartCount, 36);
   assert.equal(guidedWorkflowCount, 22);
 });
 
@@ -212,7 +212,7 @@ test('Phase 3A All 176 Effective Master Prompts: every prompt has a valid role b
     }
   }
 
-  assert.equal(totalPrompts, 176);
+  assert.equal(totalPrompts, 178);
 });
 
 test('Phase 3A Post-Copy 4-Mode Differentiation & Executor Link Honesty across all domains', () => {

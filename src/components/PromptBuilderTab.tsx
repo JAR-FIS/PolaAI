@@ -9,6 +9,7 @@ import {
   FileImage,
   Info,
   Layers,
+  Palette,
   RotateCcw,
   Search,
   Sparkles,
@@ -63,6 +64,11 @@ import {
   type GuideExperiencePattern,
   type PromptRoleBadgeMeta,
 } from '../v2/adaptiveGuideExperience';
+import {
+  composeDesignPreferencesBlock,
+  resolveDesignPreferencesForPrompt,
+} from '../data/creativeDesignPreferences';
+import { getMissingRequiredVariableNames } from '../v2/unifiedWorkspaceHelpers';
 
 interface SampleExampleBanner {
   sampleTitle: string;
@@ -92,6 +98,7 @@ interface PromptBuilderTabProps {
   copiedRecently: boolean;
   hideIntroHeading?: boolean;
   experiencePattern?: GuideExperiencePattern;
+  layoutVariant?: 'default' | 'unified-split';
 }
 
 export function PromptBuilderTab({
@@ -117,6 +124,7 @@ export function PromptBuilderTab({
   copiedRecently,
   hideIntroHeading = false,
   experiencePattern = 'legacy-default',
+  layoutVariant = 'default',
 }: PromptBuilderTabProps) {
   const { lang } = useLanguage();
   const ui = UI_STRINGS[lang];
@@ -126,6 +134,8 @@ export function PromptBuilderTab({
   const [showExampleConfirm, setShowExampleConfirm] = useState(false);
   const [previewExpanded, setPreviewExpanded] = useState(false);
   const [optionalFieldsOpen, setOptionalFieldsOpen] = useState(false);
+  const [designPrefsOpen, setDesignPrefsOpen] = useState(false);
+  const [attemptedCopyWithMissing, setAttemptedCopyWithMissing] = useState(false);
   const [customSelectOpenByVar, setCustomSelectOpenByVar] = useState<
     Record<string, boolean>
   >({});
@@ -135,13 +145,17 @@ export function PromptBuilderTab({
 
   const formSectionRef = useRef<HTMLDivElement | null>(null);
   const postCopySectionRef = useRef<HTMLDivElement | null>(null);
+  const isUnifiedSplit = layoutVariant === 'unified-split';
   const isAdaptivePilot =
+    isUnifiedSplit ||
     experiencePattern === 'quick-start' ||
     experiencePattern === 'guided-workflow';
 
   useEffect(() => {
     setShowExampleConfirm(false);
     setPreviewExpanded(false);
+    setDesignPrefsOpen(false);
+    setAttemptedCopyWithMissing(false);
     setCustomSelectOpenByVar({});
     setCustomCheckboxOpenByVar({});
   }, [activePrompt.id]);
@@ -188,6 +202,8 @@ export function PromptBuilderTab({
     setPromptFilter('');
     setLastCopiedPrompt(null);
     setOptionalFieldsOpen(false);
+    setDesignPrefsOpen(false);
+    setAttemptedCopyWithMissing(false);
   }, [guideId]);
 
   const externalAiDomain = inferExternalAiDomain(subCategoryId);
@@ -240,6 +256,31 @@ export function PromptBuilderTab({
     ? allVariableNames
     : undefined;
 
+  const designPreferenceDefs = useMemo(
+    () => resolveDesignPreferencesForPrompt(activePrompt.id, allVariableNames),
+    [activePrompt.id, allVariableNames]
+  );
+
+  const designPreferencesBlock = useMemo(
+    () => composeDesignPreferencesBlock(designPreferenceDefs, values, lang),
+    [designPreferenceDefs, values, lang]
+  );
+
+  const filledDesignPrefCount = useMemo(
+    () =>
+      countFilledVariables(
+        designPreferenceDefs.map((v) => v.name),
+        values
+      ),
+    [designPreferenceDefs, values]
+  );
+
+  useEffect(() => {
+    if (filledDesignPrefCount > 0) {
+      setDesignPrefsOpen(true);
+    }
+  }, [filledDesignPrefCount]);
+
   // WS-03 C: Ensure hidden conditional variables never leak stale values into compiled/preview prompts
   const effectiveValues = useMemo(() => {
     const visibleSet = new Set(visibleVariableNames);
@@ -257,14 +298,32 @@ export function PromptBuilderTab({
       composeMasterPromptFinal(displayTemplate, effectiveValues, {
         allowedVariables: allowedVariablesForParser,
         lang,
+        designPreferencesBlock,
       }),
-    [displayTemplate, effectiveValues, allowedVariablesForParser, lang]
+    [
+      displayTemplate,
+      effectiveValues,
+      allowedVariablesForParser,
+      lang,
+      designPreferencesBlock,
+    ]
   );
+
+  const missingRequiredNames = useMemo(
+    () => getMissingRequiredVariableNames(visibleVariableDefinitions, effectiveValues),
+    [visibleVariableDefinitions, effectiveValues]
+  );
+
+  useEffect(() => {
+    if (missingRequiredNames.length === 0 && attemptedCopyWithMissing) {
+      setAttemptedCopyWithMissing(false);
+    }
+  }, [missingRequiredNames.length, attemptedCopyWithMissing]);
 
   const filledCount = countFilledVariables(visibleVariableNames, effectiveValues);
   const hasUnfilledVariables =
     visibleVariableNames.length > 0 && filledCount < visibleVariableNames.length;
-  const hasAnyValue = filledCount > 0;
+  const hasAnyValue = filledCount > 0 || filledDesignPrefCount > 0;
   const canFillExamples = visibleVariableDefinitions.length > 0;
 
   const filteredPrompts = useMemo(() => {
@@ -385,7 +444,19 @@ export function PromptBuilderTab({
   };
 
   const handleCopy = async () => {
-    const feedback = getPromptCopyFeedback(visibleVariableNames, values, lang);
+    const requiredOnlyNames = visibleVariableDefinitions
+      .filter((v) => !v.isDesignPreference && v.required !== false && !/\((opsional|optional|jika relevan|if applicable)\)|\bopsional\b|\boptional\b/i.test(v.name))
+      .map((v) => v.name);
+    const feedback = isUnifiedSplit
+      ? getPromptCopyFeedback(requiredOnlyNames, effectiveValues, lang)
+      : getPromptCopyFeedback(visibleVariableNames, effectiveValues, lang);
+
+    if (isUnifiedSplit && missingRequiredNames.length > 0) {
+      setAttemptedCopyWithMissing(true);
+    } else {
+      setAttemptedCopyWithMissing(false);
+    }
+
     let copied = false;
 
     try {
@@ -426,7 +497,11 @@ export function PromptBuilderTab({
   };
 
   return (
-    <div data-testid="prompt-builder-root" className="space-y-6">
+    <div
+      data-testid="prompt-builder-root"
+      data-layout-variant={layoutVariant}
+      className={isUnifiedSplit ? 'space-y-5 pb-20 lg:pb-0' : 'space-y-6'}
+    >
       {/* Clear Master Prompt Workspace Heading */}
       {!hideIntroHeading && (
         <div data-testid="prompt-workspace-intro" className="space-y-1">
@@ -443,11 +518,14 @@ export function PromptBuilderTab({
         </div>
       )}
 
-      {/* One Active Instruction at a Time Card + Adaptive Instruction Picker */}
+      {/* One Active Instruction at a Time Card + Adaptive Instruction Picker (omitted on single-prompt unified-split so form starts immediately) */}
+      {(!isUnifiedSplit || selectionTier !== 'direct') && (
       <div
         data-testid="prompt-catalog-card"
         data-selection-tier={selectionTier}
-        className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] p-5 sm:p-6"
+        className={`rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] ${
+          isUnifiedSplit ? 'p-4 sm:p-5' : 'p-5 sm:p-6'
+        }`}
       >
         {/* Active Instruction Summary */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -754,6 +832,7 @@ export function PromptBuilderTab({
           </div>
         )}
       </div>
+      )}
 
       {/* Optional Banner ONLY when user explicitly clicked "Gunakan Prompt Contoh" from a sample */}
       {sampleExampleBanner && (
@@ -779,8 +858,8 @@ export function PromptBuilderTab({
         </div>
       )}
 
-      {/* Compact Verified Output Contract Summary */}
-      {activeOutputContract && (
+      {/* Compact Verified Output Contract Summary (rendered above form in default mode; tucked in right column in unified-split) */}
+      {!isUnifiedSplit && activeOutputContract && (
         <section
           data-testid="prompt-output-contract-card"
           aria-label={
@@ -828,6 +907,15 @@ export function PromptBuilderTab({
         </section>
       )}
 
+      {/* Main Form + Preview Container (Desktop 2-col split on unified-split; stacked on default & mobile) */}
+      <div
+        className={
+          isUnifiedSplit
+            ? 'grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.24fr)_minmax(0,0.76fr)] lg:items-start'
+            : 'space-y-6'
+        }
+      >
+      <div className="min-w-0 space-y-5">
       {/* Variable Inputs Section */}
       <div
         ref={formSectionRef}
@@ -961,11 +1049,10 @@ export function PromptBuilderTab({
               const inputId = `prompt-var-${activePrompt.id}-${slugName}`;
               const currentValue = values[varDef.name] ?? '';
               const isFilled = currentValue.trim().length > 0;
-              const displayLabel = resolveVariableDisplayLabel(
-                varDef.name,
-                lang,
-                varDef.label
-              );
+              const displayLabel =
+                lang === 'en' && varDef.labelEn
+                  ? varDef.labelEn
+                  : resolveVariableDisplayLabel(varDef.name, lang, varDef.label);
               const placeholderText = resolveVariablePlaceholder(
                 varDef.name,
                 lang,
@@ -1301,16 +1388,26 @@ export function PromptBuilderTab({
                           onChangeVariable(varDef.name, nextVal);
                         }
                       }}
-                      className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-[var(--v2-text)] transition-colors focus:border-[var(--v2-action)] focus:bg-[var(--v2-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--v2-action)]/20 ${
+                      className={`w-full rounded-xl border px-3 py-2.5 ${
+                        varDef.isDesignPreference ? 'text-[13px]' : 'text-sm'
+                      } text-[var(--v2-text)] transition-colors focus:border-[var(--v2-action)] focus:bg-[var(--v2-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--v2-action)]/20 ${
                         isFilled
                           ? 'border-[var(--v2-brand)]/40 bg-[var(--v2-surface)]'
                           : 'border-[var(--v2-border)] bg-[var(--v2-bg)]'
                       }`}
                     >
                       <option value="">
-                        {lang === 'en'
-                          ? '— Select an option (optional) —'
-                          : '— Pilih salah satu (opsional) —'}
+                        {varDef.isDesignPreference
+                          ? lang === 'en'
+                            ? 'Let AI recommend'
+                            : 'Biarkan AI merekomendasikan'
+                          : varDef.required === false
+                            ? lang === 'en'
+                              ? '— Select an option (optional) —'
+                              : '— Pilih salah satu (opsional) —'
+                            : lang === 'en'
+                              ? '— Select an option —'
+                              : '— Pilih salah satu —'}
                       </option>
                       {!varDef.allowCustomOption && hasCustomValue && (
                         <option value={currentValue}>{currentValue}</option>
@@ -1322,9 +1419,13 @@ export function PromptBuilderTab({
                       ))}
                       {varDef.allowCustomOption && (
                         <option value="__custom__">
-                          {lang === 'en'
-                            ? 'Other (type your own)...'
-                            : 'Lainnya (ketik sendiri)...'}
+                          {varDef.isDesignPreference
+                            ? lang === 'en'
+                              ? 'Customize your own...'
+                              : 'Tentukan sendiri...'
+                            : lang === 'en'
+                              ? 'Other (type your own)...'
+                              : 'Lainnya (ketik sendiri)...'}
                         </option>
                       )}
                     </select>
@@ -1414,10 +1515,75 @@ export function PromptBuilderTab({
             });
           };
 
+          const designPrefsDisclosure =
+            designPreferenceDefs.length > 0 ? (
+              <div
+                data-testid="design-preferences-disclosure"
+                className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)]"
+              >
+                <button
+                  type="button"
+                  data-testid="design-preferences-toggle"
+                  aria-expanded={designPrefsOpen}
+                  onClick={() => setDesignPrefsOpen((prev) => !prev)}
+                  className="flex min-h-[46px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors hover:text-[var(--v2-brand)] cursor-pointer"
+                >
+                  <span className="min-w-0 space-y-0.5">
+                    <span className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--v2-text)]">
+                      <Palette
+                        className="h-3.5 w-3.5 shrink-0 text-[var(--v2-brand)]"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {lang === 'en'
+                          ? 'Design preferences (optional)'
+                          : 'Preferensi desain (opsional)'}
+                      </span>
+                      {filledDesignPrefCount > 0 && (
+                        <span className="rounded-md bg-[var(--v2-soft-accent)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--v2-brand)] tabular-nums">
+                          {lang === 'en'
+                            ? `${filledDesignPrefCount} set`
+                            : `${filledDesignPrefCount} dipilih`}
+                        </span>
+                      )}
+                    </span>
+                    <span className="block text-[11.5px] font-normal text-[var(--v2-text-secondary)]">
+                      {lang === 'en'
+                        ? 'Customize the look or let AI recommend.'
+                        : 'Sesuaikan tampilan atau biarkan AI memberikan rekomendasi.'}
+                    </span>
+                  </span>
+                  {designPrefsOpen ? (
+                    <ChevronUp
+                      className="h-4 w-4 shrink-0 text-[var(--v2-text-secondary)]"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <ChevronDown
+                      className="h-4 w-4 shrink-0 text-[var(--v2-text-secondary)]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+
+                {designPrefsOpen && (
+                  <div
+                    className={`grid grid-cols-1 gap-4 border-t border-[var(--v2-border)] p-4 ${
+                      isUnifiedSplit
+                        ? 'xl:grid-cols-2 xl:items-end'
+                        : 'sm:grid-cols-2 sm:items-end'
+                    }`}
+                  >
+                    {renderVariableGrid(designPreferenceDefs)}
+                  </div>
+                )}
+              </div>
+            ) : null;
+
           if (isAdaptivePilot && optionalVariables.length > 0) {
             return (
               <div className="space-y-4">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-end">
                   {renderVariableGrid(coreVariables)}
                 </div>
 
@@ -1464,18 +1630,23 @@ export function PromptBuilderTab({
                   </button>
 
                   {optionalFieldsOpen && (
-                    <div className="grid grid-cols-1 gap-4 border-t border-[var(--v2-border)] p-4 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 border-t border-[var(--v2-border)] p-4 sm:grid-cols-2 sm:items-end">
                       {renderVariableGrid(optionalVariables)}
                     </div>
                   )}
                 </div>
+
+                {designPrefsDisclosure}
               </div>
             );
           }
 
           return (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {renderVariableGrid(visibleVariableDefinitions)}
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-end">
+                {renderVariableGrid(visibleVariableDefinitions)}
+              </div>
+              {designPrefsDisclosure}
             </div>
           );
         })()}
@@ -1510,6 +1681,14 @@ export function PromptBuilderTab({
           </div>
         </section>
       )}
+      </div>
+
+      {/* Right Column on Desktop Split (Sticky Preview + Copy + PostCopyNextSteps) */}
+      <div
+        className={
+          isUnifiedSplit ? 'min-w-0 space-y-4 lg:sticky lg:top-20' : 'min-w-0 space-y-6'
+        }
+      >
 
       {/* Live Master Prompt Preview (Compact by default for long templates, expandable to full text) */}
       {(() => {
@@ -1570,9 +1749,12 @@ export function PromptBuilderTab({
               </button>
             </div>
 
-            {/* Gentle Amber Indicator when placeholders are still unfilled */}
-            {hasUnfilledVariables && (
-              <div className="flex items-start gap-2 border-b border-amber-200/70 bg-amber-50/80 px-4 py-2.5 text-xs text-amber-800 sm:px-6 dark:border-amber-500/25 dark:bg-amber-950/35 dark:text-amber-200">
+            {/* Amber Indicator: neutral initial state on unified-split (ONLY shown on copy attempt when required fields are empty); preserved on non-pilot default */}
+            {!isUnifiedSplit && hasUnfilledVariables && (
+              <div
+                data-testid="prompt-unfilled-warning"
+                className="flex items-start gap-2 border-b border-amber-200/70 bg-amber-50/80 px-4 py-2.5 text-xs text-amber-800 sm:px-6 dark:border-amber-500/25 dark:bg-amber-950/35 dark:text-amber-200"
+              >
                 <AlertTriangle
                   className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400"
                   aria-hidden="true"
@@ -1584,6 +1766,25 @@ export function PromptBuilderTab({
                 </p>
               </div>
             )}
+
+            {isUnifiedSplit &&
+              attemptedCopyWithMissing &&
+              missingRequiredNames.length > 0 && (
+                <div
+                  data-testid="prompt-required-copy-guidance"
+                  className="flex items-start gap-2 border-b border-amber-200/70 bg-amber-50/80 px-4 py-2.5 text-xs text-amber-800 sm:px-6 dark:border-amber-500/25 dark:bg-amber-950/35 dark:text-amber-200"
+                >
+                  <Info
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+                    aria-hidden="true"
+                  />
+                  <p className="leading-relaxed">
+                    {lang === 'en'
+                      ? `Instruction copied. Tip: ${missingRequiredNames.length} main field(s) are still empty — fill them in for a sharper result, or replace the bracketed placeholders directly in your AI app.`
+                      : `Instruksi sudah disalin. Tips: masih ada ${missingRequiredNames.length} kolom utama yang kosong — isi agar hasil AI lebih tepat sasaran, atau ganti langsung saat menempel di aplikasi AI.`}
+                  </p>
+                </div>
+              )}
 
             <div className="p-4 sm:p-6">
               <div className="relative">
@@ -1709,6 +1910,88 @@ export function PromptBuilderTab({
           </div>
         );
       })()}
+
+      {/* Compact Output Contract Note tucked cleanly in the right column on unified-split */}
+      {isUnifiedSplit && activeOutputContract && (
+        <section
+          data-testid="prompt-output-contract-card"
+          aria-label={
+            lang === 'en'
+              ? 'Expected output and target AI'
+              : 'Ringkasan hasil instruksi'
+          }
+          className="rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-bg)] px-4 py-3 text-[12.5px] leading-relaxed"
+        >
+          <p className="text-[var(--v2-text)]">
+            <span className="font-semibold">
+              {lang === 'en' ? 'Output: ' : 'Hasil: '}
+            </span>
+            <span className="text-[var(--v2-text-secondary)]">
+              {activeOutputContract.expectedOutput}
+            </span>
+          </p>
+          <p className="mt-1 text-[var(--v2-text-secondary)]">
+            <span className="font-semibold text-[var(--v2-text)]">
+              {lang === 'en' ? 'Use in: ' : 'Aplikasi AI: '}
+            </span>
+            <span>{activeOutputContract.targetAiApp}</span>
+          </p>
+        </section>
+      )}
+      </div>
+      </div>
+
+      {/* Compact Mobile Sticky Copy CTA (<= 15% viewport height, never blocks inputs thanks to bottom padding) */}
+      {isUnifiedSplit && (
+        <div
+          data-testid="unified-mobile-sticky-copy"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--v2-border)] bg-[var(--v2-surface)]/95 px-4 py-2.5 shadow-[0_-6px_20px_-8px_rgba(15,23,42,0.12)] backdrop-blur-sm lg:hidden"
+        >
+          <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-3">
+            <span className="text-[12px] font-medium text-[var(--v2-text-secondary)] tabular-nums">
+              {isCopyCurrent && copiedRecently
+                ? lang === 'en'
+                  ? 'Copied to clipboard'
+                  : 'Instruksi tersalin'
+                : lang === 'en'
+                  ? `${filledCount}/${visibleVariableNames.length} filled`
+                  : `${filledCount}/${visibleVariableNames.length} diisi`}
+            </span>
+            <button
+              type="button"
+              data-testid="mobile-copy-prompt-btn"
+              data-copy-status={copyStatus}
+              onClick={handleCopy}
+              className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[var(--v2-action)] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--v2-action-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
+            >
+              {isCopyCurrent && copiedRecently ? (
+                <>
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                  <span>{ui.promptBuilder.copied}</span>
+                </>
+              ) : isCopyStale ? (
+                <>
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                  <span>
+                    {lang === 'en'
+                      ? 'Copy Latest Version'
+                      : 'Salin Versi Terbaru'}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                  <span>
+                    {lang === 'en'
+                      ? 'Copy AI Instruction'
+                      : 'Salin Instruksi AI'}
+                  </span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

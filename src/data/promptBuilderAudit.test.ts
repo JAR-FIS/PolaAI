@@ -395,9 +395,9 @@ test('WS-06 / UAT-09: Global workspace search covers Playbooks, visual shortcuts
   assert.equal(emptyResults.length, 0);
 });
 
-test('WS-09 Layer 2 Semantic Quality Gate: 0 cross-domain leaks, 0 instructional examples, 0 PolaAI in copied prompts across all 178 contexts (ID & EN)', () => {
+test('WS-09 Layer 2 Semantic Quality Gate: 0 cross-domain leaks, 0 instructional examples, 0 PolaAI in copied prompts across all 180 contexts (ID & EN)', () => {
   const contexts = collectAllPromptContexts();
-  assert.equal(contexts.length, 178);
+  assert.equal(contexts.length, 180);
 
   const FINANCE_CATS = new Set<CategoryId>([
     'keuangan-akuntansi',

@@ -575,10 +575,10 @@ test('Phase 6B.1 CR-11 Complete Coverage & ID/EN Consistency across all 56 guide
     }
   }
 
-  assert.equal(guideCount, 56);
-  assert.equal(promptCount, 176);
+  assert.equal(guideCount, 58);
+  assert.equal(promptCount, 178);
   assert.equal(sampleCount, 69);
-  assert.equal(specificCount + reusableCount, 176);
+  assert.equal(specificCount + reusableCount, 178);
 
   // Zero orphan bindings
   for (const id of Object.keys(PROMPT_ARCHETYPE_BINDINGS)) {

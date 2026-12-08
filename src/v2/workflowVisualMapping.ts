@@ -2764,6 +2764,74 @@ export const GUIDE_WORKFLOW_VISUAL_MAP: Record<
       en: 'Make quick edits and save into your Notion, Google Docs, or Sheets.',
     },
   }),
+
+  'presentasi-slide-powerpoint': buildSingleAgentPattern({
+    patternTitle: {
+      id: 'Pola Kerja Presentasi, Slide & PowerPoint',
+      en: 'Presentation, Slide & PowerPoint Workflow',
+    },
+    patternSummary: {
+      id: 'Isi topik dan poin materi utama di PolaAI, susun alur slide serta arahan visual bersama AI, lalu pindahkan ke PowerPoint, Google Slides, atau Canva (atau ekspor PPTX jika AI mendukung).',
+      en: 'Enter your topic and key points in PolaAI, draft slide flow and visual direction with AI, then build in PowerPoint, Google Slides, or Canva (or export PPTX if your AI supports it).',
+    },
+    step1Icon: 'clipboard-list',
+    step1Title: { id: 'Siapkan topik & materi', en: 'Prepare topic & points' },
+    step1Detail: {
+      id: 'Catat topik presentasi, ide utama, tujuan, audiens, serta data aktual yang ingin ditampilkan.',
+      en: 'Gather your presentation topic, core ideas, goal, audience, and verified figures.',
+    },
+    step2Detail: {
+      id: 'Isi formulir di PolaAI dan sesuaikan preferensi desain visual bila diinginkan.',
+      en: 'Fill the PolaAI form and customize optional visual design preferences if needed.',
+    },
+    step3Title: { id: 'Susun draf slide di AI', en: 'Draft slide structure in AI' },
+    step3Detail: {
+      id: 'Tempel instruksi ke ChatGPT, Gemini, atau Claude untuk mendapatkan outline, isi tiap slide, dan saran visual.',
+      en: 'Paste into ChatGPT, Gemini, or Claude to generate the outline, slide copy, and visual cues.',
+    },
+    step4Detail: {
+      id: 'Tinjau alur cerita dan lengkapi bagian yang ditandai membutuhkan data aktual.',
+      en: 'Review the storyline and fill any placeholders flagged as needing real data.',
+    },
+    step5Detail: {
+      id: 'Susun di PowerPoint, Google Slides, atau Canva (atau rapikan file PPTX jika AI mendukung ekspor).',
+      en: 'Assemble in PowerPoint, Google Slides, or Canva (or polish the exported PPTX if supported).',
+    },
+  }),
+
+  'desain-poster-acara-undangan': buildSingleAgentPattern({
+    patternTitle: {
+      id: 'Pola Kerja Desain Poster Acara & Undangan',
+      en: 'Event Poster & Invitation Design Workflow',
+    },
+    patternSummary: {
+      id: 'Masukkan informasi acara resmi di PolaAI, dapatkan konsep visual, hierarki teks, dan panduan tata letak dari AI, lalu selesaikan teks detail dan QR/logo secara presisi di Canva atau Figma.',
+      en: 'Enter confirmed event details in PolaAI, generate visual concepts, copy hierarchy, and layout specs in AI, then finalize exact typography and logos in Canva or Figma.',
+    },
+    step1Icon: 'clipboard-list',
+    step1Title: { id: 'Siapkan info acara pasti', en: 'Gather confirmed details' },
+    step1Detail: {
+      id: 'Kumpulkan nama acara, konsep, informasi utama, tanggal/lokasi (bila relevan), dan logo resmi.',
+      en: 'Collect event name, concept, main highlights, date/venue (if relevant), and official logos.',
+    },
+    step2Detail: {
+      id: 'Isi formulir di PolaAI serta atur preferensi gaya, warna, font, dan rasio sesuai kebutuhan.',
+      en: 'Fill the PolaAI form and optionally tune style, color palette, typography, and ratio.',
+    },
+    step3Title: { id: 'Susun konsep & layout di AI', en: 'Draft concept & layout in AI' },
+    step3Detail: {
+      id: 'Tempel instruksi ke ChatGPT, Gemini, atau Claude untuk memperoleh hierarki teks, panduan tata letak, dan prompt visual.',
+      en: 'Paste into ChatGPT, Gemini, or Claude for copy hierarchy, layout zones, and background prompt.',
+    },
+    step4Detail: {
+      id: 'Susun poster/undangan di Canva atau Figma agar ejaan nama, tanggal, kontak, dan QR 100% akurat.',
+      en: 'Typeset exact names, dates, contacts, and QR/logos in Canva or Figma to avoid AI spelling mistakes.',
+    },
+    step5Detail: {
+      id: 'Cek keterbacaan di layar HP, kecocokan hari & tanggal, serta margin aman sebelum sebar/cetak.',
+      en: 'Verify mobile legibility, day-date accuracy, and print margins before sharing or printing.',
+    },
+  }),
 };
 
 const REELS_PATHWAY_OVERRIDES: Record<

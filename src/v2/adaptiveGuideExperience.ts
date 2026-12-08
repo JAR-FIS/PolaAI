@@ -636,6 +636,28 @@ export const ADAPTIVE_GUIDE_PROFILES: Record<string, GuideAdaptiveProfile> = {
     materialPrepNoteEn:
       'Prepare your raw notes, task list, or short transcript to structure (avoid pasting sensitive data).',
   },
+  'presentasi-slide-powerpoint': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun outline, isi slide ringkas, saran visual, arahan desain, dan catatan pembicara untuk topik presentasi bebas.',
+    rationaleEn:
+      'Single-AI structuring outlines, concise slide content, visual cues, design direction, and speaker notes for any presentation topic.',
+    materialPrepNoteId:
+      'Siapkan poin materi, data/angka asli (jika ada), dan tujuan presentasimu — dokumen sumber dapat dilampirkan langsung di aplikasi AI eksternal.',
+    materialPrepNoteEn:
+      'Prepare your main topic points, verified figures (if any), and presentation goal — source files can be attached directly inside your external AI app.',
+  },
+  'desain-poster-acara-undangan': {
+    pattern: 'quick-start',
+    rationaleId:
+      'Single-agent menyusun konsep visual, hierarki teks poster/undangan, panduan layout Canva/Figma, dan prompt latar visual secara jujur.',
+    rationaleEn:
+      'Single-AI creating visual concepts, event copy hierarchy, Canva/Figma layout specs, and optional background visual prompts honestly.',
+    materialPrepNoteId:
+      'Siapkan informasi acara yang sudah pasti (nama acara, tanggal/waktu, lokasi/tautan bila ada). Kosongkan kolom yang tidak relevan agar AI tidak mengarang detail.',
+    materialPrepNoteEn:
+      'Prepare confirmed event details (event name, date/time, venue/link if relevant). Leave inapplicable fields blank so AI never invents event facts.',
+  },
 };
 
 const PLANNER_FIRST_PATTERN =
@@ -796,7 +818,13 @@ export function partitionVariablesByOptionality(
   const optionalVariables: PromptVariableDefinition[] = [];
 
   for (const varDef of variableDefinitions) {
+    if (varDef.section === 'core') {
+      coreVariables.push(varDef);
+      continue;
+    }
+
     const isExplicitlyOptional =
+      varDef.section === 'optional' ||
       varDef.required === false ||
       OPTIONAL_LABEL_PATTERN.test(varDef.name) ||
       Boolean(varDef.label && OPTIONAL_LABEL_PATTERN.test(varDef.label));

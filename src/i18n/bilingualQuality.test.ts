@@ -245,6 +245,6 @@ test('CR-08 all 174 Master Prompts and 195 workflow steps translate cleanly to E
     }
   }
 
-  assert.equal(promptCount, 176);
+  assert.equal(promptCount, 178);
   assert.ok(stepCount >= 195, `Expected >= 195 workflow steps, got ${stepCount}`);
 });

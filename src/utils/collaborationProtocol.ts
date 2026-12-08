@@ -128,9 +128,11 @@ export function composeMasterPromptFinal(
   options?: {
     allowedVariables?: readonly string[];
     lang?: AppLanguage;
+    designPreferencesBlock?: string;
   }
 ): ComposedMasterPromptResult {
   const lang = options?.lang ?? 'id';
+  const designPreferencesBlock = options?.designPreferencesBlock?.trim();
   const baseSegments = tokenizePrompt(
     template,
     values,
@@ -145,6 +147,21 @@ export function composeMasterPromptFinal(
     };
   }
 
+  // Trim trailing whitespace from trailing plain-text segments helper
+  const trimTrailingTextSegments = (segs: PromptSegment[]) => {
+    while (segs.length > 0) {
+      const tail = segs[segs.length - 1];
+      if (tail.type !== 'text') break;
+      const trimmed = tail.content.trimEnd();
+      if (trimmed.length === 0) {
+        segs.pop();
+      } else {
+        tail.content = trimmed;
+        break;
+      }
+    }
+  };
+
   // Detect pre-existing protocol strictly on template text segments so user input never suppresses
   // protocol attachment or triggers global text replacement on variable values.
   const templateOnlyText = baseSegments
@@ -158,25 +175,31 @@ export function composeMasterPromptFinal(
         ? { ...segment, content: normalizeLegacyProtocolHeading(segment.content) }
         : { ...segment }
     );
+    if (designPreferencesBlock) {
+      trimTrailingTextSegments(normalizedSegments);
+      normalizedSegments.push({
+        type: 'text',
+        content: `${PROTOCOL_SEPARATOR}${designPreferencesBlock}`,
+      });
+    }
     return {
       segments: normalizedSegments,
-      compiledPrompt: normalizedSegments.map((segment) => segment.content).join(''),
+      compiledPrompt: normalizedSegments
+        .map((segment) => segment.content)
+        .join(''),
     };
   }
 
   // Trim trailing whitespace from trailing plain-text segments so segment concatenation
   // matches `appendCollaborationProtocol(baseCompiled, lang)` character-for-character.
   const finalSegments: PromptSegment[] = baseSegments.map((seg) => ({ ...seg }));
-  while (finalSegments.length > 0) {
-    const tail = finalSegments[finalSegments.length - 1];
-    if (tail.type !== 'text') break;
-    const trimmed = tail.content.trimEnd();
-    if (trimmed.length === 0) {
-      finalSegments.pop();
-    } else {
-      tail.content = trimmed;
-      break;
-    }
+  trimTrailingTextSegments(finalSegments);
+
+  if (designPreferencesBlock) {
+    finalSegments.push({
+      type: 'text',
+      content: `${PROTOCOL_SEPARATOR}${designPreferencesBlock}`,
+    });
   }
 
   finalSegments.push({

@@ -126,6 +126,12 @@ export const SUBCATEGORY_EN: Record<
     description:
       'Design high-converting hard-selling promo posters and educational soft-selling visuals.',
   },
+  'poster-acara-undangan': {
+    title: 'Event Posters & Invitations',
+    shortTitle: 'Event Posters',
+    description:
+      'Design event posters, flyers, and digital or print invitations for seminars, webinars, community talks, weddings, and gatherings.',
+  },
   'poster-carousel': {
     title: 'Carousel Posters',
     shortTitle: 'Carousels',
@@ -161,6 +167,12 @@ export const SUBCATEGORY_EN: Record<
     shortTitle: 'Copywriting',
     description:
       'Write high-converting landing page copy, Meta/TikTok ad angles, email sequences, and WhatsApp closing scripts.',
+  },
+  'presentasi-umum': {
+    title: 'General Presentations & PowerPoint',
+    shortTitle: 'Presentations & PPT',
+    description:
+      'Create clear presentations, slide outlines, and PowerPoint materials for meetings, seminars, reports, studies, and free-topic decks.',
   },
   'presentasi-pitching': {
     title: 'Pitching Presentations',
@@ -598,6 +610,20 @@ export const GUIDE_TITLE_EN: Record<
     subtitle: 'Actionable meeting summaries, task breakdowns & workflow clarity',
     description:
       'Convert messy meeting notes into crisp action items, weekly updates, and well-structured work plans.',
+  },
+  'presentasi-slide-powerpoint': {
+    title: 'Create Presentations, Slides & PowerPoint',
+    subtitle:
+      'Structure slide-by-slide outlines, concise copy, visual suggestions, design direction, and speaker notes for any topic',
+    description:
+      'Build presentations, slide decks, and PowerPoint drafts for any topic—business meetings, seminars, activity reports, school/college assignments, talks, or proposals—without forcing a 10-slide investor pitch format.',
+  },
+  'desain-poster-acara-undangan': {
+    title: 'Event Poster & Invitation Design',
+    subtitle:
+      'Visual concept, event info hierarchy, poster/invitation copy, Canva/Figma layout guide, and optional background artwork prompt',
+    description:
+      'Design event posters, flyers, or digital and print invitations for seminars, webinars, workshops, community talks, weddings, birthdays, festivals, and gatherings with clear visual hierarchy.',
   },
 };
 

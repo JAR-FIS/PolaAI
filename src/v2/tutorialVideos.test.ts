@@ -66,7 +66,7 @@ test('Tutorial Video Registry: exact 3 official PolaAI videos, youtube-nocookie 
   // Protected scope: 56 guides & 69 samples untouched
   const allGuides = PLAYBOOK_CATEGORIES.flatMap((c) => c.guides);
   const totalSamples = allGuides.reduce((acc, g) => acc + g.samples.length, 0);
-  assert.equal(allGuides.length, 56);
+  assert.equal(allGuides.length, 58);
   assert.equal(totalSamples, 69);
 });
 
@@ -138,7 +138,7 @@ test('Contextual Guide & Pathway Mapping: conservative mapping, Video 02 exclusi
       }
     }
   }
-  assert.equal(unmappedGuidesChecked, 52);
+  assert.equal(unmappedGuidesChecked, 54);
 });
 
 test('Learning Experience Mapping & Modal Architecture Guardrails: 5 modules preserved, Video 03 only on module 04, click-to-load modal', () => {

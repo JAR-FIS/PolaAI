@@ -15,18 +15,18 @@ test('FAQ catalog contains all 21 mandatory bilingual items across 4 categories 
 
   // Live catalog stats must stay synchronized with playbooks & shortcut sources
   assert.equal(LIVE_CATALOG_STATS.pillars, 5);
-  assert.equal(LIVE_CATALOG_STATS.subCategories, 27);
-  assert.equal(LIVE_CATALOG_STATS.guides, 56);
-  assert.equal(LIVE_CATALOG_STATS.masterPrompts, 176);
+  assert.equal(LIVE_CATALOG_STATS.subCategories, 29);
+  assert.equal(LIVE_CATALOG_STATS.guides, 58);
+  assert.equal(LIVE_CATALOG_STATS.masterPrompts, 178);
   assert.equal(LIVE_CATALOG_STATS.visualShortcuts, 14);
   assert.ok(LIVE_CATALOG_STATS.textShortcuts >= 400);
 
   const faq01 = FAQ_ITEMS.find((item) => item.id === 'faq-01');
   assert.ok(faq01);
-  assert.ok(faq01.answer.id.paragraphs.join(' ').includes('56 panduan'));
-  assert.ok(faq01.answer.id.paragraphs.join(' ').includes('176 Master Prompt'));
-  assert.ok(faq01.answer.en.paragraphs.join(' ').includes('56 structured guides'));
-  assert.ok(faq01.answer.en.paragraphs.join(' ').includes('176 ready-to-use Master Prompts'));
+  assert.ok(faq01.answer.id.paragraphs.join(' ').includes('58 panduan'));
+  assert.ok(faq01.answer.id.paragraphs.join(' ').includes('178 Master Prompt'));
+  assert.ok(faq01.answer.en.paragraphs.join(' ').includes('58 structured guides'));
+  assert.ok(faq01.answer.en.paragraphs.join(' ').includes('178 ready-to-use Master Prompts'));
 
   const seenIds = new Set<string>();
   const categoryCounts: Record<string, number> = {

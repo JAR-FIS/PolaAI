@@ -33,14 +33,14 @@ test('PolaAI v1.2 dataset maintains 5 playbook pillars, 27 published sub-categor
   const playbookPillars = PILLARS.filter((p) => p.id !== 'quick-utilities');
   assert.equal(playbookPillars.length, 5);
   assert.equal(PILLARS.length, 6);
-  assert.equal(PLAYBOOK_CATEGORIES.length, 27);
+  assert.equal(PLAYBOOK_CATEGORIES.length, 29);
   assert.equal(UTILITIES.length, 2);
   assert.equal(PROFESSIONS.length, 21);
 
-  // Exact sub-category counts per pillar (23 v1.1 baseline + 4 v1.2 approved additions)
+  // Exact sub-category counts per pillar (27 v2.0 baseline + 2 v2.1 creative additions)
   assert.equal(getSubCategoriesByPillar('visual-video-audio').length, 6);
-  assert.equal(getSubCategoriesByPillar('marketing-konten').length, 7);
-  assert.equal(getSubCategoriesByPillar('presentasi-deck').length, 3);
+  assert.equal(getSubCategoriesByPillar('marketing-konten').length, 8);
+  assert.equal(getSubCategoriesByPillar('presentasi-deck').length, 4);
   assert.equal(getSubCategoriesByPillar('dev-uiux').length, 7);
   assert.equal(getSubCategoriesByPillar('work-finance-edu').length, 4);
 
@@ -157,9 +157,9 @@ test('PolaAI v1.2 dataset maintains 5 playbook pillars, 27 published sub-categor
     }
   }
 
-  assert.equal(publishedGuides, 56);
-  // 19 new v1.2 guides + 1 existing 0-sample Vibe Coding guide + 1 v1.5.5 Universal UI/UX guide = 21 zero-sample guides
-  assert.equal(zeroSampleGuides, 21);
+  assert.equal(publishedGuides, 58);
+  // 21 previous zero-sample guides + 2 new v2.1 zero-sample creative playbooks = 23 zero-sample guides
+  assert.equal(zeroSampleGuides, 23);
 
   for (const rec of FEATURED_RECOMMENDATIONS) {
     const guide = getGuideById(rec.subCategoryId, rec.guideId);
@@ -309,11 +309,11 @@ test('Owner static configurations for Produk Digital and Donasi match exact appr
 });
 
 test('PolaAI v1.3 F01-F11 acceptance checks: 174 prompts, 14 Cheat Point shortcuts, honest media, concrete placeholders, operational steps, AI-only photo/video, and bilingual token preservation', () => {
-  // 1. Total prompts === 176 (175 v1.5.6 baseline + 1 v1.5.7 Short Movie Cinematic kickoff)
+  // 1. Total prompts === 178 (176 v2.0 baseline + 2 v2.1 creative kickoff prompts)
   const allPrompts = PLAYBOOK_CATEGORIES.flatMap((c) =>
     c.guides.flatMap((g) => g.prompts)
   );
-  assert.equal(allPrompts.length, 176);
+  assert.equal(allPrompts.length, 178);
 
   // 2. All 14 exact Cheat Point GPT shortcuts exist and resolve to valid prompts
   const expectedCodes = [
@@ -552,7 +552,7 @@ test('PolaAI v1.5.5 WS-01..WS-04: Motion Graphic 3 AI executors, Jingle Brand no
   assert.ok(reels.pathways && reels.pathways.length === 3);
   assert.deepEqual(
     reels.pathways.map((p) => p.id),
-    ['claude-code-remotion', 'google-gemini-neon', 'ai-video-generator']
+    ['google-gemini-neon', 'ai-video-generator', 'claude-code-remotion']
   );
 
   for (const pathway of reels.pathways) {

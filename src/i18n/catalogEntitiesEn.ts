@@ -107,6 +107,14 @@ export const OUTCOME_EN: Record<string, string> = {
     'Concise visual design system (colors, typography, spacing, primary actions & mobile/desktop responsiveness)',
   'Prompt eksekusi siap tempel untuk Google Stitch, v0, atau Lovable (opsional pada mode Audit)':
     'Copy-ready execution prompt for Google Stitch, v0, or Lovable (optional in Audit mode)',
+  'Outline alur cerita presentasi, teks ringkas siap pindah per slide, saran visual pendukung, arahan desain, dan catatan pembicara (opsional).':
+    'Presentation narrative outline, concise slide-by-slide copy, visual suggestions, design direction, and optional speaker notes.',
+  'Panduan jujur untuk memindahkan ke PowerPoint, Google Slides, Canva, atau ekspor PPTX apabila aplikasi AI yang digunakan mendukung.':
+    'Honest guidance to move your draft into PowerPoint, Google Slides, Canva, or export PPTX when supported by your external AI app.',
+  'Konsep visual acara, susunan teks poster/undangan sesuai hierarki informasi, dan panduan layout zona atas-tengah-bawah.':
+    'Event visual concept, poster/invitation copy structured by information hierarchy, and top-middle-bottom layout guidance.',
+  'Spesifikasi desain siap terapkan di Canva/Figma, prompt ilustrasi latar (opsional), dan checklist pengecekan sebelum publikasi atau cetak.':
+    'Design specs ready for Canva or Figma, optional background illustration prompt, and pre-publish/print QA checklist.',
 };
 
 export const SAMPLE_EN: Record<
@@ -641,6 +649,22 @@ export const CAUTION_TITLE_EN: Record<string, string> = {
     'Never paste sensitive employee personal data into public AI tools',
   'SOP terlalu panjang tanpa PIC & SLA sulit dijalankan di lapangan':
     'Overly long SOPs without clear owners (PIC) & SLAs fail in daily operations',
+  'PolaAI tidak menghasilkan file PPTX secara langsung':
+    'PolaAI does not generate PPTX files directly',
+  'Verifikasi seluruh angka, fakta, dan sumber referensi':
+    'Verify all figures, facts, and cited references',
+  'Hindari slide yang terlalu padat teks (wall of text)':
+    'Avoid overcrowded walls of text on slides',
+  'Lampiran dokumen dilakukan di aplikasi AI eksternal':
+    'Upload source documents inside your external AI app',
+  'AI gambar sering salah merender teks detail, nomor, dan QR code':
+    'AI image tools often misspell fine text, numbers, and QR codes',
+  'Jangan biarkan AI mengarang detail acara yang belum pasti':
+    'Never let AI invent unconfirmed event details',
+  'Cek kecocokan hari, tanggal, dan keterbacaan di layar HP':
+    'Verify weekday/date accuracy and mobile readability',
+  'PolaAI tidak menghasilkan file poster PNG/PDF secara langsung':
+    'PolaAI does not generate PNG/PDF poster files directly',
 };
 
 const TOOL_REPLACEMENTS_EN: Array<[RegExp, string]> = [

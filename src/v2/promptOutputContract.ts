@@ -774,6 +774,38 @@ export const SPECIFIC_PROMPT_CONTRACTS: Record<
       en: 'Yes — generate the background illustration in an external AI Image Generator, then place typography and verify legibility in Canva or Figma.',
     },
   },
+  'presentasi-slide-powerpoint-kickoff': {
+    deliverableType: 'planning-blueprint',
+    expectedOutput: {
+      id: 'Draf struktur presentasi & teks ringkas tiap slide, rekomendasi elemen visual, arahan desain (warna/font/layout), dan catatan pembicara (teks/spesifikasi — file PPTX hanya tersedia jika aplikasi AI eksternal yang dipakai mendukung ekspor PPTX).',
+      en: 'Structured slide-by-slide presentation draft, visual element recommendations, design specs (colors/fonts/layout), and optional speaker notes (text/spec — direct PPTX export depends on whether your external AI app supports PPTX generation).',
+    },
+    targetAiApp: {
+      id: 'ChatGPT, Gemini, atau Claude (atau AI presentasi yang mendukung ekspor PPTX)',
+      en: 'ChatGPT, Gemini, or Claude (or a presentation AI that supports PPTX export)',
+    },
+    requiresFollowUpStage: true,
+    followUpStageNote: {
+      id: 'Ya — verifikasi seluruh fakta & data aktual, lalu pindahkan ke Microsoft PowerPoint, Google Slides, atau Canva (atau unduh & rapikan file PPTX jika aplikasi AI mendukung).',
+      en: 'Yes — verify all facts and actual figures, then move into Microsoft PowerPoint, Google Slides, or Canva (or download and polish the PPTX if supported by your AI app).',
+    },
+  },
+  'desain-poster-acara-undangan-kickoff': {
+    deliverableType: 'planning-blueprint',
+    expectedOutput: {
+      id: 'Konsep visual acara, susunan teks poster/undangan sesuai hierarki informasi, panduan tata letak zona atas-tengah-bawah untuk Canva/Figma, prompt ilustrasi latar (opsional), dan checklist pengecekan (teks/spesifikasi — bukan file poster PNG/PDF jadi).',
+      en: 'Event visual concept, prioritized poster/invitation copy, top-middle-bottom layout guide for Canva/Figma, optional background illustration prompt, and pre-publish QA checklist (text/spec — not a finished PNG/PDF poster file).',
+    },
+    targetAiApp: {
+      id: 'ChatGPT, Gemini, atau Claude (lalu diselesaikan di Canva, Figma, atau AI Image Generator)',
+      en: 'ChatGPT, Gemini, or Claude (then finalized in Canva, Figma, or an AI Image Generator)',
+    },
+    requiresFollowUpStage: true,
+    followUpStageNote: {
+      id: 'Ya — tata teks detail (nama pembicara, tanggal, lokasi, kontak, QR/logo) di Canva atau Figma agar 100% bebas salah eja, lalu cek keterbacaan di layar HP maupun cetak.',
+      en: 'Yes — typeset exact event details (speaker names, date, venue, contact, QR/logos) in Canva or Figma to avoid AI spelling errors, then check mobile and print legibility.',
+    },
+  },
   'mp12-n01': {
     deliverableType: 'planning-blueprint',
     expectedOutput: {

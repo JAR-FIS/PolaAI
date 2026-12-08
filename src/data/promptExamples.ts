@@ -20,6 +20,94 @@ type BilingualValue = { id: string; en: string };
  * conditional, and structured-control prompts so every option matches canonically.
  */
 const CURATED_PROMPT_EXAMPLES: Record<string, Record<string, BilingualValue>> = {
+  'presentasi-slide-powerpoint-kickoff': {
+    'Topik atau Judul Presentasi': {
+      id: 'Laporan Evaluasi Program Literasi Digital Komunitas 2026',
+      en: '2026 Community Digital Literacy Program Evaluation Report',
+    },
+    'Materi atau Ide Utama': {
+      id: '1. Latar belakang program dan jumlah peserta selama 6 bulan. 2. Tiga kegiatan utama: keamanan akun, produktivitas kerja, dan klinik pendampingan UMKM. 3. Dampak utama dan kendala kehadiran. 4. Rencana perbaikan periode berikutnya.',
+      en: '1. Program background and 6-month attendance overview. 2. Three core activities: account security, work productivity, and SME coaching clinic. 3. Key outcomes and attendance challenges. 4. Next-cycle improvement plan.',
+    },
+    'Tujuan Presentasi': {
+      id: 'Melaporkan hasil kegiatan kepada pengurus komunitas dan menyepakati rencana periode berikutnya',
+      en: 'Report program outcomes to community organizers and align on next-period priorities',
+    },
+    'Target Audiens': {
+      id: 'Pengurus komunitas, relawan pengajar, dan mitra lokal (usia 23–50 tahun)',
+      en: 'Community organizers, volunteer instructors, and local partners (ages 23–50)',
+    },
+    'Jumlah Slide (Opsional)': {
+      id: '8–12 slide (Standar)',
+      en: '8–12 slide (Standar)',
+    },
+    'Durasi Presentasi (Opsional)': {
+      id: '15–20 menit',
+      en: '15–20 menit',
+    },
+    'Bahasa Presentasi (Opsional)': {
+      id: 'Bahasa Indonesia (Formal & Jelas)',
+      en: 'Bahasa Inggris (English)',
+    },
+    'Catatan Pembicara (Opsional)': {
+      id: 'Ya — poin panduan singkat per slide',
+      en: 'Ya — poin panduan singkat per slide',
+    },
+    'Preferensi Format Hasil (Opsional)': {
+      id: 'Draf konten per slide + arahan desain siap salin ke PowerPoint / Google Slides / Canva',
+      en: 'Draf konten per slide + arahan desain siap salin ke PowerPoint / Google Slides / Canva',
+    },
+  },
+  'desain-poster-acara-undangan-kickoff': {
+    'Nama Acara': {
+      id: 'Workshop Desain Konten Visual untuk UMKM Lokal',
+      en: 'Visual Content Design Workshop for Local SMEs',
+    },
+    'Jenis atau Konsep Acara': {
+      id: 'Workshop / Pelatihan',
+      en: 'Workshop / Pelatihan',
+    },
+    'Informasi Utama yang Perlu Ditampilkan': {
+      id: 'Praktik langsung membuat katalog produk dan poster promosi rapi dari HP. Gratis e-sertifikat dan template latihan untuk 50 pendaftar pertama.',
+      en: 'Hands-on session creating clean product catalogs and promo posters on mobile. Free e-certificate and practice templates for the first 50 registrants.',
+    },
+    'Tanggal dan Waktu (Jika Relevan)': {
+      id: 'Sabtu, 25 Juli 2026 · Pukul 09.00–13.00 WIB',
+      en: 'Saturday, July 25, 2026 · 09:00–13:00 WIB',
+    },
+    'Lokasi atau Media Penyelenggaraan (Jika Relevan)': {
+      id: 'Aula Pusat Layanan UMKM Kota Yogyakarta (Offline)',
+      en: 'Yogyakarta Local SME Service Center Hall (In-person)',
+    },
+    'Target Audiens (Opsional)': {
+      id: 'Pemilik UMKM kuliner, fesyen, dan kerajinan lokal',
+      en: 'Local food, fashion, and craft small business owners',
+    },
+    'Penyelenggara (Opsional)': {
+      id: 'Komunitas Kreator UMKM Jogja',
+      en: 'Jogja SME Creators Community',
+    },
+    'Pembicara atau Pengisi Acara (Opsional)': {
+      id: 'Raka Pratama (Desainer Grafis & Mentor UMKM)',
+      en: 'Raka Pratama (Graphic Designer & SME Mentor)',
+    },
+    'Harga Tiket atau Biaya Pendaftaran (Opsional)': {
+      id: 'Gratis (wajib mendaftar terlebih dahulu)',
+      en: 'Free (prior registration required)',
+    },
+    'Kontak Panitia (Opsional)': {
+      id: 'WhatsApp Panitia (isi nomor resmi panitia)',
+      en: 'Committee WhatsApp (insert official contact number)',
+    },
+    'Link Pendaftaran atau RSVP (Opsional)': {
+      id: 'Tautan pendaftaran resmi acara (isi link resmi)',
+      en: 'Official event registration link (insert official URL)',
+    },
+    'Logo dan Sponsor (Opsional)': {
+      id: '1 slot logo penyelenggara di kiri atas, 2 slot logo mitra di footer',
+      en: '1 host logo slot top-left, 2 partner logo slots in footer',
+    },
+  },
   'uiux-universal-website-aplikasi-kickoff': {
     'Jenis Pekerjaan': {
       id: 'Upgrade Desain Existing',
@@ -831,6 +919,12 @@ const CATEGORY_DOMAIN_SCENARIOS: Record<
     topik: { id: 'Promo pre-order terbatas dengan pengiriman tepat waktu', en: 'Limited pre-order bundle with scheduled delivery' },
     pesan: { id: 'Kemasan elegan, rasa rumahan, pesan mudah lewat WhatsApp', en: 'Elegant packaging, homemade taste, easy WhatsApp ordering' },
   },
+  'poster-acara-undangan': {
+    produk: { id: 'Workshop Praktik Digital Marketing UMKM 2026', en: '2026 Practical SME Digital Marketing Workshop' },
+    audiens: { id: 'Pemilik usaha kecil, mahasiswa, dan komunitas lokal', en: 'Small business owners, students, and local community members' },
+    topik: { id: 'Poster acara & undangan digital dengan jadwal, lokasi, dan RSVP jelas', en: 'Event poster & digital invitation with clear schedule, venue, and RSVP' },
+    pesan: { id: 'Informasi tanggal, waktu, tempat, dan cara daftar terbaca rapi dalam sekali lihat', en: 'Date, time, venue, and registration steps legible at a glance' },
+  },
   'poster-carousel': {
     produk: { id: 'Panduan Pengelolaan Arus Kas UMKM', en: 'SME Cash-Flow Management Guide' },
     audiens: { id: 'Pemilik usaha kecil dan kreator digital pemula', en: 'Small business owners and beginner digital creators' },
@@ -878,6 +972,12 @@ const CATEGORY_DOMAIN_SCENARIOS: Record<
     audiens: { id: 'Pemilik toko online dan admin usaha usia 25–45 tahun', en: 'Online shop owners and operations admins aged 25–45' },
     topik: { id: 'Pesan tindak lanjut ramah untuk calon peserta yang sudah bertanya', en: 'Friendly follow-up message for prospects who requested syllabus details' },
     pesan: { id: 'Bahasa sopan, jelas, fokus pada manfaat nyata tanpa tekanan', en: 'Polite, clear tone focused on real benefits without pressure' },
+  },
+  'presentasi-umum': {
+    produk: { id: 'Evaluasi Kinerja Program Kerja & Rencana Kuartal Berikutnya', en: 'Program Performance Review & Next-Quarter Action Plan' },
+    audiens: { id: 'Tim lintas divisi, pimpinan, atau peserta seminar umum', en: 'Cross-functional teams, leadership, or general seminar attendees' },
+    topik: { id: 'Presentasi 10 slide yang ringkas, runtut, dan mudah dipahami audiens', en: 'Concise, structured 10-slide presentation tailored for clarity' },
+    pesan: { id: 'Satu pesan inti per slide dengan saran visual dan catatan pembicara praktis', en: 'One core message per slide with visual cues and practical speaker notes' },
   },
   'presentasi-pitching': {
     produk: { id: 'RapiStok — Aplikasi Manajemen Stok & Order UMKM', en: 'RapiStok — SME Inventory & Order Management App' },

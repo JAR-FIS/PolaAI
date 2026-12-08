@@ -69,11 +69,11 @@ test('Phase 6A 56-Guide Coverage: every single guide is explicitly mapped with 3
     }
   }
 
-  assert.equal(allGuides.length, 56, 'Expected exactly 56 guides');
+  assert.equal(allGuides.length, 58, 'Expected exactly 58 guides');
   assert.equal(totalSamples, 69, 'Sample count must remain untouched at 69');
 
   const mappedKeys = Object.keys(GUIDE_WORKFLOW_VISUAL_MAP);
-  assert.equal(mappedKeys.length, 56, 'Expected explicit visual workflow mapping for all 56 guides');
+  assert.equal(mappedKeys.length, 58, 'Expected explicit visual workflow mapping for all 58 guides');
 
   const countsByPoster: Record<WorkflowPosterId, number> = { A: 0, B: 0, C: 0, D: 0 };
 
@@ -133,7 +133,7 @@ test('Phase 6A 56-Guide Coverage: every single guide is explicitly mapped with 3
   assert.equal(countsByPoster.A, 3, 'Expected 3 Motion Graphic guides mapped to Poster A');
   assert.equal(countsByPoster.B, 3, 'Expected 3 Multi-Role Coding guides mapped to Poster B');
   assert.equal(countsByPoster.C, 3, 'Expected 3 UI/UX guides mapped to Poster C');
-  assert.equal(countsByPoster.D, 47, 'Expected 47 general/domain-adapted guides mapped to Poster D');
+  assert.equal(countsByPoster.D, 49, 'Expected 49 general/domain-adapted guides mapped to Poster D');
 });
 
 test('Phase 6A Pathway Honesty: reels-promosi-produk shows Poster A ONLY on Gemini Neon and hides it on Claude Code + Remotion', () => {

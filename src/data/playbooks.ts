@@ -32,6 +32,7 @@ import {
 } from './promptCatalogV12';
 import { V13_CHEAT_SHORTCUT_PROMPTS } from './cheatPointShortcuts';
 import { V13_GUIDE_WORKFLOW_REFINEMENTS } from './workflowRefinementsV13';
+import { CREATIVE_PLAYBOOK_CATEGORIES_V21 } from './creativePlaybooksV21';
 
 export type { PlaybookCategory, PlaybookGuide, GuideSample };
 
@@ -4580,6 +4581,26 @@ const SUBCATEGORY_CAUTIONS: Record<CategoryId, GuideCaution[]> = {
         'Pertahankan hierarki maksimal 3 tingkat informasi (Headline → Penawaran/Harga → CTA) dan sisakan ruang kosong (whitespace) agar pesan promosi terbaca dalam 2 detik.',
     },
   ],
+  'poster-acara-undangan': [
+    {
+      category: 'batasan-ai',
+      title: 'Selalu cek ulang tanggal, jam, lokasi, dan kontak sebelum dibagikan',
+      detail:
+        'AI gambar atau generator teks sering salah menuliskan angka tanggal, tautan RSVP, atau nama pembicara. Verifikasi seluruh detail wajib secara manual sebelum cetak atau publikasi.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Susun teks final dan logo asli di Canva atau Figma',
+      detail:
+        'Gunakan AI untuk merancang konsep visual, susunan teks, atau latar bersih, lalu letakkan teks resmi, QR code, dan logo penyelenggara di editor desain agar tajam dan bebas typo.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Informasi acara terlalu padat membuat poster sulit dibaca di HP',
+      detail:
+        'Jaga hierarki visual yang jelas (Judul Acara → Tanggal/Lokasi → Ajakan Daftar/RSVP) dengan ruang kosong cukup agar pesan langsung tertangkap dalam beberapa detik.',
+    },
+  ],
   'poster-carousel': [
     {
       category: 'batasan-ai',
@@ -4618,6 +4639,26 @@ const SUBCATEGORY_CAUTIONS: Record<CategoryId, GuideCaution[]> = {
       title: 'Repurposing sekadar salin-tempel tanpa adaptasi platform',
       detail:
         'Setiap platform memiliki ritme berbeda: ubah bahasa thread X/LinkedIn agar tetap natural saat dijadikan skrip lisan Reels/TikTok.',
+    },
+  ],
+  'presentasi-umum': [
+    {
+      category: 'batasan-ai',
+      title: 'Pastikan data, angka, dan klaim penting berasal dari materi nyata',
+      detail:
+        'AI dapat mengisi angka contoh saat data belum lengkap. Selalu verifikasi fakta, angka, dan nama instansi sebelum presentasi digunakan di depan audiens.',
+    },
+    {
+      category: 'akun-tool',
+      title: 'Pindahkan ke PowerPoint, Google Slides, atau Canva untuk sentuhan akhir',
+      detail:
+        'Tidak semua aplikasi AI dapat langsung mengekspor file .pptx rapi; gunakan hasil outline dan teks per slide sebagai bahan siap susun, lalu cek keterbacaan di layar proyektor.',
+    },
+    {
+      category: 'jebakan-umum',
+      title: 'Slide penuh paragraf panjang membuat audiens kehilangan fokus',
+      detail:
+        'Pertahankan satu pesan utama dengan poin ringkas di setiap slide, lalu pindahkan penjelasan lengkapnya ke catatan pembicara (speaker notes).',
     },
   ],
   'presentasi-pitching': [
@@ -6251,11 +6292,29 @@ const ALL_SUBCATEGORIES: RawSubCategorySpec[] = (() => {
   return combined;
 })();
 
-export const PLAYBOOK_CATEGORIES: PlaybookCategory[] = ALL_SUBCATEGORIES.map(
+const REELS_PATHWAY_PRIORITY_ORDER = [
+  'google-gemini-neon',
+  'ai-video-generator',
+  'claude-code-remotion',
+];
+
+const BASE_PLAYBOOK_CATEGORIES: PlaybookCategory[] = ALL_SUBCATEGORIES.map(
   (sub) => {
-    const legacyGuides = sub.samples.map((rawGuide) =>
-      attachSupplementaryPrompts(sub.id, materializeGuide(sub.id, rawGuide))
-    );
+    const legacyGuides = sub.samples.map((rawGuide) => {
+      const built = attachSupplementaryPrompts(
+        sub.id,
+        materializeGuide(sub.id, rawGuide)
+      );
+      if (built.id === 'reels-promosi-produk' && built.pathways?.length) {
+        const orderedPathways = [...built.pathways].sort((a, b) => {
+          const ia = REELS_PATHWAY_PRIORITY_ORDER.indexOf(a.id);
+          const ib = REELS_PATHWAY_PRIORITY_ORDER.indexOf(b.id);
+          return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+        });
+        return { ...built, pathways: orderedPathways };
+      }
+      return built;
+    });
     const newSpecs = V12_NEW_GUIDES_BY_SUB.get(sub.id) ?? [];
     const newGuides = newSpecs.map((spec) => materializeV12Guide(sub.id, spec));
 
@@ -6273,6 +6332,26 @@ export const PLAYBOOK_CATEGORIES: PlaybookCategory[] = ALL_SUBCATEGORIES.map(
     };
   }
 );
+
+export const PLAYBOOK_CATEGORIES: PlaybookCategory[] = (() => {
+  const presentasiUmum = CREATIVE_PLAYBOOK_CATEGORIES_V21.find(
+    (c) => c.id === 'presentasi-umum'
+  );
+  const posterAcara = CREATIVE_PLAYBOOK_CATEGORIES_V21.find(
+    (c) => c.id === 'poster-acara-undangan'
+  );
+  const result: PlaybookCategory[] = [];
+  for (const cat of BASE_PLAYBOOK_CATEGORIES) {
+    if (cat.id === 'presentasi-pitching' && presentasiUmum) {
+      result.push(presentasiUmum);
+    }
+    result.push(cat);
+    if (cat.id === 'poster-selling' && posterAcara) {
+      result.push(posterAcara);
+    }
+  }
+  return result;
+})();
 
 export function getCategoryById(id: string): PlaybookCategory | undefined {
   return PLAYBOOK_CATEGORIES.find((cat) => cat.id === id);

@@ -178,6 +178,42 @@ export const CONTEXTUAL_REFERENCE_GUIDANCE: Partial<
       en: 'Optional — upload directly in your external AI app, not in PolaAI.',
     },
   },
+  'presentasi-umum': {
+    title: {
+      id: 'Punya dokumen materi atau contoh slide referensi?',
+      en: 'Have source material or slide style references?',
+    },
+    body: {
+      id: 'Jika kamu memiliki catatan rapat, laporan PDF/Word, data tabel, atau contoh gaya slide yang disukai, lampirkan langsung di aplikasi AI eksternal (seperti ChatGPT, Gemini, atau Claude) saat menempelkan instruksi ini.',
+      en: 'If you have meeting notes, PDF/Word source docs, data tables, or slide style references, attach them directly inside your external AI app (ChatGPT, Gemini, or Claude) when pasting this instruction.',
+    },
+    examples: {
+      id: 'Contoh lampiran: ringkasan materi PDF/Word, data angka aktual, logo organisasi, atau 1–2 tangkapan layar contoh slide favorit.',
+      en: 'Example attachments: PDF/Word source notes, real figures, organization logo, or 1–2 favorite slide style screenshots.',
+    },
+    note: {
+      id: 'Opsional — PolaAI tidak memiliki fitur unggah file; lampirkan file langsung di aplikasi AI tujuan.',
+      en: 'Optional — PolaAI has no file upload feature; attach files directly inside your chosen AI app.',
+    },
+  },
+  'poster-acara-undangan': {
+    title: {
+      id: 'Punya logo acara, foto pembicara, atau referensi poster?',
+      en: 'Have event logos, speaker photos, or poster references?',
+    },
+    body: {
+      id: 'Kamu dapat melampirkan logo penyelenggara/sponsor, foto pembicara atau lokasi, dan contoh nuansa poster/undangan yang diinginkan langsung di aplikasi AI eksternal atau saat menyusunnya di Canva/Figma.',
+      en: 'You can attach organizer/sponsor logos, speaker or venue photos, and example poster/invitation styles directly inside your external AI app or when finalizing in Canva/Figma.',
+    },
+    examples: {
+      id: 'Contoh lampiran: logo PNG transparan, foto narasumber, atau 1–2 contoh referensi gaya undangan/poster.',
+      en: 'Example attachments: transparent PNG logos, speaker headshots, or 1–2 invitation/poster style references.',
+    },
+    note: {
+      id: 'Opsional — file tidak diunggah ke PolaAI; lampirkan langsung di aplikasi AI eksternal atau alat desainmu.',
+      en: 'Optional — files are never uploaded to PolaAI; attach them directly inside your external AI or design tool.',
+    },
+  },
 };
 
 export function getReferenceGuidanceForCategory(

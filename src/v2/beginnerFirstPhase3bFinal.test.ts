@@ -77,14 +77,14 @@ test('Phase 3B Section 1: Final Owner classification decisions yield 34 Quick St
     'quick-start'
   );
 
-  // Full 56-guide distribution and zero pending confirmations
+  // Full 58-guide distribution and zero pending confirmations
   const profiles = Object.values(ADAPTIVE_GUIDE_PROFILES);
-  assert.equal(profiles.length, 56);
+  assert.equal(profiles.length, 58);
   const quickCount = profiles.filter((p) => p.pattern === 'quick-start').length;
   const guidedCount = profiles.filter((p) => p.pattern === 'guided-workflow').length;
   const needsConfirm = profiles.filter((p) => p.needsOwnerConfirmation).length;
 
-  assert.equal(quickCount, 34);
+  assert.equal(quickCount, 36);
   assert.equal(guidedCount, 22);
   assert.equal(needsConfirm, 0);
 
@@ -370,7 +370,7 @@ test('Phase 3B Sections 7-8: Alat Bantu Hub, Smart Prompt 6 exact labels, Pintas
 
 test('Phase 3B Section 11: Protected PolaAI inventory remains 100% intact (6 pillars, 27 subcategories, 56 guides, 176 prompts, 69 samples, 4 posters)', () => {
   assert.equal(PILLARS.length, 6);
-  assert.equal(PLAYBOOK_CATEGORIES.length, 27);
+  assert.equal(PLAYBOOK_CATEGORIES.length, 29);
   let guideCount = 0;
   let promptCount = 0;
   let sampleCount = 0;
@@ -381,8 +381,8 @@ test('Phase 3B Section 11: Protected PolaAI inventory remains 100% intact (6 pil
       sampleCount += guide.samples.length;
     }
   }
-  assert.equal(guideCount, 56);
-  assert.equal(promptCount, 176);
+  assert.equal(guideCount, 58);
+  assert.equal(promptCount, 178);
   assert.equal(sampleCount, 69);
   assert.equal(Object.keys(WORKFLOW_POSTERS).length, 4);
 });

@@ -135,7 +135,7 @@ test('Collaboration Protocol: all 56 guides, 176 Master Prompts, and all pathway
     PILLARS.filter((p) => p.id !== 'quick-utilities').length,
     5
   );
-  assert.equal(PLAYBOOK_CATEGORIES.length, 27);
+  assert.equal(PLAYBOOK_CATEGORIES.length, 29);
 
   let totalGuides = 0;
   let totalPrompts = 0;
@@ -243,11 +243,11 @@ test('Collaboration Protocol: all 56 guides, 176 Master Prompts, and all pathway
     }
   }
 
-  assert.equal(totalGuides, 56, 'Must preserve all 56 guides');
-  assert.equal(totalPrompts, 176, 'Must preserve all 176 Master Prompts');
+  assert.equal(totalGuides, 58, 'Must preserve all 58 guides');
+  assert.equal(totalPrompts, 178, 'Must preserve all 178 Master Prompts');
   assert.ok(
-    totalEvaluatedContexts > 176,
-    'Multi-pathway guides must expand evaluated prompt contexts beyond 176'
+    totalEvaluatedContexts > 178,
+    'Multi-pathway guides must expand evaluated prompt contexts beyond 178'
   );
 });
 

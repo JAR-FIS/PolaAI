@@ -61,7 +61,7 @@ test('Phase 2 Baseline & Phase 3A Rollout Scope: preserves 4 pilot baseline mark
   }
 
   assert.equal(pilotCount, 4);
-  assert.equal(rolledOutCount, 52);
+  assert.equal(rolledOutCount, 54);
 });
 
 test('Phase 2 Adaptive Classification: Quick Start vs Guided Workflow matches actual prompt & pathway metadata', () => {

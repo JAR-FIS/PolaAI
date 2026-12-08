@@ -15,12 +15,14 @@ export type CategoryId =
   | 'upgrade-photo'
   | 'generasi-gambar-ai'
   | 'poster-selling'
+  | 'poster-acara-undangan'
   | 'poster-carousel'
   | 'bank-content'
   | 'thumbnail-youtube'
   | 'video-affiliate'
   | 'strategi-bisnis-riset'
   | 'copywriting-komunikasi'
+  | 'presentasi-umum'
   | 'presentasi-pitching'
   | 'presentasi-produk'
   | 'presentasi-bahan-ajar'
@@ -175,6 +177,12 @@ export interface PromptVariableDefinition {
   allowCustomOption?: boolean;
   customOptionPlaceholder?: { id: string; en: string };
   visibleWhen?: PromptVariableVisibilityRule;
+  /** Optional explicit form grouping ('core' keeps a conditional field visible above disclosure without making it mandatory). */
+  section?: 'core' | 'optional';
+  /** Marks a reusable visual design preference variable rendered inside Preferensi desain (opsional). */
+  isDesignPreference?: boolean;
+  /** Semantic visual preference key when bound to reusable Creative Design Preferences. */
+  designPreferenceKey?: string;
 }
 
 export interface PromptDefinition {

@@ -27,7 +27,7 @@ test('Phase 6 Content Integrity: 5 playbook pillars, 27 subcategories, 56 guides
   assert.equal(playbookPillars.length, 5, 'Expected exactly 5 Playbook pillars');
   const pillarIds = new Set(PILLARS.map((p) => p.id));
 
-  assert.equal(PLAYBOOK_CATEGORIES.length, 27, 'Expected exactly 27 subcategories');
+  assert.equal(PLAYBOOK_CATEGORIES.length, 29, 'Expected exactly 29 subcategories');
   const categoryIds = new Set<string>();
   const guideIds = new Set<string>();
   const promptIds = new Set<string>();
@@ -113,8 +113,8 @@ test('Phase 6 Content Integrity: 5 playbook pillars, 27 subcategories, 56 guides
     }
   }
 
-  assert.equal(totalGuides, 56, 'Expected exactly 56 guides');
-  assert.equal(totalPrompts, 176, 'Expected exactly 176 Master Prompts');
+  assert.equal(totalGuides, 58, 'Expected exactly 58 guides');
+  assert.equal(totalPrompts, 178, 'Expected exactly 178 Master Prompts');
   assert.equal(totalSamples, 69, 'Expected all 69 samples preserved');
   assert.ok(guidesWithoutSamples >= 1, 'Guides without samples must remain valid and optional');
   assert.ok(multiPathwayGuides >= 1, 'Multi-pathway guides must remain intact');

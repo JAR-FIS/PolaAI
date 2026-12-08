@@ -87,9 +87,9 @@ test('Phase 1 Navigation & Catalog: Master Prompt nav label, centered desktop he
     (sum, c) => sum + c.guides.reduce((gs, g) => gs + g.prompts.length, 0),
     0
   );
-  assert.equal(PLAYBOOK_CATEGORIES.length, 27);
-  assert.equal(totalGuides, 56);
-  assert.equal(totalPrompts, 176);
+  assert.equal(PLAYBOOK_CATEGORIES.length, 29);
+  assert.equal(totalGuides, 58);
+  assert.equal(totalPrompts, 178);
 });
 
 test('Phase 1 CRITICAL FIX — Pathway-Accurate Workflow Diagram CTA & Modal Reset', () => {

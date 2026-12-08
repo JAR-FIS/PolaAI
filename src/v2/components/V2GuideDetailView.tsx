@@ -57,6 +57,8 @@ import { resolvePromptOutputContract } from '../promptOutputContract';
 import { resolveAdaptiveGuideExperience } from '../adaptiveGuideExperience';
 import { V2OptionalSampleSection } from './V2OptionalSampleSection';
 import { V2GuideVisualWorkflowSection } from './V2GuideVisualWorkflowSection';
+import { isUnifiedWorkspacePilotGuide } from '../unifiedWorkspaceHelpers';
+import { V2UnifiedGuideWorkspace } from './V2UnifiedGuideWorkspace';
 
 export interface GuideStageFocusRequest {
   stage: WorkspaceTab;
@@ -399,6 +401,51 @@ export function V2GuideDetailView({
   const requiresSourceFiles = adaptiveExperience.needsSourceAssetUpload;
 
   const hasPathways = Boolean(guide.pathways && guide.pathways.length > 1);
+
+  if (isUnifiedWorkspacePilotGuide(guide.id)) {
+    return (
+      <V2UnifiedGuideWorkspace
+        subCategory={subCategory}
+        guide={guide}
+        workflowKey={workflowKey}
+        workflowMode={workflowMode}
+        workflowSteps={workflowSteps}
+        toolStack={toolStack}
+        prompts={prompts}
+        activePathway={activePathway}
+        activeSample={activeSample}
+        activeTab={activeTab}
+        activePrompt={activePrompt}
+        variableDefinitions={variableDefinitions}
+        promptTemplate={promptTemplate}
+        defaultVariables={defaultVariables}
+        activePathwayLabel={activePathwayLabel}
+        sampleExampleBanner={sampleExampleBanner}
+        variableValues={variableValues}
+        completedSteps={completedSteps}
+        linkCopied={linkCopied}
+        copiedRecently={copiedRecently}
+        lang={lang}
+        breadcrumbSegments={breadcrumbSegments}
+        deepLinkStageRequest={deepLinkStageRequest}
+        onCopyLink={onCopyLink}
+        onSelectPathway={onSelectPathway}
+        onToggleStep={onToggleStep}
+        onResetProgress={onResetProgress}
+        onSelectSample={onSelectSample}
+        onOpenLightbox={onOpenLightbox}
+        onUseSamplePrompt={onUseSamplePrompt}
+        onSelectPrompt={onSelectPrompt}
+        onChangeVariable={onChangeVariable}
+        onFillExample={onFillExample}
+        onResetVariables={onResetVariables}
+        onCopySuccess={onCopySuccess}
+        onOpenPustaka={onOpenPustaka}
+        onOpenFaq={onOpenFaq}
+        onOpenFeedback={onOpenFeedback}
+      />
+    );
+  }
 
   return (
     <main

@@ -285,9 +285,9 @@ test('Prompt Catalog scalability fixture: 1 primary kickoff + 11 supplementary E
   );
 });
 
-test('filterCategoriesByRole returns all 27 categories for Semua Profesi and valid subsets per role', () => {
+test('filterCategoriesByRole returns all 29 categories for Semua Profesi and valid subsets per role', () => {
   const all = filterCategoriesByRole(PLAYBOOK_CATEGORIES, 'Semua Profesi');
-  assert.equal(all.length, 27);
+  assert.equal(all.length, 29);
 
   for (const role of PROFESSIONS) {
     const filtered = filterCategoriesByRole(PLAYBOOK_CATEGORIES, role);

@@ -245,10 +245,19 @@ test('Final UX Polish D: Full Prompt Preview Modal single source of truth, exact
   assert.ok(pbSrc.includes('View full instructions'));
   assert.ok(pbSrc.includes('<FullPromptPreviewModal'));
   assert.ok(pbSrc.includes('compiledPrompt={compiledPrompt}'));
+  assert.ok(pbSrc.includes('segments={segments}'));
   assert.ok(pbSrc.includes('onCopy={handleCopy}'));
   assert.equal(
     pbSrc.includes('setPreviewExpanded'),
     false,
     'Inline preview expansion must be replaced by FullPromptPreviewModal'
   );
+  // Unfilled placeholders highlighted with soft amber mark; filled variables render as plain text
+  assert.ok(modalSrc.includes("segment.type === 'variable' && !segment.filled"));
+  assert.ok(modalSrc.includes('data-testid="full-prompt-modal-unfilled-placeholder"'));
+  assert.ok(modalSrc.includes('bg-amber-100/90'));
+  assert.ok(modalSrc.includes('dark:bg-amber-500/20'));
+  assert.ok(modalSrc.includes("segment.type === 'variable' && segment.filled"));
+  assert.ok(modalSrc.includes('data-placeholder-state="filled"'));
 });
+

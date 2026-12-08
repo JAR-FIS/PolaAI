@@ -1974,6 +1974,7 @@ export function PromptBuilderTab({
         lang={lang}
         contextTitle={activePromptMeta.title}
         compiledPrompt={compiledPrompt}
+        segments={segments}
         copyStatus={copyStatus}
         isCopyCurrent={isCopyCurrent}
         copiedRecently={copiedRecently}

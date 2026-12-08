@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Check, Copy, Info, TerminalSquare, X } from 'lucide-react';
 import type { AppLanguage } from '../types/playbook';
+import type { PromptSegment } from '../utils/promptParser';
 
 export interface FullPromptPreviewModalProps {
   open: boolean;
@@ -9,6 +10,8 @@ export interface FullPromptPreviewModalProps {
   contextTitle?: string;
   /** Exact compiled Master Prompt plain text (single source of truth with clipboard & preview) */
   compiledPrompt: string;
+  /** Parsed presentation segments from composeMasterPromptFinal so unfilled placeholders stay highlighted */
+  segments?: PromptSegment[];
   /** Shared copy state from PromptBuilderTab */
   copyStatus: string;
   isCopyCurrent: boolean;
@@ -46,6 +49,7 @@ export function FullPromptPreviewModal({
   lang,
   contextTitle,
   compiledPrompt,
+  segments,
   copyStatus,
   isCopyCurrent,
   copiedRecently,
@@ -197,7 +201,30 @@ export function FullPromptPreviewModal({
             data-testid="full-prompt-modal-text"
             className="whitespace-pre-wrap break-words font-mono text-[13px] leading-7 text-[var(--v2-text)] select-text"
           >
-            {compiledPrompt}
+            {segments && segments.length > 0
+              ? segments.map((segment, index) => {
+                  if (segment.type === 'variable' && !segment.filled) {
+                    return (
+                      <mark
+                        key={index}
+                        data-testid="full-prompt-modal-unfilled-placeholder"
+                        data-placeholder-state="unfilled"
+                        className="rounded-md bg-amber-100/90 px-1.5 py-0.5 font-semibold text-amber-950 ring-1 ring-amber-300/80 dark:bg-amber-500/20 dark:text-amber-200 dark:ring-amber-500/40"
+                      >
+                        {segment.content}
+                      </mark>
+                    );
+                  }
+                  if (segment.type === 'variable' && segment.filled) {
+                    return (
+                      <span key={index} data-placeholder-state="filled">
+                        {segment.content}
+                      </span>
+                    );
+                  }
+                  return <span key={index}>{segment.content}</span>;
+                })
+              : compiledPrompt}
           </pre>
         </div>
 

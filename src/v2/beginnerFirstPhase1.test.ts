@@ -178,10 +178,10 @@ test('Phase 1 Guide Detail & Form Clarity: zero Belum diisi/Belum dipilih empty 
   );
   assert.ok(promptTabSrc.includes('Isi kebutuhanmu'));
 
-  const detailSrc = readFileSync(
-    resolve(process.cwd(), 'src/v2/components/V2GuideDetailView.tsx'),
+  const unifiedSrc = readFileSync(
+    resolve(process.cwd(), 'src/v2/components/V2UnifiedGuideWorkspace.tsx'),
     'utf8'
   );
-  assert.ok(detailSrc.includes('data-testid="v2-workflow-details-disclosure"'));
-  assert.ok(detailSrc.includes('Pilihan cara kerja'));
+  assert.ok(unifiedSrc.includes('data-testid="unified-help-how-to-run"'));
+  assert.ok(unifiedSrc.includes('Pilih cara pengerjaan'));
 });

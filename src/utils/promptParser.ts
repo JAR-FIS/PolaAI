@@ -31,6 +31,18 @@ import {
   PUSTAKA_TUTORIALS,
   REMOTION_COMPONENTS,
 } from '../data/pustakaPraktis';
+import {
+  translateGuideSummary,
+  translatePromptMeta,
+  translateSubCategory,
+} from '../i18n/catalogTranslationsEn';
+import {
+  getGuideSearchAliases,
+  matchesNormalizedHaystack,
+  normalizeSearchText,
+  parseSearchQuery,
+  scoreSearchCandidate,
+} from './searchRelevance';
 
 export interface PromptSegment {
   type: 'text' | 'variable';
@@ -533,92 +545,12 @@ export function filterCategoriesByRole(
   return categories.filter((category) => category.roles.includes(role));
 }
 
-const SEARCH_INTENT_STOPWORDS = new Set([
-  'membuat',
-  'buat',
-  'buatkan',
-  'bikin',
-  'mengedit',
-  'editkan',
-  'menyusun',
-  'susun',
-  'cara',
-  'ingin',
-  'mau',
-  'untuk',
-  'yang',
-  'dan',
-  'dengan',
-  'di',
-  'ke',
-  'dari',
-  'how',
-  'to',
-  'make',
-  'create',
-  'build',
-  'write',
-  'a',
-  'an',
-  'the',
-  'for',
-]);
-
-const GOAL_SYNONYMS: Record<string, string[]> = {
-  poster: ['poster', 'flyer', 'banner', 'carousel', 'promosi', 'iklan', 'desain', 'undangan', 'acara', 'event'],
-  undangan: ['undangan', 'invitation', 'poster', 'acara', 'event', 'flyer', 'pernikahan', 'seminar', 'kajian'],
-  invitation: ['invitation', 'undangan', 'poster', 'event', 'acara', 'flyer'],
-  acara: ['acara', 'event', 'kegiatan', 'seminar', 'webinar', 'kajian', 'pengajian', 'workshop', 'undangan', 'poster'],
-  event: ['event', 'acara', 'kegiatan', 'seminar', 'webinar', 'workshop', 'undangan', 'poster'],
-  kajian: ['kajian', 'pengajian', 'acara', 'seminar', 'poster', 'undangan'],
-  pengajian: ['pengajian', 'kajian', 'acara', 'poster', 'undangan'],
-  seminar: ['seminar', 'webinar', 'workshop', 'acara', 'presentasi', 'poster'],
-  webinar: ['webinar', 'seminar', 'workshop', 'acara', 'poster'],
-  ppt: ['ppt', 'pptx', 'powerpoint', 'slide', 'presentasi', 'presentation', 'deck'],
-  pptx: ['pptx', 'ppt', 'powerpoint', 'slide', 'presentasi', 'presentation'],
-  powerpoint: ['powerpoint', 'ppt', 'pptx', 'slide', 'presentasi', 'presentation'],
-  slide: ['slide', 'presentasi', 'ppt', 'pptx', 'powerpoint', 'presentation', 'deck', 'carousel'],
-  presentasi: ['presentasi', 'presentation', 'slide', 'ppt', 'pptx', 'powerpoint', 'deck'],
-  presentation: ['presentation', 'presentasi', 'slide', 'ppt', 'pptx', 'powerpoint', 'deck'],
-  bikin: ['bikin', 'buat', 'create', 'make'],
-  promosi: ['promosi', 'promo', 'iklan', 'marketing', 'campaign', 'jualan', 'poster'],
-  promo: ['promo', 'promosi', 'iklan', 'marketing', 'poster'],
-  edit: ['edit', 'retouch', 'restorasi', 'ubah', 'upscale', 'restore', 'foto', 'photo'],
-  foto: ['foto', 'photo', 'gambar', 'image', 'potret', 'produk'],
-  photo: ['photo', 'foto', 'image', 'gambar', 'portrait', 'product'],
-  aplikasi: ['aplikasi', 'app', 'web', 'website', 'saas', 'vibe', 'coding', 'software'],
-  app: ['app', 'aplikasi', 'web', 'website', 'saas', 'vibe', 'coding'],
-  keuangan: ['keuangan', 'finance', 'kas', 'budget', 'akuntansi', 'neraca', 'laporan', 'excel', 'hpp'],
-  financial: ['financial', 'finance', 'keuangan', 'kas', 'budget', 'excel', 'laporan'],
-  laporan: ['laporan', 'report', 'rekap', 'ringkasan', 'excel', 'dashboard', 'keuangan', 'presentasi'],
-  report: ['report', 'laporan', 'rekap', 'summary', 'excel', 'dashboard', 'presentation'],
-  animasi: ['animasi', 'animation', 'motion', 'remotion', 'reels', 'video', 'explainer', 'intro'],
-  animated: ['animated', 'animation', 'animasi', 'motion', 'remotion', 'video'],
-  soal: ['soal', 'kuis', 'quiz', 'ujian', 'latihan', 'asesmen', 'evaluasi', 'belajar'],
-  quiz: ['quiz', 'kuis', 'soal', 'ujian', 'exam', 'latihan', 'sekolah'],
-  sekolah: ['sekolah', 'school', 'guru', 'siswa', 'murid', 'kelas', 'pendidikan', 'pelajaran', 'kurikulum', 'modul'],
-  school: ['school', 'sekolah', 'guru', 'teacher', 'student', 'pendidikan', 'kelas', 'belajar'],
-};
-
-function matchesSearchTokens(
-  haystack: string,
-  tokens: string[],
-  allowSynonyms: boolean
-): boolean {
-  return tokens.every((token) => {
-    if (haystack.includes(token)) return true;
-    if (!allowSynonyms || token.startsWith('/')) return false;
-    const synonyms = GOAL_SYNONYMS[token];
-    if (!synonyms) return false;
-    return synonyms.some((syn) => haystack.includes(syn));
-  });
-}
-
 /**
- * Performs case-insensitive & goal-aware search across all pillars, sub-categories
- * (including comingSoon topics), guides, prompts (titles, intents, keywords),
- * 14 Cheat Point GPT shortcuts, outcomes, samples, tools, pathways, professions,
- * Pustaka Praktis tutorials/repos/skills, and daily utilities.
+ * Performs case-insensitive, punctuation-normalized & relevance-ranked search across
+ * all pillars, sub-categories (including comingSoon topics), all 58 guides, all 178
+ * Master Prompts, 14 Cheat Point GPT visual shortcuts + text shortcuts, outcomes,
+ * samples, tools, pathways, professions, Pustaka Praktis tutorials/repos/skills,
+ * and daily utilities (ID + EN).
  */
 export function searchWorkspace(
   categories: PlaybookCategory[],
@@ -626,118 +558,169 @@ export function searchWorkspace(
   pillars: PillarDefinition[],
   rawQuery: string
 ): GlobalSearchResult[] {
-  const query = rawQuery.trim().toLowerCase();
-  if (!query) {
+  const parsed = parseSearchQuery(rawQuery);
+  if (!parsed.normalizedQuery || parsed.meaningfulTokens.length === 0) {
     return [];
   }
 
-  const rawTokens = query.split(/\s+/).filter(Boolean);
-  const meaningfulTokens = rawTokens.filter(
-    (t) => !SEARCH_INTENT_STOPWORDS.has(t)
-  );
-  const tokens = meaningfulTokens.length > 0 ? meaningfulTokens : rawTokens;
-  const allowSynonyms =
-    rawTokens.length > 1 || meaningfulTokens.length < rawTokens.length || Boolean(GOAL_SYNONYMS[tokens[0] ?? '']);
-
   const pillarMap = new Map(pillars.map((p) => [p.id, p.title]));
   const categoryMap = new Map(categories.map((c) => [c.id, c]));
-  const results: GlobalSearchResult[] = [];
+  const scoredResults: Array<{
+    item: GlobalSearchResult;
+    idx: number;
+    score: number;
+  }> = [];
 
-  // 1. Cheat Point GPT 14 Shortcuts (prioritized when user searches /CODE or shortcut keywords)
+  const pushScored = (item: GlobalSearchResult, score: number) => {
+    scoredResults.push({ item, idx: scoredResults.length, score });
+  };
+
+  // 1. Cheat Point GPT 14 Visual Shortcuts
   for (const shortcut of CHEAT_POINT_SHORTCUTS) {
-    const shortcutHaystack = [
-      shortcut.code,
-      shortcut.slug,
-      shortcut.title,
-      shortcut.titleEn,
-      shortcut.summary,
-      shortcut.summaryEn,
-      'cheat point gpt shortcut pintasan edit foto photo',
-      ...shortcut.keywords,
-    ]
-      .join(' ')
-      .toLowerCase();
+    const shortcutHaystack = normalizeSearchText(
+      [
+        shortcut.code,
+        shortcut.slug,
+        shortcut.title,
+        shortcut.titleEn,
+        shortcut.summary,
+        shortcut.summaryEn,
+        'cheat point gpt shortcut pintasan edit foto photo',
+        ...shortcut.keywords,
+      ].join(' ')
+    );
 
-    if (matchesSearchTokens(shortcutHaystack, tokens, allowSynonyms)) {
+    if (matchesNormalizedHaystack(shortcutHaystack, parsed)) {
       const targetCat = categoryMap.get(shortcut.subcategoryId);
-      results.push({
-        type: 'shortcut',
-        id: `shortcut:${shortcut.slug}`,
-        title: `${shortcut.code} — ${shortcut.title}`,
-        subtitle: shortcut.summary,
-        categoryTitle: targetCat?.title ?? 'Pintasan AI',
-        pillarTitle: 'Pintasan AI',
-        subCategoryId: shortcut.subcategoryId,
-        guideId: shortcut.guideId,
-        promptId: shortcut.promptId,
-        shortcutCode: shortcut.code,
-        shortcutTab: 'visual',
-      });
+      const score = scoreSearchCandidate(
+        {
+          exactCode: shortcut.code,
+          titles: [shortcut.title, shortcut.titleEn],
+          categoryTitles: [targetCat?.title ?? 'Pintasan AI'],
+          aliases: [shortcut.code, shortcut.slug, ...shortcut.keywords],
+          description: `${shortcut.summary} ${shortcut.summaryEn}`,
+          kindBoost: 10,
+        },
+        parsed
+      );
+      pushScored(
+        {
+          type: 'shortcut',
+          id: `shortcut:${shortcut.slug}`,
+          title: `${shortcut.code} — ${shortcut.title}`,
+          subtitle: shortcut.summary,
+          categoryTitle: targetCat?.title ?? 'Pintasan AI',
+          pillarTitle: 'Pintasan AI',
+          subCategoryId: shortcut.subcategoryId,
+          guideId: shortcut.guideId,
+          promptId: shortcut.promptId,
+          shortcutCode: shortcut.code,
+          shortcutTab: 'visual',
+        },
+        score
+      );
     }
   }
 
-  // 1b. Featured Everyday Text & Work AI Shortcuts (Pintasan Teks & Kerja)
+  // 1b. Featured Everyday Text & Work AI Shortcuts
   for (const textShortcut of FEATURED_TEXT_SHORTCUTS_INDEX) {
-    const textHaystack = [
-      textShortcut.code,
-      ...textShortcut.aliases,
-      textShortcut.title.id,
-      textShortcut.title.en,
-      textShortcut.description.id,
-      textShortcut.description.en,
-      'pintasan ai shortcut teks kerja maverick t-minus',
-      ...textShortcut.keywords,
-    ]
-      .join(' ')
-      .toLowerCase();
+    const textHaystack = normalizeSearchText(
+      [
+        textShortcut.code,
+        ...textShortcut.aliases,
+        textShortcut.title.id,
+        textShortcut.title.en,
+        textShortcut.description.id,
+        textShortcut.description.en,
+        'pintasan ai shortcut teks kerja maverick t-minus',
+        ...textShortcut.keywords,
+      ].join(' ')
+    );
 
-    if (matchesSearchTokens(textHaystack, tokens, allowSynonyms)) {
-      results.push({
-        type: 'shortcut',
-        id: `text-shortcut:${textShortcut.id}`,
-        title: `${textShortcut.code} — ${textShortcut.title.id}`,
-        subtitle: textShortcut.description.id,
-        categoryTitle: 'Pintasan Teks & Kerja',
-        pillarTitle: 'Pintasan AI',
-        shortcutCode: textShortcut.code,
-        shortcutTab: 'text',
-        shortcutQuery: textShortcut.code,
-      });
+    if (matchesNormalizedHaystack(textHaystack, parsed)) {
+      const score = scoreSearchCandidate(
+        {
+          exactCode: textShortcut.code,
+          titles: [textShortcut.title.id, textShortcut.title.en],
+          categoryTitles: ['Pintasan Teks & Kerja'],
+          aliases: [
+            textShortcut.code,
+            ...textShortcut.aliases,
+            ...textShortcut.keywords,
+          ],
+          description: `${textShortcut.description.id} ${textShortcut.description.en}`,
+          kindBoost: 10,
+        },
+        parsed
+      );
+      pushScored(
+        {
+          type: 'shortcut',
+          id: `text-shortcut:${textShortcut.id}`,
+          title: `${textShortcut.code} — ${textShortcut.title.id}`,
+          subtitle: textShortcut.description.id,
+          categoryTitle: 'Pintasan Teks & Kerja',
+          pillarTitle: 'Pintasan AI',
+          shortcutCode: textShortcut.code,
+          shortcutTab: 'text',
+          shortcutQuery: textShortcut.code,
+        },
+        score
+      );
     }
   }
 
+  // 2. All Playbook Categories, Guides (58), and Master Prompts (178)
   for (const category of categories) {
     const pillarTitle = pillarMap.get(category.pillarId) ?? '';
-    const categoryHaystack = [
+    const categoryEn = translateSubCategory(category, 'en');
+    const categoryText = [
       category.title,
       category.shortTitle,
       category.description,
+      categoryEn.title,
+      categoryEn.shortTitle,
+      categoryEn.description,
       pillarTitle,
       ...category.roles,
-    ]
-      .join(' ')
-      .toLowerCase();
+    ].join(' ');
+    const normalizedCategoryHaystack = normalizeSearchText(categoryText);
 
     // Support searching comingSoon or 0-guide sub-categories directly
     if (category.guides.length === 0) {
-      if (matchesSearchTokens(categoryHaystack, tokens, allowSynonyms)) {
-        results.push({
-          type: 'subcategory',
-          id: `sub:${category.id}`,
-          title: category.title,
-          subtitle: category.comingSoon
-            ? `Segera Hadir · ${category.description}`
-            : category.description,
-          categoryTitle: pillarTitle,
-          pillarTitle,
-          subCategoryId: category.id,
-          comingSoon: category.comingSoon,
-        });
+      if (matchesNormalizedHaystack(normalizedCategoryHaystack, parsed)) {
+        const score = scoreSearchCandidate(
+          {
+            titles: [category.title, categoryEn.title],
+            categoryTitles: [pillarTitle],
+            description: `${category.description} ${categoryEn.description}`,
+            body: category.roles.join(' '),
+            kindBoost: 15,
+          },
+          parsed
+        );
+        pushScored(
+          {
+            type: 'subcategory',
+            id: `sub:${category.id}`,
+            title: category.title,
+            subtitle: category.comingSoon
+              ? `Segera Hadir · ${category.description}`
+              : category.description,
+            categoryTitle: pillarTitle,
+            pillarTitle,
+            subCategoryId: category.id,
+            comingSoon: category.comingSoon,
+          },
+          score
+        );
       }
       continue;
     }
 
     for (const guide of category.guides) {
+      const guideEn = translateGuideSummary(guide, 'en');
+      const guideAliases = getGuideSearchAliases(guide.id);
       const guidePrompts = getGuidePrompts(guide);
       const allTools = Array.from(
         new Set([
@@ -750,287 +733,416 @@ export function searchWorkspace(
         ])
       );
       const matchedTools = allTools.filter((tool) => {
-        const lowerTool = tool.toLowerCase();
-        return tokens.some((token) => lowerTool.includes(token));
-      });
-
-      const matchedPrompt = guidePrompts.find((prompt) => {
-        const promptText = [
-          prompt.title,
-          prompt.intent,
-          ...(prompt.keywords ?? []),
-        ]
-          .join(' ')
-          .toLowerCase();
-        return matchesSearchTokens(promptText, tokens, allowSynonyms);
+        const lowerTool = normalizeSearchText(tool);
+        return parsed.meaningfulTokens.some((token) =>
+          lowerTool.includes(token)
+        );
       });
 
       const matchedSample = guide.samples.find((sample) => {
-        const sampleText =
-          `${sample.title} ${sample.subtitle} ${sample.contextNote ?? ''}`.toLowerCase();
-        return matchesSearchTokens(sampleText, tokens, allowSynonyms);
+        const sampleText = normalizeSearchText(
+          `${sample.title} ${sample.subtitle} ${sample.contextNote ?? ''}`
+        );
+        return matchesNormalizedHaystack(sampleText, parsed);
       });
 
-      const guideHaystack = [
-        categoryHaystack,
-        guide.title,
+      const promptSummaryTexts = guidePrompts.map((p) => {
+        const pEn = translatePromptMeta(p, 'en');
+        return [
+          p.title,
+          p.intent,
+          pEn.title,
+          pEn.intent,
+          ...(p.keywords ?? []),
+        ].join(' ');
+      });
+
+      const guideDescription = [
         guide.subtitle,
         guide.description,
+        guideEn.subtitle,
+        guideEn.description,
+        ...(guide.outcomes ?? []),
+      ].join(' ');
+
+      const guideBody = [
+        categoryText,
         guide.difficulty,
         guide.workflowMode ?? '',
-        ...(guide.outcomes ?? []),
         ...allTools,
-        ...guidePrompts.map((p) =>
-          [p.title, p.intent, ...(p.keywords ?? [])].join(' ')
-        ),
+        ...promptSummaryTexts,
         ...guide.workflowSteps.map((s) => `${s.title} ${s.tool}`),
         ...(guide.pathways?.map(
           (p) =>
-            `${p.label} ${p.summary} ${p.workflowSteps.map((s) => `${s.title} ${s.tool}`).join(' ')}`
+            `${p.label} ${p.summary} ${p.workflowSteps
+              .map((s) => `${s.title} ${s.tool}`)
+              .join(' ')}`
         ) ?? []),
         ...guide.samples.map(
           (s) => `${s.title} ${s.subtitle} ${s.contextNote ?? ''}`
         ),
-      ]
-        .join(' ')
-        .toLowerCase();
+      ].join(' ');
 
-      const guideMatches = matchesSearchTokens(
-        guideHaystack,
-        tokens,
-        allowSynonyms
+      const guideHaystack = normalizeSearchText(
+        [
+          guide.title,
+          guideEn.title,
+          ...guideAliases,
+          guideDescription,
+          guideBody,
+        ].join(' ')
       );
 
-      if (guideMatches) {
+      // 2a. Always emit the matching guide itself under type: 'guide' (Panduan Pekerjaan)
+      if (matchesNormalizedHaystack(guideHaystack, parsed)) {
         const sampleCountLabel =
           guide.samples.length > 0
             ? `${guide.samples.length} sampel`
             : `${guidePrompts.length} prompt`;
 
-        results.push({
-          type: matchedPrompt && !matchedSample ? 'prompt' : 'guide',
-          id: `${category.id}:${guide.id}`,
-          title: guide.title,
-          subtitle: matchedPrompt
-            ? `Prompt: ${matchedPrompt.title} · ${sampleCountLabel}`
-            : matchedSample
+        const guideScore = scoreSearchCandidate(
+          {
+            titles: [guide.title, guideEn.title],
+            categoryTitles: [
+              category.title,
+              category.shortTitle,
+              categoryEn.title,
+              categoryEn.shortTitle,
+            ],
+            aliases: guideAliases,
+            description: guideDescription,
+            body: guideBody,
+            kindBoost: 20,
+          },
+          parsed
+        );
+
+        pushScored(
+          {
+            type: 'guide',
+            id: `${category.id}:${guide.id}`,
+            title: guide.title,
+            subtitle: matchedSample
               ? `${matchedSample.title} · ${sampleCountLabel}`
               : `${guide.subtitle} · ${sampleCountLabel}`,
-          categoryTitle: category.title,
-          pillarTitle,
-          subCategoryId: category.id,
-          guideId: guide.id,
-          sampleId: matchedSample?.id,
-          promptId: matchedPrompt?.id,
-          matchedTools:
-            matchedTools.length > 0 ? matchedTools : guide.toolStack,
-        });
+            categoryTitle: category.title,
+            pillarTitle,
+            subCategoryId: category.id,
+            guideId: guide.id,
+            sampleId: matchedSample?.id,
+            matchedTools:
+              matchedTools.length > 0 ? matchedTools : guide.toolStack,
+          },
+          guideScore
+        );
+      }
+
+      // 2b. Separately index every matching Master Prompt under type: 'prompt' (Instruksi AI)
+      for (const prompt of guidePrompts) {
+        const promptEn = translatePromptMeta(prompt, 'en');
+        const promptAliases =
+          prompt.kind === 'kickoff' || guidePrompts.length === 1
+            ? [...guideAliases, ...(prompt.keywords ?? [])]
+            : [...(prompt.keywords ?? [])];
+        const promptHaystack = normalizeSearchText(
+          [
+            prompt.title,
+            prompt.intent,
+            promptEn.title,
+            promptEn.intent,
+            ...promptAliases,
+          ].join(' ')
+        );
+
+        if (matchesNormalizedHaystack(promptHaystack, parsed)) {
+          const promptScore = scoreSearchCandidate(
+            {
+              titles: [prompt.title, promptEn.title],
+              categoryTitles: [
+                guide.title,
+                guideEn.title,
+                category.title,
+                categoryEn.title,
+              ],
+              aliases: promptAliases,
+              description: `${prompt.intent} ${promptEn.intent}`,
+              body: allTools.join(' '),
+              kindBoost: prompt.kind === 'kickoff' ? 12 : 8,
+            },
+            parsed
+          );
+
+          pushScored(
+            {
+              type: 'prompt',
+              id: `prompt:${category.id}:${guide.id}:${prompt.id}`,
+              title: guide.title,
+              subtitle: `Prompt: ${prompt.title}`,
+              categoryTitle: category.title,
+              pillarTitle,
+              subCategoryId: category.id,
+              guideId: guide.id,
+              promptId: prompt.id,
+              matchedTools:
+                matchedTools.length > 0 ? matchedTools : guide.toolStack,
+            },
+            promptScore
+          );
+        }
       }
     }
   }
 
+  // 3. Daily Utilities
   const utilPillarTitle = pillarMap.get('quick-utilities') ?? 'Quick Utilities';
   for (const util of utilities) {
-    const utilHaystack = [
-      util.title,
-      util.description,
-      utilPillarTitle,
+    const utilAliases =
       util.id === 'tts'
-        ? 'tts voice suara audio narasi speech'
-        : 'case converter huruf kapital uppercase lowercase camel snake kebab teks',
-    ]
-      .join(' ')
-      .toLowerCase();
+        ? ['tts', 'text to speech', 'voice', 'suara', 'audio', 'narasi', 'speech']
+        : [
+            'case converter',
+            'pengubah format teks',
+            'huruf kapital',
+            'uppercase',
+            'lowercase',
+            'camel',
+            'snake',
+            'kebab',
+          ];
+    const utilHaystack = normalizeSearchText(
+      [util.title, util.description, utilPillarTitle, ...utilAliases].join(' ')
+    );
 
-    if (matchesSearchTokens(utilHaystack, tokens, allowSynonyms)) {
-      results.push({
-        type: 'utility',
-        id: `utility:${util.id}`,
-        title: util.title,
-        subtitle: util.description,
-        categoryTitle: 'Utilitas Harian',
-        pillarTitle: utilPillarTitle,
-        utilityId: util.id,
-      });
+    if (matchesNormalizedHaystack(utilHaystack, parsed)) {
+      const score = scoreSearchCandidate(
+        {
+          titles: [util.title],
+          categoryTitles: ['Utilitas Harian', utilPillarTitle],
+          aliases: utilAliases,
+          description: util.description,
+        },
+        parsed
+      );
+      pushScored(
+        {
+          type: 'utility',
+          id: `utility:${util.id}`,
+          title: util.title,
+          subtitle: util.description,
+          categoryTitle: 'Utilitas Harian',
+          pillarTitle: utilPillarTitle,
+          utilityId: util.id,
+        },
+        score
+      );
     }
   }
 
-  // Kompleks Smart Prompt entry (keeps both "kompleks smart prompt" and "smart prompt anatomy" searchable)
-  const smartPromptHaystack =
-    'kompleks smart prompt complex smart prompt anatomy 6 komponen role task context reasoning stop output composer susun instruksi kompleks'.toLowerCase();
-  if (matchesSearchTokens(smartPromptHaystack, tokens, allowSynonyms)) {
-    results.push({
-      type: 'smart-prompt',
-      id: 'smart-prompt:composer',
-      title: 'Kompleks Smart Prompt',
-      subtitle:
-        'Ubah kebutuhan sederhana menjadi prompt terstruktur 6 bagian: ROLE, TASK, CONTEXT, REASONING, STOP, OUTPUT.',
-      categoryTitle: 'Kompleks Smart Prompt',
-      pillarTitle: 'Kompleks Smart Prompt',
-      smartCategory: 'vibe-coding',
-    });
+  // 4. Smart Prompt Composer
+  const smartPromptAliases = [
+    'kompleks smart prompt',
+    'complex smart prompt',
+    'smart prompt',
+    'smart prompt anatomy',
+    'buat instruksi ai sendiri',
+    'susun instruksi kompleks',
+  ];
+  const smartPromptHaystack = normalizeSearchText(
+    `${smartPromptAliases.join(' ')} 6 komponen role task context reasoning stop output composer`
+  );
+  if (matchesNormalizedHaystack(smartPromptHaystack, parsed)) {
+    const score = scoreSearchCandidate(
+      {
+        titles: ['Kompleks Smart Prompt', 'Buat Instruksi AI Sendiri'],
+        aliases: smartPromptAliases,
+        description:
+          'Ubah kebutuhan sederhana menjadi prompt terstruktur 6 bagian: ROLE, TASK, CONTEXT, REASONING, STOP, OUTPUT.',
+      },
+      parsed
+    );
+    pushScored(
+      {
+        type: 'smart-prompt',
+        id: 'smart-prompt:composer',
+        title: 'Kompleks Smart Prompt',
+        subtitle:
+          'Ubah kebutuhan sederhana menjadi prompt terstruktur 6 bagian: ROLE, TASK, CONTEXT, REASONING, STOP, OUTPUT.',
+        categoryTitle: 'Kompleks Smart Prompt',
+        pillarTitle: 'Kompleks Smart Prompt',
+        smartCategory: 'vibe-coding',
+      },
+      score
+    );
   }
 
-  // Pustaka Praktis — 6 Step-by-Step Tutorials
+  // 5. Pustaka Praktis — 6 Step-by-Step Tutorials
   for (const tutorial of PUSTAKA_TUTORIALS) {
-    const haystack = [
-      tutorial.title.id,
-      tutorial.title.en,
-      tutorial.subtitle.id,
-      tutorial.subtitle.en,
-      tutorial.expectedOutcome.id,
-      tutorial.expectedOutcome.en,
-      'pustaka praktis tutorial langkah demi langkah',
-      ...tutorial.keywords,
-    ]
-      .join(' ')
-      .toLowerCase();
+    const haystack = normalizeSearchText(
+      [
+        tutorial.title.id,
+        tutorial.title.en,
+        tutorial.subtitle.id,
+        tutorial.subtitle.en,
+        tutorial.expectedOutcome.id,
+        tutorial.expectedOutcome.en,
+        'pustaka praktis tutorial langkah demi langkah',
+        ...tutorial.keywords,
+      ].join(' ')
+    );
 
-    if (matchesSearchTokens(haystack, tokens, allowSynonyms)) {
-      results.push({
-        type: 'tutorial',
-        id: `tutorial:${tutorial.id}`,
-        title: tutorial.title.id,
-        subtitle: tutorial.subtitle.id,
-        categoryTitle:
-          tutorial.track === 'motion-graphics'
-            ? 'Tutorial Motion Graphics'
-            : 'Tutorial Claude & n8n',
-        pillarTitle: 'Pustaka Praktis',
-        tutorialId: tutorial.id,
-        pustakaSection: 'tutorial',
-      });
+    if (matchesNormalizedHaystack(haystack, parsed)) {
+      const score = scoreSearchCandidate(
+        {
+          titles: [tutorial.title.id, tutorial.title.en],
+          categoryTitles: [
+            tutorial.track === 'motion-graphics'
+              ? 'Tutorial Motion Graphics'
+              : 'Tutorial Claude & n8n',
+          ],
+          aliases: tutorial.keywords,
+          description: `${tutorial.subtitle.id} ${tutorial.subtitle.en} ${tutorial.expectedOutcome.id}`,
+        },
+        parsed
+      );
+      pushScored(
+        {
+          type: 'tutorial',
+          id: `tutorial:${tutorial.id}`,
+          title: tutorial.title.id,
+          subtitle: tutorial.subtitle.id,
+          categoryTitle:
+            tutorial.track === 'motion-graphics'
+              ? 'Tutorial Motion Graphics'
+              : 'Tutorial Claude & n8n',
+          pillarTitle: 'Pustaka Praktis',
+          tutorialId: tutorial.id,
+          pustakaSection: 'tutorial',
+        },
+        score
+      );
     }
   }
 
-  // Pustaka Praktis — 19 GitHub Repositories
+  // 6. Pustaka Praktis — 19 GitHub Repositories
   for (const repo of PUSTAKA_REPOSITORIES) {
-    const haystack = [
-      repo.name,
-      repo.summary.id,
-      repo.summary.en,
-      repo.primaryUseCase.id,
-      repo.primaryUseCase.en,
-      repo.category,
-      'github repo repository tools open source pustaka praktis',
-      ...repo.keywords,
-    ]
-      .join(' ')
-      .toLowerCase();
+    const haystack = normalizeSearchText(
+      [
+        repo.name,
+        repo.summary.id,
+        repo.summary.en,
+        repo.primaryUseCase.id,
+        repo.primaryUseCase.en,
+        repo.category,
+        'github repo repository tools open source pustaka praktis',
+        ...repo.keywords,
+      ].join(' ')
+    );
 
-    if (matchesSearchTokens(haystack, tokens, allowSynonyms)) {
-      results.push({
-        type: 'repository',
-        id: `repo:${repo.id}`,
-        title: repo.name,
-        subtitle: repo.summary.id,
-        categoryTitle: 'Tools & Repository GitHub',
-        pillarTitle: 'Pustaka Praktis',
-        pustakaSection: 'repo',
-        externalUrl: repo.url,
-      });
+    if (matchesNormalizedHaystack(haystack, parsed)) {
+      const score = scoreSearchCandidate(
+        {
+          titles: [repo.name],
+          categoryTitles: ['Tools & Repository GitHub', repo.category],
+          aliases: repo.keywords,
+          description: `${repo.summary.id} ${repo.summary.en} ${repo.primaryUseCase.id}`,
+        },
+        parsed
+      );
+      pushScored(
+        {
+          type: 'repository',
+          id: `repo:${repo.id}`,
+          title: repo.name,
+          subtitle: repo.summary.id,
+          categoryTitle: 'Tools & Repository GitHub',
+          pillarTitle: 'Pustaka Praktis',
+          pustakaSection: 'repo',
+          externalUrl: repo.url,
+        },
+        score
+      );
     }
   }
 
-  // Pustaka Praktis — AI Skills & Remotion Components
+  // 7. Pustaka Praktis — AI Skills & Remotion Components
   for (const comp of REMOTION_COMPONENTS) {
-    const haystack = [
-      comp.name,
-      comp.summary.id,
-      comp.summary.en,
-      comp.usageOrCommand,
-      'remotion skill library guardrail antigravity motion graphics',
-    ]
-      .join(' ')
-      .toLowerCase();
+    const haystack = normalizeSearchText(
+      [
+        comp.name,
+        comp.summary.id,
+        comp.summary.en,
+        comp.usageOrCommand,
+        'remotion skill library guardrail antigravity motion graphics',
+      ].join(' ')
+    );
 
-    if (matchesSearchTokens(haystack, tokens, allowSynonyms)) {
-      results.push({
-        type: 'skill',
-        id: `remotion-comp:${comp.id}`,
-        title: `#${comp.order} ${comp.name}`,
-        subtitle: comp.summary.id,
-        categoryTitle: 'AI Skills & Komponen Remotion',
-        pillarTitle: 'Pustaka Praktis',
-        pustakaSection: 'skills',
-        externalUrl: comp.officialUrl,
-      });
+    if (matchesNormalizedHaystack(haystack, parsed)) {
+      const score = scoreSearchCandidate(
+        {
+          titles: [comp.name],
+          categoryTitles: ['AI Skills & Komponen Remotion'],
+          description: `${comp.summary.id} ${comp.summary.en}`,
+          body: comp.usageOrCommand,
+        },
+        parsed
+      );
+      pushScored(
+        {
+          type: 'skill',
+          id: `remotion-comp:${comp.id}`,
+          title: `#${comp.order} ${comp.name}`,
+          subtitle: comp.summary.id,
+          categoryTitle: 'AI Skills & Komponen Remotion',
+          pillarTitle: 'Pustaka Praktis',
+          pustakaSection: 'skills',
+          externalUrl: comp.officialUrl,
+        },
+        score
+      );
     }
   }
 
   for (const skillRepo of CLAUDE_AND_N8N_SKILL_REPOS) {
-    const haystack = [
-      skillRepo.name,
-      skillRepo.summary.id,
-      skillRepo.summary.en,
-      skillRepo.whenToUse.id,
-      skillRepo.whenToUse.en,
-      skillRepo.artifactKind,
-      'claude code skill plugin mcp repository pustaka praktis',
-      ...skillRepo.keywords,
-    ]
-      .join(' ')
-      .toLowerCase();
+    const haystack = normalizeSearchText(
+      [
+        skillRepo.name,
+        skillRepo.summary.id,
+        skillRepo.summary.en,
+        skillRepo.whenToUse.id,
+        skillRepo.whenToUse.en,
+        skillRepo.artifactKind,
+        'claude code skill plugin mcp repository pustaka praktis',
+        ...skillRepo.keywords,
+      ].join(' ')
+    );
 
-    if (matchesSearchTokens(haystack, tokens, allowSynonyms)) {
-      results.push({
-        type: 'skill',
-        id: `skill-repo:${skillRepo.id}`,
-        title: skillRepo.name,
-        subtitle: skillRepo.summary.id,
-        categoryTitle: 'AI Skills & Komponen Pendukung',
-        pillarTitle: 'Pustaka Praktis',
-        pustakaSection: 'skills',
-        externalUrl: skillRepo.url,
-      });
+    if (matchesNormalizedHaystack(haystack, parsed)) {
+      const score = scoreSearchCandidate(
+        {
+          titles: [skillRepo.name],
+          categoryTitles: ['AI Skills & Komponen Pendukung'],
+          aliases: skillRepo.keywords,
+          description: `${skillRepo.summary.id} ${skillRepo.summary.en} ${skillRepo.whenToUse.id}`,
+        },
+        parsed
+      );
+      pushScored(
+        {
+          type: 'skill',
+          id: `skill-repo:${skillRepo.id}`,
+          title: skillRepo.name,
+          subtitle: skillRepo.summary.id,
+          categoryTitle: 'AI Skills & Komponen Pendukung',
+          pillarTitle: 'Pustaka Praktis',
+          pustakaSection: 'skills',
+          externalUrl: skillRepo.url,
+        },
+        score
+      );
     }
   }
 
-  // Rank results so exact token hits on title/category always surface above synonym-only hits
-  const scoreResult = (item: GlobalSearchResult): number => {
-    const titleLower = item.title.toLowerCase();
-    const catLower = item.categoryTitle.toLowerCase();
-    const subLower = item.subtitle.toLowerCase();
-    let score = 0;
-
-    if (item.shortcutCode && item.shortcutCode.toLowerCase() === query) {
-      score += 200;
-    }
-    if (titleLower.includes(query)) score += 90;
-    if (catLower.includes(query)) score += 70;
-
-    let directTitleHits = 0;
-    let directAnyHits = 0;
-    for (const token of tokens) {
-      if (titleLower.includes(token)) {
-        score += 45;
-        directTitleHits += 1;
-      }
-      if (catLower.includes(token)) {
-        score += 35;
-      }
-      if (subLower.includes(token)) {
-        score += 15;
-      }
-      if (
-        titleLower.includes(token) ||
-        catLower.includes(token) ||
-        subLower.includes(token)
-      ) {
-        directAnyHits += 1;
-      }
-    }
-
-    if (directTitleHits === tokens.length) score += 60;
-    if (directAnyHits === tokens.length) score += 40;
-    if (item.type === 'subcategory' && directTitleHits > 0) score += 20;
-    if (item.type === 'guide' && directTitleHits > 0) score += 15;
-
-    return score;
-  };
-
-  return results
-    .map((item, idx) => ({ item, idx, score: scoreResult(item) }))
+  return scoredResults
     .sort((a, b) => (b.score !== a.score ? b.score - a.score : a.idx - b.idx))
     .map((entry) => entry.item);
 }

@@ -5,15 +5,15 @@ import type {
 } from '../types/playbook';
 
 /**
- * PolaAI v2.1 — Unified Master Prompt Workspace Pilot Scope (Part A)
+ * PolaAI — Unified Master Prompt Workspace Rollout (58/58 Guides)
  *
- * Strictly limited to 4 pilot guides pending Owner UAT:
- * 1. reels-promosi-produk (existing multi-pathway Motion Graphic)
- * 2. copywriting-marketing (existing multi-prompt 13-template Copywriting)
- * 3. presentasi-slide-powerpoint (new General Presentations & PowerPoint)
- * 4. desain-poster-acara-undangan (new Event Poster & Invitation Design)
+ * Pilot baseline (accepted in Owner UAT):
+ * 1. reels-promosi-produk (multi-pathway Motion Graphic)
+ * 2. copywriting-marketing (multi-prompt 13-template Copywriting)
+ * 3. presentasi-slide-powerpoint (General Presentations & PowerPoint)
+ * 4. desain-poster-acara-undangan (Event Poster & Invitation Design)
  *
- * All other 54 existing guides MUST remain on the approved existing V2GuideDetailView.
+ * Final rollout: ALL 58/58 guides use V2UnifiedGuideWorkspace (0 legacy layout).
  */
 export const UNIFIED_WORKSPACE_PILOT_GUIDE_IDS = [
   'reels-promosi-produk',
@@ -25,26 +25,37 @@ export const UNIFIED_WORKSPACE_PILOT_GUIDE_IDS = [
 export type UnifiedWorkspacePilotGuideId =
   (typeof UNIFIED_WORKSPACE_PILOT_GUIDE_IDS)[number];
 
+export const UNIFIED_WORKSPACE_ROLLOUT_MODE = 'all-guides' as const;
+
 const UNIFIED_PILOT_SET = new Set<string>(UNIFIED_WORKSPACE_PILOT_GUIDE_IDS);
 
 export function isUnifiedWorkspacePilotGuide(guideId: string): boolean {
   return UNIFIED_PILOT_SET.has(guideId);
 }
 
-export type UnifiedDeepLinkSection = 'prompt' | 'help' | 'review';
+/**
+ * Returns true for every PolaAI guide (58/58 unified, 0 legacy).
+ */
+export function isUnifiedWorkspaceGuide(guideId: string): boolean {
+  return guideId.trim().length > 0;
+}
+
+export type UnifiedDeepLinkSection = 'prompt' | 'help' | 'review' | 'examples';
 
 /**
- * Backward-compatible deep-link target mapper for Unified Workspace pilot guides.
- * Keeps `?tab=workflow`, `?tab=prompt`, `?tab=cautions`, and `?prompt=...` functional
- * on the single-page Unified Workspace without reintroducing legacy stage tabs.
+ * Backward-compatible deep-link target mapper for all 58 Unified Workspace guides.
+ * Keeps `?tab=workflow`, `?tab=prompt`, `?tab=cautions`, `?prompt=...`, and `?sample=...`
+ * functional on the single-page Unified Workspace without legacy stage tabs.
  */
 export function resolveUnifiedDeepLinkTarget(
   tab?: WorkspaceTab,
-  promptId?: string
+  promptId?: string,
+  sampleId?: string
 ): UnifiedDeepLinkSection {
   if (promptId) return 'prompt';
   if (tab === 'cautions') return 'review';
   if (tab === 'workflow') return 'help';
+  if (sampleId && !tab) return 'examples';
   return 'prompt';
 }
 

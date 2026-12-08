@@ -1577,6 +1577,7 @@ export default function App() {
             prompts={resolvedWorkflow.prompts}
             activePathway={resolvedWorkflow.activePathway ?? null}
             activeSample={activeSample}
+            explicitSampleDeepLinkId={route.sampleId}
             activeTab={activeTab}
             activePrompt={resolvedWorkflow.activePrompt}
             variableDefinitions={resolvedWorkflow.variableDefinitions}

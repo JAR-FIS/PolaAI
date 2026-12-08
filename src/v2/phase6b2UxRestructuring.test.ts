@@ -73,32 +73,38 @@ test('Phase 6B.2 Stage Scroll & Focus Helpers: computes accurate sticky-offset s
   assert.equal(new Set(allHeadingIds).size, 6);
 });
 
-test('Phase 6B.2 No top-0 scroll bugs remain in V2GuideDetailView and Action-First 3-Zone IA is intact', () => {
+test('Phase 6B.2 No top-0 scroll bugs remain in Guide Detail and Unified Workspace IA is intact', () => {
   const detailSrc = readFileSync(
     resolve(process.cwd(), 'src/v2/components/V2GuideDetailView.tsx'),
     'utf8'
   );
   assert.ok(
     !detailSrc.includes('window.scrollTo'),
-    'V2GuideDetailView must NOT call window.scrollTo directly (must use centralized scrollToAndFocusGuideTarget)'
+    'V2GuideDetailView must NOT call window.scrollTo directly'
   );
-  assert.ok(detailSrc.includes('data-testid="v2-guide-intro"'));
-  assert.ok(detailSrc.includes('data-testid="v2-guide-start-prompt-cta"'));
-  assert.ok(detailSrc.includes('data-testid="v2-guide-learn-workflow-cta"'));
-  assert.ok(detailSrc.includes('Mulai Isi Instruksi AI'));
-  assert.ok(detailSrc.includes('Master Prompt'));
-  assert.ok(detailSrc.includes('Pelajari Cara Kerjanya'));
-  assert.ok(detailSrc.includes('data-testid="v2-guide-workspace"'));
-  assert.ok(detailSrc.includes('data-testid="v2-guide-supporting-info"'));
+  assert.ok(detailSrc.includes('<V2UnifiedGuideWorkspace'));
 
-  // Zone order: Intro -> Pathway Selector -> Stage Nav -> Supporting Info (Samples)
-  const introPos = detailSrc.indexOf('data-testid="v2-guide-intro"');
-  const pathwayPos = detailSrc.indexOf('data-testid="workflow-pathway-selector"');
-  const stageNavPos = detailSrc.indexOf('data-testid="v2-guide-stage-nav"');
-  const supportingPos = detailSrc.indexOf('data-testid="v2-guide-supporting-info"');
+  const unifiedSrc = readFileSync(
+    resolve(process.cwd(), 'src/v2/components/V2UnifiedGuideWorkspace.tsx'),
+    'utf8'
+  );
+  assert.ok(
+    !unifiedSrc.includes('top: 0'),
+    'V2UnifiedGuideWorkspace must never jump to top: 0 during section deep-link navigation'
+  );
+  assert.ok(unifiedSrc.includes('data-testid="v2-guide-intro"'));
+  assert.ok(unifiedSrc.includes('data-testid="workflow-pathway-selector"'));
+  assert.ok(unifiedSrc.includes('data-testid="v2-guide-section-prompt"'));
+  assert.ok(unifiedSrc.includes('data-testid="v2-unified-help-section"'));
+
+  // Zone order: Intro -> Pathway Selector -> Direct Prompt Workspace -> Contextual Help & Review
+  const introPos = unifiedSrc.indexOf('data-testid="v2-guide-intro"');
+  const pathwayPos = unifiedSrc.indexOf('data-testid="workflow-pathway-selector"');
+  const promptPos = unifiedSrc.indexOf('data-testid="v2-guide-section-prompt"');
+  const helpPos = unifiedSrc.indexOf('data-testid="v2-unified-help-section"');
   assert.ok(introPos > 0 && pathwayPos > introPos);
-  assert.ok(stageNavPos > pathwayPos);
-  assert.ok(supportingPos > stageNavPos);
+  assert.ok(promptPos > pathwayPos);
+  assert.ok(helpPos > promptPos);
 });
 
 test('Phase 6B.2 Pathway & Poster Honesty: alternative-pathway guides mark posters accurately without contradiction', () => {

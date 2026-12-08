@@ -23,6 +23,8 @@ interface V2GroupedSearchResultsProps {
   activeIndex: number;
   onSelect: (result: GlobalSearchResult) => void;
   onApplySuggestion: (suggestion: string) => void;
+  expandedGroups?: ReadonlySet<V2SearchGroupId>;
+  onToggleExpandGroup?: (groupId: V2SearchGroupId) => void;
   testIdPrefix?: string;
 }
 
@@ -51,6 +53,8 @@ export function V2GroupedSearchResults({
   activeIndex,
   onSelect,
   onApplySuggestion,
+  expandedGroups,
+  onToggleExpandGroup,
   testIdPrefix = 'v2-search',
 }: V2GroupedSearchResultsProps) {
   if (sections.length === 0) {
@@ -104,6 +108,8 @@ export function V2GroupedSearchResults({
       <div className="space-y-3">
         {sections.map((section) => {
           const GroupIcon = getGroupIcon(section.id);
+          const isGroupExpanded = Boolean(expandedGroups?.has(section.id));
+          const hasHiddenItems = section.totalInGroup > section.items.length;
           return (
             <div
               key={section.id}
@@ -115,13 +121,31 @@ export function V2GroupedSearchResults({
                   <GroupIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{section.label}</span>
                 </div>
-                <span className="text-[11px] font-medium text-[var(--v2-text-secondary)] tabular-nums">
-                  {section.totalInGroup > section.items.length
-                    ? lang === 'en'
-                      ? `${section.items.length} of ${section.totalInGroup}`
-                      : `${section.items.length} dari ${section.totalInGroup}`
-                    : section.totalInGroup}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-medium text-[var(--v2-text-secondary)] tabular-nums">
+                    {hasHiddenItems
+                      ? lang === 'en'
+                        ? `${section.items.length} of ${section.totalInGroup}`
+                        : `${section.items.length} dari ${section.totalInGroup}`
+                      : section.totalInGroup}
+                  </span>
+                  {onToggleExpandGroup && (hasHiddenItems || isGroupExpanded) && (
+                    <button
+                      type="button"
+                      data-testid={`${testIdPrefix}-expand-${section.id}`}
+                      onClick={() => onToggleExpandGroup(section.id)}
+                      className="text-[11px] font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] rounded"
+                    >
+                      {isGroupExpanded
+                        ? lang === 'en'
+                          ? 'Show less'
+                          : 'Ringkas'
+                        : lang === 'en'
+                          ? `Show all (${section.totalInGroup})`
+                          : `Lihat semua (${section.totalInGroup})`}
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div role="group" aria-label={section.label} className="space-y-0.5">

@@ -267,15 +267,18 @@ export function formatSearchResultDisplay(
 }
 
 export interface GroupSearchOptions {
-  /** Max items rendered per group before showing "+N lainnya" count hint */
+  /** Max items rendered per group before showing "+N lainnya" expand access */
   maxPerGroup?: number;
   /** Optional raw query to also match Belajar AI basic concepts */
   query?: string;
+  /** Optional set of groups currently expanded to display all ranked matches */
+  expandedGroups?: ReadonlySet<V2SearchGroupId>;
 }
 
 /**
  * Groups GlobalSearchResult items into the 6 standardized v2.0 groups,
  * omitting any empty group so users only see relevant sections.
+ * Preserves pre-ranked order strictly before applying per-group limits.
  */
 export function groupGlobalSearchResults(
   rawResults: readonly GlobalSearchResult[],
@@ -287,12 +290,19 @@ export function groupGlobalSearchResults(
   totalCount: number;
 } {
   const maxPerGroup = options.maxPerGroup ?? 4;
+  const expandedGroups = options.expandedGroups;
   const conceptExtras = options.query
     ? searchBasicConceptsForGlobal(options.query, lang)
     : [];
 
-  const combined: GlobalSearchResult[] = [...rawResults];
-  const seenIds = new Set(combined.map((r) => r.id));
+  const combined: GlobalSearchResult[] = [];
+  const seenIds = new Set<string>();
+  for (const raw of rawResults) {
+    if (!seenIds.has(raw.id)) {
+      combined.push(raw);
+      seenIds.add(raw.id);
+    }
+  }
   for (const extra of conceptExtras) {
     if (!seenIds.has(extra.id)) {
       combined.push(extra);
@@ -301,23 +311,39 @@ export function groupGlobalSearchResults(
   }
 
   const buckets = new Map<V2SearchGroupId, FormattedSearchItem[]>();
+  const seenByGroup = new Map<V2SearchGroupId, Set<string>>();
   for (const group of V2_SEARCH_GROUPS) {
     buckets.set(group.id, []);
+    seenByGroup.set(group.id, new Set());
   }
 
   for (const raw of combined) {
     const formatted = formatSearchResultDisplay(raw, lang);
+    const groupSeen = seenByGroup.get(formatted.groupId);
+    const dedupeKey =
+      raw.type === 'guide' && raw.guideId
+        ? `guide:${raw.subCategoryId ?? ''}:${raw.guideId}`
+        : raw.type === 'prompt' && raw.promptId
+          ? `prompt:${raw.guideId ?? ''}:${raw.promptId}`
+          : raw.id;
+    if (groupSeen?.has(dedupeKey)) continue;
+    groupSeen?.add(dedupeKey);
     buckets.get(formatted.groupId)?.push(formatted);
   }
 
   const sections: GroupedSearchSection[] = [];
   const flatVisibleItems: FormattedSearchItem[] = [];
+  let totalCount = 0;
 
   for (const group of V2_SEARCH_GROUPS) {
     const allInGroup = buckets.get(group.id) ?? [];
     if (allInGroup.length === 0) continue;
+    totalCount += allInGroup.length;
 
-    const visibleItems = allInGroup.slice(0, maxPerGroup);
+    const isExpanded = Boolean(expandedGroups?.has(group.id));
+    const visibleItems = isExpanded
+      ? allInGroup
+      : allInGroup.slice(0, maxPerGroup);
     sections.push({
       id: group.id,
       label: lang === 'en' ? group.labelEn : group.labelId,
@@ -330,7 +356,7 @@ export function groupGlobalSearchResults(
   return {
     sections,
     flatVisibleItems,
-    totalCount: combined.length,
+    totalCount,
   };
 }
 

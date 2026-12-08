@@ -1990,8 +1990,14 @@ function applyLexicon(text: string): string {
  * Deterministic static Indonesian -> English translator for prompt bodies,
  * workflow step prose, cautions, and metadata.
  */
+const PROSE_TO_EN_CACHE = new Map<string, string>();
+const PROSE_TO_EN_CACHE_MAX = 4000;
+
 export function translateIndonesianProseToEn(text: string): string {
   if (!text || !text.trim()) return text;
+
+  const cached = PROSE_TO_EN_CACHE.get(text);
+  if (cached !== undefined) return cached;
 
   // Handle line-by-line so structured `- Field Label: [Variable]` lines get crisp labels
   const lines = text.split('\n');
@@ -2009,7 +2015,11 @@ export function translateIndonesianProseToEn(text: string): string {
     return restore(applyLexicon(masked));
   });
 
-  return translatedLines.join('\n');
+  const result = translatedLines.join('\n');
+  if (PROSE_TO_EN_CACHE.size < PROSE_TO_EN_CACHE_MAX) {
+    PROSE_TO_EN_CACHE.set(text, result);
+  }
+  return result;
 }
 
 /**

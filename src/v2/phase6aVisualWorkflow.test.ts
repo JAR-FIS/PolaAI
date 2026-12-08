@@ -190,15 +190,24 @@ test('Phase 6A Product Digital Highlight & Navigation Guardrails: 4 primary nav 
     resolve(process.cwd(), 'src/v2/components/V2GuideDetailView.tsx'),
     'utf8'
   );
-  const startPromptCtaPos = detailSrc.indexOf('data-testid="v2-guide-start-prompt-cta"');
-  const stageNavPos = detailSrc.indexOf('data-testid="v2-guide-stage-nav"');
-  const visualPos = detailSrc.indexOf('<V2GuideVisualWorkflowSection');
   assert.ok(
-    startPromptCtaPos > 0 && stageNavPos > startPromptCtaPos,
-    'Action-First Start Prompt CTA must appear before guide stage navigation'
+    detailSrc.includes('<V2UnifiedGuideWorkspace'),
+    'V2GuideDetailView must delegate all 58 guides to V2UnifiedGuideWorkspace'
+  );
+
+  const unifiedSrc = readFileSync(
+    resolve(process.cwd(), 'src/v2/components/V2UnifiedGuideWorkspace.tsx'),
+    'utf8'
+  );
+  const introPos = unifiedSrc.indexOf('data-testid="v2-guide-intro"');
+  const promptPos = unifiedSrc.indexOf('data-testid="v2-guide-section-prompt"');
+  const visualPos = unifiedSrc.indexOf('<V2GuideVisualWorkflowSection');
+  assert.ok(
+    introPos > 0 && promptPos > introPos,
+    'Unified Workspace must render compact intro before direct Master Prompt workspace'
   );
   assert.ok(
-    visualPos > stageNavPos,
-    'Visual workflow section must be consolidated inside Stage 1 workspace after stage navigation'
+    visualPos > promptPos,
+    'Visual workflow section must be consolidated in contextual help after the direct Master Prompt workspace'
   );
 });

@@ -273,24 +273,22 @@ test('Phase 6B.3 CR-14: Milyty external reference & Skincare concept variation s
   );
 });
 
-test('Phase 6B.3 CR-15: Guide Detail mobile tabs (Alur/Instruksi/Periksa), deduplicated goal, pathway guidance, Stage 2 prep note, and simplified UI terms', () => {
+test('Phase 6B.3 CR-15: Unified Guide Detail removes legacy stage tabs while preserving pathway guidance, prep notes, and simplified UI terms', () => {
+  const unifiedSrc = readFileSync(
+    resolve(process.cwd(), 'src/v2/components/V2UnifiedGuideWorkspace.tsx'),
+    'utf8'
+  );
   const detailSrc = readFileSync(
     resolve(process.cwd(), 'src/v2/components/V2GuideDetailView.tsx'),
     'utf8'
   );
 
-  // Mobile short labels match Owner spec with zero truncate class on mobile short labels
-  assert.ok(detailSrc.includes("shortLabel: lang === 'en' ? 'Workflow' : 'Alur'"));
-  assert.ok(detailSrc.includes("shortLabel: lang === 'en' ? 'Instruction' : 'Instruksi'"));
-  assert.ok(detailSrc.includes("shortLabel: lang === 'en' ? 'Review' : 'Periksa'"));
-  assert.ok(detailSrc.includes('tab-short-label-'));
-  assert.ok(detailSrc.includes('v2-active-pathway-guidance'));
-  assert.ok(detailSrc.includes('v2-stage2-prep-note'));
-
-  // Stacked mobile sticky nav layout separates 3-stage tabs from Lihat Seluruh Panduan on <sm
-  assert.ok(
-    detailSrc.includes('flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between')
-  );
+  // Unified Workspace removes legacy 3-stage tabs while preserving pathway guidance & prep notes
+  assert.equal(detailSrc.includes('v2-guide-stage-nav'), false);
+  assert.equal(unifiedSrc.includes('v2-guide-stage-nav'), false);
+  assert.ok(unifiedSrc.includes('v2-active-pathway-guidance'));
+  assert.ok(unifiedSrc.includes('v2-quickstart-prep-note'));
+  assert.ok(unifiedSrc.includes('v2-guide-preaction-caution'));
 
   // Output contracts for all 3 Motion Graphic pathways use plain AI Perencana wording (no "/ Agent A" clutter)
   const { guide } = getMotionGraphicGuide();

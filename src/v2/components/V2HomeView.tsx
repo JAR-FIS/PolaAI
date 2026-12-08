@@ -18,7 +18,10 @@ import type {
   SmartPromptCategoryId,
 } from '../../types/playbook';
 import { getV2FeaturedGuides } from '../navigationMap';
-import { groupGlobalSearchResults } from '../phase5SearchHelpers';
+import {
+  groupGlobalSearchResults,
+  type V2SearchGroupId,
+} from '../phase5SearchHelpers';
 import { getTutorialVideoById } from '../tutorialVideos';
 import { V2GroupedSearchResults } from './V2GroupedSearchResults';
 import {
@@ -58,6 +61,9 @@ export function V2HomeView({
   const [query, setQuery] = useState('');
   const [resultsOpen, setResultsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [expandedSearchGroups, setExpandedSearchGroups] = useState<
+    Set<V2SearchGroupId>
+  >(() => new Set());
   const [overviewVideoOpen, setOverviewVideoOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
@@ -75,13 +81,24 @@ export function V2HomeView({
       groupGlobalSearchResults(rawSearchResults, lang, {
         maxPerGroup: 3,
         query,
+        expandedGroups: expandedSearchGroups,
       }),
-    [rawSearchResults, lang, query]
+    [rawSearchResults, lang, query, expandedSearchGroups]
   );
 
   useEffect(() => {
     setActiveIndex(0);
+    setExpandedSearchGroups(new Set());
   }, [query, lang]);
+
+  const handleToggleExpandSearchGroup = (groupId: V2SearchGroupId) => {
+    setExpandedSearchGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(groupId)) next.delete(groupId);
+      else next.add(groupId);
+      return next;
+    });
+  };
 
   useEffect(() => {
     const handleOutside = (event: MouseEvent) => {
@@ -323,6 +340,8 @@ export function V2HomeView({
                 sections={groupedSearch.sections}
                 totalCount={groupedSearch.totalCount}
                 activeIndex={activeIndex}
+                expandedGroups={expandedSearchGroups}
+                onToggleExpandGroup={handleToggleExpandSearchGroup}
                 onSelect={handleChooseSearchResult}
                 onApplySuggestion={(suggestion) => {
                   setQuery(suggestion);

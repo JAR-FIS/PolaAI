@@ -38,6 +38,7 @@ import type {
 } from '../../types/playbook';
 import { CautionsTab } from '../../components/CautionsTab';
 import { PromptBuilderTab } from '../../components/PromptBuilderTab';
+import { StaticWebToolChoices } from '../../components/StaticWebToolChoices';
 import { WorkflowTab } from '../../components/WorkflowTab';
 import {
   WorkspaceBreadcrumb,
@@ -66,6 +67,7 @@ export interface V2UnifiedGuideWorkspaceProps {
   prompts: PromptDefinition[];
   activePathway: WorkflowPathway | null;
   activeSample: GuideSample | null;
+  explicitSampleDeepLinkId?: string;
   activeTab: WorkspaceTab;
   activePrompt: PromptDefinition;
   variableDefinitions: PromptVariableDefinition[];
@@ -117,10 +119,10 @@ function smoothScrollToElement(id: string) {
 }
 
 /**
- * PolaAI v2.1 — Unified Master Prompt Workspace (Pilot for 4 guides ONLY).
+ * PolaAI — Unified Master Prompt Workspace (58/58 Guides).
  *
  * Single-page, form-first workspace without legacy 3-stage tabs or reading-mode switches:
- * 1. Compact Header (breadcrumb + share + title + single outcome)
+ * 1. Compact Header (breadcrumb + share + title + single outcome + prep/security callouts)
  * 2. Compact Pathway Selector (only when multiple pathways exist)
  * 3–6. Direct Master Prompt Workspace (compact prompt switcher + open form +
  *      optional design preferences + desktop 2-col sticky preview/copy + PostCopyNextSteps)
@@ -137,6 +139,7 @@ export function V2UnifiedGuideWorkspace({
   prompts,
   activePathway,
   activeSample,
+  explicitSampleDeepLinkId,
   activeTab,
   activePrompt,
   variableDefinitions,
@@ -169,12 +172,20 @@ export function V2UnifiedGuideWorkspace({
 }: V2UnifiedGuideWorkspaceProps) {
   const ui = UI_STRINGS[lang];
   const lastHandledDeepLinkTokenRef = useRef<number | null>(null);
+  const lastHandledSampleDeepLinkRef = useRef<string | null>(null);
 
   const [howToRunOpen, setHowToRunOpen] = useState(
-    () => activeTab === 'workflow'
+    () => activeTab === 'workflow' && Boolean(deepLinkStageRequest)
   );
   const [tutorialDiagramOpen, setTutorialDiagramOpen] = useState(false);
-  const [examplesOpen, setExamplesOpen] = useState(false);
+  const [examplesOpen, setExamplesOpen] = useState(
+    () =>
+      Boolean(
+        explicitSampleDeepLinkId &&
+          guide.samples.length > 0 &&
+          !deepLinkStageRequest
+      )
+  );
   const [reviewOpen, setReviewOpen] = useState(() => activeTab === 'cautions');
 
   const localizedGuide = translateGuideSummary(guide, lang);
@@ -261,12 +272,19 @@ export function V2UnifiedGuideWorkspace({
     [guide, translatedCautions, activePrompt, activeOutputContract, lang]
   );
 
-  // Reset collapsible help cards when switching between pilot guides
+  // Reset collapsible help cards when switching between guides
   useEffect(() => {
-    setHowToRunOpen(activeTab === 'workflow');
+    setHowToRunOpen(activeTab === 'workflow' && Boolean(deepLinkStageRequest));
     setTutorialDiagramOpen(false);
-    setExamplesOpen(false);
+    setExamplesOpen(
+      Boolean(
+        explicitSampleDeepLinkId &&
+          guide.samples.length > 0 &&
+          !deepLinkStageRequest
+      )
+    );
     setReviewOpen(activeTab === 'cautions');
+    lastHandledSampleDeepLinkRef.current = null;
   }, [guide.id]);
 
   // Preserve deep-links (?tab=workflow|prompt|cautions, ?prompt=...) cleanly
@@ -284,10 +302,23 @@ export function V2UnifiedGuideWorkspace({
     } else if (target === 'review') {
       setReviewOpen(true);
       smoothScrollToElement('v2-unified-help-review');
+    } else if (target === 'examples' && guide.samples.length > 0) {
+      setExamplesOpen(true);
+      smoothScrollToElement('v2-unified-help-examples');
     } else {
       smoothScrollToElement('v2-guide-section-prompt');
     }
-  }, [deepLinkStageRequest]);
+  }, [deepLinkStageRequest, guide.samples.length]);
+
+  // Preserve direct ?sample=... deep-links by opening Examples & references
+  useEffect(() => {
+    if (!explicitSampleDeepLinkId || guide.samples.length === 0) return;
+    if (deepLinkStageRequest) return;
+    const key = `${guide.id}::${explicitSampleDeepLinkId}`;
+    if (lastHandledSampleDeepLinkRef.current === key) return;
+    lastHandledSampleDeepLinkRef.current = key;
+    setExamplesOpen(true);
+  }, [explicitSampleDeepLinkId, guide.id, guide.samples.length, deepLinkStageRequest]);
 
   const handleJumpToReview = useCallback(() => {
     setReviewOpen(true);
@@ -315,7 +346,7 @@ export function V2UnifiedGuideWorkspace({
   return (
     <main
       data-testid="v2-guide-detail-page"
-      data-workspace-mode="unified-pilot"
+      data-workspace-mode="unified"
       data-experience-pattern={adaptiveExperience.pattern}
       className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-6 pb-24 sm:px-6 sm:py-8 lg:px-8 lg:pb-10"
     >
@@ -487,33 +518,39 @@ export function V2UnifiedGuideWorkspace({
               })}
             </div>
 
-            {activePathway?.tutorialLink && (
-              <div
-                data-testid="v2-active-pathway-guidance"
-                className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--v2-border)] pt-3 text-[12.5px] text-[var(--v2-text-secondary)]"
-              >
-                <span className="min-w-0 flex-1">
-                  {activePathway.limitations?.[lang] ??
-                    activePathway.preparation?.[lang]}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onOpenPustaka(
-                      'tutorial',
-                      activePathway.tutorialLink?.tutorialId
-                    )
-                  }
-                  className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
+            {activePathway &&
+              (activePathway.tutorialLink ||
+                (!getMotionPathwayRequirementNote(activePathway.id, lang) &&
+                  (activePathway.limitations?.[lang] ||
+                    activePathway.preparation?.[lang]))) && (
+                <div
+                  data-testid="v2-active-pathway-guidance"
+                  className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--v2-border)] pt-3 text-[12.5px] text-[var(--v2-text-secondary)]"
                 >
-                  <BookOpen
-                    className="h-3.5 w-3.5 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span>{activePathway.tutorialLink.label[lang]}</span>
-                </button>
-              </div>
-            )}
+                  <span className="min-w-0 flex-1">
+                    {activePathway.limitations?.[lang] ??
+                      activePathway.preparation?.[lang]}
+                  </span>
+                  {activePathway.tutorialLink && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenPustaka(
+                          'tutorial',
+                          activePathway.tutorialLink?.tutorialId
+                        )
+                      }
+                      className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
+                    >
+                      <BookOpen
+                        className="h-3.5 w-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>{activePathway.tutorialLink.label[lang]}</span>
+                    </button>
+                  )}
+                </div>
+              )}
           </section>
         )}
 
@@ -839,6 +876,13 @@ export function V2UnifiedGuideWorkspace({
               )}
             </div>
           </div>
+
+          {/* Platform choices specifically for static-web-mobile */}
+          {subCategory.id === 'static-web-mobile' && (
+            <div className="pt-2">
+              <StaticWebToolChoices lang={lang} />
+            </div>
+          )}
 
           {/* Quiet Help Footer Strip */}
           <div

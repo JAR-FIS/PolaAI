@@ -1,5 +1,16 @@
 import { findShortcutByPromptId } from '../data/cheatPointShortcuts';
-import { translateGuideSummary, translateSubCategory } from '../i18n/catalogTranslationsEn';
+import {
+  translateGuideSummary,
+  translatePromptMeta,
+  translateSubCategory,
+} from '../i18n/catalogTranslationsEn';
+import {
+  getGuideSearchAliases,
+  matchesNormalizedHaystack,
+  normalizeSearchText,
+  parseSearchQuery,
+  scoreSearchCandidate,
+} from '../utils/searchRelevance';
 import type {
   AppLanguage,
   MediaProvenance,
@@ -268,14 +279,21 @@ export interface CatalogFilterParams {
 }
 
 /**
- * Pure deterministic catalog filter operating exclusively on existing PLAYBOOK_CATEGORIES metadata.
+ * Pure deterministic catalog filter & relevance ranker operating exclusively on
+ * PLAYBOOK_CATEGORIES metadata via the shared PolaAI searchRelevance engine.
  */
 export function filterCatalogGuides(
   categories: PlaybookCategory[],
   params: CatalogFilterParams
 ): CatalogGuideItem[] {
-  const normalizedQuery = params.query.trim().toLowerCase();
-  const items: CatalogGuideItem[] = [];
+  const parsed = parseSearchQuery(params.query);
+  const hasQuery =
+    parsed.normalizedQuery.length > 0 && parsed.meaningfulTokens.length > 0;
+  const scoredItems: Array<{
+    item: CatalogGuideItem;
+    idx: number;
+    score: number;
+  }> = [];
 
   for (const category of categories) {
     if (params.pillarId !== 'all' && category.pillarId !== params.pillarId) {
@@ -295,46 +313,94 @@ export function filterCatalogGuides(
     }
 
     const localizedCategory = translateSubCategory(category, params.lang);
+    const categoryEn = translateSubCategory(category, 'en');
     const pillarTitle = getV2PillarDisplayTitle(category.pillarId, params.lang);
 
     for (const guide of category.guides) {
       const summary = translateGuideSummary(guide, params.lang);
-      if (normalizedQuery) {
-        const haystack = [
-          summary.title,
-          summary.description,
-          guide.title,
+      const summaryEn = translateGuideSummary(guide, 'en');
+      let score = 0;
+
+      if (hasQuery) {
+        const aliases = getGuideSearchAliases(guide.id);
+        const promptText = guide.prompts
+          .flatMap((p) => {
+            const pEn = translatePromptMeta(p, 'en');
+            return [p.title, p.intent, pEn.title, pEn.intent, ...(p.keywords ?? [])];
+          })
+          .join(' ');
+        const descriptionText = [
+          guide.subtitle,
           guide.description,
-          localizedCategory.title,
-          localizedCategory.description,
+          summaryEn.subtitle,
+          summaryEn.description,
+          ...(guide.outcomes ?? []),
+        ].join(' ');
+        const bodyText = [
           category.title,
+          category.shortTitle,
           category.description,
+          categoryEn.title,
+          categoryEn.shortTitle,
+          categoryEn.description,
           pillarTitle,
           ...category.roles,
           ...guide.toolStack,
-          ...(guide.outcomes ?? []),
-          ...guide.prompts.flatMap((p) => [p.title, ...(p.keywords ?? [])]),
-        ]
-          .join(' ')
-          .toLowerCase();
+          promptText,
+        ].join(' ');
 
-        const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
-        if (!tokens.every((token) => haystack.includes(token))) {
+        const haystack = normalizeSearchText(
+          [
+            guide.title,
+            summaryEn.title,
+            ...aliases,
+            descriptionText,
+            bodyText,
+          ].join(' ')
+        );
+
+        if (!matchesNormalizedHaystack(haystack, parsed)) {
           continue;
         }
+
+        score = scoreSearchCandidate(
+          {
+            titles: [guide.title, summaryEn.title],
+            categoryTitles: [
+              category.title,
+              category.shortTitle,
+              categoryEn.title,
+              categoryEn.shortTitle,
+            ],
+            aliases,
+            description: descriptionText,
+            body: bodyText,
+          },
+          parsed
+        );
       }
 
-      items.push({
-        category,
-        guide,
-        localizedCategoryTitle: localizedCategory.title,
-        localizedTitle: summary.title,
-        localizedDescription: summary.description,
-        firstOutcome: guide.outcomes?.[0] ?? summary.description,
-        pillarTitle,
+      scoredItems.push({
+        item: {
+          category,
+          guide,
+          localizedCategoryTitle: localizedCategory.title,
+          localizedTitle: summary.title,
+          localizedDescription: summary.description,
+          firstOutcome: guide.outcomes?.[0] ?? summary.description,
+          pillarTitle,
+        },
+        idx: scoredItems.length,
+        score,
       });
     }
   }
 
-  return items;
+  if (hasQuery) {
+    scoredItems.sort((a, b) =>
+      b.score !== a.score ? b.score - a.score : a.idx - b.idx
+    );
+  }
+
+  return scoredItems.map((entry) => entry.item);
 }

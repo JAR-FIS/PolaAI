@@ -38,6 +38,7 @@ import { resolveV2PrimaryMenuFromRoute } from '../phase2Helpers';
 import {
   groupGlobalSearchResults,
   PHASE5_SEARCH_SUGGESTIONS,
+  type V2SearchGroupId,
 } from '../phase5SearchHelpers';
 import { V2GroupedSearchResults } from './V2GroupedSearchResults';
 
@@ -108,6 +109,9 @@ export function V2AppHeader({
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeSearchIndex, setActiveSearchIndex] = useState(0);
+  const [expandedSearchGroups, setExpandedSearchGroups] = useState<
+    Set<V2SearchGroupId>
+  >(() => new Set());
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const belajarTriggerRef = useRef<HTMLButtonElement>(null);
@@ -128,13 +132,24 @@ export function V2AppHeader({
       groupGlobalSearchResults(rawSearchResults, lang, {
         maxPerGroup: 4,
         query: searchQuery,
+        expandedGroups: expandedSearchGroups,
       }),
-    [rawSearchResults, lang, searchQuery]
+    [rawSearchResults, lang, searchQuery, expandedSearchGroups]
   );
 
   useEffect(() => {
     setActiveSearchIndex(0);
-  }, [searchQuery, lang]);
+    setExpandedSearchGroups(new Set());
+  }, [searchQuery, lang, searchModalOpen]);
+
+  const handleToggleExpandSearchGroup = (groupId: V2SearchGroupId) => {
+    setExpandedSearchGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(groupId)) next.delete(groupId);
+      else next.add(groupId);
+      return next;
+    });
+  };
 
   // Close menus on route change
   useEffect(() => {
@@ -1070,6 +1085,8 @@ export function V2AppHeader({
                   sections={groupedSearch.sections}
                   totalCount={groupedSearch.totalCount}
                   activeIndex={activeSearchIndex}
+                  expandedGroups={expandedSearchGroups}
+                  onToggleExpandGroup={handleToggleExpandSearchGroup}
                   onSelect={handleChooseSearchResult}
                   onApplySuggestion={(suggestion) => {
                     setSearchQuery(suggestion);

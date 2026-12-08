@@ -1027,7 +1027,12 @@ export function PromptBuilderTab({
                   v.controlType === 'checkbox')
             );
 
-          const renderVariableGrid = (defs: PromptVariableDefinition[]) => {
+          const renderVariableGrid = (
+            defs: PromptVariableDefinition[],
+            twoColBreakpoint: 'sm' | 'xl' = 'sm'
+          ) => {
+            const spanTwoClass =
+              twoColBreakpoint === 'xl' ? 'xl:col-span-2' : 'sm:col-span-2';
             let colParity = 0;
             return defs.map((varDef, idx) => {
               const nextVar = defs[idx + 1];
@@ -1079,11 +1084,11 @@ export function PromptBuilderTab({
                     key={varDef.name}
                     data-testid={`var-control-radio-${slugName}`}
                     data-field-state={isFilled ? 'filled' : 'empty'}
-                    className={`space-y-2 rounded-xl border p-3.5 transition-colors ${
+                    className={`min-w-0 space-y-2 rounded-xl border p-3.5 transition-colors ${
                       isFilled
                         ? 'border-[var(--v2-brand)]/35 bg-[var(--v2-soft-accent)]/40'
                         : 'border-[var(--v2-border)] bg-[var(--v2-bg)]/60'
-                    } ${spanTwo ? 'sm:col-span-2' : ''}`}
+                    } ${spanTwo ? spanTwoClass : ''}`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <legend className="text-xs font-bold text-[var(--v2-text)]">
@@ -1183,11 +1188,11 @@ export function PromptBuilderTab({
                     key={varDef.name}
                     data-testid={`var-control-checkbox-${slugName}`}
                     data-field-state={isFilled ? 'filled' : 'empty'}
-                    className={`space-y-2 rounded-xl border p-3.5 transition-colors ${
+                    className={`min-w-0 space-y-2 rounded-xl border p-3.5 transition-colors ${
                       isFilled
                         ? 'border-[var(--v2-brand)]/35 bg-[var(--v2-soft-accent)]/40'
                         : 'border-[var(--v2-border)] bg-[var(--v2-bg)]/60'
-                    } ${spanTwo ? 'sm:col-span-2' : ''}`}
+                    } ${spanTwo ? spanTwoClass : ''}`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <legend className="text-xs font-bold text-[var(--v2-text)]">
@@ -1357,11 +1362,12 @@ export function PromptBuilderTab({
                   <div
                     key={varDef.name}
                     data-testid={`var-control-select-${slugName}`}
-                    className={`space-y-1.5 ${spanTwo ? 'sm:col-span-2' : ''}`}
+                    data-form-field-wrapper="true"
+                    className={`flex min-w-0 flex-col gap-1.5 ${spanTwo ? spanTwoClass : ''}`}
                   >
                     <label
                       htmlFor={inputId}
-                      className="block text-xs font-bold text-[var(--v2-text)]"
+                      className="block text-xs font-bold leading-[1.35] text-[var(--v2-text)]"
                     >
                       {displayLabel}
                     </label>
@@ -1388,7 +1394,7 @@ export function PromptBuilderTab({
                           onChangeVariable(varDef.name, nextVal);
                         }
                       }}
-                      className={`w-full rounded-xl border px-3 py-2.5 ${
+                      className={`min-h-[42px] w-full rounded-xl border px-3 py-2.5 leading-5 ${
                         varDef.isDesignPreference ? 'text-[13px]' : 'text-sm'
                       } text-[var(--v2-text)] transition-colors focus:border-[var(--v2-action)] focus:bg-[var(--v2-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--v2-action)]/20 ${
                         isFilled
@@ -1462,11 +1468,12 @@ export function PromptBuilderTab({
               return (
                 <div
                   key={varDef.name}
-                  className={`space-y-1.5 ${spanTwo ? 'sm:col-span-2' : ''}`}
+                  data-form-field-wrapper="true"
+                  className={`flex min-w-0 flex-col gap-1.5 ${spanTwo ? spanTwoClass : ''}`}
                 >
                   <label
                     htmlFor={inputId}
-                    className="block text-xs font-bold text-[var(--v2-text)]"
+                    className="block text-xs font-bold leading-[1.35] text-[var(--v2-text)]"
                   >
                     {displayLabel}
                   </label>
@@ -1481,7 +1488,7 @@ export function PromptBuilderTab({
                         onChangeVariable(varDef.name, e.target.value)
                       }
                       placeholder={placeholderText}
-                      className={`w-full min-h-[92px] resize-y rounded-xl border px-3.5 py-2.5 text-sm text-[var(--v2-text)] transition-colors placeholder:text-[var(--v2-text-secondary)]/70 focus:border-[var(--v2-action)] focus:bg-[var(--v2-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--v2-action)]/20 ${
+                      className={`w-full min-h-[92px] resize-y rounded-xl border px-3.5 py-2.5 text-sm leading-5 text-[var(--v2-text)] transition-colors placeholder:text-[var(--v2-text-secondary)]/70 focus:border-[var(--v2-action)] focus:bg-[var(--v2-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--v2-action)]/20 ${
                         isFilled
                           ? 'border-[var(--v2-brand)]/40 bg-[var(--v2-surface)]'
                           : 'border-[var(--v2-border)] bg-[var(--v2-bg)]'
@@ -1497,7 +1504,7 @@ export function PromptBuilderTab({
                         onChangeVariable(varDef.name, e.target.value)
                       }
                       placeholder={placeholderText}
-                      className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-[var(--v2-text)] transition-colors placeholder:text-[var(--v2-text-secondary)]/70 focus:border-[var(--v2-action)] focus:bg-[var(--v2-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--v2-action)]/20 ${
+                      className={`min-h-[42px] w-full rounded-xl border px-3.5 py-2.5 text-sm leading-5 text-[var(--v2-text)] transition-colors placeholder:text-[var(--v2-text-secondary)]/70 focus:border-[var(--v2-action)] focus:bg-[var(--v2-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--v2-action)]/20 ${
                         isFilled
                           ? 'border-[var(--v2-brand)]/40 bg-[var(--v2-surface)]'
                           : 'border-[var(--v2-border)] bg-[var(--v2-bg)]'
@@ -1568,13 +1575,17 @@ export function PromptBuilderTab({
 
                 {designPrefsOpen && (
                   <div
+                    data-form-alignment="top"
                     className={`grid grid-cols-1 gap-4 border-t border-[var(--v2-border)] p-4 ${
                       isUnifiedSplit
-                        ? 'xl:grid-cols-2 xl:items-end'
-                        : 'sm:grid-cols-2 sm:items-end'
+                        ? 'xl:grid-cols-2 xl:items-start'
+                        : 'sm:grid-cols-2 sm:items-start'
                     }`}
                   >
-                    {renderVariableGrid(designPreferenceDefs)}
+                    {renderVariableGrid(
+                      designPreferenceDefs,
+                      isUnifiedSplit ? 'xl' : 'sm'
+                    )}
                   </div>
                 )}
               </div>
@@ -1583,7 +1594,10 @@ export function PromptBuilderTab({
           if (isAdaptivePilot && optionalVariables.length > 0) {
             return (
               <div className="space-y-4">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-end">
+                <div
+                  data-form-alignment="top"
+                  className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-start"
+                >
                   {renderVariableGrid(coreVariables)}
                 </div>
 
@@ -1630,7 +1644,10 @@ export function PromptBuilderTab({
                   </button>
 
                   {optionalFieldsOpen && (
-                    <div className="grid grid-cols-1 gap-4 border-t border-[var(--v2-border)] p-4 sm:grid-cols-2 sm:items-end">
+                    <div
+                      data-form-alignment="top"
+                      className="grid grid-cols-1 gap-4 border-t border-[var(--v2-border)] p-4 sm:grid-cols-2 sm:items-start"
+                    >
                       {renderVariableGrid(optionalVariables)}
                     </div>
                   )}
@@ -1643,7 +1660,10 @@ export function PromptBuilderTab({
 
           return (
             <div className="space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-end">
+              <div
+                data-form-alignment="top"
+                className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-start"
+              >
                 {renderVariableGrid(visibleVariableDefinitions)}
               </div>
               {designPrefsDisclosure}

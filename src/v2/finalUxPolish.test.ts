@@ -1,0 +1,254 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { PLAYBOOK_CATEGORIES } from '../data/playbooks';
+import {
+  resolveDesignPreferencesForPrompt,
+  VISUAL_PROMPT_DESIGN_PROFILES,
+} from '../data/creativeDesignPreferences';
+import { buildDesignPreferencesHelperText } from '../components/OptionalSectionDisclosure';
+import {
+  GUIDE_HEADER_SUMMARIES,
+  getConciseGuideHeaderDescription,
+} from './guideHeaderSummaries';
+import { resolveGuideHeaderTutorialVideo } from './tutorialVideos';
+
+test('Final UX Polish A: Compact Sticky Guide Title uses IntersectionObserver, zero layout shift, and shows ONLY active guide title', () => {
+  const stickySrc = readFileSync(
+    resolve(process.cwd(), 'src/v2/components/V2StickyGuideTitleBar.tsx'),
+    'utf8'
+  );
+  assert.ok(stickySrc.includes('IntersectionObserver'));
+  assert.ok(stickySrc.includes('data-testid="v2-sticky-guide-title"'));
+  assert.ok(stickySrc.includes('fixed inset-x-0 top-16'));
+  assert.ok(stickySrc.includes('setIsVisible(false)'));
+  assert.ok(stickySrc.includes('title={title}'));
+  assert.equal(
+    stickySrc.includes('V2VideoTutorialTrigger'),
+    false,
+    'Sticky title bar must never include the video card'
+  );
+  assert.equal(
+    stickySrc.includes('WorkspaceBreadcrumb'),
+    false,
+    'Sticky title bar must never include breadcrumb'
+  );
+
+  const wsSrc = readFileSync(
+    resolve(process.cwd(), 'src/v2/components/V2UnifiedGuideWorkspace.tsx'),
+    'utf8'
+  );
+  assert.ok(wsSrc.includes('<V2StickyGuideTitleBar'));
+  assert.ok(wsSrc.includes('ref={mainTitleRef}'));
+  assert.ok(wsSrc.includes('rect.top - 124'));
+});
+
+test('Final UX Polish B1: All 58/58 guides have concise, honest 1-sentence ID & EN header descriptions matching Owner examples without mutating playbooks.ts', () => {
+  const allGuides = PLAYBOOK_CATEGORIES.flatMap((c) => c.guides);
+  assert.equal(allGuides.length, 58);
+
+  // Exact 5 Owner reference examples verbatim
+  assert.equal(
+    getConciseGuideHeaderDescription('poster-hard-selling-promo', 'id', ''),
+    'Buat poster promosi yang menarik dan mendorong calon pembeli mengambil tindakan.'
+  );
+  assert.equal(
+    getConciseGuideHeaderDescription('thumbnail-youtube-berbasis-tujuan', 'id', ''),
+    'Rancang konsep dan instruksi visual thumbnail yang menarik dan sesuai isi video.'
+  );
+  assert.equal(
+    getConciseGuideHeaderDescription('reels-promosi-produk', 'id', ''),
+    'Rancang storyboard dan instruksi untuk membuat video animasi, edukasi, atau promosi dengan AI.'
+  );
+  assert.equal(
+    getConciseGuideHeaderDescription('desain-poster-acara-undangan', 'id', ''),
+    'Rancang konsep dan instruksi visual untuk poster acara, flyer, serta undangan.'
+  );
+  assert.equal(
+    getConciseGuideHeaderDescription('presentasi-slide-powerpoint', 'id', ''),
+    'Susun materi, alur cerita, dan desain presentasi sesuai kebutuhanmu.'
+  );
+
+  const summaryIds = new Set(Object.keys(GUIDE_HEADER_SUMMARIES));
+  assert.equal(summaryIds.size, 58, 'Must cover all 58 guides with zero orphan entries');
+
+  for (const guide of allGuides) {
+    const idSummary = getConciseGuideHeaderDescription(guide.id, 'id', '');
+    const enSummary = getConciseGuideHeaderDescription(guide.id, 'en', '');
+    assert.ok(idSummary.length > 0, `Missing ID header summary for ${guide.id}`);
+    assert.ok(enSummary.length > 0, `Missing EN header summary for ${guide.id}`);
+
+    const idWords = idSummary.trim().split(/\s+/).length;
+    const enWords = enSummary.trim().split(/\s+/).length;
+    assert.ok(
+      idWords >= 8 && idWords <= 25,
+      `ID header summary for ${guide.id} should be concise (8–25 words), got ${idWords}: "${idSummary}"`
+    );
+    assert.ok(
+      enWords >= 8 && enWords <= 25,
+      `EN header summary for ${guide.id} should be concise (8–25 words), got ${enWords}: "${enSummary}"`
+    );
+
+    // Must be single sentence (no multi-sentence wall)
+    const idSentenceBreaks = (idSummary.match(/[.!?]\s+[A-Z]/g) ?? []).length;
+    const enSentenceBreaks = (enSummary.match(/[.!?]\s+[A-Z]/g) ?? []).length;
+    assert.equal(idSentenceBreaks, 0, `ID summary for ${guide.id} must be 1 sentence`);
+    assert.equal(enSentenceBreaks, 0, `EN summary for ${guide.id} must be 1 sentence`);
+
+    // Must never make exaggerated guarantees
+    assert.equal(
+      /100%\s*(otomatis|guaranteed|berhasil)|dijamin\s+viral|tanpa\s+edit/i.test(
+        `${idSummary} ${enSummary}`
+      ),
+      false,
+      `Summary for ${guide.id} must not include exaggerated promises`
+    );
+
+    // Original guide.description in playbooks.ts stays intact
+    assert.ok(
+      guide.description.trim().length > 0,
+      `Original description on ${guide.id} must stay intact`
+    );
+  }
+});
+
+test('Final UX Polish B2-B4: Header contextual video priority across all 58/58 guides, honest Video 01 general fallback, and zero duplication in workflow section', () => {
+  const allGuides = PLAYBOOK_CATEGORIES.flatMap((c) => c.guides);
+
+  // Priority 1: Video 02 on reels-promosi-produk + google-gemini-neon
+  const neon = resolveGuideHeaderTutorialVideo(
+    'reels-promosi-produk',
+    'google-gemini-neon'
+  );
+  assert.equal(neon.video.id, 'gemini-neon-workflow');
+  assert.equal(neon.isGeneralFallback, false);
+  assert.equal(neon.categoryBadge, null);
+
+  // Priority 2: Video 03 on verified multi-AI guides & pathways
+  for (const [gId, pId] of [
+    ['reels-promosi-produk', 'claude-code-remotion'],
+    ['reels-promosi-produk', 'ai-video-generator'],
+    ['arsitektur-multi-role-vibe-coding', null],
+    ['jingle-brand-iklan', null],
+    ['uiux-universal-website-aplikasi', null],
+  ] as const) {
+    const res = resolveGuideHeaderTutorialVideo(gId, pId);
+    assert.equal(res.video.id, 'two-ai-collaboration', `Expected Video 03 on ${gId}/${pId}`);
+    assert.equal(res.isGeneralFallback, false);
+    assert.equal(res.categoryBadge, null);
+  }
+
+  // Fallback: Video 01 with explicit "Tutorial umum" / "General tutorial" badge on all other 54 guides
+  const specificIds = new Set([
+    'reels-promosi-produk',
+    'arsitektur-multi-role-vibe-coding',
+    'jingle-brand-iklan',
+    'uiux-universal-website-aplikasi',
+  ]);
+  let fallbackCount = 0;
+  for (const g of allGuides) {
+    if (specificIds.has(g.id)) continue;
+    fallbackCount += 1;
+    const res = resolveGuideHeaderTutorialVideo(g.id);
+    assert.equal(res.video.id, 'polaai-overview');
+    assert.equal(res.isGeneralFallback, true);
+    assert.equal(res.categoryBadge?.id, 'Tutorial umum');
+    assert.equal(res.categoryBadge?.en, 'General tutorial');
+  }
+  assert.equal(fallbackCount, 54);
+
+  // Zero duplication: workspace passes hideTutorialVideo to V2GuideVisualWorkflowSection
+  const wsSrc = readFileSync(
+    resolve(process.cwd(), 'src/v2/components/V2UnifiedGuideWorkspace.tsx'),
+    'utf8'
+  );
+  assert.ok(wsSrc.includes('hideTutorialVideo'));
+  assert.ok(wsSrc.includes('data-testid="v2-guide-header-video-slot"'));
+  assert.equal(
+    (wsSrc.match(/<V2VideoTutorialTrigger/g) ?? []).length,
+    1,
+    'Unified workspace must render strictly 1 video trigger per guide page'
+  );
+  assert.equal(
+    (wsSrc.match(/<V2VideoTutorialModal/g) ?? []).length,
+    1,
+    'Unified workspace must reuse a single V2VideoTutorialModal instance'
+  );
+});
+
+test('Final UX Polish C: Shared highlighted optional disclosures & honest dynamic design preference helper copy (zero font/CTA leak on photo prompts)', () => {
+  const photoPromptIds = Object.entries(VISUAL_PROMPT_DESIGN_PROFILES)
+    .filter(([, profile]) => profile === 'photo-edit' || profile === 'image-gen')
+    .map(([promptId]) => promptId);
+  assert.ok(photoPromptIds.length > 0);
+
+  for (const pid of photoPromptIds) {
+    const defs = resolveDesignPreferencesForPrompt(pid, []);
+    const helperId = buildDesignPreferencesHelperText(defs, 'id');
+    const helperEn = buildDesignPreferencesHelperText(defs, 'en');
+    assert.equal(
+      /\bfont\b|\bcta\b/i.test(`${helperId} ${helperEn}`),
+      false,
+      `Photo/image prompt ${pid} must not mention font or CTA in helper text`
+    );
+  }
+
+  // Poster & presentation prompts DO include font -> helper text accurately mentions font
+  for (const pid of [
+    'poster-hard-selling-promo-kickoff',
+    'desain-poster-acara-undangan-kickoff',
+    'presentasi-slide-powerpoint-kickoff',
+  ]) {
+    const defs = resolveDesignPreferencesForPrompt(pid, []);
+    const helperId = buildDesignPreferencesHelperText(defs, 'id');
+    assert.equal(helperId, 'Sesuaikan gaya, warna, font, dan tampilan desain.');
+  }
+
+  // Both optional sections in PromptBuilderTab use OptionalSectionDisclosure
+  const pbSrc = readFileSync(
+    resolve(process.cwd(), 'src/components/PromptBuilderTab.tsx'),
+    'utf8'
+  );
+  assert.equal(
+    (pbSrc.match(/<OptionalSectionDisclosure/g) ?? []).length,
+    2,
+    'Both Informasi Tambahan and Preferensi desain must share OptionalSectionDisclosure'
+  );
+  assert.ok(
+    pbSrc.includes('Tambahkan detail agar hasil AI lebih sesuai kebutuhanmu.')
+  );
+});
+
+test('Final UX Polish D: Full Prompt Preview Modal single source of truth, exact CTA label, and full a11y guardrails', () => {
+  const modalSrc = readFileSync(
+    resolve(process.cwd(), 'src/components/FullPromptPreviewModal.tsx'),
+    'utf8'
+  );
+  assert.ok(modalSrc.includes('role="dialog"'));
+  assert.ok(modalSrc.includes('aria-modal="true"'));
+  assert.ok(modalSrc.includes('aria-labelledby="full-prompt-preview-modal-title"'));
+  assert.ok(modalSrc.includes("event.key === 'Escape'"));
+  assert.ok(modalSrc.includes("event.key === 'Tab'"));
+  assert.ok(modalSrc.includes('previousFocusRef.current?.focus()'));
+  assert.ok(modalSrc.includes("document.body.style.overflow = 'hidden'"));
+  assert.ok(modalSrc.includes('Instruksi AI Lengkap'));
+  assert.ok(modalSrc.includes('Full AI Instructions'));
+  assert.ok(modalSrc.includes('whitespace-pre-wrap break-words'));
+  assert.ok(modalSrc.includes('data-testid="full-prompt-modal-copy-btn"'));
+
+  const pbSrc = readFileSync(
+    resolve(process.cwd(), 'src/components/PromptBuilderTab.tsx'),
+    'utf8'
+  );
+  assert.ok(pbSrc.includes('Lihat instruksi lengkap'));
+  assert.ok(pbSrc.includes('View full instructions'));
+  assert.ok(pbSrc.includes('<FullPromptPreviewModal'));
+  assert.ok(pbSrc.includes('compiledPrompt={compiledPrompt}'));
+  assert.ok(pbSrc.includes('onCopy={handleCopy}'));
+  assert.equal(
+    pbSrc.includes('setPreviewExpanded'),
+    false,
+    'Inline preview expansion must be replaced by FullPromptPreviewModal'
+  );
+});

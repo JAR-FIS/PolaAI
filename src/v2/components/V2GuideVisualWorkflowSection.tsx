@@ -40,6 +40,8 @@ interface V2GuideVisualWorkflowSectionProps {
   subCategory: PlaybookCategory;
   activePathway: WorkflowPathway | null;
   lang: AppLanguage;
+  /** Suppresses inline tutorial video trigger when the video is already rendered in the guide header */
+  hideTutorialVideo?: boolean;
 }
 
 const STEP_ICON_MAP: Record<WorkflowStepIconId, typeof Lightbulb> = {
@@ -81,6 +83,7 @@ export function V2GuideVisualWorkflowSection({
   subCategory,
   activePathway,
   lang,
+  hideTutorialVideo = false,
 }: V2GuideVisualWorkflowSectionProps) {
   const [posterModalOpen, setPosterModalOpen] = useState(false);
   const [videoModalOpen, setVideoModalOpen] = useState(false);
@@ -91,8 +94,11 @@ export function V2GuideVisualWorkflowSection({
   );
 
   const tutorialVideo = useMemo(
-    () => resolveGuideTutorialVideo(guide.id, activePathway?.id),
-    [guide.id, activePathway?.id]
+    () =>
+      hideTutorialVideo
+        ? null
+        : resolveGuideTutorialVideo(guide.id, activePathway?.id),
+    [hideTutorialVideo, guide.id, activePathway?.id]
   );
 
   // Always close diagram & video modals whenever the guide or active pathway changes

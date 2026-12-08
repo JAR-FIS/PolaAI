@@ -45,9 +45,10 @@ import {
   type BreadcrumbSegment,
 } from '../../components/WorkspaceBreadcrumb';
 import { extractPreActionEssentials } from '../guideNavigationHelpers';
+import { getConciseGuideHeaderDescription } from '../guideHeaderSummaries';
 import { resolvePromptOutputContract } from '../promptOutputContract';
 import { resolveAdaptiveGuideExperience } from '../adaptiveGuideExperience';
-import { resolveGuideTutorialVideo } from '../tutorialVideos';
+import { resolveGuideHeaderTutorialVideo } from '../tutorialVideos';
 import { resolveGuideVisualWorkflow } from '../workflowVisualMapping';
 import {
   getMotionPathwayRequirementNote,
@@ -56,6 +57,11 @@ import {
 import type { GuideStageFocusRequest } from './V2GuideDetailView';
 import { V2GuideVisualWorkflowSection } from './V2GuideVisualWorkflowSection';
 import { V2OptionalSampleSection } from './V2OptionalSampleSection';
+import { V2StickyGuideTitleBar } from './V2StickyGuideTitleBar';
+import {
+  V2VideoTutorialModal,
+  V2VideoTutorialTrigger,
+} from './V2VideoTutorialModal';
 
 export interface V2UnifiedGuideWorkspaceProps {
   subCategory: PlaybookCategory;
@@ -107,7 +113,8 @@ function smoothScrollToElement(id: string) {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const rect = el.getBoundingClientRect();
-    const targetTop = Math.max(0, window.scrollY + rect.top - 84);
+    // Account for 64px global sticky header + 44px compact sticky guide title bar + 16px gap
+    const targetTop = Math.max(0, window.scrollY + rect.top - 124);
     window.scrollTo({
       top: targetTop,
       behavior: prefersReducedMotion ? 'auto' : 'smooth',
@@ -171,9 +178,11 @@ export function V2UnifiedGuideWorkspace({
   onOpenFeedback,
 }: V2UnifiedGuideWorkspaceProps) {
   const ui = UI_STRINGS[lang];
+  const mainTitleRef = useRef<HTMLHeadingElement | null>(null);
   const lastHandledDeepLinkTokenRef = useRef<number | null>(null);
   const lastHandledSampleDeepLinkRef = useRef<string | null>(null);
 
+  const [headerVideoModalOpen, setHeaderVideoModalOpen] = useState(false);
   const [howToRunOpen, setHowToRunOpen] = useState(
     () => activeTab === 'workflow' && Boolean(deepLinkStageRequest)
   );
@@ -189,6 +198,15 @@ export function V2UnifiedGuideWorkspace({
   const [reviewOpen, setReviewOpen] = useState(() => activeTab === 'cautions');
 
   const localizedGuide = translateGuideSummary(guide, lang);
+  const conciseHeaderDescription = useMemo(
+    () =>
+      getConciseGuideHeaderDescription(
+        guide.id,
+        lang,
+        localizedGuide.description
+      ),
+    [guide.id, lang, localizedGuide.description]
+  );
   const effectiveWorkflowMode =
     workflowMode ?? guide.workflowMode ?? 'single-agent';
 
@@ -222,8 +240,8 @@ export function V2UnifiedGuideWorkspace({
     [guide, subCategory, lang, activePathway]
   );
 
-  const tutorialVideo = useMemo(
-    () => resolveGuideTutorialVideo(guide.id, activePathway?.id),
+  const headerVideo = useMemo(
+    () => resolveGuideHeaderTutorialVideo(guide.id, activePathway?.id),
     [guide.id, activePathway?.id]
   );
 
@@ -274,6 +292,7 @@ export function V2UnifiedGuideWorkspace({
 
   // Reset collapsible help cards when switching between guides
   useEffect(() => {
+    setHeaderVideoModalOpen(false);
     setHowToRunOpen(activeTab === 'workflow' && Boolean(deepLinkStageRequest));
     setTutorialDiagramOpen(false);
     setExamplesOpen(
@@ -286,6 +305,11 @@ export function V2UnifiedGuideWorkspace({
     setReviewOpen(activeTab === 'cautions');
     lastHandledSampleDeepLinkRef.current = null;
   }, [guide.id]);
+
+  // Close header tutorial video modal cleanly when pathway changes
+  useEffect(() => {
+    setHeaderVideoModalOpen(false);
+  }, [activePathway?.id]);
 
   // Preserve deep-links (?tab=workflow|prompt|cautions, ?prompt=...) cleanly
   useEffect(() => {
@@ -350,9 +374,16 @@ export function V2UnifiedGuideWorkspace({
       data-experience-pattern={adaptiveExperience.pattern}
       className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-6 pb-24 sm:px-6 sm:py-8 lg:px-8 lg:pb-10"
     >
+      {/* Compact Sticky Guide Title Bar (appears only after scrolling past main <h1>) */}
+      <V2StickyGuideTitleBar
+        guideId={guide.id}
+        title={localizedGuide.title}
+        targetTitleRef={mainTitleRef}
+      />
+
       <div className="space-y-6">
         {/* ================================================================
-            1. COMPACT HEADER (Breadcrumb + Share + Title + Single Outcome)
+            1. COMPACT HEADER (Breadcrumb + Share + Title + Concise Outcome + Contextual Video Card)
             ================================================================ */}
         <header data-testid="v2-guide-intro" className="space-y-4">
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
@@ -384,59 +415,86 @@ export function V2UnifiedGuideWorkspace({
             </button>
           </div>
 
-          <div className="max-w-3xl space-y-2">
-            <h1 className="text-balance text-[25px] font-bold leading-[1.2] tracking-[-0.02em] text-[var(--v2-text)] sm:text-[31px]">
-              {localizedGuide.title}
-            </h1>
-            <p className="text-[14.5px] leading-[1.6] text-[var(--v2-text-secondary)] sm:text-[15.5px]">
-              {localizedGuide.description}
-            </p>
-          </div>
-
-          {/* Concise Material Prep Note (ONLY when genuinely helpful) */}
-          {(adaptiveExperience.materialPrepNoteId ||
-            adaptiveExperience.materialPrepNoteEn) && (
-            <div
-              data-testid="v2-quickstart-prep-note"
-              className="flex max-w-3xl items-start gap-2.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-4 py-2.5 text-[13px] leading-relaxed text-[var(--v2-text-secondary)]"
-            >
-              <ClipboardList
-                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--v2-brand)]"
-                aria-hidden="true"
-              />
-              <p>
-                <span className="font-semibold text-[var(--v2-text)]">
-                  {lang === 'en' ? 'Prepare first: ' : 'Siapkan dulu: '}
-                </span>
-                <span>
-                  {lang === 'en'
-                    ? adaptiveExperience.materialPrepNoteEn
-                    : adaptiveExperience.materialPrepNoteId}
-                </span>
-              </p>
-            </div>
-          )}
-
-          {/* Mandatory Security / Privacy Notice (ONLY when present) */}
-          {preActionEssentials.securityCaution && (
-            <div
-              data-testid="v2-guide-preaction-caution"
-              className="flex max-w-3xl items-start gap-2.5 rounded-xl border border-amber-300/80 bg-amber-50/70 px-4 py-3 text-[13px] leading-relaxed text-amber-950 dark:border-amber-500/35 dark:bg-amber-950/25 dark:text-amber-100"
-            >
-              <ShieldAlert
-                className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
-                aria-hidden="true"
-              />
-              <div>
-                <span className="font-semibold">
-                  {lang === 'en'
-                    ? 'Important before starting: '
-                    : 'Penting sebelum mulai: '}
-                </span>
-                <span>{preActionEssentials.securityCaution}</span>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_212px] lg:items-start lg:gap-6">
+            <div className="min-w-0 space-y-3">
+              <div className="space-y-2">
+                <h1
+                  ref={mainTitleRef}
+                  data-testid="v2-guide-main-title"
+                  className="text-balance text-[25px] font-bold leading-[1.2] tracking-[-0.02em] text-[var(--v2-text)] sm:text-[31px]"
+                >
+                  {localizedGuide.title}
+                </h1>
+                <p
+                  data-testid="v2-guide-header-summary"
+                  className="max-w-2xl text-[14.5px] leading-[1.6] text-[var(--v2-text-secondary)] sm:text-[15.5px]"
+                >
+                  {conciseHeaderDescription}
+                </p>
               </div>
+
+              {/* Concise Material Prep Note (ONLY when genuinely helpful) */}
+              {(adaptiveExperience.materialPrepNoteId ||
+                adaptiveExperience.materialPrepNoteEn) && (
+                <div
+                  data-testid="v2-quickstart-prep-note"
+                  className="flex max-w-2xl items-start gap-2.5 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-4 py-2.5 text-[13px] leading-relaxed text-[var(--v2-text-secondary)]"
+                >
+                  <ClipboardList
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--v2-brand)]"
+                    aria-hidden="true"
+                  />
+                  <p>
+                    <span className="font-semibold text-[var(--v2-text)]">
+                      {lang === 'en' ? 'Prepare first: ' : 'Siapkan dulu: '}
+                    </span>
+                    <span>
+                      {lang === 'en'
+                        ? adaptiveExperience.materialPrepNoteEn
+                        : adaptiveExperience.materialPrepNoteId}
+                    </span>
+                  </p>
+                </div>
+              )}
+
+              {/* Mandatory Security / Privacy Notice (ONLY when present) */}
+              {preActionEssentials.securityCaution && (
+                <div
+                  data-testid="v2-guide-preaction-caution"
+                  className="flex max-w-2xl items-start gap-2.5 rounded-xl border border-amber-300/80 bg-amber-50/70 px-4 py-3 text-[13px] leading-relaxed text-amber-950 dark:border-amber-500/35 dark:bg-amber-950/25 dark:text-amber-100"
+                >
+                  <ShieldAlert
+                    className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <span className="font-semibold">
+                      {lang === 'en'
+                        ? 'Important before starting: '
+                        : 'Penting sebelum mulai: '}
+                    </span>
+                    <span>{preActionEssentials.securityCaution}</span>
+                  </div>
+                </div>
+              )}
             </div>
-          )}
+
+            {/* Compact Contextual Video Card (Single tutorial entry point per guide page) */}
+            <div
+              data-testid="v2-guide-header-video-slot"
+              className="w-full lg:w-[212px] lg:shrink-0"
+            >
+              <V2VideoTutorialTrigger
+                video={headerVideo.video}
+                lang={lang}
+                label={headerVideo.video.label[lang]}
+                categoryBadge={headerVideo.categoryBadge?.[lang] ?? null}
+                variant="guide-header"
+                testId="v2-guide-header-video-trigger"
+                onOpen={() => setHeaderVideoModalOpen(true)}
+              />
+            </div>
+          </div>
         </header>
 
         {/* ================================================================
@@ -704,7 +762,7 @@ export function V2UnifiedGuideWorkspace({
               )}
             </div>
 
-            {/* 7B. Tutorial & diagram (Pathway-accurate Poster + Contextual Video) */}
+            {/* 7B. Diagram alur kerja (Pathway-accurate Poster & Step Diagram — video is in guide header) */}
             <div
               id="v2-unified-help-tutorial-diagram"
               data-testid="unified-help-visual-workflow"
@@ -725,15 +783,13 @@ export function V2UnifiedGuideWorkspace({
                   <span className="min-w-0">
                     <span className="block text-[14px] font-semibold text-[var(--v2-text)]">
                       {lang === 'en'
-                        ? 'Tutorials & diagram'
-                        : 'Tutorial & diagram'}
+                        ? 'Workflow diagram'
+                        : 'Diagram alur kerja'}
                     </span>
                     <span className="block truncate text-[12px] text-[var(--v2-text-secondary)]">
-                      {tutorialVideo
-                        ? tutorialVideo.triggerLabel[lang]
-                        : hasPoster
-                          ? visualWorkflowMeta.posterButtonLabel
-                          : visualWorkflowMeta.patternTitle}
+                      {hasPoster
+                        ? visualWorkflowMeta.posterButtonLabel
+                        : visualWorkflowMeta.patternTitle}
                     </span>
                   </span>
                 </span>
@@ -752,6 +808,7 @@ export function V2UnifiedGuideWorkspace({
                     subCategory={subCategory}
                     activePathway={activePathway}
                     lang={lang}
+                    hideTutorialVideo
                   />
                 </div>
               )}
@@ -926,6 +983,15 @@ export function V2UnifiedGuideWorkspace({
           </div>
         </section>
       </div>
+
+      {/* Single Reusable Tutorial Video Modal for the Guide Header */}
+      <V2VideoTutorialModal
+        open={headerVideoModalOpen}
+        video={headerVideo.video}
+        lang={lang}
+        contextNote={headerVideo.contextNote?.[lang]}
+        onClose={() => setHeaderVideoModalOpen(false)}
+      />
     </main>
   );
 }

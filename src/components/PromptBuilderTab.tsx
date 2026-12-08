@@ -9,9 +9,11 @@ import {
   FileImage,
   Info,
   Layers,
+  Maximize2,
   Palette,
   RotateCcw,
   Search,
+  SlidersHorizontal,
   Sparkles,
   TerminalSquare,
   X,
@@ -69,6 +71,11 @@ import {
   resolveDesignPreferencesForPrompt,
 } from '../data/creativeDesignPreferences';
 import { getMissingRequiredVariableNames } from '../v2/unifiedWorkspaceHelpers';
+import {
+  OptionalSectionDisclosure,
+  buildDesignPreferencesHelperText,
+} from './OptionalSectionDisclosure';
+import { FullPromptPreviewModal } from './FullPromptPreviewModal';
 
 interface SampleExampleBanner {
   sampleTitle: string;
@@ -132,7 +139,7 @@ export function PromptBuilderTab({
   const [selectorOpen, setSelectorOpen] = useState(false);
   const [lastCopiedPrompt, setLastCopiedPrompt] = useState<string | null>(null);
   const [showExampleConfirm, setShowExampleConfirm] = useState(false);
-  const [previewExpanded, setPreviewExpanded] = useState(false);
+  const [fullPreviewModalOpen, setFullPreviewModalOpen] = useState(false);
   const [optionalFieldsOpen, setOptionalFieldsOpen] = useState(false);
   const [designPrefsOpen, setDesignPrefsOpen] = useState(false);
   const [attemptedCopyWithMissing, setAttemptedCopyWithMissing] = useState(false);
@@ -153,7 +160,7 @@ export function PromptBuilderTab({
 
   useEffect(() => {
     setShowExampleConfirm(false);
-    setPreviewExpanded(false);
+    setFullPreviewModalOpen(false);
     setDesignPrefsOpen(false);
     setAttemptedCopyWithMissing(false);
     setCustomSelectOpenByVar({});
@@ -201,6 +208,7 @@ export function PromptBuilderTab({
     setSelectorOpen(false);
     setPromptFilter('');
     setLastCopiedPrompt(null);
+    setFullPreviewModalOpen(false);
     setOptionalFieldsOpen(false);
     setDesignPrefsOpen(false);
     setAttemptedCopyWithMissing(false);
@@ -488,9 +496,11 @@ export function PromptBuilderTab({
     if (copied) {
       setLastCopiedPrompt(compiledPrompt);
       onCopySuccess(feedback.message, feedback.tone);
-      window.setTimeout(() => {
-        scrollAndFocusElement(postCopySectionRef.current);
-      }, 80);
+      if (!fullPreviewModalOpen) {
+        window.setTimeout(() => {
+          scrollAndFocusElement(postCopySectionRef.current);
+        }, 80);
+      }
     } else {
       onCopySuccess(ui.promptBuilder.clipboardError, 'amber');
     }
@@ -1522,73 +1532,46 @@ export function PromptBuilderTab({
             });
           };
 
+          const designPrefsHelperText = buildDesignPreferencesHelperText(
+            designPreferenceDefs,
+            lang
+          );
+
           const designPrefsDisclosure =
             designPreferenceDefs.length > 0 ? (
-              <div
-                data-testid="design-preferences-disclosure"
-                className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)]"
+              <OptionalSectionDisclosure
+                testId="design-preferences-disclosure"
+                toggleTestId="design-preferences-toggle"
+                icon={Palette}
+                title={
+                  lang === 'en' ? 'Design preferences' : 'Preferensi desain'
+                }
+                optionalTag={lang === 'en' ? 'Optional' : 'Opsional'}
+                helperText={designPrefsHelperText}
+                statusBadge={
+                  filledDesignPrefCount > 0
+                    ? lang === 'en'
+                      ? `${filledDesignPrefCount} set`
+                      : `${filledDesignPrefCount} dipilih`
+                    : null
+                }
+                open={designPrefsOpen}
+                onToggle={() => setDesignPrefsOpen((prev) => !prev)}
               >
-                <button
-                  type="button"
-                  data-testid="design-preferences-toggle"
-                  aria-expanded={designPrefsOpen}
-                  onClick={() => setDesignPrefsOpen((prev) => !prev)}
-                  className="flex min-h-[46px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors hover:text-[var(--v2-brand)] cursor-pointer"
+                <div
+                  data-form-alignment="top"
+                  className={`grid grid-cols-1 gap-4 ${
+                    isUnifiedSplit
+                      ? 'xl:grid-cols-2 xl:items-start'
+                      : 'sm:grid-cols-2 sm:items-start'
+                  }`}
                 >
-                  <span className="min-w-0 space-y-0.5">
-                    <span className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--v2-text)]">
-                      <Palette
-                        className="h-3.5 w-3.5 shrink-0 text-[var(--v2-brand)]"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        {lang === 'en'
-                          ? 'Design preferences (optional)'
-                          : 'Preferensi desain (opsional)'}
-                      </span>
-                      {filledDesignPrefCount > 0 && (
-                        <span className="rounded-md bg-[var(--v2-soft-accent)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--v2-brand)] tabular-nums">
-                          {lang === 'en'
-                            ? `${filledDesignPrefCount} set`
-                            : `${filledDesignPrefCount} dipilih`}
-                        </span>
-                      )}
-                    </span>
-                    <span className="block text-[11.5px] font-normal text-[var(--v2-text-secondary)]">
-                      {lang === 'en'
-                        ? 'Customize the look or let AI recommend.'
-                        : 'Sesuaikan tampilan atau biarkan AI memberikan rekomendasi.'}
-                    </span>
-                  </span>
-                  {designPrefsOpen ? (
-                    <ChevronUp
-                      className="h-4 w-4 shrink-0 text-[var(--v2-text-secondary)]"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <ChevronDown
-                      className="h-4 w-4 shrink-0 text-[var(--v2-text-secondary)]"
-                      aria-hidden="true"
-                    />
+                  {renderVariableGrid(
+                    designPreferenceDefs,
+                    isUnifiedSplit ? 'xl' : 'sm'
                   )}
-                </button>
-
-                {designPrefsOpen && (
-                  <div
-                    data-form-alignment="top"
-                    className={`grid grid-cols-1 gap-4 border-t border-[var(--v2-border)] p-4 ${
-                      isUnifiedSplit
-                        ? 'xl:grid-cols-2 xl:items-start'
-                        : 'sm:grid-cols-2 sm:items-start'
-                    }`}
-                  >
-                    {renderVariableGrid(
-                      designPreferenceDefs,
-                      isUnifiedSplit ? 'xl' : 'sm'
-                    )}
-                  </div>
-                )}
-              </div>
+                </div>
+              </OptionalSectionDisclosure>
             ) : null;
 
           if (isAdaptivePilot && optionalVariables.length > 0) {
@@ -1601,57 +1584,40 @@ export function PromptBuilderTab({
                   {renderVariableGrid(coreVariables)}
                 </div>
 
-                <div
-                  data-testid="prompt-optional-fields-disclosure"
-                  className="rounded-xl border border-[var(--v2-border)] bg-[var(--v2-bg)]"
+                <OptionalSectionDisclosure
+                  testId="prompt-optional-fields-disclosure"
+                  toggleTestId="prompt-optional-fields-toggle"
+                  icon={SlidersHorizontal}
+                  title={
+                    lang === 'en'
+                      ? 'Additional Information'
+                      : 'Informasi Tambahan'
+                  }
+                  optionalTag={lang === 'en' ? 'Optional' : 'Opsional'}
+                  helperText={
+                    lang === 'en'
+                      ? 'Add extra details so the AI result fits your needs better.'
+                      : 'Tambahkan detail agar hasil AI lebih sesuai kebutuhanmu.'
+                  }
+                  statusBadge={
+                    filledOptionalCount > 0
+                      ? lang === 'en'
+                        ? `${filledOptionalCount}/${optionalVariables.length} filled`
+                        : `${filledOptionalCount}/${optionalVariables.length} diisi`
+                      : lang === 'en'
+                        ? `${optionalVariables.length} fields`
+                        : `${optionalVariables.length} kolom`
+                  }
+                  open={optionalFieldsOpen}
+                  onToggle={() => setOptionalFieldsOpen((prev) => !prev)}
                 >
-                  <button
-                    type="button"
-                    data-testid="prompt-optional-fields-toggle"
-                    aria-expanded={optionalFieldsOpen}
-                    onClick={() => setOptionalFieldsOpen((prev) => !prev)}
-                    className="flex min-h-[44px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-xs font-semibold text-[var(--v2-text)] transition-colors hover:text-[var(--v2-brand)] cursor-pointer"
+                  <div
+                    data-form-alignment="top"
+                    className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-start"
                   >
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span>
-                        {lang === 'en'
-                          ? 'Additional Information (Optional)'
-                          : 'Informasi Tambahan (Opsional)'}
-                      </span>
-                      <span className="font-normal text-[var(--v2-text-secondary)]">
-                        (
-                        {filledOptionalCount > 0
-                          ? lang === 'en'
-                            ? `${filledOptionalCount}/${optionalVariables.length} filled`
-                            : `${filledOptionalCount}/${optionalVariables.length} diisi`
-                          : lang === 'en'
-                            ? `${optionalVariables.length} optional fields`
-                            : `${optionalVariables.length} kolom opsional`}
-                        )
-                      </span>
-                    </span>
-                    {optionalFieldsOpen ? (
-                      <ChevronUp
-                        className="h-4 w-4 shrink-0 text-[var(--v2-text-secondary)]"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <ChevronDown
-                        className="h-4 w-4 shrink-0 text-[var(--v2-text-secondary)]"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </button>
-
-                  {optionalFieldsOpen && (
-                    <div
-                      data-form-alignment="top"
-                      className="grid grid-cols-1 gap-4 border-t border-[var(--v2-border)] p-4 sm:grid-cols-2 sm:items-start"
-                    >
-                      {renderVariableGrid(optionalVariables)}
-                    </div>
-                  )}
-                </div>
+                    {renderVariableGrid(optionalVariables)}
+                  </div>
+                </OptionalSectionDisclosure>
 
                 {designPrefsDisclosure}
               </div>
@@ -1706,15 +1672,17 @@ export function PromptBuilderTab({
       {/* Right Column on Desktop Split (Sticky Preview + Copy + PostCopyNextSteps) */}
       <div
         className={
-          isUnifiedSplit ? 'min-w-0 space-y-4 lg:sticky lg:top-20' : 'min-w-0 space-y-6'
+          isUnifiedSplit
+            ? 'min-w-0 space-y-4 lg:sticky lg:top-[120px]'
+            : 'min-w-0 space-y-6'
         }
       >
 
-      {/* Live Master Prompt Preview (Compact by default for long templates, expandable to full text) */}
+      {/* Live Master Prompt Preview (Compact fixed height; full text opens in dedicated modal) */}
       {(() => {
         const isLongPreview =
           compiledPrompt.length > 520 || compiledPrompt.split('\n').length > 10;
-        const shouldClampPreview = isLongPreview && !previewExpanded;
+        const shouldClampPreview = isLongPreview;
         return (
           <div className="overflow-hidden rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)]">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--v2-border)] bg-[var(--v2-bg)] px-4 py-3.5 sm:px-6">
@@ -1810,7 +1778,7 @@ export function PromptBuilderTab({
               <div className="relative">
                 <pre
                   data-testid="prompt-preview-output"
-                  data-preview-expanded={previewExpanded ? 'true' : 'false'}
+                  data-preview-clamped={shouldClampPreview ? 'true' : 'false'}
                   className={`whitespace-pre-wrap break-words font-mono text-[13px] leading-7 text-[var(--v2-text)] ${
                     shouldClampPreview ? 'max-h-[240px] overflow-hidden' : ''
                   }`}
@@ -1847,29 +1815,17 @@ export function PromptBuilderTab({
                   <button
                     type="button"
                     data-testid="prompt-preview-toggle-btn"
-                    aria-expanded={previewExpanded}
-                    onClick={() => setPreviewExpanded((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--v2-brand)] hover:underline cursor-pointer"
+                    aria-haspopup="dialog"
+                    aria-expanded={fullPreviewModalOpen}
+                    onClick={() => setFullPreviewModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-xs font-semibold text-[var(--v2-brand)] transition-colors hover:bg-[var(--v2-soft-accent)] hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)]"
                   >
-                    {previewExpanded ? (
-                      <>
-                        <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>
-                          {lang === 'en'
-                            ? 'Collapse preview'
-                            : 'Ringkas pratinjau'}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>
-                          {lang === 'en'
-                            ? 'View full instruction text'
-                            : 'Lihat teks instruksi lengkap'}
-                        </span>
-                      </>
-                    )}
+                    <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {lang === 'en'
+                        ? 'View full instructions'
+                        : 'Lihat instruksi lengkap'}
+                    </span>
                   </button>
                   <span className="text-[11px] text-[var(--v2-text-secondary)]">
                     {lang === 'en'
@@ -2012,6 +1968,22 @@ export function PromptBuilderTab({
           </div>
         </div>
       )}
+      {/* Full Prompt Preview Modal (Single source of truth with compact preview & clipboard) */}
+      <FullPromptPreviewModal
+        open={fullPreviewModalOpen}
+        lang={lang}
+        contextTitle={activePromptMeta.title}
+        compiledPrompt={compiledPrompt}
+        copyStatus={copyStatus}
+        isCopyCurrent={isCopyCurrent}
+        copiedRecently={copiedRecently}
+        isCopyStale={isCopyStale}
+        missingRequiredCount={missingRequiredNames.length}
+        attemptedCopyWithMissing={isUnifiedSplit && attemptedCopyWithMissing}
+        copiedLabel={ui.promptBuilder.copied}
+        onCopy={handleCopy}
+        onClose={() => setFullPreviewModalOpen(false)}
+      />
     </div>
   );
 }

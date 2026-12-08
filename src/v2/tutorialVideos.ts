@@ -341,3 +341,45 @@ export function resolveBeginnerModuleTutorialVideo(
   }
   return null;
 }
+
+export interface GuideHeaderTutorialResolution
+  extends ResolvedGuideTutorialVideo {
+  /** True when the guide has no task-specific tutorial and falls back to Video 01 */
+  isGeneralFallback: boolean;
+  /** Short honest label shown when displaying the general overview video */
+  categoryBadge: { id: string; en: string } | null;
+}
+
+/**
+ * Centralized guide header video resolver (58/58 Guides):
+ * - Priority 1: Video 02 (`gemini-neon-workflow`) on `reels-promosi-produk` + `google-gemini-neon`
+ * - Priority 2: Video 03 (`two-ai-collaboration`) on verified multi-AI guides & pathways
+ * - Fallback: Video 01 (`polaai-overview`) explicitly labeled "Tutorial umum" / "General tutorial"
+ *   so it never pretends to be a task-specific tutorial.
+ */
+export function resolveGuideHeaderTutorialVideo(
+  guideId: string,
+  activePathwayId?: string | null
+): GuideHeaderTutorialResolution {
+  const specific = resolveGuideTutorialVideo(guideId, activePathwayId);
+  if (specific) {
+    return {
+      ...specific,
+      isGeneralFallback: false,
+      categoryBadge: null,
+    };
+  }
+
+  const overview = TUTORIAL_VIDEO_REGISTRY['polaai-overview'];
+  return {
+    video: overview,
+    triggerLabel: overview.label,
+    contextNote: overview.description,
+    isGeneralFallback: true,
+    categoryBadge: {
+      id: 'Tutorial umum',
+      en: 'General tutorial',
+    },
+  };
+}
+

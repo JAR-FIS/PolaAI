@@ -392,7 +392,9 @@ interface V2VideoTutorialTriggerProps {
   video: TutorialVideoEntry;
   lang: AppLanguage;
   label?: string;
-  variant: 'compact-button' | 'home-thumbnail';
+  variant: 'compact-button' | 'home-thumbnail' | 'guide-header';
+  /** Optional short eyebrow/subtitle label (e.g., "Tutorial umum" for Video 01 fallback) */
+  categoryBadge?: string | null;
   testId?: string;
   onOpen: () => void;
 }
@@ -402,12 +404,15 @@ interface V2VideoTutorialTriggerProps {
  * - `compact-button`: concise inline button with Play icon, descriptive label, and duration.
  * - `home-thumbnail`: compact right-hand video preview on desktop (with safe fallback if thumbnail
  *   cannot load) and a slim horizontal trigger on mobile to avoid tall portrait bloat.
+ * - `guide-header`: restrained right-hand video card for guide headers (180-240px desktop width)
+ *   matching the Home visual style, stacking as a compact horizontal row on mobile/tablet.
  */
 export function V2VideoTutorialTrigger({
   video,
   lang,
   label,
   variant,
+  categoryBadge,
   testId,
   onOpen,
 }: V2VideoTutorialTriggerProps) {
@@ -440,29 +445,40 @@ export function V2VideoTutorialTrigger({
     );
   }
 
+  const isGuideHeader = variant === 'guide-header';
+  const mobileSubline = categoryBadge
+    ? `${categoryBadge} · ${durationText}`
+    : lang === 'en'
+      ? `Watch short tutorial · ${durationText}`
+      : `Tonton tutorial singkat · ${durationText}`;
+  const desktopSubline = categoryBadge
+    ? categoryBadge
+    : lang === 'en'
+      ? 'Video tutorial (ID)'
+      : 'Video tutorial singkat';
+
   return (
     <button
       type="button"
       data-testid={testId ?? `v2-video-trigger-${video.id}`}
       data-video-id={video.id}
+      data-video-fallback={categoryBadge ? 'general' : 'contextual'}
       onClick={onOpen}
-      aria-label={`${resolvedLabel} (${durationText})`}
+      aria-label={`${resolvedLabel}${categoryBadge ? ` — ${categoryBadge}` : ''} (${durationText})`}
       className="group w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] rounded-2xl"
     >
-      {/* Mobile & Tablet (<lg): slim compact horizontal trigger below the 3 steps */}
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-4 py-3 transition-colors group-hover:border-[var(--v2-action)]/45 group-hover:bg-[var(--v2-soft-accent)]/40 lg:hidden">
+      {/* Mobile & Tablet (<lg): slim compact horizontal trigger */}
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--v2-border)] bg-[var(--v2-surface)] px-3.5 py-2.5 transition-colors group-hover:border-[var(--v2-action)]/45 group-hover:bg-[var(--v2-soft-accent)]/40 lg:hidden">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--v2-soft-accent)] text-[var(--v2-brand)] transition-colors group-hover:bg-[var(--v2-action)] group-hover:text-white">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--v2-soft-accent)] text-[var(--v2-brand)] transition-colors group-hover:bg-[var(--v2-action)] group-hover:text-white">
             <Play className="h-4 w-4 fill-current" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-[14px] font-semibold text-[var(--v2-text)]">
+            <p className="truncate text-[13.5px] font-semibold text-[var(--v2-text)]">
               {resolvedLabel}
             </p>
-            <p className="text-[12px] text-[var(--v2-text-secondary)]">
-              {lang === 'en'
-                ? `Watch short tutorial · ${durationText}`
-                : `Tonton tutorial singkat · ${durationText}`}
+            <p className="truncate text-[12px] text-[var(--v2-text-secondary)]">
+              {mobileSubline}
             </p>
           </div>
         </div>
@@ -473,7 +489,11 @@ export function V2VideoTutorialTrigger({
 
       {/* Desktop (lg+): restrained compact right-hand video card that does not dominate */}
       <div className="hidden overflow-hidden rounded-2xl border border-[var(--v2-border)] bg-[var(--v2-surface)] shadow-xs transition-colors group-hover:border-[var(--v2-action)]/50 lg:block">
-        <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--v2-soft-accent)]">
+        <div
+          className={`relative w-full overflow-hidden bg-[var(--v2-soft-accent)] ${
+            isGuideHeader ? 'aspect-[16/10]' : 'aspect-[4/3]'
+          }`}
+        >
           {!thumbFailed ? (
             <img
               src={video.thumbnailUrl}
@@ -490,23 +510,35 @@ export function V2VideoTutorialTrigger({
             </div>
           )}
           <div className="absolute inset-0 bg-slate-950/25 transition-colors group-hover:bg-slate-950/15" />
-          <span className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--v2-action)] text-white shadow-md transition-transform group-hover:scale-105">
-            <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
+          <span
+            className={`absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--v2-action)] text-white shadow-md transition-transform group-hover:scale-105 ${
+              isGuideHeader ? 'h-9 w-9' : 'h-11 w-11'
+            }`}
+          >
+            <Play
+              className={`ml-0.5 fill-current ${isGuideHeader ? 'h-4 w-4' : 'h-5 w-5'}`}
+              aria-hidden="true"
+            />
           </span>
-          <span className="absolute bottom-2 right-2 rounded-md bg-slate-950/80 px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
+          <span className="absolute bottom-2 right-2 rounded-md bg-slate-950/80 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-white">
             {durationText}
           </span>
         </div>
 
-        <div className="px-3.5 py-2.5">
-          <p className="text-[13px] font-semibold leading-snug text-[var(--v2-text)] group-hover:text-[var(--v2-brand)]">
+        <div className={isGuideHeader ? 'px-3 py-2' : 'px-3.5 py-2.5'}>
+          <p
+            className={`font-semibold leading-snug text-[var(--v2-text)] group-hover:text-[var(--v2-brand)] ${
+              isGuideHeader ? 'line-clamp-2 text-[12.5px]' : 'text-[13px]'
+            }`}
+          >
             {resolvedLabel}
           </p>
-          <p className="mt-0.5 text-[11.5px] text-[var(--v2-text-secondary)]">
-            {lang === 'en' ? 'Video tutorial (ID)' : 'Video tutorial singkat'}
+          <p className="mt-0.5 text-[11px] text-[var(--v2-text-secondary)]">
+            {desktopSubline}
           </p>
         </div>
       </div>
     </button>
   );
 }
+

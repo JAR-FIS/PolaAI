@@ -116,7 +116,7 @@ test('Final UX Polish B1: All 58/58 guides have concise, honest 1-sentence ID & 
 test('Final UX Polish B2-B4: Header contextual video priority across all 58/58 guides, honest Video 01 general fallback, and zero duplication in workflow section', () => {
   const allGuides = PLAYBOOK_CATEGORIES.flatMap((c) => c.guides);
 
-  // Priority 1: Video 02 on reels-promosi-produk + google-gemini-neon
+  // Priority A: Video 02 on reels-promosi-produk + google-gemini-neon
   const neon = resolveGuideHeaderTutorialVideo(
     'reels-promosi-produk',
     'google-gemini-neon'
@@ -125,26 +125,46 @@ test('Final UX Polish B2-B4: Header contextual video priority across all 58/58 g
   assert.equal(neon.isGeneralFallback, false);
   assert.equal(neon.categoryBadge, null);
 
-  // Priority 2: Video 03 on verified multi-AI guides & pathways
-  for (const [gId, pId] of [
-    ['reels-promosi-produk', 'claude-code-remotion'],
-    ['reels-promosi-produk', 'ai-video-generator'],
-    ['arsitektur-multi-role-vibe-coding', null],
-    ['jingle-brand-iklan', null],
-    ['uiux-universal-website-aplikasi', null],
-  ] as const) {
-    const res = resolveGuideHeaderTutorialVideo(gId, pId);
-    assert.equal(res.video.id, 'two-ai-collaboration', `Expected Video 03 on ${gId}/${pId}`);
+  // Priority C: Video 03 on non-Gemini-Neon Motion Graphic pathways
+  for (const pId of ['claude-code-remotion', 'ai-video-generator'] as const) {
+    const res = resolveGuideHeaderTutorialVideo('reels-promosi-produk', pId);
+    assert.equal(
+      res.video.id,
+      'two-ai-collaboration',
+      `Expected Video 03 on reels-promosi-produk/${pId}`
+    );
     assert.equal(res.isGeneralFallback, false);
     assert.equal(res.categoryBadge, null);
   }
 
-  // Fallback: Video 01 with explicit "Tutorial umum" / "General tutorial" badge on all other 54 guides
+  // Priority B: 10 playbook-specific official tutorials (VIDEO 04–13)
+  const playbookSpecificMap: Record<string, string> = {
+    'jingle-brand-iklan': 'jingle-brand-tutorial',
+    'kalender-konten-30-hari': 'content-calendar-tutorial',
+    'modul-ajar-bank-soal-hots': 'teaching-module-tutorial',
+    'kalkulator-hpp-margin-bisnis': 'business-margin-tutorial',
+    'arsitektur-multi-role-vibe-coding': 'multi-role-vibe-coding-tutorial',
+    'uiux-universal-website-aplikasi': 'uiux-redesign-tutorial',
+    'iklan-sinematik-produk': 'cinematic-product-video-tutorial',
+    'retouch-katalog-kopi': 'product-photo-retouch-tutorial',
+    'carousel-edukasi-7-slide': 'educational-carousel-tutorial',
+    'thumbnail-youtube-berbasis-tujuan': 'youtube-thumbnail-tutorial',
+  };
+  for (const [gId, expectedVideoId] of Object.entries(playbookSpecificMap)) {
+    const res = resolveGuideHeaderTutorialVideo(gId, null);
+    assert.equal(
+      res.video.id,
+      expectedVideoId,
+      `Expected ${expectedVideoId} on ${gId}`
+    );
+    assert.equal(res.isGeneralFallback, false);
+    assert.equal(res.categoryBadge, null);
+  }
+
+  // Priority D (Fallback): Video 01 with explicit "Tutorial umum" / "General tutorial" badge on all other 47 guides
   const specificIds = new Set([
     'reels-promosi-produk',
-    'arsitektur-multi-role-vibe-coding',
-    'jingle-brand-iklan',
-    'uiux-universal-website-aplikasi',
+    ...Object.keys(playbookSpecificMap),
   ]);
   let fallbackCount = 0;
   for (const g of allGuides) {
@@ -156,7 +176,7 @@ test('Final UX Polish B2-B4: Header contextual video priority across all 58/58 g
     assert.equal(res.categoryBadge?.id, 'Tutorial umum');
     assert.equal(res.categoryBadge?.en, 'General tutorial');
   }
-  assert.equal(fallbackCount, 54);
+  assert.equal(fallbackCount, 47);
 
   // Zero duplication: workspace passes hideTutorialVideo to V2GuideVisualWorkflowSection
   const wsSrc = readFileSync(

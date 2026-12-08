@@ -3,11 +3,13 @@ import type { TutorialVideoGuideDestination } from './tutorialVideos';
 
 export interface VideoTutorialActions {
   openGlobalSearch: () => void;
+  openGuide: (destination: TutorialVideoGuideDestination) => void;
   openGuideWithPathway: (destination: TutorialVideoGuideDestination) => void;
 }
 
 const DEFAULT_ACTIONS: VideoTutorialActions = {
   openGlobalSearch: () => {},
+  openGuide: () => {},
   openGuideWithPathway: () => {},
 };
 

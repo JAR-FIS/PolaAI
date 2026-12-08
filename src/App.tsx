@@ -630,15 +630,16 @@ export default function App() {
     setGlobalSearchOpenToken((prev) => prev + 1);
   }, []);
 
-  const handleOpenGuideWithPathway = useCallback(
+  const handleOpenGuideFromTutorial = useCallback(
     ({ subCategoryId, guideId, pathwayId }: TutorialVideoGuideDestination) => {
       const cat = getCategoryById(subCategoryId);
       const guide = cat?.guides.find((g) => g.id === guideId);
       if (!cat || !guide) return;
 
-      const validPathwayId = guide.pathways?.some((p) => p.id === pathwayId)
-        ? pathwayId
-        : undefined;
+      const validPathwayId =
+        pathwayId && guide.pathways?.some((p) => p.id === pathwayId)
+          ? pathwayId
+          : undefined;
 
       if (validPathwayId) {
         setSelectedPathwayByGuide((prev) => ({
@@ -647,32 +648,41 @@ export default function App() {
         }));
       }
 
-      // Preserve canonical guide route and existing user inputs/progress;
-      // focus Stage 2 (Master Prompt) without auto-copying or overwriting form state.
-      setRoute({
-        view: 'guide',
-        subCategoryId: cat.id,
-        guideId: guide.id,
-      });
+      const isAlreadyOnTargetGuide =
+        route.view === 'guide' &&
+        route.subCategoryId === cat.id &&
+        route.guideId === guide.id;
+
+      // If already on the target guide, simply focus/scroll the Master Prompt workspace
+      // without resetting active prompt, user inputs, pathway (unless explicitly requested), or copy state.
+      if (!isAlreadyOnTargetGuide) {
+        setRoute({
+          view: 'guide',
+          subCategoryId: cat.id,
+          guideId: guide.id,
+        });
+        setSamplePromptOverride(null);
+        setCopiedRecently(false);
+        setLinkCopied(false);
+      }
+
       setActiveTab('prompt');
       setGuideStageFocusRequest({
         stage: 'prompt',
         reason: 'shortcut-deeplink',
         token: Date.now(),
       });
-      setSamplePromptOverride(null);
-      setCopiedRecently(false);
-      setLinkCopied(false);
     },
-    []
+    [route]
   );
 
   const videoTutorialActions = useMemo(
     () => ({
       openGlobalSearch: handleOpenGlobalSearch,
-      openGuideWithPathway: handleOpenGuideWithPathway,
+      openGuide: handleOpenGuideFromTutorial,
+      openGuideWithPathway: handleOpenGuideFromTutorial,
     }),
-    [handleOpenGlobalSearch, handleOpenGuideWithPathway]
+    [handleOpenGlobalSearch, handleOpenGuideFromTutorial]
   );
 
   const handleOpenToolsHub = useCallback(() => {

@@ -50,7 +50,8 @@ export function V2VideoTutorialModal({
   contextNote,
   onClose,
 }: V2VideoTutorialModalProps) {
-  const { openGlobalSearch, openGuideWithPathway } = useVideoTutorialActions();
+  const { openGlobalSearch, openGuide, openGuideWithPathway } =
+    useVideoTutorialActions();
   const [activeVideoId, setActiveVideoId] = useState<TutorialVideoId | null>(
     video?.id ?? null
   );
@@ -164,6 +165,8 @@ export function V2VideoTutorialModal({
     onClose();
     if (cta.kind === 'open-global-search') {
       openGlobalSearch();
+    } else if (cta.kind === 'open-guide') {
+      openGuide(cta.destination);
     } else if (cta.kind === 'open-guide-pathway') {
       openGuideWithPathway(cta.destination);
     }
@@ -199,9 +202,13 @@ export function V2VideoTutorialModal({
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--v2-border)] px-4 py-3 sm:px-5 sm:py-3.5">
           <div className="min-w-0">
             <p className="text-[12px] font-semibold text-[var(--v2-brand)]">
-              {lang === 'en'
-                ? `Short Video Tutorial · ${activeVideo.durationLabel.en}`
-                : `Video Tutorial Singkat · ${activeVideo.durationLabel.id}`}
+              {activeVideo.durationLabel
+                ? lang === 'en'
+                  ? `Short Video Tutorial · ${activeVideo.durationLabel.en}`
+                  : `Video Tutorial Singkat · ${activeVideo.durationLabel.id}`
+                : lang === 'en'
+                  ? 'Short Video Tutorial'
+                  : 'Video Tutorial Singkat'}
             </p>
             <h2
               id="v2-video-tutorial-modal-title"
@@ -360,7 +367,8 @@ export function V2VideoTutorialModal({
               <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
             ) : null}
             <span>{activeVideo.cta.label[lang]}</span>
-            {activeVideo.cta.kind === 'open-guide-pathway' ? (
+            {activeVideo.cta.kind === 'open-guide' ||
+            activeVideo.cta.kind === 'open-guide-pathway' ? (
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             ) : null}
           </button>
@@ -423,7 +431,7 @@ export function V2VideoTutorialTrigger({
   }, [video.youtubeId]);
 
   const resolvedLabel = label ?? video.label[lang];
-  const durationText = video.durationLabel[lang];
+  const durationText = video.durationLabel ? video.durationLabel[lang] : null;
 
   if (variant === 'compact-button') {
     return (
@@ -438,23 +446,34 @@ export function V2VideoTutorialTrigger({
           <Play className="h-3 w-3 fill-current" aria-hidden="true" />
         </span>
         <span>{resolvedLabel}</span>
-        <span className="font-mono text-[11px] font-medium text-[var(--v2-text-secondary)]">
-          · {durationText}
-        </span>
+        {durationText && (
+          <span
+            data-testid="v2-video-duration-badge"
+            className="font-mono text-[11px] font-medium text-[var(--v2-text-secondary)]"
+          >
+            · {durationText}
+          </span>
+        )}
       </button>
     );
   }
 
   const isGuideHeader = variant === 'guide-header';
   const mobileSubline = categoryBadge
-    ? `${categoryBadge} · ${durationText}`
-    : lang === 'en'
-      ? `Watch short tutorial · ${durationText}`
-      : `Tonton tutorial singkat · ${durationText}`;
+    ? durationText
+      ? `${categoryBadge} · ${durationText}`
+      : categoryBadge
+    : durationText
+      ? lang === 'en'
+        ? `Watch short tutorial · ${durationText}`
+        : `Tonton tutorial singkat · ${durationText}`
+      : lang === 'en'
+        ? 'Short video tutorial'
+        : 'Video tutorial singkat';
   const desktopSubline = categoryBadge
     ? categoryBadge
     : lang === 'en'
-      ? 'Video tutorial (ID)'
+      ? 'Short video tutorial (ID)'
       : 'Video tutorial singkat';
 
   return (
@@ -464,7 +483,7 @@ export function V2VideoTutorialTrigger({
       data-video-id={video.id}
       data-video-fallback={categoryBadge ? 'general' : 'contextual'}
       onClick={onOpen}
-      aria-label={`${resolvedLabel}${categoryBadge ? ` — ${categoryBadge}` : ''} (${durationText})`}
+      aria-label={`${resolvedLabel}${categoryBadge ? ` — ${categoryBadge}` : ''}${durationText ? ` (${durationText})` : ''}`}
       className="group w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] rounded-2xl"
     >
       {/* Mobile & Tablet (<lg): slim compact horizontal trigger */}
@@ -482,9 +501,14 @@ export function V2VideoTutorialTrigger({
             </p>
           </div>
         </div>
-        <span className="shrink-0 rounded-lg border border-[var(--v2-border)] bg-[var(--v2-bg)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--v2-brand)]">
-          {durationText}
-        </span>
+        {durationText && (
+          <span
+            data-testid="v2-video-duration-badge"
+            className="shrink-0 rounded-lg border border-[var(--v2-border)] bg-[var(--v2-bg)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--v2-brand)]"
+          >
+            {durationText}
+          </span>
+        )}
       </div>
 
       {/* Desktop (lg+): restrained compact right-hand video card that does not dominate */}
@@ -505,7 +529,7 @@ export function V2VideoTutorialTrigger({
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-[#523596]/15 to-[#6D42C7]/25 px-3 text-center">
               <span className="text-[11px] font-semibold text-[var(--v2-brand)]">
-                PolaAI · {durationText}
+                {durationText ? `PolaAI · ${durationText}` : 'PolaAI · Video'}
               </span>
             </div>
           )}
@@ -520,9 +544,14 @@ export function V2VideoTutorialTrigger({
               aria-hidden="true"
             />
           </span>
-          <span className="absolute bottom-2 right-2 rounded-md bg-slate-950/80 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-white">
-            {durationText}
-          </span>
+          {durationText && (
+            <span
+              data-testid="v2-video-duration-badge"
+              className="absolute bottom-2 right-2 rounded-md bg-slate-950/80 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-white"
+            >
+              {durationText}
+            </span>
+          )}
         </div>
 
         <div className={isGuideHeader ? 'px-3 py-2' : 'px-3.5 py-2.5'}>

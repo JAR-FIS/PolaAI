@@ -252,6 +252,11 @@ export function V2GuideVisualWorkflowSection({
           video={tutorialVideo.video}
           lang={lang}
           contextNote={tutorialVideo.contextNote?.[lang] ?? null}
+          originContext={{
+            page: 'guide',
+            subCategoryId: subCategory.id,
+            guideId: guide.id,
+          }}
           onClose={() => setVideoModalOpen(false)}
         />
       )}

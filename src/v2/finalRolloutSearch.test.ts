@@ -328,7 +328,7 @@ test('Part C & D: 58/58 Unified Workspace Rollout, 0 legacy layout, full invento
   assert.equal(workPillars.length, 5);
   assert.equal(PLAYBOOK_CATEGORIES.length, 29);
   assert.equal(Object.keys(WORKFLOW_POSTERS).length, 4);
-  assert.equal(TUTORIAL_VIDEO_LIST.length, 13);
+  assert.equal(TUTORIAL_VIDEO_LIST.length, 19);
 
   let unifiedGuideCount = 0;
   let quickStartCount = 0;

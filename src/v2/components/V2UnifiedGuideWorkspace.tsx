@@ -990,6 +990,11 @@ export function V2UnifiedGuideWorkspace({
         video={headerVideo.video}
         lang={lang}
         contextNote={headerVideo.contextNote?.[lang]}
+        originContext={{
+          page: 'guide',
+          subCategoryId: subCategory.id,
+          guideId: guide.id,
+        }}
         onClose={() => setHeaderVideoModalOpen(false)}
       />
     </main>

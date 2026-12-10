@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { ArrowRight, BookOpen } from 'lucide-react';
 import type {
   AppLanguage,
@@ -5,6 +6,11 @@ import type {
   SmartPromptCategoryId,
   ToastTone,
 } from '../types/playbook';
+import { getTutorialVideoById } from '../v2/tutorialVideos';
+import {
+  V2VideoTutorialModal,
+  V2VideoTutorialTrigger,
+} from '../v2/components/V2VideoTutorialModal';
 import { SmartPromptComposer } from './SmartPromptComposer';
 
 interface SmartPromptPageProps {
@@ -22,25 +28,47 @@ export function SmartPromptPage({
   onShowToast,
   onOpenPustaka,
 }: SmartPromptPageProps) {
+  const [videoModalOpen, setVideoModalOpen] = useState(false);
+  const smartPromptVideo = useMemo(
+    () => getTutorialVideoById('smart-prompt-tutorial'),
+    []
+  );
+
   return (
     <div className="space-y-8" data-testid="smart-prompt-page">
-      {/* Calm v2.0 Page Header */}
-      <header className="space-y-3">
-        <p className="text-[13px] font-semibold tracking-wide text-[var(--v2-brand)]">
-          {lang === 'en'
-            ? 'Tools · Build Your Own AI Instruction'
-            : 'Alat Bantu · Buat Instruksi AI Sendiri'}
-        </p>
-        <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-[var(--v2-text)] sm:text-[36px]">
-          {lang === 'en'
-            ? 'Build your own AI instruction.'
-            : 'Buat instruksi AI sendiri sesuai kebutuhanmu.'}
-        </h1>
-        <p className="max-w-[66ch] text-[15px] leading-relaxed text-[var(--v2-text-secondary)] sm:text-[16px]">
-          {lang === 'en'
-            ? 'Write what you need in everyday language. PolaAI arranges your input locally into 6 clear parts (Task, AI Role, Background, Approach, Boundaries, Output) ready to copy into your external AI app.'
-            : 'Tulis kebutuhanmu dengan bahasa sehari-hari. PolaAI menyusun isianmu langsung di browser menjadi 6 bagian yang rapi (Tugas, Peran AI, Latar belakang, Cara kerja, Batasan, Bentuk hasil) untuk kamu salin ke aplikasi AI pilihanmu.'}
-        </p>
+      {/* Calm v2.0 Page Header with Contextual VIDEO 19 Card */}
+      <header className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_212px] lg:items-start lg:gap-6">
+        <div className="min-w-0 space-y-3">
+          <p className="text-[13px] font-semibold tracking-wide text-[var(--v2-brand)]">
+            {lang === 'en'
+              ? 'Tools · Build Your Own AI Instruction'
+              : 'Alat Bantu · Buat Instruksi AI Sendiri'}
+          </p>
+          <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-[var(--v2-text)] sm:text-[36px]">
+            {lang === 'en'
+              ? 'Build your own AI instruction.'
+              : 'Buat instruksi AI sendiri sesuai kebutuhanmu.'}
+          </h1>
+          <p className="max-w-[66ch] text-[15px] leading-relaxed text-[var(--v2-text-secondary)] sm:text-[16px]">
+            {lang === 'en'
+              ? 'Write what you need in everyday language. PolaAI arranges your input locally into 6 clear parts (Task, AI Role, Background, Approach, Boundaries, Output) ready to copy into your external AI app.'
+              : 'Tulis kebutuhanmu dengan bahasa sehari-hari. PolaAI menyusun isianmu langsung di browser menjadi 6 bagian yang rapi (Tugas, Peran AI, Latar belakang, Cara kerja, Batasan, Bentuk hasil) untuk kamu salin ke aplikasi AI pilihanmu.'}
+          </p>
+        </div>
+
+        {/* Compact Contextual Tutorial Card (Desktop right column / Mobile slim row below description) */}
+        <div
+          data-testid="smart-prompt-header-video-slot"
+          className="w-full lg:w-[212px] lg:justify-self-end"
+        >
+          <V2VideoTutorialTrigger
+            video={smartPromptVideo}
+            lang={lang}
+            variant="guide-header"
+            testId="smart-prompt-tutorial-video-trigger"
+            onOpen={() => setVideoModalOpen(true)}
+          />
+        </div>
       </header>
 
       {/* Main Composer Workspace */}
@@ -82,6 +110,14 @@ export function SmartPromptPage({
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </section>
+
+      <V2VideoTutorialModal
+        open={videoModalOpen}
+        video={smartPromptVideo}
+        lang={lang}
+        originContext={{ page: 'smart-prompt' }}
+        onClose={() => setVideoModalOpen(false)}
+      />
     </div>
   );
 }

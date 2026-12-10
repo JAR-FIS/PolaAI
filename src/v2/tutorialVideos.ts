@@ -13,7 +13,13 @@ export type TutorialVideoId =
   | 'cinematic-product-video-tutorial'
   | 'product-photo-retouch-tutorial'
   | 'educational-carousel-tutorial'
-  | 'youtube-thumbnail-tutorial';
+  | 'youtube-thumbnail-tutorial'
+  | 'general-presentation-tutorial'
+  | 'event-poster-tutorial'
+  | 'selling-poster-tutorial'
+  | 'portrait-retouch-tutorial'
+  | 'copywriting-caption-tutorial'
+  | 'smart-prompt-tutorial';
 
 export type TutorialVideoCode =
   | 'VIDEO 01'
@@ -28,13 +34,30 @@ export type TutorialVideoCode =
   | 'VIDEO 10'
   | 'VIDEO 11'
   | 'VIDEO 12'
-  | 'VIDEO 13';
+  | 'VIDEO 13'
+  | 'VIDEO 14'
+  | 'VIDEO 15'
+  | 'VIDEO 16'
+  | 'VIDEO 17'
+  | 'VIDEO 18'
+  | 'VIDEO 19';
 
 export interface TutorialVideoGuideDestination {
   subCategoryId: CategoryId;
   guideId: string;
   /** Optional — set ONLY when the CTA explicitly targets a specific pathway (e.g. VIDEO 02 -> google-gemini-neon) */
   pathwayId?: string;
+}
+
+export interface TutorialVideoOriginContext {
+  page?: 'home' | 'guide' | 'smart-prompt' | 'learning';
+  subCategoryId?: CategoryId;
+  guideId?: string;
+}
+
+export interface TutorialVideoChoiceOption {
+  label: Record<AppLanguage, string>;
+  destination: TutorialVideoGuideDestination;
 }
 
 export type TutorialVideoCta =
@@ -51,6 +74,46 @@ export type TutorialVideoCta =
       kind: 'open-guide-pathway';
       label: Record<AppLanguage, string>;
       destination: TutorialVideoGuideDestination;
+    }
+  | {
+      kind: 'open-guide-choice';
+      /** Shown when the modal origin context already matches one of the target playbooks */
+      label: Record<AppLanguage, string>;
+      /** Compact choice actions shown when opened from any other context via Previous/Next */
+      choices: readonly [TutorialVideoChoiceOption, TutorialVideoChoiceOption];
+    }
+  | {
+      kind: 'open-smart-prompt';
+      label: Record<AppLanguage, string>;
+    };
+
+export type ResolvedTutorialVideoCta =
+  | {
+      mode: 'single';
+      kind: 'open-global-search';
+      label: Record<AppLanguage, string>;
+    }
+  | {
+      mode: 'single';
+      kind: 'open-guide';
+      label: Record<AppLanguage, string>;
+      destination: TutorialVideoGuideDestination;
+    }
+  | {
+      mode: 'single';
+      kind: 'open-guide-pathway';
+      label: Record<AppLanguage, string>;
+      destination: TutorialVideoGuideDestination;
+    }
+  | {
+      mode: 'single';
+      kind: 'open-smart-prompt';
+      label: Record<AppLanguage, string>;
+    }
+  | {
+      mode: 'choice';
+      kind: 'open-guide-choice';
+      choices: readonly [TutorialVideoChoiceOption, TutorialVideoChoiceOption];
     };
 
 export interface TutorialVideoEntry {
@@ -100,13 +163,13 @@ function buildYoutubeThumbnailUrl(youtubeId: string): string {
 }
 
 /**
- * Centralized official PolaAI contextual tutorial video registry (13 Official Videos).
+ * Centralized official PolaAI contextual tutorial video registry (19 Official Videos).
  * Videos are educational illustrations — NOT sample outputs (do not alter the 69 samples catalog).
  *
  * Metadata honesty policy:
  * - VIDEO 01–03 retain verified 60-second duration metadata.
- * - VIDEO 04–13 Shorts portrait aspect ratio (9:16) and titles are verified via YouTube oEmbed;
- *   numeric durations remain `null` until verified directly, and UI safely hides numeric duration badges.
+ * - VIDEO 04–19 titles and Shorts links are verified via YouTube oEmbed; numeric durations remain
+ *   `null` when not directly verified, and UI safely hides numeric duration badges.
  */
 export const TUTORIAL_VIDEO_REGISTRY: Record<
   TutorialVideoId,
@@ -530,6 +593,216 @@ export const TUTORIAL_VIDEO_REGISTRY: Record<
       },
     },
   },
+  'general-presentation-tutorial': {
+    id: 'general-presentation-tutorial',
+    code: 'VIDEO 14',
+    youtubeId: '0vwqx3oRyos',
+    youtubeUrl: 'https://youtube.com/shorts/0vwqx3oRyos?feature=share',
+    embedUrl: buildYoutubeNoCookieEmbedUrl('0vwqx3oRyos'),
+    thumbnailUrl: buildYoutubeThumbnailUrl('0vwqx3oRyos'),
+    originalTitle: 'Punya Materi Berantakan? Ubah Jadi Presentasi Rapi Pakai AI!',
+    label: {
+      id: 'Membuat presentasi dengan AI',
+      en: 'Create presentations with AI',
+    },
+    description: {
+      id: 'Pelajari cara menyusun materi, struktur slide, dan arahan desain presentasi menggunakan Master Prompt PolaAI.',
+      en: 'Learn how to organize content, structure slides, and plan presentation design using the PolaAI Master Prompt.',
+    },
+    durationSeconds: null,
+    durationLabel: null,
+    language: 'id',
+    aspectRatio: '9:16',
+    cta: {
+      kind: 'open-guide',
+      label: {
+        id: 'Buat presentasi',
+        en: 'Create a presentation',
+      },
+      destination: {
+        subCategoryId: 'presentasi-umum',
+        guideId: 'presentasi-slide-powerpoint',
+      },
+    },
+  },
+  'event-poster-tutorial': {
+    id: 'event-poster-tutorial',
+    code: 'VIDEO 15',
+    youtubeId: 'SxccJLfA0zo',
+    youtubeUrl: 'https://youtube.com/shorts/SxccJLfA0zo?feature=share',
+    embedUrl: buildYoutubeNoCookieEmbedUrl('SxccJLfA0zo'),
+    thumbnailUrl: buildYoutubeThumbnailUrl('SxccJLfA0zo'),
+    originalTitle: 'Bikin Poster Acara Pakai AI, Tanpa Harus Jago Desain!',
+    label: {
+      id: 'Membuat poster acara dan undangan',
+      en: 'Create event posters and invitations',
+    },
+    description: {
+      id: 'Pelajari cara merancang poster acara dengan informasi kegiatan, preferensi desain, dan pemeriksaan ketepatan teks.',
+      en: 'Learn how to design event posters with clear event details, design preferences, and text accuracy checks.',
+    },
+    durationSeconds: null,
+    durationLabel: null,
+    language: 'id',
+    aspectRatio: '9:16',
+    cta: {
+      kind: 'open-guide',
+      label: {
+        id: 'Buat poster acara',
+        en: 'Create an event poster',
+      },
+      destination: {
+        subCategoryId: 'poster-acara-undangan',
+        guideId: 'desain-poster-acara-undangan',
+      },
+    },
+  },
+  'selling-poster-tutorial': {
+    id: 'selling-poster-tutorial',
+    code: 'VIDEO 16',
+    youtubeId: '_RQMLbgJ25c',
+    youtubeUrl: 'https://youtube.com/shorts/_RQMLbgJ25c?feature=share',
+    embedUrl: buildYoutubeNoCookieEmbedUrl('_RQMLbgJ25c'),
+    thumbnailUrl: buildYoutubeThumbnailUrl('_RQMLbgJ25c'),
+    originalTitle:
+      'Satu Produk, Dua Gaya Poster Jualan Pakai AI (Hard vs Soft Selling)!',
+    label: {
+      id: 'Membuat poster jualan dengan AI',
+      en: 'Create sales posters with AI',
+    },
+    description: {
+      id: 'Pelajari perbedaan pendekatan Hard Selling dan Soft Selling dalam membuat poster pemasaran menggunakan AI.',
+      en: 'Learn the difference between Hard Selling and Soft Selling approaches when creating marketing posters with AI.',
+    },
+    durationSeconds: null,
+    durationLabel: null,
+    language: 'id',
+    aspectRatio: '9:16',
+    cta: {
+      kind: 'open-guide-choice',
+      label: {
+        id: 'Buat poster jualan',
+        en: 'Create a sales poster',
+      },
+      choices: [
+        {
+          label: {
+            id: 'Buat poster Hard Selling',
+            en: 'Create a hard-selling poster',
+          },
+          destination: {
+            subCategoryId: 'poster-selling',
+            guideId: 'poster-hard-selling-promo',
+          },
+        },
+        {
+          label: {
+            id: 'Buat poster Soft Selling',
+            en: 'Create a soft-selling poster',
+          },
+          destination: {
+            subCategoryId: 'poster-selling',
+            guideId: 'poster-soft-selling-edukasi',
+          },
+        },
+      ],
+    },
+  },
+  'portrait-retouch-tutorial': {
+    id: 'portrait-retouch-tutorial',
+    code: 'VIDEO 17',
+    youtubeId: 'k0AlGgkuKy0',
+    youtubeUrl: 'https://youtube.com/shorts/k0AlGgkuKy0',
+    embedUrl: buildYoutubeNoCookieEmbedUrl('k0AlGgkuKy0'),
+    thumbnailUrl: buildYoutubeThumbnailUrl('k0AlGgkuKy0'),
+    originalTitle:
+      'Ubah Foto Biasa Jadi Foto Profesional dengan AI Tanpa Ubah Wajah!',
+    label: {
+      id: 'Edit foto potret dengan AI',
+      en: 'Edit portrait photos with AI',
+    },
+    description: {
+      id: 'Pelajari cara meningkatkan pencahayaan, warna, latar belakang, dan kualitas visual foto dengan tetap menjaga identitas wajah.',
+      en: 'Learn how to improve lighting, color, background, and overall visual quality while aiming to preserve facial identity.',
+    },
+    durationSeconds: null,
+    durationLabel: null,
+    language: 'id',
+    aspectRatio: '9:16',
+    cta: {
+      kind: 'open-guide',
+      label: {
+        id: 'Mulai edit foto',
+        en: 'Start editing photos',
+      },
+      destination: {
+        subCategoryId: 'edit-photo',
+        guideId: 'color-grading-potret-editorial',
+      },
+    },
+  },
+  'copywriting-caption-tutorial': {
+    id: 'copywriting-caption-tutorial',
+    code: 'VIDEO 18',
+    youtubeId: 'u21xGJF6_hU',
+    youtubeUrl: 'https://youtube.com/shorts/u21xGJF6_hU',
+    embedUrl: buildYoutubeNoCookieEmbedUrl('u21xGJF6_hU'),
+    thumbnailUrl: buildYoutubeThumbnailUrl('u21xGJF6_hU'),
+    originalTitle:
+      "Jangan Cuma Bilang 'Buatkan Caption' ke ChatGPT! Ini Bedanya",
+    label: {
+      id: 'Membuat caption dengan AI',
+      en: 'Write captions with AI',
+    },
+    description: {
+      id: 'Pelajari cara memberikan konteks produk, audiens, dan tujuan pemasaran agar AI dapat membantu menyusun caption yang lebih terarah.',
+      en: 'Learn how to provide product context, target audience, and marketing goals so AI can help draft more focused captions.',
+    },
+    durationSeconds: null,
+    durationLabel: null,
+    language: 'id',
+    aspectRatio: '9:16',
+    cta: {
+      kind: 'open-guide',
+      label: {
+        id: 'Buat caption',
+        en: 'Write a caption',
+      },
+      destination: {
+        subCategoryId: 'copywriting-komunikasi',
+        guideId: 'copywriting-marketing',
+      },
+    },
+  },
+  'smart-prompt-tutorial': {
+    id: 'smart-prompt-tutorial',
+    code: 'VIDEO 19',
+    youtubeId: 'Es9WmMLyi6M',
+    youtubeUrl: 'https://youtube.com/shorts/Es9WmMLyi6M',
+    embedUrl: buildYoutubeNoCookieEmbedUrl('Es9WmMLyi6M'),
+    thumbnailUrl: buildYoutubeThumbnailUrl('Es9WmMLyi6M'),
+    originalTitle:
+      'Jangan Asal Kasih Perintah ke AI! Coba Susun Prompt dengan 6 Komponen Ini',
+    label: {
+      id: 'Cara membuat instruksi AI sendiri',
+      en: 'How to create your own AI instructions',
+    },
+    description: {
+      id: 'Pelajari enam komponen untuk menyusun instruksi AI yang terstruktur sesuai kebutuhan pekerjaanmu.',
+      en: 'Learn the six components for structuring clear AI instructions tailored to your work.',
+    },
+    durationSeconds: null,
+    durationLabel: null,
+    language: 'id',
+    aspectRatio: '9:16',
+    cta: {
+      kind: 'open-smart-prompt',
+      label: {
+        id: 'Buat instruksi AI sendiri',
+        en: 'Create your own AI instructions',
+      },
+    },
+  },
 };
 
 export const TUTORIAL_VIDEO_LIST: readonly TutorialVideoEntry[] = [
@@ -546,6 +819,12 @@ export const TUTORIAL_VIDEO_LIST: readonly TutorialVideoEntry[] = [
   TUTORIAL_VIDEO_REGISTRY['product-photo-retouch-tutorial'],
   TUTORIAL_VIDEO_REGISTRY['educational-carousel-tutorial'],
   TUTORIAL_VIDEO_REGISTRY['youtube-thumbnail-tutorial'],
+  TUTORIAL_VIDEO_REGISTRY['general-presentation-tutorial'],
+  TUTORIAL_VIDEO_REGISTRY['event-poster-tutorial'],
+  TUTORIAL_VIDEO_REGISTRY['selling-poster-tutorial'],
+  TUTORIAL_VIDEO_REGISTRY['portrait-retouch-tutorial'],
+  TUTORIAL_VIDEO_REGISTRY['copywriting-caption-tutorial'],
+  TUTORIAL_VIDEO_REGISTRY['smart-prompt-tutorial'],
 ] as const;
 
 export function getTutorialVideoById(id: TutorialVideoId): TutorialVideoEntry {
@@ -557,7 +836,7 @@ export function getTutorialVideoIndex(id: TutorialVideoId): number {
 }
 
 /**
- * Returns the previous video in the fixed VIDEO 01 -> VIDEO 13 sequence, or null on video 01 (non-looping).
+ * Returns the previous video in the fixed VIDEO 01 -> VIDEO 19 sequence, or null on video 01 (non-looping).
  */
 export function getPreviousTutorialVideo(
   id: TutorialVideoId
@@ -568,7 +847,7 @@ export function getPreviousTutorialVideo(
 }
 
 /**
- * Returns the next video in the fixed VIDEO 01 -> VIDEO 13 sequence, or null on the last video (non-looping).
+ * Returns the next video in the fixed VIDEO 01 -> VIDEO 19 sequence, or null on the last video (non-looping).
  */
 export function getNextTutorialVideo(
   id: TutorialVideoId
@@ -588,8 +867,77 @@ export function formatTutorialVideoPosition(
 }
 
 /**
+ * Resolves the effective CTA action(s) for an active tutorial video given the modal's origin context.
+ * - For dual-destination videos (e.g. VIDEO 16 Hard/Soft Selling):
+ *   - If origin context matches one of the target playbooks, returns a single contextual CTA targeting it.
+ *   - If opened from any other context (e.g. via Previous/Next), returns both compact choices without picking arbitrarily.
+ */
+export function resolveTutorialVideoCta(
+  video: TutorialVideoEntry,
+  originContext?: TutorialVideoOriginContext | null
+): ResolvedTutorialVideoCta {
+  const cta = video.cta;
+  if (cta.kind === 'open-guide-choice') {
+    const matchedChoice = originContext?.guideId
+      ? cta.choices.find(
+          (choice) => choice.destination.guideId === originContext.guideId
+        )
+      : undefined;
+
+    if (matchedChoice) {
+      return {
+        mode: 'single',
+        kind: 'open-guide',
+        label: cta.label,
+        destination: matchedChoice.destination,
+      };
+    }
+
+    return {
+      mode: 'choice',
+      kind: 'open-guide-choice',
+      choices: cta.choices,
+    };
+  }
+
+  if (cta.kind === 'open-guide') {
+    return {
+      mode: 'single',
+      kind: 'open-guide',
+      label: cta.label,
+      destination: cta.destination,
+    };
+  }
+
+  if (cta.kind === 'open-guide-pathway') {
+    return {
+      mode: 'single',
+      kind: 'open-guide-pathway',
+      label: cta.label,
+      destination: cta.destination,
+    };
+  }
+
+  if (cta.kind === 'open-smart-prompt') {
+    return {
+      mode: 'single',
+      kind: 'open-smart-prompt',
+      label: cta.label,
+    };
+  }
+
+  return {
+    mode: 'single',
+    kind: 'open-global-search',
+    label: cta.label,
+  };
+}
+
+/**
  * Explicit guideId -> specific tutorial video mapping (Priority B).
  * Strictly mapped per guide — NEVER bulk-mapped by category.
+ * Note: VIDEO 16 serves both poster-hard-selling-promo and poster-soft-selling-edukasi without duplicating registry.
+ * Note: VIDEO 17 maps only to color-grading-potret-editorial and NEVER overrides VIDEO 11 on retouch-katalog-kopi.
  */
 const GUIDE_SPECIFIC_TUTORIAL_VIDEO_MAP: Record<string, TutorialVideoId> = {
   'jingle-brand-iklan': 'jingle-brand-tutorial',
@@ -602,6 +950,12 @@ const GUIDE_SPECIFIC_TUTORIAL_VIDEO_MAP: Record<string, TutorialVideoId> = {
   'retouch-katalog-kopi': 'product-photo-retouch-tutorial',
   'carousel-edukasi-7-slide': 'educational-carousel-tutorial',
   'thumbnail-youtube-berbasis-tujuan': 'youtube-thumbnail-tutorial',
+  'presentasi-slide-powerpoint': 'general-presentation-tutorial',
+  'desain-poster-acara-undangan': 'event-poster-tutorial',
+  'poster-hard-selling-promo': 'selling-poster-tutorial',
+  'poster-soft-selling-edukasi': 'selling-poster-tutorial',
+  'color-grading-potret-editorial': 'portrait-retouch-tutorial',
+  'copywriting-marketing': 'copywriting-caption-tutorial',
 };
 
 /**
@@ -680,11 +1034,26 @@ export function resolveGuideTutorialVideo(
 
 /**
  * Contextual tutorial mapping for the 5 Beginner Learning Modules.
- * Only module 04 ("Bekerja Sama dengan AI") maps to Video 03.
+ * - Module 03 ("Membuat Instruksi yang Jelas") -> VIDEO 19 (Smart Prompt 6 components).
+ * - Module 04 ("Bekerja Sama dengan AI") -> VIDEO 03 (Two-AI collaboration).
  */
 export function resolveBeginnerModuleTutorialVideo(
   moduleId: string
 ): ResolvedGuideTutorialVideo | null {
+  if (moduleId === 'belajar-03-membuat-instruksi-jelas') {
+    const entry = TUTORIAL_VIDEO_REGISTRY['smart-prompt-tutorial'];
+    return {
+      video: entry,
+      triggerLabel: {
+        id: 'Tonton cara membuat instruksi AI sendiri',
+        en: 'Watch how to create your own AI instructions',
+      },
+      contextNote: {
+        id: 'Ilustrasi singkat enam komponen untuk menyusun instruksi AI yang lebih jelas dan terarah.',
+        en: 'Short illustration of six components for writing clearer, more structured AI instructions.',
+      },
+    };
+  }
   if (moduleId === 'belajar-04-bekerja-sama-dengan-ai') {
     return {
       video: TUTORIAL_VIDEO_REGISTRY['two-ai-collaboration'],

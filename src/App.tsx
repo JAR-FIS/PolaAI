@@ -676,13 +676,48 @@ export default function App() {
     [route]
   );
 
+  const handleOpenSmartPromptFromTutorial = useCallback(() => {
+    const isAlreadyOnSmartPrompt = route.view === 'smart-prompt';
+
+    if (!isAlreadyOnSmartPrompt) {
+      setRoute({ view: 'smart-prompt' });
+      setSamplePromptOverride(null);
+      setCopiedRecently(false);
+      setLinkCopied(false);
+    }
+
+    // Focus the Smart Prompt brief workspace cleanly without resetting existing user drafts or selections
+    window.setTimeout(() => {
+      const briefInput = document.getElementById(
+        'smart-prompt-brief-input'
+      ) as HTMLElement | null;
+      const composerRoot = document.querySelector<HTMLElement>(
+        '[data-testid="smart-prompt-composer"]'
+      );
+      const scrollTarget = composerRoot ?? briefInput;
+      if (scrollTarget) {
+        const rect = scrollTarget.getBoundingClientRect();
+        const targetTop = Math.max(0, window.scrollY + rect.top - 96);
+        window.scrollTo({ top: targetTop, behavior: 'smooth' });
+      }
+      if (briefInput) {
+        briefInput.focus({ preventScroll: true });
+      }
+    }, 60);
+  }, [route]);
+
   const videoTutorialActions = useMemo(
     () => ({
       openGlobalSearch: handleOpenGlobalSearch,
       openGuide: handleOpenGuideFromTutorial,
       openGuideWithPathway: handleOpenGuideFromTutorial,
+      openSmartPrompt: handleOpenSmartPromptFromTutorial,
     }),
-    [handleOpenGlobalSearch, handleOpenGuideFromTutorial]
+    [
+      handleOpenGlobalSearch,
+      handleOpenGuideFromTutorial,
+      handleOpenSmartPromptFromTutorial,
+    ]
   );
 
   const handleOpenToolsHub = useCallback(() => {

@@ -137,7 +137,7 @@ test('Final UX Polish B2-B4: Header contextual video priority across all 58/58 g
     assert.equal(res.categoryBadge, null);
   }
 
-  // Priority B: 10 playbook-specific official tutorials (VIDEO 04–13)
+  // Priority B: 16 playbook-specific official tutorials (VIDEO 04–18; VIDEO 16 shared on Hard & Soft Selling)
   const playbookSpecificMap: Record<string, string> = {
     'jingle-brand-iklan': 'jingle-brand-tutorial',
     'kalender-konten-30-hari': 'content-calendar-tutorial',
@@ -149,6 +149,12 @@ test('Final UX Polish B2-B4: Header contextual video priority across all 58/58 g
     'retouch-katalog-kopi': 'product-photo-retouch-tutorial',
     'carousel-edukasi-7-slide': 'educational-carousel-tutorial',
     'thumbnail-youtube-berbasis-tujuan': 'youtube-thumbnail-tutorial',
+    'presentasi-slide-powerpoint': 'general-presentation-tutorial',
+    'desain-poster-acara-undangan': 'event-poster-tutorial',
+    'poster-hard-selling-promo': 'selling-poster-tutorial',
+    'poster-soft-selling-edukasi': 'selling-poster-tutorial',
+    'color-grading-potret-editorial': 'portrait-retouch-tutorial',
+    'copywriting-marketing': 'copywriting-caption-tutorial',
   };
   for (const [gId, expectedVideoId] of Object.entries(playbookSpecificMap)) {
     const res = resolveGuideHeaderTutorialVideo(gId, null);
@@ -161,7 +167,7 @@ test('Final UX Polish B2-B4: Header contextual video priority across all 58/58 g
     assert.equal(res.categoryBadge, null);
   }
 
-  // Priority D (Fallback): Video 01 with explicit "Tutorial umum" / "General tutorial" badge on all other 47 guides
+  // Priority D (Fallback): Video 01 with explicit "Tutorial umum" / "General tutorial" badge on all other 41 guides
   const specificIds = new Set([
     'reels-promosi-produk',
     ...Object.keys(playbookSpecificMap),
@@ -176,7 +182,7 @@ test('Final UX Polish B2-B4: Header contextual video priority across all 58/58 g
     assert.equal(res.categoryBadge?.id, 'Tutorial umum');
     assert.equal(res.categoryBadge?.en, 'General tutorial');
   }
-  assert.equal(fallbackCount, 47);
+  assert.equal(fallbackCount, 41);
 
   // Zero duplication: workspace passes hideTutorialVideo to V2GuideVisualWorkflowSection
   const wsSrc = readFileSync(

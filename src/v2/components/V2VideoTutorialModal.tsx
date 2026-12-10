@@ -20,8 +20,11 @@ import {
   getPreviousTutorialVideo,
   getTutorialVideoById,
   getTutorialVideoIndex,
+  resolveTutorialVideoCta,
   type TutorialVideoEntry,
+  type TutorialVideoGuideDestination,
   type TutorialVideoId,
+  type TutorialVideoOriginContext,
 } from '../tutorialVideos';
 import { useVideoTutorialActions } from '../VideoTutorialActionContext';
 
@@ -30,6 +33,8 @@ interface V2VideoTutorialModalProps {
   video: TutorialVideoEntry | null;
   lang: AppLanguage;
   contextNote?: string | null;
+  /** Origin page/guide context preserved independently of activeVideoId during Previous/Next browsing */
+  originContext?: TutorialVideoOriginContext | null;
   onClose: () => void;
 }
 
@@ -48,10 +53,15 @@ export function V2VideoTutorialModal({
   video,
   lang,
   contextNote,
+  originContext,
   onClose,
 }: V2VideoTutorialModalProps) {
-  const { openGlobalSearch, openGuide, openGuideWithPathway } =
-    useVideoTutorialActions();
+  const {
+    openGlobalSearch,
+    openGuide,
+    openGuideWithPathway,
+    openSmartPrompt,
+  } = useVideoTutorialActions();
   const [activeVideoId, setActiveVideoId] = useState<TutorialVideoId | null>(
     video?.id ?? null
   );
@@ -159,17 +169,27 @@ export function V2VideoTutorialModal({
         ? VIDEO_GEMINI_NEON_LIMITATION_NOTE[lang]
         : null;
 
-  const handlePrimaryCta = () => {
+  const resolvedCta = resolveTutorialVideoCta(activeVideo, originContext);
+
+  const handleSingleCta = () => {
+    if (resolvedCta.mode !== 'single') return;
     skipRestoreFocusRef.current = true;
-    const cta = activeVideo.cta;
     onClose();
-    if (cta.kind === 'open-global-search') {
+    if (resolvedCta.kind === 'open-global-search') {
       openGlobalSearch();
-    } else if (cta.kind === 'open-guide') {
-      openGuide(cta.destination);
-    } else if (cta.kind === 'open-guide-pathway') {
-      openGuideWithPathway(cta.destination);
+    } else if (resolvedCta.kind === 'open-guide') {
+      openGuide(resolvedCta.destination);
+    } else if (resolvedCta.kind === 'open-guide-pathway') {
+      openGuideWithPathway(resolvedCta.destination);
+    } else if (resolvedCta.kind === 'open-smart-prompt') {
+      openSmartPrompt();
     }
+  };
+
+  const handleChoiceCta = (destination: TutorialVideoGuideDestination) => {
+    skipRestoreFocusRef.current = true;
+    onClose();
+    openGuide(destination);
   };
 
   return (
@@ -206,9 +226,7 @@ export function V2VideoTutorialModal({
                 ? lang === 'en'
                   ? `Short Video Tutorial · ${activeVideo.durationLabel.en}`
                   : `Video Tutorial Singkat · ${activeVideo.durationLabel.id}`
-                : lang === 'en'
-                  ? 'Short Video Tutorial'
-                  : 'Video Tutorial Singkat'}
+                : 'Video tutorial'}
             </p>
             <h2
               id="v2-video-tutorial-modal-title"
@@ -351,27 +369,53 @@ export function V2VideoTutorialModal({
           </p>
         </div>
 
-        {/* Sticky Footer: Contextual Primary CTA + Understated YouTube Link */}
+        {/* Sticky Footer: Contextual Primary CTA (or compact dual choice) + Understated YouTube Link */}
         <div
           data-testid="v2-video-modal-footer"
           className="flex shrink-0 flex-col gap-2 border-t border-[var(--v2-border)] bg-[var(--v2-surface)] px-4 py-3 sm:px-5"
         >
-          <button
-            type="button"
-            data-testid="v2-video-primary-cta"
-            data-cta-kind={activeVideo.cta.kind}
-            onClick={handlePrimaryCta}
-            className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--v2-action)] px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-xs transition-colors hover:bg-[var(--v2-action-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--v2-surface)]"
-          >
-            {activeVideo.cta.kind === 'open-global-search' ? (
-              <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-            ) : null}
-            <span>{activeVideo.cta.label[lang]}</span>
-            {activeVideo.cta.kind === 'open-guide' ||
-            activeVideo.cta.kind === 'open-guide-pathway' ? (
-              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            ) : null}
-          </button>
+          {resolvedCta.mode === 'choice' ? (
+            <div
+              data-testid="v2-video-dual-cta"
+              className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+            >
+              {resolvedCta.choices.map((choice, idx) => (
+                <button
+                  key={choice.destination.guideId}
+                  type="button"
+                  data-testid={`v2-video-cta-choice-${idx}`}
+                  data-target-guide-id={choice.destination.guideId}
+                  onClick={() => handleChoiceCta(choice.destination)}
+                  className={
+                    idx === 0
+                      ? 'inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--v2-action)] px-3 py-2 text-center text-[12.5px] font-semibold text-white shadow-xs transition-colors hover:bg-[var(--v2-action-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--v2-surface)]'
+                      : 'inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--v2-action)]/45 bg-[var(--v2-soft-accent)] px-3 py-2 text-center text-[12.5px] font-semibold text-[var(--v2-brand)] transition-colors hover:bg-[var(--v2-action)] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--v2-surface)]'
+                  }
+                >
+                  <span>{choice.label[lang]}</span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <button
+              type="button"
+              data-testid="v2-video-primary-cta"
+              data-cta-kind={resolvedCta.kind}
+              onClick={handleSingleCta}
+              className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--v2-action)] px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-xs transition-colors hover:bg-[var(--v2-action-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-action)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--v2-surface)]"
+            >
+              {resolvedCta.kind === 'open-global-search' ? (
+                <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+              ) : null}
+              <span>{resolvedCta.label[lang]}</span>
+              {resolvedCta.kind === 'open-guide' ||
+              resolvedCta.kind === 'open-guide-pathway' ||
+              resolvedCta.kind === 'open-smart-prompt' ? (
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              ) : null}
+            </button>
+          )}
 
           <div className="flex justify-center">
             <a
@@ -467,14 +511,16 @@ export function V2VideoTutorialTrigger({
       ? lang === 'en'
         ? `Watch short tutorial · ${durationText}`
         : `Tonton tutorial singkat · ${durationText}`
-      : lang === 'en'
-        ? 'Short video tutorial'
-        : 'Video tutorial singkat';
+      : 'Video tutorial';
   const desktopSubline = categoryBadge
     ? categoryBadge
-    : lang === 'en'
-      ? 'Short video tutorial (ID)'
-      : 'Video tutorial singkat';
+    : durationText
+      ? lang === 'en'
+        ? 'Short video tutorial (ID)'
+        : 'Video tutorial singkat'
+      : lang === 'en'
+        ? 'Video tutorial (ID)'
+        : 'Video tutorial';
 
   return (
     <button

@@ -5,12 +5,14 @@ export interface VideoTutorialActions {
   openGlobalSearch: () => void;
   openGuide: (destination: TutorialVideoGuideDestination) => void;
   openGuideWithPathway: (destination: TutorialVideoGuideDestination) => void;
+  openSmartPrompt: () => void;
 }
 
 const DEFAULT_ACTIONS: VideoTutorialActions = {
   openGlobalSearch: () => {},
   openGuide: () => {},
   openGuideWithPathway: () => {},
+  openSmartPrompt: () => {},
 };
 
 const VideoTutorialActionContext =
